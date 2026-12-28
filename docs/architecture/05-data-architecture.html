@@ -63,6 +63,8 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h1>HiperTel SBC — Finalized Architecture & Data Architecture</h1>
 <p class="sub">Definitive reference for SBC development. Covers the finalized component stack (OpenSIPS + RTPEngine + Go + React), complete PostgreSQL schema (80+ tables across 8 modules), Redis real-time data structures, data flow diagrams, entity relationships, multi-tenant isolation, and performance scaling. This supersedes all prior architecture documents.</p>
 
+<div class="co co-a"><strong>ADR-015 (v1 Scope):</strong> ClickHouse is <strong>deferred to v1.5</strong>. The trigger for ClickHouse adoption is <em>dashboard query latency</em> (P95 > 2s), not CDR volume thresholds. v1 uses PostgreSQL materialized views for analytics. <strong>CDR pipeline is file-based:</strong> OpenSIPS acc (db_flatstore) writes pipe-delimited flat files to spool directory; Go CDR Processor watches files and inserts into PostgreSQL. Redis is <em>never</em> in the CDR write path.</div>
+
 <div class="toc">
 <h3>Contents</h3>
 <ol>
@@ -85,7 +87,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 </div>
 
 <pre class="d">
-<span class="h">HYPERTEL SBC — FINALIZED COMPONENT ARCHITECTURE</span>
+<span class="h">HIPERTEL SBC — FINALIZED COMPONENT ARCHITECTURE</span>
 ═══════════════════════════════════════════════════════════════════════════════════
 
                                EXTERNAL NETWORK
@@ -153,12 +155,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 └──────────────────────────────┘                                          │
                                                                           │
 ══════════════════════════════════════════════════════════════════════════════
-                   <span class="pk">HYPERTEL MANAGEMENT PLATFORM — WE BUILD ALL OF THIS</span>
+                   <span class="pk">HIPERTEL MANAGEMENT PLATFORM — WE BUILD ALL OF THIS</span>
 ══════════════════════════════════════════════════════════════════════════════
                                                                           │
 ┌─────────────────────────────────────────────────────────────────────────┐│
 │                                                                         ││
-│   <span class="pk">HYPERTEL ENGINE — Go Compiled Binary</span>                                 ││
+│   <span class="pk">HIPERTEL ENGINE — Go Compiled Binary</span>                                 ││
 │   Management API + Routing Engine + CDR Processor                       │◄┘
 │                                                                         │
 │   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌────────────┐ │
@@ -246,7 +248,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>Redis 7+</strong></td><td>Open Source</td><td>C</td><td>Real-time: config cache, session state, counters, pub/sub (NOT in CDR path)</td><td>6379</td><td>OpenSIPS, Go Engine</td></tr>
 <tr><td><strong>Homer + HEPlify</strong></td><td>Open Source</td><td>Go/React</td><td>SIP capture, call trace, ladder diagrams</td><td>9060(HEP)</td><td>OpenSIPS (HEP sender)</td></tr>
 <tr><td><strong>Prometheus + Grafana</strong></td><td>Open Source</td><td>Go</td><td>Metrics collection, dashboards, alerting</td><td>9090, 3001</td><td>Go Engine (exporter), OpenSIPS (exporter)</td></tr>
-<tr><td><strong>ClickHouse</strong></td><td>Open Source</td><td>C++</td><td><em>Deferred to v1.5.</em> Columnar CDR analytics for large-scale reporting. v1 uses PostgreSQL materialized views.</td><td>8123, 9000</td><td>Go Engine (insert)</td></tr>
+<tr><td><strong>ClickHouse</strong></td><td>Open Source</td><td>C++</td><td><em>Deferred to v1.5 (ADR-015).</em> Columnar CDR analytics for large-scale reporting. Trigger: dashboard P95 query latency > 2s. v1 uses PostgreSQL materialized views.</td><td>8123, 9000</td><td>Go Engine (insert)</td></tr>
 <tr><td><strong>Nginx / Caddy</strong></td><td>Open Source</td><td>C/Go</td><td>Reverse proxy, TLS termination, static file serving</td><td>443, 8443</td><td>Go Engine, React Portal</td></tr>
 </tbody>
 </table>

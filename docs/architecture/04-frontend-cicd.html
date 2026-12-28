@@ -129,13 +129,13 @@ td.p{color:var(--p);font-weight:600}
 
 <h2 id="s1">1. Architecture Overview</h2>
 
-<p>HiperTel SBC uses a <strong>single-page React 18+ TypeScript application with route-based code-splitting (ADR-012). A central <strong>Shell Application</strong> serves as the entry point, lazily loading 8 route modules at runtime via React.lazy() and dynamic import(). Each module owns its screens, routes, and state within the monorepo, while sharing common dependencies through standard npm workspace resolution.</p>
+<p>HiperTel SBC uses a <strong>single-page React 18+ TypeScript application with route-based code-splitting</strong> (ADR-012). A central <strong>Shell Application</strong> serves as the entry point, lazily loading 8 route modules at runtime via React.lazy() and dynamic import(). Each module owns its screens, routes, and state within the monorepo, while sharing common dependencies through standard pnpm workspace resolution. All modules build together as a single Vite output and deploy as one artifact.</p>
 
 <pre class="d">
 <span class="h">                     HIPERTEL SBC  --  FRONTEND ARCHITECTURE (CODE-SPLITTING)</span>
 
   +-----------------------------------------------------------------------------------+
-  |                              <span class="h">SHELL APPLICATION (Host)</span>                             |
+  |                              <span class="h">SHELL APPLICATION (Main App)</span>                          |
   |                                                                                   |
   |  +-------------+  +-----------------+  +---------------+  +------------------+    |
   |  | <span class="a">AuthProvider</span> |  | <span class="a">TenantProvider</span>  |  | <span class="a">LicenseCtx</span>  |  | <span class="a">ThemeProvider</span>   |    |
@@ -165,9 +165,9 @@ td.p{color:var(--p);font-weight:600}
 
 <h3>1.1 Key Architecture Principles</h3>
 <ul>
-<li><strong>Code-splitting -- each module is a lazy-loaded chunk; Vite splits on dynamic import() boundaries automatically</li>
-<li><strong>Lazy loading -- modules are loaded at runtime via React.lazy() and dynamic import(), not eagerly at startup</li>
-<li><strong>Single bundle -- React, React Router, and React Query are standard dependencies shared via pnpm workspace; no version-skew risk</li>
+<li><strong>Code-splitting (ADR-012)</strong> -- each module is a lazy-loaded chunk; Vite splits on dynamic import() boundaries automatically</li>
+<li><strong>Lazy loading</strong> -- modules are loaded at runtime via React.lazy() and dynamic import(), not eagerly at startup</li>
+<li><strong>Single build, single deploy</strong> -- all modules build together as one Vite output; React, React Router, and React Query are standard dependencies shared via pnpm workspace; no version-skew risk</li>
 <li><strong>Domain ownership -- each module owns its domain screens, API layer, and local state within the monorepo; no cross-module imports</li>
 <li><strong>Progressive loading -- only the Shell + active module chunk are loaded; inactive modules have zero impact on initial bundle size</li>
 <li><strong>Graceful degradation -- if a module chunk fails to load (network error), the Suspense fallback and error boundary show a retry UI without crashing the shell</li>
@@ -177,7 +177,7 @@ td.p{color:var(--p);font-weight:600}
 <pre class="d">
 hipertel-sbc/
   apps/
-    <span class="a">shell/</span>                  # Host application
+    <span class="a">shell/</span>                  # Main application (app shell)
       src/
         providers/          # AuthProvider, TenantProvider, LicenseProvider, ThemeProvider
         layout/             # AppLayout, Sidebar, Header, ContentArea
@@ -1628,7 +1628,7 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
 
 <h2 id="s13">13. Pipeline Architecture</h2>
 
-<p>The CI/CD pipeline is implemented in <strong>GitHub Actions</strong> with three major pipeline stages: PR validation, merge-to-develop (staging), and release tagging (production). The pipeline builds both the Go backend and the React frontend, runs all test suites, builds Docker images, and deploys to the target environment.</p>
+<p>The CI/CD pipeline is implemented in <strong>GitHub Actions</strong> (ADR-013) with three major pipeline stages: PR validation, merge-to-develop (staging), and release tagging (production). The pipeline builds the Go backend and the React frontend (single Vite build per ADR-012), runs all test suites, produces deployment artifacts, and deploys to the target environment. The frontend is deployed as static files served by Nginx.</p>
 
 <pre class="d">
 <span class="h">                     CI/CD PIPELINE ARCHITECTURE (GitHub Actions)</span>
