@@ -38,7 +38,7 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Document:** [06-authorization-framework.html](docs/architecture/06-authorization-framework.html)
 
 ## ADR-006: Frontend — React + Webpack Module Federation
-**Status:** Accepted  
+**Status:** Superseded by ADR-012  
 **Date:** 2026-12-28  
 **Decision:** React 18 + TypeScript with Webpack 5 Module Federation for micro-frontend architecture. 8 MFE apps (one per module M1-M8) + shared shell. Zustand for global state, TanStack Query for API cache.  
 **Rationale:** Module Federation allows independent deployment of each module. Modules can be loaded/unloaded based on license. Shell provides navigation, auth context, and theme.  
@@ -53,17 +53,19 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Document:** [ui-kit/README.md](ui-kit/README.md)
 
 ## ADR-008: CI/CD — GitHub Actions + Docker
-**Status:** Accepted  
+**Status:** Accepted (Deployment section superseded by ADR-013)  
 **Date:** 2026-12-28  
 **Decision:** GitHub Actions for CI/CD pipeline, Docker containers for all components, Docker Compose for deployment.  
 **Rationale:** GitHub Actions integrates with the code repository. Docker provides consistent deployment across dev/staging/production and on-prem/SaaS. Compose provides single-VM and multi-VM deployment without Kubernetes complexity.  
+**Note:** The Docker Compose deployment decision is superseded by ADR-013. GitHub Actions CI/CD and Docker containers remain accepted. Compose is demoted to development/lab use only.  
 **Document:** [10-devops-infrastructure.html](docs/architecture/10-devops-infrastructure.html)
 
 ## ADR-009: Monitoring — Custom UI (NOT Grafana for Customers)
-**Status:** Accepted  
+**Status:** Accepted (Alerting approach amended by ADR-014)  
 **Date:** 2026-12-28  
 **Decision:** Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HiperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.  
 **Rationale:** Customers should see a unified branded experience, not be sent to separate Grafana URLs. The alert engine is SBC-specific (trunk health, ASR, CPS, certificate expiry) — generic AlertManager doesn't understand telecom metrics.  
+**Note:** The alerting engine decision is amended by ADR-014. Alertmanager runs headless behind the portal rather than building custom alerting from scratch. The portal remains the sole customer-facing UI for alerts.  
 **Document:** Covered in conversation (2026-12-28), to be formalized.
 
 ## ADR-010: Backup — Built-in Configuration Snapshots
@@ -79,3 +81,35 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Decision:** Build a comprehensive CLI (`hipertel`) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.  
 **Rationale:** Telecom engineers expect CLI access. Emergency recovery requires server-local access when portal/auth is broken. Automation and CI/CD integration require scriptable interfaces.  
 **Document:** Covered in conversation (2026-12-28), to be formalized.
+
+## ADR-012: Code-Splitting Replaces Module Federation
+**Status:** Accepted  
+**Date:** 2026-12-28  
+**Supersedes:** ADR-006  
+**Decision:** Replace Webpack Module Federation with React lazy() + route-based code-splitting. License-gated module loading via route registry + backend license check. Single React application with dynamic imports per module.  
+**Rationale:** With 93 screens driven by schema configurations (not custom React code), there is nothing to deploy independently. Module Federation buys version skew and shared-dependency complexity with no benefit for a single product team. Code-splitting achieves the same lazy loading without the CI/CD overhead. License gating is handled at the route level — the route registry queries the backend license service, and unlicensed module routes are never registered.  
+**Document:** [hipertel-sbc-v1-scope.html](plans/hipertel-sbc-v1-scope.html)
+
+## ADR-013: systemd + CLI Orchestration Replaces Compose Deployment
+**Status:** Accepted  
+**Date:** 2026-12-28  
+**Supersedes:** ADR-008 (deployment section)  
+**Decision:** On-prem production deployment uses systemd service units with explicit start ordering, managed by the `hipertel` CLI tool for upgrades, health checks, and rollback. Docker Compose is demoted to development/lab use only.  
+**Rationale:** 18 containers on Compose with no crash restart, upgrade sequencing, or quorum management is not production-grade. systemd provides native process supervision, ordered startup via After=/Requires= dependencies, and host-network access required for SIP/media kernel-mode forwarding (RTPEngine xt_RTPENGINE kernel module). The `hipertel upgrade` CLI handles rolling upgrades with pre/post checks and automatic rollback on health failure. **SaaS note:** When SaaS multi-tenant lands (v1.5+), there will be two packaging paths — systemd for on-prem, Kubernetes for SaaS. This dual-path cost is accepted explicitly; do not attempt to "unify" mid-flight or plan k3s convergence until v1.5 scope is defined.  
+**Document:** [hipertel-sbc-nfr-capacity.html](docs/specifications/hipertel-sbc-nfr-capacity.html)
+
+## ADR-014: Alertmanager Headless Behind Portal
+**Status:** Accepted  
+**Date:** 2026-12-28  
+**Amends:** ADR-009  
+**Decision:** Run Prometheus Alertmanager as a headless service (no UI exposed to customers). Portal alert screens serve as the customer-facing UI, communicating with Alertmanager via its API for all alert management operations including dedup, escalation, silencing, maintenance windows, and notification channels.  
+**Rationale:** Building custom alerting (dedup, escalation, silencing, maintenance windows, notification channels) is a product in itself. Alertmanager already implements all of this correctly and is battle-tested at scale. The portal provides the branded SBC-aware UX (trunk health alerts, ASR thresholds, CPS alarms, certificate expiry) while Alertmanager provides the routing and delivery engine. SBC-specific alerting rules are defined in portal-managed Prometheus recording/alerting rules, not custom code.  
+**Document:** [hipertel-sbc-nfr-capacity.html](docs/specifications/hipertel-sbc-nfr-capacity.html)
+
+## ADR-015: v1 Scope — 7 Core Features, Single Edition
+**Status:** Accepted  
+**Date:** 2026-12-28  
+**Supersedes:** Plans/01 (18-month timeline), Plans/03 (35-week plan)  
+**Decision:** v1.0 ships 7 core features: (1) trunk management, (2) routing engine, (3) security/firewall, (4) CDR pipeline, (5) monitoring with Alertmanager, (6) single-site HA (3-node minimum), (7) management portal + CLI. One edition (Core), 34 screens, ~36 database tables. Target: 7–8 months (accounting for HA hardening buffer and soak-fix-resoak cycle). Multi-site federation, AI copilot, Enterprise/Carrier editions, recording with SIPREC, WebRTC gateway, advanced analytics (ClickHouse), white-labeling, and SaaS multi-tenancy are deferred to v1.5/v2.  
+**Rationale:** 210 features across 93 screens and 8 modules is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA — that is what carriers buy. Everything else is differentiator, not table stakes. Ship-everything v1 plans in telecom end one way: GA slips, and the SIP core — the only part customers actually purchase — gets squeezed by portal work. The 72-hour soak test, interop validation, and failover drills in the GA gate checklist require a hardening buffer that a 6-month timeline does not provide; 7–8 months is the honest estimate.  
+**Document:** [hipertel-sbc-v1-scope.html](plans/hipertel-sbc-v1-scope.html)
