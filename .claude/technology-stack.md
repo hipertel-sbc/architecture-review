@@ -1,0 +1,81 @@
+# HyperTel SBC — Complete Technology Stack
+
+## Core SIP/Media
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| SIP Proxy/B2BUA | OpenSIPS | 3.x | GPL-2.0 | SIP call routing, B2BUA mode, dialog management |
+| Media Engine | RTPEngine | Latest | GPL-3.0 | Kernel-mode media forwarding, transcoding, recording |
+| SIP Testing | SIPp | Latest | GPL-2.0 | Load testing, call flow verification |
+
+## Backend
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| Language | Go | 1.22+ | BSD-3 | Single binary with 21 internal services |
+| Internal RPC | gRPC + Protobuf | Latest | Apache-2.0 | Service-to-service communication |
+| CLI Framework | Cobra | Latest | Apache-2.0 | `hypertel` CLI command structure |
+| HTTP Router | Chi or Gin | Latest | MIT | REST API routing |
+| Config | Viper | Latest | MIT | YAML config loading |
+| Auth Library | Casbin v3 | Latest | Apache-2.0 | RBAC-with-domains authorization |
+| JWT | golang-jwt | v5 | MIT | JWT validation and creation |
+
+## Database & Cache
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| Primary DB | PostgreSQL | 16+ | PostgreSQL License | All persistent data, RLS multi-tenancy |
+| DB HA | Patroni + etcd | Latest | MIT / Apache-2.0 | Automatic failover, leader election |
+| Connection Pool | PgBouncer | Latest | ISC | Connection pooling |
+| DB Backup | pgBackRest | Latest | MIT | WAL archiving, PITR |
+| Cache/Queue | Redis | 7+ | BSD-3 | Sessions, caching, pub/sub, rate limiting |
+| Redis HA | Redis Sentinel | 7+ | BSD-3 | Automatic master failover |
+
+## Authentication & Authorization
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| IAM Engine | Zitadel | Latest | Apache-2.0 | Users, orgs, MFA, SSO, machine users |
+| Authorization | Casbin v3 | Latest | Apache-2.0 | In-process RBAC evaluation (<0.1ms) |
+| Token Format | JWT (RS256) | RFC 7519 | — | Stateless authentication |
+| Token Exchange | RFC 8693 | — | — | Impersonation support |
+
+## Frontend
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| Framework | React | 18+ | MIT | UI rendering |
+| Language | TypeScript | 5+ | Apache-2.0 | Type safety |
+| Bundler | Webpack 5 | Latest | MIT | Module Federation for micro-frontends |
+| Styling | Tailwind CSS | 3+ | MIT | Utility-first CSS |
+| UI Primitives | Radix UI | Latest | MIT | Headless accessible components |
+| Charts | Tremor | Latest | Apache-2.0 | Data visualization, dashboards |
+| Data Tables | TanStack Table | v8 | MIT | High-performance data grids |
+| Icons | Lucide | Latest | ISC | Consistent icon set |
+| State (Global) | Zustand | Latest | MIT | Lightweight global state |
+| State (Server) | TanStack Query | v5 | MIT | API data caching, sync |
+| Font | DM Sans | — | OFL | Primary typeface |
+| Mono Font | IBM Plex Mono | — | OFL | Code, numbers, tabular data |
+
+## DevOps & Infrastructure
+| Component | Technology | Version | License | Purpose |
+|-----------|-----------|---------|---------|---------|
+| Containers | Docker | Latest | Apache-2.0 | All component containerization |
+| Orchestration | Docker Compose | Latest | Apache-2.0 | Multi-container deployment |
+| CI/CD | GitHub Actions | — | — | Build, test, deploy pipeline |
+| Reverse Proxy | Nginx | Latest | BSD-2 | TLS termination, path routing |
+| HA (Network) | keepalived | Latest | GPL-2.0 | Virtual IP failover |
+| Monitoring | Prometheus | Latest | Apache-2.0 | Metrics collection (backend only) |
+| Internal Dashboards | Grafana | Latest | AGPL-3.0 | HyperTel DevOps ONLY, never customer-facing |
+| Log Aggregation | Loki | Latest | AGPL-3.0 | Centralized logging |
+
+## NOT Used (Explicitly Rejected)
+| Technology | Reason for Rejection |
+|-----------|---------------------|
+| Ant Design | Dilutes brand identity, 1.2MB bundle bloat, fights customization |
+| Material UI | Same issues as Ant Design |
+| Grafana (customer-facing) | Customers need unified portal, not separate URLs |
+| Prometheus AlertManager | Too generic, doesn't understand SBC/telecom metrics |
+| Kubernetes | Overkill for on-prem deployments, Docker Compose sufficient |
+| Kamailio | Less B2BUA capability than OpenSIPS for SBC use case |
+| FreeSWITCH | Class 5 oriented, overkill for SBC |
+| MySQL (for SBC) | No RLS, GPL licensing risk for on-prem, no JSONB |
+| Keycloak | Java/heavy, 1.5GB+ RAM, complex multi-tenancy |
+| OPA/Rego | Overkill DSL for hierarchical RBAC |
+| SpiceDB/OpenFGA | Zanzibar model wrong for strict role hierarchies |
+| Cerbos (embedded) | Commercially licensed for in-process use |
