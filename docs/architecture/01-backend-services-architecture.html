@@ -102,7 +102,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
 <span class="w">CUSTOM-BUILT (HiperTel proprietary)</span>
 ├── <span class="pk">hipertel-engine</span>        Go binary — 17 internal services, REST API, background workers
-├── <span class="pk">hipertel-portal</span>        React/TypeScript SPA — 93 screens, micro-frontend architecture
+├── <span class="pk">hipertel-portal</span>        React/TypeScript SPA — 34 v1 screens, code-split modules (ADR-012)
 ├── <span class="pk">hipertel-site-agent</span>    Go binary — multi-site management agent (deployed at remote sites)
 └── <span class="pk">hipertel-setup</span>         Go CLI — provisioning, initial setup, health check tool
 
@@ -422,7 +422,7 @@ hipertel_cost_total{tenant,carrier}
 <h4>Interface Definition</h4>
 <pre class="d">
 type CDRService interface {
-    // Background worker — continuously processes CDR queue
+    // Background worker — continuously processes CDR flat files
     <span class="g">StartProcessor</span>(ctx context.Context) error
     <span class="g">StopProcessor</span>(ctx context.Context) error
 
@@ -460,13 +460,14 @@ only counters and processing metadata.</span>
 
 <h4>Processing Pipeline</h4>
 <pre class="d">
-Redis RPOP → Parse JSON → Normalize
+Poll CDR flat files (/var/lib/hipertel/cdr/)
+  → Parse flat file records → Normalize
   → Rate (via RatingService)
   → Enrich (carrier name, trunk name)
   → Persist to PostgreSQL cdrs table
   → Update aggregates (async)
   → Publish event on sess:events
-  → Optional: insert to ClickHouse
+  → Rotate/archive processed files
 
 Batch size: 100 CDRs per transaction
 Throughput: 1,000+ CDRs/sec per instance
@@ -476,7 +477,7 @@ Throughput: 1,000+ CDRs/sec per instance
 
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hipertel_cdr_processed_total{tenant,status}      hipertel_cdr_queue_depth
+hipertel_cdr_processed_total{tenant,status}      hipertel_cdr_file_backlog
 hipertel_cdr_processing_duration_ms{tenant}      hipertel_cdr_failed_total{tenant,reason}
 hipertel_cdr_batch_size                          hipertel_cdr_clickhouse_insert_total
 </pre>
@@ -1474,7 +1475,7 @@ Events:
   16. SessionService.Init()    — connect to OpenSIPS MI, initial dialog list
 
 <span class="w">Phase 4: Background Service Init (15-18s)</span>
-  17. CDRService.StartProcessor()      — begin CDR queue consumption
+  17. CDRService.StartProcessor()      — begin CDR flat file processing
   18. ThresholdService.Start()          — begin threshold evaluation loop
   19. NotificationService.Init()        — connect to SMTP, start dispatch
   20. RecordingService.Init()           — load recording policies (if M5 licensed)
@@ -2069,6 +2070,10 @@ networks:
 
 <h3>8.2 Production HA (docker-compose.prod.yml)</h3>
 
+<div class="co co-a">
+<strong>Note (ADR-013):</strong> Production deployment uses <code>systemd</code> + <code>hipertel</code> CLI, not Docker Compose. Docker Compose is for dev/lab environments only. The configuration below is provided as a reference for lab testing of HA topologies.
+</div>
+
 <pre class="d">
 <span class="h">version: "3.9"</span>
 <span class="a"># Deploy on each of 2 HA nodes with environment-specific overrides</span>
@@ -2455,7 +2460,7 @@ hipertel-sbc/
 │   ├── compose/             <span class="a">Docker Compose files (dev, prod, saas)</span>
 │   ├── helm/                <span class="a">Kubernetes Helm charts (SaaS)</span>
 │   └── ansible/             <span class="a">On-prem provisioning playbooks</span>
-├── <span class="g">portal/</span>                   <span class="a">React/TypeScript micro-frontend</span>
+├── <span class="g">portal/</span>                   <span class="a">React/TypeScript SPA (code-split modules)</span>
 │   ├── packages/
 │   │   ├── shell/           <span class="a">App shell (routing, layout, auth)</span>
 │   │   ├── core-sbc/        <span class="a">M1: Core SBC screens</span>
@@ -2563,7 +2568,7 @@ hipertel-sbc/
 <tr><td><strong>Web Framework</strong></td><td>chi (Go)</td><td>v5</td><td>MIT</td><td>HTTP router, middleware chain</td></tr>
 <tr><td><strong>RPC</strong></td><td>gRPC</td><td>Latest</td><td>Apache 2.0</td><td>HA sync, multi-site, internal services</td></tr>
 <tr><td><strong>Frontend</strong></td><td>React + TypeScript</td><td>18+</td><td>MIT</td><td>Portal UI (93 screens)</td></tr>
-<tr><td><strong>Frontend Build</strong></td><td>Vite + Module Federation</td><td>5+</td><td>MIT</td><td>Micro-frontend bundling</td></tr>
+<tr><td><strong>Frontend Build</strong></td><td>Vite</td><td>5+</td><td>MIT</td><td>Build tool, code-splitting (ADR-012)</td></tr>
 <tr><td><strong>Frontend State</strong></td><td>TanStack Query</td><td>v5</td><td>MIT</td><td>Server state management, caching</td></tr>
 <tr><td><strong>Database</strong></td><td>PostgreSQL</td><td>16+</td><td>PostgreSQL</td><td>81 tables, RLS, partitioning</td></tr>
 <tr><td><strong>DB HA</strong></td><td>Patroni + etcd</td><td>Latest</td><td>MIT / Apache 2.0</td><td>Automatic failover, leader election</td></tr>

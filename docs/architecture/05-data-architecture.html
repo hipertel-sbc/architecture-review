@@ -110,7 +110,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 │  └──────────┘ └──────────┘ └──────────┘ └───────────────┘  │           │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────────┐  │           │
 │  │ pike     │ │ tls_mgm  │ │ siprec   │ │ acc           │  │           │
-│  │ ratelimit│ │ proto_tls│ │ media_ex │ │ (CDR → Redis) │  │           │
+│  │ ratelimit│ │ proto_tls│ │ media_ex │ │ (CDR → files)  │  │           │
 │  │ SECURITY │ │ ENCRYPT  │ │ RECORD   │ │ ACCOUNTING    │  │           │
 │  └──────────┘ └──────────┘ └──────────┘ └───────────────┘  │           │
 │                                                             │           │
@@ -164,12 +164,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 │   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌────────────┐ │
 │   │ REST API      │ │ Routing Svc   │ │ CDR Processor │ │ Config Gen │ │
 │   │ :8080         │ │               │ │               │ │            │ │
-│   │ /api/v1/*     │ │ Called by     │ │ Redis RPOP    │ │ Generates  │ │
+│   │ /api/v1/*     │ │ Called by     │ │ File watcher  │ │ Generates  │ │
 │   │ Carrier CRUD  │ │ OpenSIPS via  │ │ → normalize   │ │ opensips   │ │
 │   │ Routing CRUD  │ │ rest_client   │ │ → rate        │ │ .cfg       │ │
 │   │ Tenant CRUD   │ │ for every     │ │ → enrich      │ │ → triggers │ │
 │   │ License CRUD  │ │ INVITE        │ │ → PostgreSQL  │ │ MI reload  │ │
-│   │ CDR queries   │ │               │ │ → ClickHouse  │ │            │ │
+│   │ CDR queries   │ │               │ │ (v1.5: → CH)  │ │            │ │
 │   └───────────────┘ └───────────────┘ └───────────────┘ └────────────┘ │
 │   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌────────────┐ │
 │   │ License Svc   │ │ QoE Collector │ │ Recon Engine  │ │ AI Gateway │ │
@@ -215,7 +215,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 │ Pub/sub bus  │  │ CDR storage  │  │ Call trace   │  │              │
 │ CPS counters │  │ All config   │  │ Ladder diag  │  │  ┌────────┐ │
 │ CC counters  │  │ Routing DB   │  │              │  │  │<span class="a">GRAFANA</span> │ │
-│ CDR queue    │  │ Tenant data  │  │              │  │  │<span class="g">[ OSS ]</span> │ │
+│ Session idx  │  │ Tenant data  │  │              │  │  │<span class="g">[ OSS ]</span> │ │
 │ QoE metrics  │  │ Rate tables  │  │              │  │  │Dashbrd │ │
 │              │  │ Partitioned  │  │              │  │  └────────┘ │
 │ Port :6379   │  │ Port :5432   │  │ Port :9060   │  │ Port :9090  │
@@ -225,8 +225,8 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
                   │              │
                   │ <span class="o">CLICKHOUSE</span>  │
                   │  <span class="g">[ OSS ]</span>    │
-                  │ (Optional)   │
-                  │              │
+                  │<span class="a"> DEFERRED</span>     │
+                  │<span class="a"> to v1.5</span>      │
                   │ CDR analytic │
                   │ queries      │
                   │ Columnar     │
@@ -267,7 +267,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
    ┌──────────────▼───┐  ┌──────▼──────┐  ┌───▼─────────────────────────┐
    │ <span class="a">HTTP Server</span>      │  │ <span class="p">gRPC Svc</span>   │  │ <span class="c">Background Workers</span>          │
    │ :8080            │  │ :9090       │  │                              │
-   │                  │  │ (internal)  │  │ CDR Processor (Redis RPOP)   │
+   │                  │  │ (internal)  │  │ CDR Processor (file watcher)  │
    │ chi router       │  │             │  │ QoE Collector (RTCP → Redis) │
    │ JWT + API key    │  │ Config sync │  │ License Heartbeat checker    │
    │ middleware       │  │ between HA  │  │ Rate deck scheduler          │
@@ -336,8 +336,8 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
    Go Engine → HTTP POST :8888/mi/t_uac_dlg (send SIP message)
 
 <span class="g">5. CDR EMISSION:</span>
-   OpenSIPS (acc module) → Redis LPUSH acc:cdrs (JSON CDR)
-   Go CDR Processor → Redis RPOP acc:cdrs → process → PostgreSQL INSERT
+   OpenSIPS (acc module) → db_flatstore → flat files (spool directory)
+   Go CDR Processor → file watcher → parse flat files → rate → PostgreSQL INSERT
 </pre>
 
 
@@ -1423,12 +1423,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
     Value = retry_at (Unix timestamp when carrier re-enables)
     TTL = qoe_rule.retry_timer_min * 60
 
-<span class="h">── 5. CDR QUEUE ──</span>
+<span class="h">── 5. CDR PIPELINE (file-based, NOT Redis) ──</span>
 
-  <span class="g">acc:cdrs</span>  LIST (global, not per-tenant)
-    OpenSIPS acc module → LPUSH JSON CDR
-    Go CDR Processor → RPOP (blocking BRPOP with timeout)
-    Format: {"tenant_id":"...","call_id":"...","start_time":"...","caller":"..."}
+  <span class="g">CDR spool directory</span>  /var/spool/hipertel/cdrs/ (filesystem, not Redis)
+    OpenSIPS acc module (db_flatstore, flush=1) → flat files
+    Go CDR Processor → file watcher → parse → rate → PostgreSQL INSERT
+    Format: pipe-delimited flat files (one CDR per line)
 
 <span class="h">── 6. PUB/SUB CHANNELS ──</span>
 
@@ -1499,7 +1499,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   │             │ 17. SIP INVITE → first carrier in chain
   │             │ 18. If fail → next carrier (failover)
   │             │ 19. On 200 OK: rtpengine answer
-  │             │ 20. acc module → Redis LPUSH CDR
+  │             │ 20. acc module → db_flatstore → CDR flat file
   └──────┬──────┘
          │
          │ ng control
@@ -1516,19 +1516,19 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <span class="h">FLOW 2: CDR PROCESSING</span>
 ═══════════════════════
 
-  OpenSIPS (acc module)
+  OpenSIPS (acc module + db_flatstore, flush=1)
        │
-       │ LPUSH acc:cdrs {JSON}
+       │ Flat file write to spool dir
        ▼
   ┌─────────────┐
-  │   <span class="c">Redis</span>     │  CDR queue (LIST)
+  │  <span class="c">Filesystem</span> │  CDR spool directory
   └──────┬──────┘
-         │ BRPOP (blocking)
+         │ File watcher (inotify)
          ▼
   ┌─────────────────────────────────────────────────────────────────┐
   │  <span class="pk">Go CDR Processor (background worker)</span>                         │
   │                                                                 │
-  │  1. Parse JSON CDR from Redis                                   │
+  │  1. Parse pipe-delimited CDR from flat file                                   │
   │  2. Normalize fields (E.164 numbers, timestamps)                │
   │  3. Enrich: resolve trunk → carrier → vendor names              │
   │  4. <span class="a">Rate:</span> look up buy/sell rates from rate deck                │
@@ -1902,12 +1902,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
   Medium deployment (1,000 - 10,000 sessions):
   - Redis Sentinel (3 nodes) for automatic failover
-  - Separate Redis instance for CDR queue (write-heavy)
+  - CDR processing uses filesystem spool (not Redis)
 
   Large deployment (> 10,000 sessions):
   - Redis Cluster (6+ nodes, 3 masters + 3 replicas)
   - Hash slots distribute by tenant_id
-  - CDR queue on dedicated instance (not clustered — BRPOP doesn't shard)
+  - CDR processing uses filesystem spool (not Redis-based)
 
 <span class="g">6. GO ENGINE HORIZONTAL SCALING</span>
 ────────────────────────────────
@@ -1930,8 +1930,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <span class="g">8. CLICKHOUSE FOR ANALYTICS (DEFERRED TO v1.5)</span>
 ─────────────────────────────────────────────
   v1 uses PostgreSQL with materialized views and daily partitioning.
-  ClickHouse is introduced at v1.5 when dashboard P95 query latency
-  exceeds 2 seconds at sustained load (typically ~50M CDRs/month).
+  ClickHouse is deferred to v1.5 per ADR-015 (v1 scope). The trigger
+  for ClickHouse adoption is dashboard query latency: when P95 query
+  latency for traffic/revenue dashboards exceeds 2 seconds.
 
   When deployed (v1.5+):
   - ETL pipeline: PostgreSQL → ClickHouse (batch, hourly)

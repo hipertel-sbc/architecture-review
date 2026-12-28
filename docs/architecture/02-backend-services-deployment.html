@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HiperTel SBC — Backend Service Architecture & Deployment</title>
-<meta name="description" content="Complete backend service architecture and deployment guide for HiperTel SBC. Covers Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media proxy, PostgreSQL 16 with Patroni HA, Redis 7 with Sentinel, Zitadel authentication, Casbin authorization, Nginx reverse proxy, Docker deployment scenarios (single VM, HA pair, 3-node enterprise, SaaS multi-tenant, on-prem), service communication patterns, API architecture, and external integration points.">
-<meta name="claude:search" content="HiperTel SBC backend service architecture and deployment documentation. Covers all 12 Go routing engine internal services (Config, SIP Integration, Routing, CDR, Auth/AuthZ, License, Monitoring, API Gateway, Notification, Tenant, Recording, Federation), OpenSIPS 3.5 B2BUA configuration, RTPEngine kernel-mode media relay, PostgreSQL 16 Patroni HA cluster with PgBouncer and RLS, Redis 7 Sentinel with key namespaces and pub/sub, Zitadel authentication with Go API proxy pattern, Casbin v3 RBAC authorization. Docker Compose deployment for single VM, HA pair, 3-node enterprise, SaaS multi-tenant pooling, and on-prem provisioning. Service communication patterns, configuration management with save-activate model, single binary architecture, REST API v1, and external integration points including Nexus billing, RADIUS, SNMP, webhooks.">
+<meta name="description" content="Complete backend service architecture and deployment guide for HiperTel SBC. Covers Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media proxy, PostgreSQL 16 with Patroni HA, Redis 7 with Sentinel, Zitadel authentication, Casbin authorization, Nginx reverse proxy, deployment scenarios (single VM dev/lab, HA pair production, 3-node enterprise production, SaaS multi-tenant, on-prem), service communication patterns, API architecture, and external integration points.">
+<meta name="claude:search" content="HiperTel SBC backend service architecture and deployment documentation. Covers all 12 Go routing engine internal services (Config, SIP Integration, Routing, CDR, Auth/AuthZ, License, Monitoring, API Gateway, Notification, Tenant, Recording, Federation), OpenSIPS 3.5 B2BUA configuration, RTPEngine kernel-mode media relay, PostgreSQL 16 Patroni HA cluster with PgBouncer and RLS, Redis 7 Sentinel with key namespaces and pub/sub, Zitadel authentication with Go API proxy pattern, Casbin v3 RBAC authorization. Deployment topologies: Docker Compose for dev/lab (single VM), systemd + hipertel CLI for production (HA pair, 3-node enterprise, SaaS multi-tenant, on-prem). Service communication patterns, configuration management with save-activate model, single binary architecture, REST API v1, and external integration points including Nexus billing, RADIUS, SNMP, webhooks.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -83,13 +83,15 @@ td.p{color:var(--p);font-weight:600}
 <div class="ctr">
 
 <h1>HiperTel SBC — Backend Service Architecture &amp; Deployment</h1>
-<p class="sub">Exhaustive backend reference: Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media relay, PostgreSQL/Patroni HA, Redis/Sentinel, Zitadel authentication, Casbin authorization, Docker deployment topologies, service communication patterns, API architecture, and external integration points. Version 1.0 — December 2026.</p>
+<p class="sub">Exhaustive backend reference: Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media relay, PostgreSQL/Patroni HA, Redis/Sentinel, Zitadel authentication, Casbin authorization, deployment topologies (systemd production, Docker Compose dev/lab), service communication patterns, API architecture, and external integration points. Version 1.0 — December 2026.</p>
+
+<div class="warn"><strong>Deployment Model (ADR-013):</strong> <strong>Production: systemd + hipertel CLI</strong> | <strong>Development/Lab: Docker Compose.</strong> Production deployments use systemd service units with explicit start ordering and <code>Restart=on-failure</code> policies, managed by the <code>hipertel</code> CLI tool. Docker Compose is retained only for development and lab environments. See ADR-013 for rationale.</div>
 
 <div class="stat-row">
 <div class="stat"><div class="num">12</div><div class="lbl">Go Services</div></div>
 <div class="stat"><div class="num">81</div><div class="lbl">PostgreSQL Tables</div></div>
 <div class="stat"><div class="num">5</div><div class="lbl">Deployment Topologies</div></div>
-<div class="stat"><div class="num">8</div><div class="lbl">Containers</div></div>
+<div class="stat"><div class="num">8</div><div class="lbl">Services</div></div>
 <div class="stat"><div class="num">6</div><div class="lbl">Pub/Sub Channels</div></div>
 <div class="stat"><div class="num">17</div><div class="lbl">Sections</div></div>
 </div>
@@ -107,9 +109,9 @@ td.p{color:var(--p);font-weight:600}
 <li><a href="#s8">8. Service Communication Patterns</a></li>
 <li><a href="#s9">9. Configuration Management</a></li>
 <li><a href="#s10">10. Single Binary Architecture</a></li>
-<li><a href="#s11">11. Docker Compose — Single VM</a></li>
-<li><a href="#s12">12. Docker Compose — HA Pair</a></li>
-<li><a href="#s13">13. Docker Compose — 3-Node Enterprise</a></li>
+<li><a href="#s11">11. Docker Compose — Single VM (Dev/Lab Only)</a></li>
+<li><a href="#s12">12. Production Deployment — HA Pair (systemd)</a></li>
+<li><a href="#s13">13. Production Deployment — 3-Node Enterprise (systemd)</a></li>
 <li><a href="#s14">14. SaaS Multi-Tenant Deployment</a></li>
 <li><a href="#s15">15. On-Prem Deployment</a></li>
 <li><a href="#s16">16. External Integration Points</a></li>
@@ -120,7 +122,7 @@ td.p{color:var(--p);font-weight:600}
 <!-- ======================================================================= -->
 <h2 id="s1">1. System Architecture Overview</h2>
 
-<p>The HiperTel SBC is a carrier-grade Session Border Controller built from open-source components orchestrated by a custom Go routing engine. All components run as Docker containers, communicating over well-defined internal networks. The architecture separates SIP signaling (OpenSIPS), media processing (RTPEngine), business logic (Go Engine), data persistence (PostgreSQL), caching and pub/sub (Redis), identity management (Zitadel), and presentation (React Portal).</p>
+<p>The HiperTel SBC is a carrier-grade Session Border Controller built from open-source components orchestrated by a custom Go routing engine. In production, all components run as systemd service units managed by the <code>hipertel</code> CLI, with explicit start ordering and <code>Restart=on-failure</code> policies (see ADR-013). Development and lab environments use Docker Compose for convenience. The architecture separates SIP signaling (OpenSIPS), media processing (RTPEngine), business logic (Go Engine), data persistence (PostgreSQL), caching and pub/sub (Redis), identity management (Zitadel), and presentation (React Portal).</p>
 
 <pre class="d">
 <span class="h">HYPERTEL SBC — COMPLETE SYSTEM ARCHITECTURE</span>
@@ -188,7 +190,7 @@ td.p{color:var(--p);font-weight:600}
    └──────────┘  └──────────┘  └──────────┘  └──────────────┘
 </pre>
 
-<div class="note"><strong>Network isolation:</strong> Three Docker networks are used: <code>sip-net</code> (OpenSIPS + RTPEngine, exposed ports), <code>mgmt-net</code> (Go Engine + Nginx + React, Zitadel), and <code>data-net</code> (PostgreSQL + Redis, no external access). The Go Engine bridges sip-net and data-net.</div>
+<div class="note"><strong>Network isolation:</strong> Three logical network zones are defined: <code>sip-net</code> (OpenSIPS + RTPEngine, exposed ports), <code>mgmt-net</code> (Go Engine + Nginx + React, Zitadel), and <code>data-net</code> (PostgreSQL + Redis, no external access). The Go Engine bridges sip-net and data-net. In production, isolation is enforced via firewall rules and VLAN segmentation (systemd deployment). In dev/lab, Docker bridge networks provide equivalent isolation.</div>
 
 <h3>1.1 Component Summary</h3>
 <table>
@@ -202,7 +204,7 @@ td.p{color:var(--p);font-weight:600}
 <tr><td><strong>Redis 7</strong></td><td>Cache, counters, pub/sub, session state</td><td>6379, 26379(Sentinel)</td><td>data-net</td><td>Sentinel (3 instances)</td></tr>
 <tr><td><strong>Zitadel</strong></td><td>Authentication, user management</td><td>8080 (internal only)</td><td>mgmt-net</td><td>Stateless (DB-backed)</td></tr>
 <tr><td><strong>Nginx</strong></td><td>Reverse proxy, TLS termination</td><td>443, 8443</td><td>mgmt-net</td><td>keepalived VIP</td></tr>
-<tr><td><strong>React Portal</strong></td><td>Web UI, micro-frontend shell</td><td>3000 (internal)</td><td>mgmt-net</td><td>Static files via Nginx</td></tr>
+<tr><td><strong>React Portal</strong></td><td>Web UI, single SPA with code-split modules</td><td>3000 (internal)</td><td>mgmt-net</td><td>Static files via Nginx</td></tr>
 </tbody>
 </table>
 
@@ -401,7 +403,7 @@ type CDRService interface {
 </pre>
 <h4>Dependencies</h4>
 <ul>
-<li><strong>Redis</strong>: <code>RPOP acc:cdrs</code> for raw CDR queue from OpenSIPS acc module</li>
+<li><strong>Filesystem</strong>: Reads flat-file CDRs from db_flatstore spool directory (OpenSIPS acc module output)</li>
 <li><strong>PostgreSQL</strong>: <code>cdrs</code> table (monthly partitioned via pg_partman), <code>rate_decks</code>, <code>rates</code> for rating</li>
 <li><strong>Routing Service</strong>: Rate deck lookup for CDR rating</li>
 <li><strong>Notification Service</strong>: Triggers alerts on CDR anomalies (spike detection, zero-duration bursts)</li>
@@ -410,7 +412,7 @@ type CDRService interface {
 <table>
 <thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>cdr.batch_size</code></td><td>100</td><td>Number of CDRs to process per batch from Redis queue</td></tr>
+<tr><td><code>cdr.batch_size</code></td><td>100</td><td>Number of CDRs to process per batch from flat-file spool</td></tr>
 <tr><td><code>cdr.poll_interval</code></td><td>500ms</td><td>Redis RPOP polling interval</td></tr>
 <tr><td><code>cdr.partition_months_ahead</code></td><td>3</td><td>Create partitions this many months in advance</td></tr>
 <tr><td><code>cdr.retention_months</code></td><td>24</td><td>Detach and archive partitions older than this</td></tr>
@@ -1132,7 +1134,7 @@ SELECT partman.create_parent(
 <tr><td></td><td><code>casbin:roles:{user_id}</code></td><td>Set</td><td>5m</td><td>Cached role assignments per user</td></tr>
 <tr><td><strong>auth</strong></td><td><code>jwks:cache</code></td><td>String (JSON)</td><td>1h</td><td>Cached JWKS from Zitadel for JWT validation</td></tr>
 <tr><td></td><td><code>apikey:{key_hash}</code></td><td>Hash</td><td>5m</td><td>Cached API key metadata</td></tr>
-<tr><td><strong>acc</strong></td><td><code>acc:cdrs</code></td><td>List</td><td>None</td><td>CDR queue: OpenSIPS LPUSH, Go RPOP</td></tr>
+<!-- acc:cdrs Redis queue removed — CDR pipeline is file-based (db_flatstore spool dir) per CDR Pipeline Architecture -->
 </tbody>
 </table>
 
@@ -1158,10 +1160,10 @@ sentinel parallel-syncs hipertel-redis 1
 <tr><td>qoe:*</td><td>allkeys-lru</td><td>256 MB</td><td>QoE data is recomputable from CDRs; LRU safe</td></tr>
 <tr><td>config:*</td><td>volatile-ttl</td><td>128 MB</td><td>Config cache rebuilds from PostgreSQL on miss</td></tr>
 <tr><td>casbin:*</td><td>volatile-ttl</td><td>32 MB</td><td>Policy reloads from PostgreSQL on cache miss</td></tr>
-<tr><td>acc:cdrs</td><td>noeviction</td><td>256 MB</td><td>CDR queue must not lose data; alert on high watermark</td></tr>
+<!-- acc:cdrs removed — CDR pipeline is file-based -->
 </tbody>
 </table>
-<div class="warn"><strong>Total Redis memory budget:</strong> 1.25 GB default. The <code>acc:cdrs</code> queue uses <code>noeviction</code> — if it fills up, the Monitoring Service triggers a critical alarm.</div>
+<div class="warn"><strong>Total Redis memory budget:</strong> ~1 GB default. CDR processing uses a file-based pipeline (db_flatstore spool directory), not Redis. Redis is used for sessions, caching, pub/sub, and rate limiting only.</div>
 
 <h3>6.4 Pub/Sub Channels</h3>
 <table>
@@ -1307,7 +1309,7 @@ zitadel:
 <p>The Go Engine uses the <code>jackc/pgx</code> v5 driver with connection pooling through PgBouncer in transaction mode. Each request sets <code>SET LOCAL app.current_tenant_id = $1</code> at the start of the transaction for RLS enforcement. The connection pool is shared across all 12 internal services. Query timeout: 30s default, 5s for routing lookups.</p>
 
 <h3>8.3 Go to Redis (go-redis)</h3>
-<p>The Go Engine uses <code>redis/go-redis</code> v9 with Sentinel-aware client configuration. The shared Redis pool handles all namespace operations. Pipeline mode is used for batch operations (CDR processing, QoE metric updates). Pub/sub connections are maintained as long-lived goroutines.</p>
+<p>The Go Engine uses <code>redis/go-redis</code> v9 with Sentinel-aware client configuration. The shared Redis pool handles all namespace operations. Pipeline mode is used for batch operations (QoE metric updates, rate-limiting counters). Pub/sub connections are maintained as long-lived goroutines.</p>
 
 <h3>8.4 Go to Zitadel (gRPC)</h3>
 <p>The Go Engine communicates with Zitadel via its gRPC management API over the internal Docker network. Used for user CRUD operations (proxied through the Go API), organization management during tenant provisioning, and machine user creation for API consumers.</p>
@@ -1451,8 +1453,8 @@ func main() {
 
 <span class="a">3. Stop Redis pub/sub listeners</span>             (cancel subscriber goroutines)
 
-<span class="a">4. Flush CDR queue</span>                          (process remaining acc:cdrs items)
-   └─ Max 10s to drain CDR backlog
+<span class="a">4. Flush CDR spool</span>                          (process remaining flat files in spool dir)
+   └─ Max 10s to drain CDR file backlog
 
 <span class="a">5. Close database connections</span>               (pgx pool .Close)
    └─ Waits for active queries to complete   (30s timeout)
@@ -1461,7 +1463,7 @@ func main() {
 
 <span class="a">7. Exit with code 0</span>
 
-Total shutdown budget: 120s (matches Docker stop_grace_period)
+Total shutdown budget: 120s (matches systemd TimeoutStopSec)
 </pre>
 
 <h3>10.4 SIGHUP Hot-Reload</h3>
@@ -1505,9 +1507,11 @@ Rules: status = "unhealthy" if ANY core dependency is down
 
 
 <!-- ======================================================================= -->
-<h2 id="s11">11. Docker Compose — Single VM</h2>
+<h2 id="s11">11. Docker Compose — Single VM (Dev/Lab Only)</h2>
 
-<p>The simplest deployment: all containers on one machine. Suitable for development, testing, and small deployments (up to 200 concurrent sessions).</p>
+<div class="warn"><strong>Dev/Lab only (ADR-013):</strong> This Docker Compose topology is for development, testing, and lab environments only. Production deployments use systemd service units — see sections 12 and 13.</div>
+
+<p>The simplest deployment: all services on one machine via Docker Compose. Suitable for development, testing, and lab environments (up to 200 concurrent sessions). Not recommended for production use.</p>
 
 <pre class="d">
 <span class="h"># docker-compose.yml — Single VM Deployment</span>
@@ -1655,9 +1659,9 @@ volumes:
 
 
 <!-- ======================================================================= -->
-<h2 id="s12">12. Docker Compose — HA Pair</h2>
+<h2 id="s12">12. Production Deployment — HA Pair (systemd)</h2>
 
-<p>Active-standby deployment with keepalived VIP for SIP services, Patroni 2-node with witness for PostgreSQL, and Redis Sentinel for cache HA. Suitable for production deployments requiring 99.99% uptime (up to 1,000 concurrent sessions).</p>
+<p>Active-standby deployment with keepalived VIP for SIP services, Patroni 2-node with witness for PostgreSQL, and Redis Sentinel for cache HA. All services run as systemd units with <code>Restart=on-failure</code> and explicit <code>After=</code> ordering, managed by the <code>hipertel</code> CLI (ADR-013). Suitable for production deployments requiring 99.99% uptime (up to 1,000 concurrent sessions).</p>
 
 <pre class="d">
 <span class="h">HA PAIR — DEPLOYMENT TOPOLOGY</span>
@@ -1691,7 +1695,59 @@ volumes:
 
 <div class="note"><strong>Failover times:</strong> keepalived VIP failover: 2-3 seconds. Patroni PostgreSQL failover: 10-30 seconds. Redis Sentinel failover: 5-10 seconds. During PostgreSQL failover, the Go Engine queues operations in Redis and retries.</div>
 
-<h3>12.1 Keepalived Configuration</h3>
+<h3>12.1 systemd Service Units (ADR-013)</h3>
+<p>All production services are managed as systemd units with explicit start ordering. The <code>hipertel</code> CLI generates and manages these unit files. Each service uses <code>Restart=on-failure</code> with <code>RestartSec=5s</code>.</p>
+<pre class="d">
+<span class="h"># systemd service ordering (managed by hipertel CLI)</span>
+
+<span class="a"># Data layer — starts first</span>
+hipertel-postgresql.service          # Patroni-managed PostgreSQL
+hipertel-pgbouncer.service           # After=hipertel-postgresql.service
+hipertel-redis.service               # Redis 7 with Sentinel
+hipertel-redis-sentinel.service      # After=hipertel-redis.service
+
+<span class="a"># Identity layer</span>
+hipertel-zitadel.service             # After=hipertel-pgbouncer.service
+
+<span class="a"># Application layer</span>
+hipertel-engine.service              # After=hipertel-pgbouncer.service hipertel-redis.service hipertel-zitadel.service
+
+<span class="a"># SIP layer</span>
+hipertel-opensips.service            # After=hipertel-engine.service hipertel-redis.service
+hipertel-rtpengine.service           # After=hipertel-opensips.service
+
+<span class="a"># Presentation layer</span>
+hipertel-nginx.service               # After=hipertel-engine.service
+
+<span class="a"># HA layer</span>
+hipertel-keepalived.service          # After=hipertel-opensips.service hipertel-nginx.service
+hipertel-etcd.service                # Patroni DCS — independent
+
+<span class="h"># Example unit file: /etc/systemd/system/hipertel-engine.service</span>
+[Unit]
+Description=HiperTel SBC Go Routing Engine
+After=hipertel-pgbouncer.service hipertel-redis.service hipertel-zitadel.service
+Requires=hipertel-pgbouncer.service hipertel-redis.service
+Wants=hipertel-zitadel.service
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/hipertel-engine --config /etc/hipertel/engine.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+WatchdogSec=30s
+LimitNOFILE=65536
+Environment=HT_DB_HOST=localhost
+Environment=HT_DB_PORT=6432
+ProtectSystem=strict
+ReadWritePaths=/var/lib/hipertel /var/log/hipertel
+
+[Install]
+WantedBy=multi-user.target
+</pre>
+
+<h3>12.2 Keepalived Configuration</h3>
 <pre class="d">
 <span class="h"># keepalived.conf — Node 1 (MASTER)</span>
 vrrp_instance SIP_VIP {
@@ -1727,9 +1783,9 @@ vrrp_script chk_opensips {
 
 
 <!-- ======================================================================= -->
-<h2 id="s13">13. Docker Compose — 3-Node Enterprise</h2>
+<h2 id="s13">13. Production Deployment — 3-Node Enterprise (systemd)</h2>
 
-<p>Separates SIP processing from database workloads. Nodes 1 and 2 form a SIP pair handling signaling and media. Node 3 is a dedicated database server for PostgreSQL, Redis, and Zitadel. Suitable for high-traffic deployments (up to 5,000 concurrent sessions).</p>
+<p>Separates SIP processing from database workloads. Nodes 1 and 2 form a SIP pair handling signaling and media. Node 3 is a dedicated database server for PostgreSQL, Redis, and Zitadel. All services run as systemd units with <code>Restart=on-failure</code>, managed by the <code>hipertel</code> CLI (ADR-013). Suitable for high-traffic production deployments (up to 5,000 concurrent sessions).</p>
 
 <pre class="d">
 <span class="h">3-NODE ENTERPRISE — SERVICE DISTRIBUTION</span>
@@ -1843,7 +1899,7 @@ vrrp_script chk_opensips {
   ├── Verify CPU: 4+ cores (8+ recommended)
   ├── Verify RAM: 8 GB+ (16 GB+ recommended)
   ├── Verify disk: 100 GB+ SSD
-  ├── Verify Docker Engine 24+ and Docker Compose v2.20+
+  ├── Verify systemd 249+ and hipertel CLI installed
   └── Verify network: required ports open (5060, 5061, 8443, 20000-60000)
 
 <span class="a">Step 2: License validation</span>
@@ -1860,14 +1916,14 @@ vrrp_script chk_opensips {
   ├── SNMP configuration (optional)
   └── Deployment type (single VM, HA pair, 3-node)
 
-<span class="a">Step 4: Container deployment</span>
-  ├── Pull container images from registry (or load from offline bundle)
-  ├── Generate docker-compose.yml from template + wizard answers
+<span class="a">Step 4: Service deployment (systemd + hipertel CLI)</span>
+  ├── Install packages from repository (or load from offline bundle)
+  ├── Run hipertel init — generates systemd unit files from wizard answers
   ├── Generate opensips.cfg from template + network config
   ├── Initialize PostgreSQL schema (migrations)
   ├── Initialize Zitadel (first org, project, app, admin user)
   ├── Load Casbin base policies
-  ├── Start all containers
+  ├── hipertel start — starts all systemd services in dependency order
   └── Run health checks on all services
 
 <span class="a">Step 5: Post-install validation</span>
@@ -1884,11 +1940,11 @@ vrrp_script chk_opensips {
 <table>
 <thead><tr><th>Update Type</th><th>Method</th><th>Downtime</th><th>Rollback</th></tr></thead>
 <tbody>
-<tr><td>Go Engine update</td><td>Docker image pull + restart</td><td>&lt;30 seconds</td><td>Revert to previous image tag</td></tr>
+<tr><td>Go Engine update</td><td><code>hipertel upgrade engine</code> (package update + systemctl restart)</td><td>&lt;30 seconds</td><td>Revert to previous package version</td></tr>
 <tr><td>OpenSIPS config change</td><td>MI reload (no restart)</td><td>None</td><td>Config version rollback</td></tr>
 <tr><td>PostgreSQL migration</td><td>Forward migration (online DDL)</td><td>None</td><td>Reverse migration script</td></tr>
-<tr><td>Full platform update</td><td>Orchestrated: DB migrate → engine → opensips</td><td>&lt;2 minutes</td><td>Snapshot restore</td></tr>
-<tr><td>Offline update</td><td>Upload tar bundle with all images + migrations</td><td>&lt;5 minutes</td><td>Snapshot restore</td></tr>
+<tr><td>Full platform update</td><td><code>hipertel upgrade all</code> — orchestrated: DB migrate → engine → opensips</td><td>&lt;2 minutes</td><td>Snapshot restore</td></tr>
+<tr><td>Offline update</td><td>Upload bundle with all packages + migrations, then <code>hipertel upgrade --offline</code></td><td>&lt;5 minutes</td><td>Snapshot restore</td></tr>
 </tbody>
 </table>
 
@@ -1960,7 +2016,7 @@ vrrp_script chk_opensips {
 <tr><td><code>.1.3.6.1.4.1.99999.1.4</code></td><td>htQoEDegradation</td><td>Carrier MOS &lt; threshold for 5+ minutes</td><td>Major</td></tr>
 <tr><td><code>.1.3.6.1.4.1.99999.1.5</code></td><td>htDatabaseFailover</td><td>Patroni primary failover occurred</td><td>Critical</td></tr>
 <tr><td><code>.1.3.6.1.4.1.99999.1.6</code></td><td>htLicenseExpiring</td><td>License expires within 30 days</td><td>Warning</td></tr>
-<tr><td><code>.1.3.6.1.4.1.99999.1.7</code></td><td>htCDRQueueBacklog</td><td>CDR Redis queue depth &gt; 10,000</td><td>Major</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.7</code></td><td>htCDRQueueBacklog</td><td>CDR flat-file spool backlog CDR Redis queue depth &gt; 10,000gt; 10,000 files</td><td>Major</td></tr>
 <tr><td><code>.1.3.6.1.4.1.99999.1.8</code></td><td>htHAFailover</td><td>keepalived VIP failover occurred</td><td>Critical</td></tr>
 </tbody>
 </table>

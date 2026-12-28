@@ -154,9 +154,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 │  <span class="p">Node C: CDR Workers (N replicas)</span>   <span class="c">Node D: QoE + AI</span>                     │
 │  ┌────────────────────────────┐    ┌────────────────────────────┐          │
 │  │ CDRSvc                     │    │ QoESvc                     │          │
-│  │   (Redis consumer group —  │    │ AISvc                      │          │
-│  │    each worker pulls from  │    │   (can run on separate     │          │
-│  │    shared CDR queue)       │    │    hardware with GPU for   │          │
+│  │   (file watcher — reads    │    │ AISvc                      │          │
+│  │    flat-file CDRs from     │    │   (can run on separate     │          │
+│  │    db_flatstore spool dir) │    │    hardware with GPU for   │          │
 │  │                            │    │    ML inference)            │          │
 │  └────────────────────────────┘    └────────────────────────────┘          │
 │                                                                            │
@@ -277,7 +277,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <table class="m">
 <tr><th>Pattern</th><th>When Used</th><th>Monolith</th><th>Distributed</th><th>Example</th></tr>
 <tr><td><strong>Sync request/response</strong></td><td>Routing decisions, auth checks</td><td>Go interface call</td><td>gRPC unary RPC</td><td>RoutingSvc.Route() called by OpenSIPS via APISvc</td></tr>
-<tr><td><strong>Async queue</strong></td><td>CDR processing, batch jobs</td><td>Redis RPOP (same process)</td><td>Redis RPOP (separate process)</td><td>CDRSvc processes from acc:cdrs queue</td></tr>
+<tr><td><strong>File-based pipeline</strong></td><td>CDR processing</td><td>File watcher (same process)</td><td>File watcher (separate process)</td><td>CDRSvc reads flat files from db_flatstore spool dir</td></tr>
 <tr><td><strong>Pub/sub event</strong></td><td>Config changes, carrier disable</td><td>Redis PUBLISH (same process)</td><td>Redis PUBLISH (cross-node)</td><td>ConfigSvc publishes config:reload:{tid}</td></tr>
 <tr><td><strong>Streaming</strong></td><td>QoE metrics, real-time stats</td><td>Go channel</td><td>gRPC server streaming</td><td>QoESvc streams carrier scores to APISvc</td></tr>
 <tr><td><strong>Fan-out</strong></td><td>Multi-site config push</td><td>Goroutine per site</td><td>gRPC to each site agent</td><td>SiteSvc.PushConfig() to all remote sites</td></tr>
@@ -378,9 +378,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   <span class="a">┌─────────────────────────────────────────────────────────────────┐</span>
   <span class="a">│  TEARDOWN PHASE (Go Engine receives CDR async)                  │</span>
   <span class="a">│                                                                 │</span>
-  <span class="a">│  OpenSIPS acc module → Redis LPUSH acc:cdrs (JSON)              │</span>
-  <span class="a">│  Go CDRSvc → Redis RPOP → process → PostgreSQL                 │</span>
-  <span class="a">│  CDR queue survives Go Engine restart (Redis persistent)        │</span>
+  <span class="a">│  OpenSIPS acc module → db_flatstore → flat files (spool dir)    │</span>
+  <span class="a">│  Go CDRSvc → file watcher → parse → rate → PostgreSQL          │</span>
+  <span class="a">│  Flat files survive Go Engine restart (filesystem persistent)   │</span>
   <span class="a">└─────────────────────────────────────────────────────────────────┘</span>
 </pre>
 
@@ -449,9 +449,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
      │  → OpenSIPS gets connection refused for ~1-3s
      │  → OpenSIPS rest_client has retry logic (tries next upstream)
      │
-     ├─ CDR processor: stop RPOP loop
-     │  → CDRs accumulate in Redis queue (no loss)
-     │  → Queue drains when new process starts
+     ├─ CDR processor: stop file watcher
+     │  → CDRs accumulate as flat files in spool dir (no loss)
+     │  → File watcher drains backlog when new process starts
      │
      ├─ QoE collector: stop polling
      │  → Metrics gap of ~5 seconds (acceptable)
@@ -467,12 +467,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
      ├─ Config loaded, services initialized
      ├─ Redis cache warmed (from Redis, not PostgreSQL — fast)
      ├─ HTTP server listening within ~500ms
-     ├─ CDR processor resumes RPOP
+     ├─ CDR processor resumes file watcher (drains spool backlog)
      └─ Ready to serve
 
   <span class="g">Total routing gap: ~1-3 seconds</span>
   <span class="g">Active calls during gap: ZERO impact</span>
-  <span class="g">CDRs during gap: ZERO loss (queued in Redis)</span>
+  <span class="g">CDRs during gap: ZERO loss (flat files in spool dir)</span>
   <span class="g">New calls during gap: OpenSIPS returns 503 or uses cached route</span>
 </pre>
 
@@ -519,7 +519,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
   <span class="g">Total routing gap: ZERO (always N-1 instances serving)</span>
   <span class="g">Active calls: ZERO impact at all times</span>
-  <span class="g">CDRs: ZERO loss (Redis queue with consumer groups)</span>
+  <span class="g">CDRs: ZERO loss (flat files in spool dir, processed after restart)</span>
   <span class="g">Health check endpoint: GET /healthz → 200 OK when ready</span>
 </pre>
 

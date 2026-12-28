@@ -110,7 +110,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>SIP Proxy / B2BUA</strong></td><td>Call processing</td><td>OpenSIPS 3.5+</td><td>Latest stable</td><td>GPL v2</td></tr>
 <tr><td><strong>Media Relay</strong></td><td>RTP forwarding, recording</td><td>RTPEngine 13+</td><td>Latest stable</td><td>GPL v3</td></tr>
 <tr><td><strong>Routing Engine / API</strong></td><td>Go single binary</td><td>Go 1.23+</td><td>N-1 stable</td><td>Proprietary</td></tr>
-<tr><td><strong>Web Portal</strong></td><td>React SPA (micro-frontends)</td><td>React 19+ / Vite</td><td>Latest stable</td><td>Proprietary</td></tr>
+<tr><td><strong>Web Portal</strong></td><td>React SPA (code-split modules)</td><td>React 19+ / Vite</td><td>Latest stable</td><td>Proprietary</td></tr>
 <tr><td><strong>Database</strong></td><td>Primary datastore</td><td>PostgreSQL 17+</td><td>Latest stable</td><td>PostgreSQL License</td></tr>
 <tr><td><strong>DB HA</strong></td><td>Automatic failover</td><td>Patroni 4+ / etcd 3.5+</td><td>Latest stable</td><td>MIT / Apache 2.0</td></tr>
 <tr><td><strong>Connection Pool</strong></td><td>DB connection multiplexing</td><td>PgBouncer 1.23+</td><td>Latest stable</td><td>ISC</td></tr>
@@ -168,7 +168,7 @@ hipertel-sbc/
 │   ├── openapi/                      # OpenAPI 3.1 specs
 │   └── rest/                         # HTTP handler registration
 │
-├── <span class="g">portal/</span>                            # React micro-frontend
+├── <span class="g">portal/</span>                            # React SPA (code-split modules)
 │   ├── shell/                        # App shell (layout, auth, menu)
 │   ├── modules/
 │   │   ├── dashboard/                # M1: Dashboard module

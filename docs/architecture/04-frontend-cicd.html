@@ -83,7 +83,7 @@ td.p{color:var(--p);font-weight:600}
 <div class="ctr">
 
 <h1>HiperTel SBC -- Frontend Architecture & CI/CD Pipeline</h1>
-<p class="sub">Exhaustive technical reference for the React 18 single-page application with route-based code-splitting (ADR-012), Shell App + 8 lazy-loaded modules, 93 screens, data-driven menus, license gating (3 editions + 8 add-ons), RBAC (11 roles, Casbin), Zitadel authentication, white-labeling, shared component library, state management, and complete CI/CD pipeline covering build, test, deploy, monitoring, and quality gates.</p>
+<p class="sub">Exhaustive technical reference for the React 18 single-page application with route-based code-splitting (ADR-012), Shell App + 8 lazy-loaded modules, 93 screens, data-driven menus, license gating (3 editions + 8 add-ons), RBAC (11 roles, Casbin), Zitadel authentication, white-labeling, shared component library, state management, and complete CI/CD pipeline (ADR-013) covering single-artifact Vite builds, test gates, static file deployment, monitoring, and quality gates.</p>
 
 <div class="stat-row">
 <div class="stat"><div class="num">9</div><div class="lbl">App + 8 Modules</div></div>
@@ -184,7 +184,7 @@ hipertel-sbc/
         menu/               # MenuRenderer, MenuContext, menuApi.ts
         modules/            # ModuleLoader, ModuleRegistry, ErrorBoundary
         routes/             # AppRouter, RouteGuard, LazyRoute
-      webpack.config.ts     # Vite build config
+      vite.config.ts        # Vite build config
     <span class="a">mod-core/</span>               # M1: Core SBC (39 screens)
     <span class="a">mod-routing/</span>            # M2: C4 Routing Engine (18 screens)
     <span class="a">mod-interconnect/</span>       # M3: Interconnect Management (7 screens)
@@ -379,7 +379,7 @@ interface GlobalState {
 <!-- ================================================================== -->
 <h2 id="s3">3. Route Modules (M1--M8)</h2>
 
-<p>Each module is a directory within the pnpm monorepo containing its route definitions, screens, and local state. It exports a root route array loaded lazily by the shell. Each module has its own <code>package.json</code>, <code>package.json</code>, test suite, and deployment pipeline.</p>
+<p>Each module is a directory within the pnpm monorepo containing its route definitions, screens, and local state. It exports a root route array loaded lazily by the shell via React.lazy() (ADR-012). Each module has its own <code>package.json</code> and test suite. All modules are built together in a single Vite build and deployed as one artifact.</p>
 
 <h3>3.1 core-sbc (M1) -- Core SBC</h3>
 <div class="card">
@@ -388,25 +388,25 @@ interface GlobalState {
 <pre class="d">
 <span class="h">// packages/core-sbc/src/routes.tsx -- Lazy route definitions</span>
 
-// Module routes exported for lazy loading by the shell
-  import { lazy } from 'react';
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './CoreApp':        './src/CoreApp',
-    './Dashboard':      './src/screens/Dashboard',
-    './LiveSessions':   './src/screens/monitor/LiveSessions',
-    './SipTrace':       './src/screens/monitor/SipTrace',
-    './SystemHealth':   './src/screens/monitor/SystemHealth',
-  },
-  shared: {
-    react:              { singleton: true, requiredVersion: '^18.0.0' },
-    'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
-    'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
-    '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-    recharts:           { singleton: true },
-    zustand:            { singleton: true },
-  },
-})
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+// Each screen is lazy-loaded via React.lazy() — Vite code-splits on import() boundaries
+const Dashboard     = lazy(() =&gt; import('./screens/Dashboard'));
+const LiveSessions  = lazy(() =&gt; import('./screens/monitor/LiveSessions'));
+const SipTrace      = lazy(() =&gt; import('./screens/monitor/SipTrace'));
+const SystemHealth  = lazy(() =&gt; import('./screens/monitor/SystemHealth'));
+// ... remaining 35 screens
+
+const routes: RouteObject[] = [
+  { index: true,              element: &lt;Dashboard /&gt; },
+  { path: 'monitor/sessions', element: &lt;LiveSessions /&gt; },
+  { path: 'monitor/sip-trace',element: &lt;SipTrace /&gt; },
+  { path: 'monitor/health',   element: &lt;SystemHealth /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -417,18 +417,24 @@ interface GlobalState {
 <pre class="d">
 <span class="h">// packages/routing/src/routes.tsx</span>
 
-// Module routes exported for lazy loading by the shell
-  import { lazy } from 'react';
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './RoutingApp':     './src/RoutingApp',
-    './RoutePlans':     './src/screens/RoutePlans',
-    './RouteSimulator': './src/screens/RouteSimulator',
-    './DIDInventory':   './src/screens/enterprise/DIDInventory',
-    './InboundRules':   './src/screens/enterprise/InboundRules',
-  },
-  shared: { <span class="w">/* same singleton config as mod-core */</span> },
-})
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const RoutePlans     = lazy(() =&gt; import('./screens/RoutePlans'));
+const RouteSimulator = lazy(() =&gt; import('./screens/RouteSimulator'));
+const DIDInventory   = lazy(() =&gt; import('./screens/enterprise/DIDInventory'));
+const InboundRules   = lazy(() =&gt; import('./screens/enterprise/InboundRules'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'plans',     element: &lt;RoutePlans /&gt; },
+  { path: 'simulator', element: &lt;RouteSimulator /&gt; },
+  { path: 'dids',      element: &lt;DIDInventory /&gt; },
+  { path: 'inbound',   element: &lt;InboundRules /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -437,20 +443,26 @@ interface GlobalState {
 <h4>7 Screens | Bundle Budget: &lt;150KB gzipped</h4>
 <p><strong>Screens:</strong> S-48 Vendor Profiles, S-49 Vendor Scorecards, S-50 Rate Deck Manager, S-51 Rate Comparison, S-52 CDR Reconciliation, S-53 Dispute Manager, S-54 Settlement Summary</p>
 <pre class="d">
-<span class="h">// apps/mod-interconnect/webpack.config.ts</span>
+<span class="h">// packages/interconnect/src/routes.tsx</span>
 
-// Module routes exported for lazy loading by the shell
-  name: 'interconnect',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './InterconnectApp':  './src/InterconnectApp',
-    './VendorProfiles':   './src/screens/VendorProfiles',
-    './RateDecks':        './src/screens/RateDecks',
-    './Reconciliation':   './src/screens/Reconciliation',
-    './Disputes':         './src/screens/Disputes',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const VendorProfiles  = lazy(() =&gt; import('./screens/VendorProfiles'));
+const RateDecks       = lazy(() =&gt; import('./screens/RateDecks'));
+const Reconciliation  = lazy(() =&gt; import('./screens/Reconciliation'));
+const Disputes        = lazy(() =&gt; import('./screens/Disputes'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'vendors',         element: &lt;VendorProfiles /&gt; },
+  { path: 'rate-decks',      element: &lt;RateDecks /&gt; },
+  { path: 'reconciliation',  element: &lt;Reconciliation /&gt; },
+  { path: 'disputes',        element: &lt;Disputes /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -459,19 +471,24 @@ interface GlobalState {
 <h4>5 Screens | Bundle Budget: &lt;120KB gzipped</h4>
 <p><strong>Screens:</strong> S-55 Revenue Dashboard, S-56 Margin Analysis, S-57 Traffic Commitments, S-58 Customer Invoices, S-59 CDR Export & Mediation</p>
 <pre class="d">
-<span class="h">// apps/mod-financial/webpack.config.ts</span>
+<span class="h">// packages/financial/src/routes.tsx</span>
 
-// Module routes exported for lazy loading by the shell
-  name: 'financial',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './FinancialApp':     './src/FinancialApp',
-    './RevenueDashboard': './src/screens/RevenueDashboard',
-    './MarginAnalysis':   './src/screens/MarginAnalysis',
-    './Invoices':         './src/screens/Invoices',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const RevenueDashboard = lazy(() =&gt; import('./screens/RevenueDashboard'));
+const MarginAnalysis   = lazy(() =&gt; import('./screens/MarginAnalysis'));
+const Invoices         = lazy(() =&gt; import('./screens/Invoices'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'revenue', element: &lt;RevenueDashboard /&gt; },
+  { path: 'margins', element: &lt;MarginAnalysis /&gt; },
+  { path: 'invoices',element: &lt;Invoices /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -480,16 +497,22 @@ interface GlobalState {
 <h4>4 Screens | Bundle Budget: &lt;100KB gzipped</h4>
 <p><strong>Screens:</strong> S-R1 Recording Config, S-R2 Recording Search, S-R3 Recording Playback, S-R4 Retention Policies</p>
 <pre class="d">
-// Module routes exported for lazy loading by the shell
-  name: 'recording',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './RecordingApp':    './src/RecordingApp',
-    './RecordingSearch': './src/screens/RecordingSearch',
-    './Playback':        './src/screens/Playback',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+<span class="h">// packages/recording/src/routes.tsx</span>
+
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const RecordingSearch = lazy(() =&gt; import('./screens/RecordingSearch'));
+const Playback        = lazy(() =&gt; import('./screens/Playback'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'search',       element: &lt;RecordingSearch /&gt; },
+  { path: 'playback/:id', element: &lt;Playback /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -498,16 +521,22 @@ interface GlobalState {
 <h4>3 Screens | Bundle Budget: &lt;80KB gzipped</h4>
 <p><strong>Screens:</strong> S-F1 Peer Nodes, S-F2 Cross-Site Routing, S-F3 Config Sync</p>
 <pre class="d">
-// Module routes exported for lazy loading by the shell
-  name: 'multisite',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './MultisiteApp':  './src/MultisiteApp',
-    './PeerNodes':     './src/screens/PeerNodes',
-    './ConfigSync':    './src/screens/ConfigSync',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+<span class="h">// packages/multisite/src/routes.tsx</span>
+
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const PeerNodes  = lazy(() =&gt; import('./screens/PeerNodes'));
+const ConfigSync = lazy(() =&gt; import('./screens/ConfigSync'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'peers', element: &lt;PeerNodes /&gt; },
+  { path: 'sync',  element: &lt;ConfigSync /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -516,19 +545,28 @@ interface GlobalState {
 <h4>11 Screens | Bundle Budget: &lt;180KB gzipped</h4>
 <p><strong>Screens:</strong> S-P01 Business Dashboard, S-P02 Tenant List, S-P03 Tenant Detail, S-P04 SBC Instances, S-P05 Instance Detail, S-P06 License Manager, S-P07 License Generator, S-P08 License Service, S-P09 Deployment Manager, S-P10 Subscription Manager, S-P11 White-Label Config</p>
 <pre class="d">
-// Module routes exported for lazy loading by the shell
-  name: 'platform',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './PlatformApp':       './src/PlatformApp',
-    './BusinessDashboard': './src/screens/BusinessDashboard',
-    './TenantList':        './src/screens/TenantList',
-    './TenantDetail':      './src/screens/TenantDetail',
-    './LicenseManager':    './src/screens/LicenseManager',
-    './WhiteLabel':        './src/screens/WhiteLabel',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+<span class="h">// packages/platform/src/routes.tsx</span>
+
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const BusinessDashboard = lazy(() =&gt; import('./screens/BusinessDashboard'));
+const TenantList        = lazy(() =&gt; import('./screens/TenantList'));
+const TenantDetail      = lazy(() =&gt; import('./screens/TenantDetail'));
+const LicenseManager    = lazy(() =&gt; import('./screens/LicenseManager'));
+const WhiteLabel        = lazy(() =&gt; import('./screens/WhiteLabel'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'dashboard',    element: &lt;BusinessDashboard /&gt; },
+  { path: 'tenants',      element: &lt;TenantList /&gt; },
+  { path: 'tenants/:id',  element: &lt;TenantDetail /&gt; },
+  { path: 'licenses',     element: &lt;LicenseManager /&gt; },
+  { path: 'white-label',  element: &lt;WhiteLabel /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -537,18 +575,26 @@ interface GlobalState {
 <h4>7 Screens | Bundle Budget: &lt;150KB gzipped</h4>
 <p><strong>Screens:</strong> S-A01 AI Assistant Config, S-A02 AI Chat Interface, S-A03 AI Agent Permissions, S-A04 AI Credit Management, S-A05 AI Model Integration, S-A06 AI Training & Knowledge, S-A07 AI Audit Log</p>
 <pre class="d">
-// Module routes exported for lazy loading by the shell
-  name: 'ai_ops',
-  import { RouteObject } from 'react-router-dom';
-  exposes: {
-    './AIApp':            './src/AIApp',
-    './ChatInterface':    './src/screens/ChatInterface',
-    './AIConfig':         './src/screens/AIConfig',
-    './CreditManagement': './src/screens/CreditManagement',
-    './AIAuditLog':       './src/screens/AIAuditLog',
-  },
-  shared: { <span class="w">/* same singleton config */</span> },
-})
+<span class="h">// packages/ai-ops/src/routes.tsx</span>
+
+import { lazy } from 'react';
+import { RouteObject } from 'react-router-dom';
+
+const ChatInterface    = lazy(() =&gt; import('./screens/ChatInterface'));
+const AIConfig         = lazy(() =&gt; import('./screens/AIConfig'));
+const CreditManagement = lazy(() =&gt; import('./screens/CreditManagement'));
+const AIAuditLog       = lazy(() =&gt; import('./screens/AIAuditLog'));
+// ... remaining screens
+
+const routes: RouteObject[] = [
+  { path: 'chat',    element: &lt;ChatInterface /&gt; },
+  { path: 'config',  element: &lt;AIConfig /&gt; },
+  { path: 'credits', element: &lt;CreditManagement /&gt; },
+  { path: 'audit',   element: &lt;AIAuditLog /&gt; },
+  // ... remaining routes
+];
+
+export default routes;
 </pre>
 </div>
 
@@ -682,7 +728,7 @@ const SidebarMenu: React.FC = () =&gt; {
 <!-- ================================================================== -->
 <h2 id="s5">5. Dynamic Module Loading</h2>
 
-<p>Each module is loaded dynamically at runtime. The Shell maintains a registry of module URLs (pointing to each module's <code>module chunk</code>) and uses <code>React.lazy</code> with <code>Suspense</code> to load components on demand. This ensures the initial page load only fetches the Shell bundle (~120KB gzipped) and the active module.</p>
+<p>Each module is loaded dynamically at runtime via React.lazy() and dynamic import() (ADR-012). The Shell maintains a registry mapping module IDs to their lazy import functions and uses <code>React.lazy</code> with <code>Suspense</code> to load code-split chunks on demand. This ensures the initial page load only fetches the Shell bundle (~120KB gzipped) and the active module's chunk.</p>
 
 <h3>5.1 Module Registry</h3>
 <pre class="d">
@@ -690,21 +736,21 @@ const SidebarMenu: React.FC = () =&gt; {
 
 interface ModuleConfig {
   name: string;
-  scope: string;              <span class="w">// code-splitting scope name</span>
-  url: string;                <span class="w">// module chunk URL</span>
-  exposedComponent: string;   <span class="w">// default exposed component path</span>
-  version: string;            <span class="w">// expected compatible version</span>
+  id: string;                 <span class="w">// module identifier (M1-M8)</span>
+  loader: () =&gt; Promise&lt;{ default: RouteObject[] }&gt;;  <span class="w">// lazy import function</span>
 }
 
+<span class="w">// Module registry — maps module keys to their lazy route loaders.
+// Vite code-splits on dynamic import() boundaries automatically.</span>
 const MODULE_REGISTRY: Record&lt;string, ModuleConfig&gt; = {
-  core:         { name: 'Core SBC',       scope: 'core_sbc',         loader: () => import('@hipertel/core-sbc/routes'),         // Routes auto-split by Vite },
-  routing:      { name: 'Routing Engine', scope: 'routing',      loader: () => import('@hipertel/routing/routes'),      // Routes auto-split by Vite },
-  interconnect: { name: 'Interconnect',   scope: 'interconnect', loader: () => import('@hipertel/interconnect/routes'), // Routes auto-split by Vite },
-  financial:    { name: 'Financial',      scope: 'financial',    loader: () => import('@hipertel/financial/routes'),    // Routes auto-split by Vite },
-  recording:    { name: 'Recording',      scope: 'recording',    loader: () => import('@hipertel/recording/routes'),    // Routes auto-split by Vite },
-  multisite:    { name: 'Multi-Site',     scope: 'multisite',    loader: () => import('@hipertel/multisite/routes'),    // Routes auto-split by Vite },
-  platform:     { name: 'Platform',       scope: 'platform',     loader: () => import('@hipertel/platform/routes'),     // Routes auto-split by Vite },
-  ai:           { name: 'AI Operations',  scope: 'ai_ops',           loader: () => import('@hipertel/ai-ops/routes'),           // Routes auto-split by Vite },
+  core:         { name: 'Core SBC',       id: 'M1', loader: () =&gt; import('@hipertel/core-sbc/routes') },
+  routing:      { name: 'Routing Engine', id: 'M2', loader: () =&gt; import('@hipertel/routing/routes') },
+  interconnect: { name: 'Interconnect',   id: 'M3', loader: () =&gt; import('@hipertel/interconnect/routes') },
+  financial:    { name: 'Financial',      id: 'M4', loader: () =&gt; import('@hipertel/financial/routes') },
+  recording:    { name: 'Recording',      id: 'M5', loader: () =&gt; import('@hipertel/recording/routes') },
+  multisite:    { name: 'Multi-Site',     id: 'M6', loader: () =&gt; import('@hipertel/multisite/routes') },
+  platform:     { name: 'Platform',       id: 'M7', loader: () =&gt; import('@hipertel/platform/routes') },
+  ai:           { name: 'AI Operations',  id: 'M8', loader: () =&gt; import('@hipertel/ai-ops/routes') },
 };
 </pre>
 
@@ -720,8 +766,13 @@ const ModuleLoader: React.FC&lt;ModuleLoaderProps&gt; = ({ module }) =&gt; {
   const config = MODULE_REGISTRY[module];
   const [retryCount, setRetryCount] = useState(0);
 
-  const RemoteComponent = useMemo(
-    () =&gt; React.lazy(() =&gt; loadRemoteModule(config)),
+  <span class="w">// React.lazy + dynamic import() — Vite creates a separate chunk per module</span>
+  const LazyModule = useMemo(
+    () =&gt; React.lazy(async () =&gt; {
+      const mod = await config.loader();
+      <span class="w">// Wrap routes into a component that renders via Outlet</span>
+      return { default: () =&gt; &lt;ModuleRoutes routes={mod.default} /&gt; };
+    }),
     [config, retryCount]
   );
 
@@ -735,46 +786,41 @@ const ModuleLoader: React.FC&lt;ModuleLoaderProps&gt; = ({ module }) =&gt; {
       }
     &gt;
       &lt;React.Suspense fallback={&lt;ModuleLoadingSkeleton moduleName={config.name} /&gt;}&gt;
-        &lt;RemoteComponent /&gt;
+        &lt;LazyModule /&gt;
       &lt;/React.Suspense&gt;
     &lt;/ErrorBoundary&gt;
   );
 };
 </pre>
 
-<h3>5.3 Dynamic Script Tag Injection</h3>
+<h3>5.3 Lazy Loading via Dynamic import() (ADR-012)</h3>
 <pre class="d">
-<span class="h">// apps/shell/src/modules/loadRemoteModule.ts</span>
+<span class="h">// How code-splitting works with Vite + React.lazy()</span>
 
-async function loadRemoteModule(config: ModuleConfig): Promise&lt;{ default: React.ComponentType }&gt; {
-  <span class="w">// 1. Inject &lt;script&gt; for module chunk if not already loaded</span>
-  if (!window[config.scope]) {
-    await new Promise&lt;void&gt;((resolve, reject) =&gt; {
-      const script = document.createElement('script');
-      script.src = config.url;
-      script.type = 'text/javascript';
-      script.async = true;
-      script.onload = () =&gt; resolve();
-      script.onerror = () =&gt; reject(new Error(`Failed to load ${config.name} module`));
-      document.head.appendChild(script);
-    });
-  }
+<span class="w">// No script injection, no container API, no shared scopes.
+// Vite automatically code-splits on dynamic import() boundaries.
+// Each module's routes file becomes a separate chunk at build time.</span>
 
-  <span class="w">// 2. Initialize shared scope</span>
-  const container = window[config.scope];
-  await container.init(__webpack_share_scopes__.default);
+<span class="a">Build-time behavior (Vite):</span>
+  1. Vite detects dynamic import() calls in ModuleRegistry
+  2. Each import target becomes a separate chunk (e.g., core-sbc-[hash].js)
+  3. Shared dependencies (React, React Router, etc.) go into the vendor chunk
+  4. No duplicate dependencies — pnpm workspace ensures single versions
 
-  <span class="w">// 3. Get the exposed component factory</span>
-  const factory = await container.get(config.exposedComponent);
-  const Module = factory();
+<span class="a">Runtime behavior (React.lazy + Suspense):</span>
+  1. User navigates to a route owned by module M3
+  2. React.lazy triggers dynamic import('@hipertel/interconnect/routes')
+  3. Browser fetches interconnect-[hash].js chunk from the same origin
+  4. Suspense shows &lt;ModuleLoadingSkeleton /&gt; during fetch
+  5. Routes are registered, matched route component renders
+  6. If fetch fails: ErrorBoundary catches, shows retry UI
 
-  <span class="w">// 4. Version compatibility check</span>
-  if (Module.__MODULE_VERSION__ && !semverSatisfies(Module.__MODULE_VERSION__, config.version)) {
-    console.warn(`Module ${config.name} version mismatch: expected ${config.version}, got ${Module.__MODULE_VERSION__}`);
-  }
-
-  return Module;
-}
+<span class="a">Advantages over Module Federation (ADR-012 rationale):</span>
+  - No remote entry scripts to manage
+  - No shared scope initialization or version negotiation
+  - Single build artifact — no per-module deployment coordination
+  - Standard browser-native dynamic import — no webpack runtime overhead
+  - Simpler debugging — single source map, single build
 </pre>
 
 <h3>5.4 Fallback Components</h3>
@@ -785,7 +831,7 @@ async function loadRemoteModule(config: ModuleConfig): Promise&lt;{ default: Rea
 </div>
 <div class="card">
 <h4>Error Fallback</h4>
-<p>Displayed when module load fails (network error, version mismatch). Shows module name, error message, and a "Retry" button that re-triggers <code>loadRemoteModule</code>. After 3 retries, shows "Contact Support" link.</p>
+<p>Displayed when a module chunk fails to load (network error). Shows module name, error message, and a "Retry" button that re-triggers the dynamic import(). After 3 retries, shows "Contact Support" link.</p>
 </div>
 </div>
 
@@ -1622,9 +1668,9 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
   |                                                                  |
   |  +------------------+  +------------------+                      |
   |  | <span class="a">Build Go Binary</span>  |  | <span class="a">Build React</span>      |                      |
-  |  | CGO_ENABLED=0    |  | Webpack 5 prod   |                      |
-  |  | linux/amd64      |  | code-splitting|                      |
-  |  | linux/arm64      |  | Each module separate|                      |
+  |  | CGO_ENABLED=0    |  | Vite prod build  |                      |
+  |  | linux/amd64      |  | Single output    |                      |
+  |  | linux/arm64      |  | Code-split chunks|                      |
   |  +--------+---------+  +--------+---------+                      |
   |           |                      |                                |
   |           +----------+-----------+                                |
@@ -1642,7 +1688,7 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
   |                      |                                            |
   |           +----------v-----------+                                |
   |           | <span class="c">Deploy to Staging</span>    |                                |
-  |           | docker compose up    |                                |
+  |           | Static files + svc   |                                |
   |           | Run DB migrations    |                                |
   |           | Health check wait    |                                |
   |           +----------+-----------+                                |
@@ -1725,33 +1771,32 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.version=$
 
 <h3>14.2 React Frontend Build</h3>
 <pre class="d">
-<span class="h">Frontend Build Strategy</span>
+<span class="h">Frontend Build Strategy (ADR-012: Single React App with Code-Splitting)</span>
 
-<span class="w"># Development: Vite for fast HMR</span>
+<span class="w"># Development: Vite dev server with HMR</span>
   vite dev --port 3000 --proxy /api/v1=http://localhost:8080
 
-<span class="w"># Production: Webpack 5 for code-splitting</span>
-  <span class="a">Shell App</span>:
-    webpack --mode production --config apps/shell/webpack.config.ts
-    Output: dist/shell/      (index.html, main.{hash}.js, vendors.{hash}.js)
-    Budget: <span class="a">&lt;120KB</span> gzipped (excluding lazy-loaded modules)
+<span class="w"># Production: Single Vite build with route-based code-splitting</span>
+  <span class="a">Single build command</span>:
+    vite build
+    Output: dist/      (index.html, assets/*.{hash}.js, assets/*.{hash}.css)
+    Budget: <span class="a">&lt;120KB</span> gzipped (shell + vendor chunks, excluding lazy module chunks)
 
-  <span class="a">Each module</span> (8 builds, can run in parallel):
-    webpack --mode production --config apps/mod-{name}/webpack.config.ts
-    Output: dist/mod-{name}/ (module chunk, {chunks}.{hash}.js)
-    Budget: <span class="a">&lt;200KB</span> gzipped per module
+  <span class="a">Code-split chunks (auto-generated by Vite)</span>:
+    Each module's routes file becomes a separate chunk via dynamic import()
+    Budget: <span class="a">&lt;200KB</span> gzipped per module chunk
 
 <span class="w"># Build optimization:</span>
-  - Tree shaking (Webpack 5 built-in)
-  - Code splitting per route (React.lazy)
-  - Shared dependencies extracted to common chunk (code-splitting)
-  - Source maps generated but NOT deployed to production CDN (uploaded to Sentry for error tracking)
-  - CSS extraction (MiniCssExtractPlugin)
+  - Tree shaking (Vite/Rollup built-in)
+  - Route-based code splitting via React.lazy() + dynamic import()
+  - Vendor chunk extracted automatically (React, React Router, etc.)
+  - Source maps generated but NOT deployed to production (uploaded to Sentry for error tracking)
+  - CSS extraction via Vite CSS handling
   - Asset hashing for cache busting (contenthash in filenames)
 
-<span class="w"># Total bundle budget (all modules + Shell):</span>
-  Initial load:  <span class="a">&lt;250KB</span> gzipped (Shell + active module)
-  Total (all):   <span class="a">&lt;1.5MB</span> gzipped (if every module is loaded)
+<span class="w"># Total bundle budget (all chunks):</span>
+  Initial load:  <span class="a">&lt;250KB</span> gzipped (shell + vendor + active module chunk)
+  Total (all):   <span class="a">&lt;1.5MB</span> gzipped (if every module chunk is loaded)
 </pre>
 
 <h3>14.3 Docker Multi-Stage Builds</h3>
@@ -1775,9 +1820,9 @@ ENTRYPOINT ["/hipertel-api"]
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --no-audit
+RUN corepack enable pnpm &amp;&amp; pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build:all   <span class="w"># builds shell + all 8 modules</span>
+RUN pnpm build   <span class="w"># single Vite build — produces code-split chunks per module</span>
 
 FROM nginx:1.25-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -1791,7 +1836,7 @@ EXPOSE 80
 <tbody>
 <tr><td>Git tag</td><td>Manual (release manager)</td><td>Semantic versioning</td><td><code>v1.2.3</code></td></tr>
 <tr><td>Docker image</td><td>Git tag + SHA</td><td><code>{service}:{version}</code></td><td><code>hipertel/api:v1.2.3</code>, <code>hipertel/api:sha-1a2b3c4</code></td></tr>
-<tr><td>module bundles</td><td>Package.json + build hash</td><td><code>{name}@{version}</code></td><td><code>mod-core@1.2.3</code></td></tr>
+<tr><td>Frontend app</td><td>Git tag (single build)</td><td><code>hipertel/frontend:{version}</code></td><td><code>hipertel/frontend:v1.2.3</code></td></tr>
 <tr><td>On-prem package</td><td>Git tag</td><td><code>hipertel-sbc-{version}.tar.gz</code></td><td><code>hipertel-sbc-v1.2.3.tar.gz</code></td></tr>
 <tr><td>DB migration</td><td>Sequential + timestamp</td><td><code>{NNNN}_{description}.sql</code></td><td><code>0042_add_ai_credits.sql</code></td></tr>
 </tbody>
@@ -2176,7 +2221,7 @@ hipertel-sbc-v1.2.3.tar.gz
 <tr><td><strong>React unit tests</strong></td><td><code>vitest</code></td><td>All tests pass, coverage >= 75%</td><td class="g">Yes</td></tr>
 <tr><td><strong>React lint</strong></td><td><code>ESLint + Prettier</code></td><td>Zero errors, formatting consistent</td><td class="g">Yes</td></tr>
 <tr><td><strong>TypeScript</strong></td><td><code>tsc --noEmit</code></td><td>Zero type errors</td><td class="g">Yes</td></tr>
-<tr><td><strong>Bundle size</strong></td><td>Webpack bundle analyzer</td><td>No module exceeds 200KB gzipped</td><td class="g">Yes</td></tr>
+<tr><td><strong>Bundle size</strong></td><td>Vite bundle analyzer</td><td>No module chunk exceeds 200KB gzipped</td><td class="g">Yes</td></tr>
 <tr><td><strong>Security scan</strong></td><td><code>gosec</code>, <code>npm audit</code></td><td>Zero HIGH/CRITICAL findings</td><td class="g">Yes</td></tr>
 <tr><td><strong>Schema validation</strong></td><td>OpenAPI linter, DB diff</td><td>API spec valid, migrations reversible</td><td class="g">Yes</td></tr>
 <tr><td><strong>Code review</strong></td><td>GitHub PR review</td><td>Minimum 1 approval from code owner</td><td class="g">Yes</td></tr>

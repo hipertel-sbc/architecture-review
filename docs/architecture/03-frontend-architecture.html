@@ -113,7 +113,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
                     │                    <span class="pk">HiperTel Portal SPA</span>                          │
                     │                                                                  │
                     │  ┌──────────────────────────────────────────────────────────────┐ │
-                    │  │                    <span class="w">App Shell (Host)</span>                        │ │
+                    │  │                    <span class="w">App Shell (Main Application)</span>             │ │
                     │  │  React Router v6 ─── Layout (Sidebar + Topbar + Content)    │ │
                     │  │  Zitadel OIDC PKCE ─── WebSocket Provider                   │ │
                     │  │  Auth Context ─── License Context ─── Theme Context         │ │
@@ -1823,39 +1823,32 @@ Data sources:
 <h3>11.2 Build Architecture</h3>
 
 <pre class="d">
-<span class="h">BUILD OUTPUT — INDEPENDENT MODULE BUNDLES</span>
-═════════════════════════════════════════
+<span class="h">BUILD OUTPUT — SINGLE VITE BUILD WITH CODE-SPLIT CHUNKS</span>
+═══════════════════════════════════════════════════════
 
-<span class="w">pnpm build produces:</span>
+<span class="w">pnpm build produces (single Vite build, one artifact):</span>
 
   dist/
-  ├── index.html                   <span class="a">← Shell entry point</span>
+  ├── index.html                   <span class="a">← App entry point</span>
   ├── assets/
-  │   ├── shell-[hash].js          <span class="a">← Shell bundle (~120KB gz)</span>
-  │   ├── shell-[hash].css         <span class="a">← Shell styles (~15KB gz)</span>
-  │   └── vendor-[hash].js         <span class="a">← React, React-DOM, shared deps (~80KB gz)</span>
-  │
-  └── modules/
-      ├── core-sbc/
-      │   ├── index.js           ← M1 module chunk</span>
-      │   └── assets/
-      │       └── core-sbc-[hash].js  <span class="a">← M1 bundle (~200KB gz)</span>
-      ├── routing/
-      │   ├── index.js           ← M2 module chunk</span>
-      │   └── assets/
-      │       └── routing-[hash].js   <span class="a">← M2 bundle (~150KB gz)</span>
-      ├── interconnect/            <span class="a">← M3 (~80KB gz)</span>
-      ├── financial/               <span class="a">← M4 (~60KB gz)</span>
-      ├── recording/               <span class="a">← M5 (~40KB gz)</span>
-      ├── multisite/               <span class="a">← M6 (~30KB gz)</span>
-      ├── platform/                <span class="a">← M7 (~100KB gz)</span>
-      └── ai-ops/                  <span class="a">← M8 (~50KB gz)</span>
+  │   ├── shell-[hash].js          <span class="a">← App shell bundle (~120KB gz)</span>
+  │   ├── shell-[hash].css         <span class="a">← App styles (~15KB gz)</span>
+  │   ├── vendor-[hash].js         <span class="a">← React, React-DOM, shared deps (~80KB gz)</span>
+  │   │
+  │   ├── core-sbc-[hash].js       <span class="a">← M1 lazy chunk (~200KB gz)</span>
+  │   ├── routing-[hash].js        <span class="a">← M2 lazy chunk (~150KB gz)</span>
+  │   ├── interconnect-[hash].js   <span class="a">← M3 lazy chunk (~80KB gz)</span>
+  │   ├── financial-[hash].js      <span class="a">← M4 lazy chunk (~60KB gz)</span>
+  │   ├── recording-[hash].js      <span class="a">← M5 lazy chunk (~40KB gz)</span>
+  │   ├── multisite-[hash].js      <span class="a">← M6 lazy chunk (~30KB gz)</span>
+  │   ├── platform-[hash].js       <span class="a">← M7 lazy chunk (~100KB gz)</span>
+  │   └── ai-ops-[hash].js         <span class="a">← M8 lazy chunk (~50KB gz)</span>
 
-<span class="a">Independent deploys:</span>
-  - Updating M3 (interconnect) = replace modules/interconnect/ folder only
-  - Shell and other modules untouched
-  - Browser cache busted via content hash in filenames
-  - Module chunks use content-hash filenames for cache busting
+<span class="a">Single build, single deploy:</span>
+  - All modules build together as one Vite output
+  - Deployed as a single set of static files
+  - Browser cache busted via content-hash in filenames
+  - Vite automatically code-splits on dynamic import() boundaries
 </pre>
 
 <h3>11.3 CI/CD Pipeline</h3>
@@ -1894,11 +1887,11 @@ Data sources:
                                                          │   Prod   │
                                                          └──────────┘
 
-<span class="a">Module-level CI:</span>
-  - Changed files detection → only build/test affected modules
-  - Shared package change → triggers ALL module builds
-  - Shell change → triggers shell build only
-  - Module M3 change → triggers M3 build + E2E for M3 screens only
+<span class="a">Single-build CI (ADR-012):</span>
+  - Any change triggers full build (single Vite output)
+  - Changed files detection → only run affected module tests
+  - Shared package change → triggers all tests
+  - Module M3 change → full build + E2E for M3 screens
 </pre>
 
 <h3>11.4 Docker Image (Nginx Static Serving)</h3>
