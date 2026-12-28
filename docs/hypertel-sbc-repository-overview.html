@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Architecture Repository</title>
+<meta name="claude:search" content="Architecture repository overview for HyperTel Session Border Controller. Contains repository structure, technology decision summary table with 15 ADRs, team role-to-document mapping, document change process, and changelog. Single source of truth for all SBC design decisions, screen inventories, service definitions, and deployment configurations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --purple: #6c3fa0;
+  --purple-bg: #f0e8f8;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a07be0;
+  --purple-bg: #1a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a07be0;
+  --purple-bg: #1a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+.container { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 3rem 0 2.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+.header-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 0.3em 0.9em;
+  border-radius: 100px;
+  margin-bottom: 1rem;
+}
+.header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Sections */
+section { margin-bottom: 2.5rem; }
+h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.75rem;
+  color: var(--text);
+}
+p { margin-bottom: 0.75rem; }
+
+/* Info box */
+.info-box {
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.3rem;
+}
+
+/* Tree */
+.tree-block {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre;
+  margin-bottom: 1.5rem;
+}
+.tree-block .dir { color: var(--accent); font-weight: 600; }
+.tree-block .file { color: var(--text); }
+.tree-block .note { color: var(--text-dim); font-style: italic; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+thead th {
+  background: var(--bg-code);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+tbody td {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: var(--bg-code); }
+tbody tr:hover { background: var(--accent-light); }
+td code, .inline-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  background: var(--bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+}
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15em 0.55em;
+  border-radius: 100px;
+  letter-spacing: 0.03em;
+}
+.badge-blue { color: var(--accent); background: var(--accent-light); }
+.badge-green { color: var(--green); background: var(--green-bg); }
+.badge-purple { color: var(--purple); background: var(--purple-bg); }
+.badge-amber { color: var(--amber); background: var(--amber-bg); }
+
+/* Ordered list (workflow steps) */
+.steps-list {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin-bottom: 1.5rem;
+}
+.steps-list li {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.92rem;
+}
+.steps-list li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 50%;
+  margin-top: 0.1rem;
+}
+.steps-list li strong { font-weight: 600; }
+
+/* Usage guide boxes */
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.guide-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow);
+}
+.guide-card .guide-when {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+.guide-card .guide-action {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+/* Changelog */
+.changelog-entry {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+.changelog-date {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+.changelog-section-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+  color: var(--text);
+}
+.changelog-list {
+  list-style: none;
+  padding: 0;
+}
+.changelog-list li {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  position: relative;
+}
+.changelog-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* TOC */
+.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--shadow);
+}
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 0.6rem;
+}
+.toc-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.3rem 1.5rem;
+}
+.toc-list li a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.toc-list li a:hover { text-decoration: underline; }
+
+/* Footer */
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  .header h1 { font-size: 1.5rem; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .toc-list { grid-template-columns: 1fr; }
+  table { font-size: 0.8rem; }
+  thead th, tbody td { padding: 0.4rem 0.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<header class="header">
+  <div class="header-badge">Single Source of Truth</div>
+  <h1>HyperTel SBC — Architecture Repository</h1>
+  <p>Complete architecture documentation suite for the HyperTel Session Border Controller. All design decisions, screen inventories, service definitions, and deployment configurations.</p>
+</header>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-value">22</div>
+    <div class="stat-label">Documents</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">11</div>
+    <div class="stat-label">ADR Decisions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">210</div>
+    <div class="stat-label">Features Specified</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">93</div>
+    <div class="stat-label">Screens Mapped</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">8</div>
+    <div class="stat-label">Modules (M1–M8)</div>
+  </div>
+</div>
+
+<div class="info-box">
+  <strong>No code lives in this repository.</strong> This is the architecture reference that drives development. Code repositories are created separately per component.
+</div>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ol class="toc-list">
+    <li><a href="#structure">1. Repository Structure</a></li>
+    <li><a href="#decisions">2. Technology Decisions</a></li>
+    <li><a href="#usage">3. How to Use This Repository</a></li>
+    <li><a href="#change-process">4. Document Change Process</a></li>
+    <li><a href="#team">5. Team Reference</a></li>
+    <li><a href="#changelog">6. Changelog</a></li>
+  </ol>
+</nav>
+
+<!-- Section 1: Repository Structure -->
+<section id="structure">
+  <h2>1. Repository Structure</h2>
+  <p>All documents are organized by purpose: architecture, specifications, plans, UI kit, infrastructure references, and templates.</p>
+  <div class="tree-block"><span class="dir">hypertel-sbc-architecture/</span>
+├── <span class="file">README.md</span>                          <span class="note">← You are here</span>
+├── <span class="file">DECISIONS.md</span>                       <span class="note">← Architecture Decision Records (ADRs)</span>
+├── <span class="file">CHANGELOG.md</span>                       <span class="note">← Track all document changes</span>
+│
+├── <span class="dir">docs/</span>
+│   ├── <span class="dir">architecture/</span>                  <span class="note">← System architecture documents</span>
+│   │   ├── <span class="file">01-backend-services-architecture.html</span>
+│   │   ├── <span class="file">02-backend-services-deployment.html</span>
+│   │   ├── <span class="file">03-frontend-architecture.html</span>
+│   │   ├── <span class="file">04-frontend-cicd.html</span>
+│   │   ├── <span class="file">05-data-architecture.html</span>
+│   │   ├── <span class="file">06-authorization-framework.html</span>
+│   │   ├── <span class="file">07-production-architecture.html</span>
+│   │   ├── <span class="file">08-platform-architecture.html</span>
+│   │   ├── <span class="file">09-deployment-scenarios.html</span>
+│   │   └── <span class="file">10-devops-infrastructure.html</span>
+│   │
+│   ├── <span class="dir">specifications/</span>                <span class="note">← Product specifications</span>
+│   │   ├── <span class="file">01-complete-specification.html</span>
+│   │   ├── <span class="file">02-platform-ai-specification.html</span>
+│   │   ├── <span class="file">03-screen-blueprint.html</span>
+│   │   ├── <span class="file">04-commercial-packaging.html</span>
+│   │   ├── <span class="file">05-enterprise-routing.html</span>
+│   │   ├── <span class="file">06-carrier-operations.html</span>
+│   │   ├── <span class="file">07-operational-workflows.html</span>
+│   │   ├── <span class="file">08-ui-mockup.html</span>
+│   │   ├── <span class="file">09-console-mockup.html</span>
+│   │   └── <span class="file">10-gcp-console.html</span>
+│   │
+│   └── <span class="dir">research/</span>                      <span class="note">← Research &amp; analysis documents</span>
+│
+├── <span class="dir">plans/</span>                             <span class="note">← Implementation &amp; resource plans</span>
+│   ├── <span class="file">01-implementation-plan.html</span>
+│   ├── <span class="file">02-testing-team-plan.html</span>
+│   ├── <span class="file">03-actionable-development-plan.md</span>
+│   └── <span class="file">04-ui-development-strategy.md</span>
+│
+├── <span class="dir">ui-kit/</span>                            <span class="note">← UI Kit specification &amp; frame definitions</span>
+│   └── <span class="file">README.md</span>
+│
+├── <span class="dir">infra/</span>                             <span class="note">← Infrastructure as Code references</span>
+│   └── <span class="file">README.md</span>
+│
+└── <span class="dir">templates/</span>                         <span class="note">← Document templates for future additions</span>
+    └── <span class="file">adr-template.md</span></div>
+</section>
+
+<!-- Section 2: Technology Decisions -->
+<section id="decisions">
+  <h2>2. Technology Decisions</h2>
+  <p>All major architecture decisions are recorded as ADRs in DECISIONS.md. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.</p>
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Decision</th><th>ADR</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>SIP Engine</td>
+        <td><strong>OpenSIPS</strong> <span class="badge badge-blue">B2BUA + proxy</span></td>
+        <td>ADR-001</td>
+      </tr>
+      <tr>
+        <td>Media Engine</td>
+        <td><strong>RTPEngine</strong> <span class="badge badge-green">kernel-mode</span></td>
+        <td>ADR-001</td>
+      </tr>
+      <tr>
+        <td>Backend Language</td>
+        <td><strong>Go</strong> <span class="badge badge-blue">single binary, 21 services</span></td>
+        <td>ADR-002</td>
+      </tr>
+      <tr>
+        <td>Database</td>
+        <td><strong>PostgreSQL</strong> <span class="badge badge-purple">Patroni + etcd + PgBouncer</span></td>
+        <td>ADR-003</td>
+      </tr>
+      <tr>
+        <td>Cache / Queue</td>
+        <td><strong>Redis</strong> <span class="badge badge-amber">Sentinel HA</span></td>
+        <td>ADR-003</td>
+      </tr>
+      <tr>
+        <td>Authentication</td>
+        <td><strong>Zitadel</strong> <span class="badge badge-green">white-labeled</span></td>
+        <td>ADR-004</td>
+      </tr>
+      <tr>
+        <td>Authorization</td>
+        <td><strong>Casbin v3</strong> + Go middleware</td>
+        <td>ADR-005</td>
+      </tr>
+      <tr>
+        <td>Frontend Framework</td>
+        <td><strong>React 18</strong> + TypeScript</td>
+        <td>ADR-006</td>
+      </tr>
+      <tr>
+        <td>Micro-Frontend</td>
+        <td><strong>Webpack 5 Module Federation</strong></td>
+        <td>ADR-006</td>
+      </tr>
+      <tr>
+        <td>UI Component System</td>
+        <td><strong>HyperTel UI Kit</strong> <span class="badge badge-blue">Radix + Tailwind + Tremor</span></td>
+        <td>ADR-007</td>
+      </tr>
+      <tr>
+        <td>State Management</td>
+        <td><strong>Zustand</strong> + TanStack Query</td>
+        <td>ADR-006</td>
+      </tr>
+      <tr>
+        <td>CI/CD</td>
+        <td><strong>GitHub Actions</strong></td>
+        <td>ADR-008</td>
+      </tr>
+      <tr>
+        <td>Containers</td>
+        <td><strong>Docker</strong> + Compose</td>
+        <td>ADR-008</td>
+      </tr>
+      <tr>
+        <td>Monitoring</td>
+        <td><strong>Prometheus</strong> (backend) + <strong>Custom UI</strong> (frontend)</td>
+        <td>ADR-009</td>
+      </tr>
+      <tr>
+        <td>Backup</td>
+        <td><strong>Built-in Config Snapshots</strong> <span class="badge badge-green">.htbak format</span></td>
+        <td>ADR-010</td>
+      </tr>
+      <tr>
+        <td>CLI</td>
+        <td><strong><code>hypertel</code></strong> <span class="badge badge-amber">API + Local modes</span></td>
+        <td>ADR-011</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Section 3: How to Use -->
+<section id="usage">
+  <h2>3. How to Use This Repository</h2>
+
+  <div class="guide-grid">
+    <div class="guide-card">
+      <div class="guide-when">Before writing code</div>
+      <div class="guide-action">Read the relevant architecture document for your domain. All service interfaces, data models, and API contracts are defined there.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-when">Before making a design decision</div>
+      <div class="guide-action">Check <code class="inline-code">DECISIONS.md</code> for existing ADRs. A decision may already be recorded — do not re-decide what has been settled.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-when">When changing architecture</div>
+      <div class="guide-action">Update the document here <strong>FIRST</strong>, then implement. The repository is the source of truth — code follows documents.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-when">When adding a new feature</div>
+      <div class="guide-action">Check the specification document for screen and field definitions. The complete specification lists all 210 features and 93 screens.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-when">For onboarding</div>
+      <div class="guide-action">Start with this README, then <code class="inline-code">01-complete-specification</code>, then the architecture doc for your domain.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Change Process -->
+<section id="change-process">
+  <h2>4. Document Change Process</h2>
+  <p>Architecture changes are managed through pull requests to ensure proper review and traceability.</p>
+  <ol class="steps-list">
+    <li><span><strong>Branch</strong> — Create a branch: <code class="inline-code">docs/update-{document-name}</code></span></li>
+    <li><span><strong>Edit</strong> — Make changes to the relevant document</span></li>
+    <li><span><strong>Log</strong> — Update <code class="inline-code">CHANGELOG.md</code> with the change description</span></li>
+    <li><span><strong>Review</strong> — Create PR — requires architect + product owner approval</span></li>
+    <li><span><strong>Merge</strong> — Merge to <code class="inline-code">main</code> — this becomes the new source of truth</span></li>
+  </ol>
+  <p style="font-size:0.88rem; color: var(--text-muted);">If the change modifies a technology decision, a new ADR must be added to <code class="inline-code">DECISIONS.md</code> that supersedes the original. ADRs are immutable once accepted.</p>
+</section>
+
+<!-- Section 5: Team Reference -->
+<section id="team">
+  <h2>5. Team Reference</h2>
+  <p>Each role has primary documents they should read first and reference during development.</p>
+  <table>
+    <thead>
+      <tr><th>Role</th><th>Primary Documents</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Backend Go Developer</strong></td>
+        <td>01-backend-services-architecture, 05-data-architecture, 06-authorization-framework</td>
+      </tr>
+      <tr>
+        <td><strong>Frontend Developer</strong></td>
+        <td>03-frontend-architecture, 04-frontend-cicd, ui-kit/, 03-screen-blueprint</td>
+      </tr>
+      <tr>
+        <td><strong>SIP / Telecom Engineer</strong></td>
+        <td>07-production-architecture, 05-enterprise-routing</td>
+      </tr>
+      <tr>
+        <td><strong>DevOps Engineer</strong></td>
+        <td>10-devops-infrastructure, 09-deployment-scenarios</td>
+      </tr>
+      <tr>
+        <td><strong>QA Engineer</strong></td>
+        <td>02-testing-team-plan, 01-complete-specification</td>
+      </tr>
+      <tr>
+        <td><strong>Product Manager</strong></td>
+        <td>01-complete-specification, 04-commercial-packaging</td>
+      </tr>
+      <tr>
+        <td><strong>Tech Lead / Architect</strong></td>
+        <td><strong>All documents</strong>, DECISIONS.md</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Section 6: Changelog -->
+<section id="changelog">
+  <h2>6. Changelog</h2>
+  <p>All notable changes to the HyperTel SBC architecture documentation are recorded here.</p>
+
+  <div class="changelog-entry">
+    <div class="changelog-date">2026-12-28 — Initial Repository Creation</div>
+
+    <div class="changelog-section-title">Added</div>
+    <ul class="changelog-list">
+      <li>All 22 architecture and specification documents organized into repository</li>
+      <li>README.md with repository structure and team reference</li>
+      <li>DECISIONS.md with 11 Architecture Decision Records (ADR-001 through ADR-011)</li>
+      <li>UI Kit specification (frame-based component architecture)</li>
+      <li>Actionable development plan with week-by-week tasks</li>
+      <li>Role-to-document mapping</li>
+    </ul>
+
+    <div class="changelog-section-title">Architecture Documents</div>
+    <ul class="changelog-list">
+      <li>01-backend-services-architecture.html — 21 Go services, gRPC interfaces, data flows</li>
+      <li>02-backend-services-deployment.html — Single binary to cluster scaling</li>
+      <li>03-frontend-architecture.html — Micro-frontend, 93 screens, Module Federation</li>
+      <li>04-frontend-cicd.html — Frontend build and deployment pipeline</li>
+      <li>05-data-architecture.html — 81 PostgreSQL tables, Redis, multi-tenant isolation</li>
+      <li>06-authorization-framework.html — Casbin v3, 4-layer auth pipeline</li>
+      <li>07-production-architecture.html — OpenSIPS + Go integration, HA</li>
+      <li>08-platform-architecture.html — Platform services, CDR partitioning</li>
+      <li>09-deployment-scenarios.html — On-prem vs SaaS, Zitadel white-labeling, failover</li>
+      <li>10-devops-infrastructure.html — CI/CD, Docker, provisioning, monitoring</li>
+    </ul>
+
+    <div class="changelog-section-title">Specification Documents</div>
+    <ul class="changelog-list">
+      <li>01-complete-specification.html — 210 features, 93 screens, 8 modules</li>
+      <li>02-platform-ai-specification.html — AI and analytics specification</li>
+      <li>03-screen-blueprint.html — Screen-by-screen implementation blueprint</li>
+      <li>04-commercial-packaging.html — Pricing, editions, packaging</li>
+      <li>05-enterprise-routing.html — Advanced routing specification</li>
+      <li>06-carrier-operations.html — Carrier management workflows</li>
+      <li>07-operational-workflows.html — Day-to-day operational procedures</li>
+    </ul>
+
+    <div class="changelog-section-title">Plans</div>
+    <ul class="changelog-list">
+      <li>01-implementation-plan.html — 18-month development timeline</li>
+      <li>02-testing-team-plan.html — Test strategy, team structure</li>
+      <li>03-actionable-development-plan.md — Week-by-week tasks with role assignments</li>
+    </ul>
+
+    <div class="changelog-section-title">Decisions</div>
+    <ul class="changelog-list">
+      <li>ADR-001: SIP Engine — OpenSIPS + RTPEngine</li>
+      <li>ADR-002: Backend Language — Go single binary</li>
+      <li>ADR-003: Database — PostgreSQL + Redis</li>
+      <li>ADR-004: Authentication — Zitadel (white-labeled)</li>
+      <li>ADR-005: Authorization — Casbin v3 + Go middleware</li>
+      <li>ADR-006: Frontend — React + Webpack Module Federation</li>
+      <li>ADR-007: UI Component System — HyperTel UI Kit (NOT Ant Design)</li>
+      <li>ADR-008: CI/CD — GitHub Actions + Docker</li>
+      <li>ADR-009: Monitoring — Custom UI (NOT Grafana for customers)</li>
+      <li>ADR-010: Backup — Built-in configuration snapshots</li>
+      <li>ADR-011: CLI — First-class interface with emergency recovery</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="footer">
+  HyperTel SBC Architecture Repository &mdash; Proprietary &amp; Confidential &mdash; December 2026
+</footer>
+
+</div>
+</body>
+</html>

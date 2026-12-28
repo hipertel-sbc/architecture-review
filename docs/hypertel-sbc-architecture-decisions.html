@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Architecture Decision Records</title>
+<meta name="claude:search" content="Architecture Decision Records (ADRs) for HyperTel SBC telecom platform. Documents 11 major decisions: OpenSIPS SIP engine, Go backend, PostgreSQL database, Zitadel authentication, Casbin authorization, React micro-frontend, custom UI Kit, GitHub Actions CI/CD, built-in monitoring, backup system, and CLI tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --blue: #2563eb;
+  --blue-bg: #eff6ff;
+  --purple: #7c3aed;
+  --purple-bg: #f5f3ff;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --blue: #60a5fa;
+  --blue-bg: #172554;
+  --purple: #a78bfa;
+  --purple-bg: #1e1540;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --blue: #60a5fa;
+  --blue-bg: #172554;
+  --purple: #a78bfa;
+  --purple-bg: #1e1540;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+/* Header */
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-header .product-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 0.25rem 0.75rem;
+  border-radius: 100px;
+  margin-bottom: 1rem;
+}
+.page-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.page-header .subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 640px;
+  margin: 0 auto;
+}
+.page-header .meta {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Summary table */
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 3rem;
+  font-size: 0.88rem;
+}
+.summary-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0.65rem 0.75rem;
+  border-bottom: 2px solid var(--border-strong);
+}
+.summary-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.summary-table tr:hover td {
+  background: var(--accent-light);
+}
+.summary-table .adr-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.summary-table .decision-title {
+  font-weight: 600;
+}
+
+/* ADR cards */
+.adr-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s ease;
+}
+.adr-card:hover {
+  box-shadow: var(--shadow-md);
+}
+.adr-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.adr-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+.adr-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.adr-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.adr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+}
+.badge-accepted {
+  color: var(--green);
+  background: var(--green-bg);
+}
+.badge-date {
+  color: var(--text-muted);
+  background: var(--bg-code);
+}
+.badge-supersedes {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.adr-field {
+  margin-bottom: 1rem;
+}
+.adr-field:last-child {
+  margin-bottom: 0;
+}
+.adr-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.3rem;
+}
+.adr-field-value {
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+.adr-field-value code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  background: var(--bg-code);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+}
+.adr-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed var(--accent);
+}
+.adr-doc-link:hover {
+  border-bottom-style: solid;
+}
+.pending-label {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+/* Category grouping */
+.category-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.category-heading .cat-icon {
+  margin-right: 0.4rem;
+}
+
+/* Legend */
+.legend {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.legend strong {
+  color: var(--text);
+}
+
+/* TOC */
+nav.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+}
+nav.toc h2 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+nav.toc ol {
+  list-style: none;
+  columns: 2;
+  column-gap: 1.5rem;
+  counter-reset: toc;
+}
+nav.toc li {
+  break-inside: avoid;
+  margin-bottom: 0.4rem;
+}
+nav.toc a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+nav.toc a:hover {
+  text-decoration: underline;
+}
+nav.toc .toc-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .container { padding: 1.25rem 1rem 3rem; }
+  .page-header h1 { font-size: 1.6rem; }
+  nav.toc ol { columns: 1; }
+  .adr-card { padding: 1.25rem; }
+  .adr-card-header { flex-direction: column; gap: 0.4rem; }
+  .summary-table { font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="page-header">
+  <div class="product-tag">HyperTel SBC</div>
+  <h1>Architecture Decision Records</h1>
+  <p class="subtitle">All major architecture decisions for the HyperTel Session Border Controller. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.</p>
+  <p class="meta">11 decisions &middot; Last updated December 28, 2026</p>
+</header>
+
+<!-- Summary Table -->
+<table class="summary-table">
+  <thead>
+    <tr>
+      <th>ADR</th>
+      <th>Decision</th>
+      <th>Date</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="adr-id"><a href="#adr-001">001</a></td><td class="decision-title">SIP Engine — OpenSIPS + RTPEngine</td><td>2026-12-26</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-002">002</a></td><td class="decision-title">Backend Language — Go Single Binary</td><td>2026-12-26</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-003">003</a></td><td class="decision-title">Database — PostgreSQL + Redis</td><td>2026-12-27</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-004">004</a></td><td class="decision-title">Authentication — Zitadel (White-Labeled)</td><td>2026-12-27</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-005">005</a></td><td class="decision-title">Authorization — Casbin v3 + Custom Go Middleware</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-006">006</a></td><td class="decision-title">Frontend — React + Webpack Module Federation</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-007">007</a></td><td class="decision-title">UI Component System — HyperTel UI Kit</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-008">008</a></td><td class="decision-title">CI/CD — GitHub Actions + Docker</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-009">009</a></td><td class="decision-title">Monitoring — Custom UI (NOT Grafana)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-010">010</a></td><td class="decision-title">Backup — Built-in Configuration Snapshots</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-011">011</a></td><td class="decision-title">CLI — First-Class Interface</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+  </tbody>
+</table>
+
+<!-- SIP & Media -->
+<div class="category-heading"><span class="cat-icon">&#9741;</span> SIP &amp; Media Engine</div>
+
+<div class="adr-card" id="adr-001">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-001</span>
+    <span class="adr-title">SIP Engine — OpenSIPS + RTPEngine</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-26</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Use OpenSIPS as the SIP proxy/B2BUA and RTPEngine for media handling.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">OpenSIPS provides B2BUA mode with dialog persistence, REST API for external routing, and kernel-mode media forwarding via RTPEngine. Evaluated against Kamailio (less B2BUA capability) and FreeSWITCH (overkill for SBC, Class 5 oriented).</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">07-production-architecture.html</a></div>
+  </div>
+</div>
+
+<!-- Backend -->
+<div class="category-heading"><span class="cat-icon">&#9881;</span> Backend &amp; Data</div>
+
+<div class="adr-card" id="adr-002">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-002</span>
+    <span class="adr-title">Backend Language — Go Single Binary</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-26</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Build the routing engine and API server as a single Go binary with 21 internal services communicating via gRPC.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">CGRateS-inspired multi-service-in-one-binary pattern. Go provides: compiled performance, built-in concurrency, single deployment artifact, small memory footprint. gRPC for internal service boundaries allows future split into microservices if needed.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">01-backend-services-architecture.html</a></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-003">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-003</span>
+    <span class="adr-title">Database — PostgreSQL + Redis</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-27</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">PostgreSQL for persistence (via Patroni HA), Redis for caching/sessions/queues.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">PostgreSQL over MySQL for: Row-Level Security (tenant isolation), Apache 2.0 license (no GPL risk for on-prem), JSONB+GIN indexes, declarative partitioning for CDRs, materialized views for analytics. Class 5 switch stays on MySQL (different requirements).</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">05-data-architecture.html</a></div>
+  </div>
+</div>
+
+<!-- Auth & Security -->
+<div class="category-heading"><span class="cat-icon">&#128274;</span> Authentication &amp; Authorization</div>
+
+<div class="adr-card" id="adr-004">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-004</span>
+    <span class="adr-title">Authentication — Zitadel (White-Labeled)</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-27</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Use Zitadel as the authentication engine, completely white-labeled behind the Go API.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Go-native, native multi-tenancy via organizations, built-in impersonation (RFC 8693), machine users for API keys, ~512 MB footprint, Apache 2.0. Evaluated 7 alternatives including Keycloak, Ory, Authentik. Zitadel is hidden — users never see it.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">09-deployment-scenarios.html</a></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-005">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-005</span>
+    <span class="adr-title">Authorization — Casbin v3 + Custom Go Middleware</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Apache Casbin v3 for RBAC evaluation (in-process), custom Go middleware for JWT integration, license gates, impersonation, site-scoping.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Casbin's RBAC-with-domains maps directly to multi-tenant authorization. In-process evaluation at &lt;0.1ms. Evaluated OPA (overkill Rego DSL), SpiceDB/OpenFGA (Zanzibar wrong model), Cerbos (embedded is paid), Ory Keto (separate server), build-from-scratch (4&ndash;6 weeks).</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">06-authorization-framework.html</a></div>
+  </div>
+</div>
+
+<!-- Frontend -->
+<div class="category-heading"><span class="cat-icon">&#9638;</span> Frontend &amp; UI</div>
+
+<div class="adr-card" id="adr-006">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-006</span>
+    <span class="adr-title">Frontend — React + Webpack Module Federation</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">React 18 + TypeScript with Webpack 5 Module Federation for micro-frontend architecture. 8 MFE apps (one per module M1&ndash;M8) + shared shell. Zustand for global state, TanStack Query for API cache.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Module Federation allows independent deployment of each module. Modules can be loaded/unloaded based on license. Shell provides navigation, auth context, and theme.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">03-frontend-architecture.html</a></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-007">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-007</span>
+    <span class="adr-title">UI Component System — HyperTel UI Kit (NOT Ant Design)</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+    <span class="adr-badge badge-supersedes">Supersedes earlier Ant Design recommendation</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Build a custom HyperTel UI Kit using Radix UI primitives (headless), Tailwind CSS (utility styling), Tremor (charts), TanStack Table (data tables). Do NOT use Ant Design, Material UI, or any pre-styled component library.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Existing mockups use a distinctive custom design (DM Sans, dark theme, tabular-numeric). Ant Design would dilute brand identity, add 1.2MB bundle bloat, and fight customization. Kit-based approach: define reusable frames (DataTableFrame, FormFrame, DetailFrame, DashboardFrame) that render any data schema — screens are configuration, not code. AI integration reuses the same frame system.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">ui-kit/README.md</a></div>
+  </div>
+</div>
+
+<!-- DevOps & Operations -->
+<div class="category-heading"><span class="cat-icon">&#9654;</span> DevOps &amp; Operations</div>
+
+<div class="adr-card" id="adr-008">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-008</span>
+    <span class="adr-title">CI/CD — GitHub Actions + Docker</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">GitHub Actions for CI/CD pipeline, Docker containers for all components, Docker Compose for deployment.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">GitHub Actions integrates with the code repository. Docker provides consistent deployment across dev/staging/production and on-prem/SaaS. Compose provides single-VM and multi-VM deployment without Kubernetes complexity.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><a class="adr-doc-link" href="#">10-devops-infrastructure.html</a></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-009">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-009</span>
+    <span class="adr-title">Monitoring — Custom UI (NOT Grafana for Customers)</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HyperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Customers should see a unified branded experience, not be sent to separate Grafana URLs. The alert engine is SBC-specific (trunk health, ASR, CPS, certificate expiry) — generic AlertManager doesn't understand telecom metrics.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><span class="pending-label">To be formalized — covered in design conversation (2026-12-28)</span></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-010">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-010</span>
+    <span class="adr-title">Backup — Built-in Configuration Snapshots</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Build a configuration backup/restore system into the product. YAML-based portable config snapshots, encrypted with AES-256-GCM, signed with RSA. Automatic snapshots on every config change. Scheduled full backups. Restore to single node, cluster, or tenant-level.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Customers need self-service backup/restore without external tools. Config snapshots act as version control for SBC configuration. Sensitive credentials excluded from backups by design.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><span class="pending-label">To be formalized — covered in design conversation (2026-12-28)</span></div>
+  </div>
+</div>
+
+<div class="adr-card" id="adr-011">
+  <div class="adr-card-header">
+    <span class="adr-number">ADR-011</span>
+    <span class="adr-title">CLI — First-Class Interface</span>
+  </div>
+  <div class="adr-meta-row">
+    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-date">2026-12-28</span>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Decision</div>
+    <div class="adr-field-value">Build a comprehensive CLI (<code>hypertel</code>) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Rationale</div>
+    <div class="adr-field-value">Telecom engineers expect CLI access. Emergency recovery requires server-local access when portal/auth is broken. Automation and CI/CD integration require scriptable interfaces.</div>
+  </div>
+  <div class="adr-field">
+    <div class="adr-field-label">Reference Document</div>
+    <div class="adr-field-value"><span class="pending-label">To be formalized — covered in design conversation (2026-12-28)</span></div>
+  </div>
+</div>
+
+<div class="legend">
+  <strong>How to propose a new decision:</strong> Create a branch <code>docs/adr-NNN-title</code>, draft the ADR using the template in <code>templates/adr-template.md</code>, submit a PR for review by the Tech Lead and relevant domain expert. Once approved and merged, it becomes the accepted source of truth.
+</div>
+
+</div>
+</body>
+</html>

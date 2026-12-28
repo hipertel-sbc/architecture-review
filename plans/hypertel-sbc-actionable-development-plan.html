@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Actionable Development Plan</title>
+<meta name="claude:search" content="Actionable development plan for HyperTel SBC telecom product. Week-by-week tasks across 35 weeks in 4 phases. Role-to-document mapping for 18 team members. Sprint-by-sprint backend Go, frontend React, SIP OpenSIPS, DevOps, and QA tasks with owner assignments and reference documents. Success criteria checklists for Alpha, Beta, RC, and GA milestones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --purple: #6c3fa0;
+  --purple-bg: #f0e8f8;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a080d0;
+  --purple-bg: #1a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a080d0;
+  --purple-bg: #1a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  padding: 2rem 1rem 4rem;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+/* Header */
+.page-header {
+  text-align: center;
+  padding: 2.5rem 0 2rem;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+.page-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}
+.page-header .subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  margin: 0 0.2em;
+}
+.badge-blue { background: var(--accent-light); color: var(--accent); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+/* Navigation */
+.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 2rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--shadow);
+}
+.toc h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 1rem; }
+.toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.4rem 1.5rem; }
+.toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 500; display: block; padding: 0.15rem 0; }
+.toc a:hover { text-decoration: underline; }
+
+/* Sections */
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 3rem 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 2rem 0 0.5rem;
+  color: var(--text);
+}
+h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+  color: var(--accent);
+}
+p { margin: 0.6rem 0; }
+.lead { font-size: 1rem; color: var(--text-muted); font-weight: 400; margin-bottom: 1.2rem; }
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: var(--bg-surface);
+}
+thead th {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 2px solid var(--border-strong);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-light); }
+td strong { font-weight: 600; }
+td code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82em;
+  background: var(--bg-code);
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+}
+
+/* Code blocks */
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  margin: 1rem 0;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+}
+p code, li code {
+  background: var(--bg-code);
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+}
+
+/* Phase cards */
+.phase-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 2rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow);
+}
+.phase-card.alpha { border-left: 4px solid var(--accent); }
+.phase-card.beta { border-left: 4px solid var(--green); }
+.phase-card.rc { border-left: 4px solid var(--amber); }
+.phase-card.ga { border-left: 4px solid var(--purple); }
+.phase-card h3 { margin-top: 0; }
+.phase-card .goal { font-style: italic; color: var(--text-muted); margin-bottom: 0.8rem; }
+
+/* Milestone list */
+.milestone-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+.milestone-list li {
+  padding: 0.3rem 0 0.3rem 1.6rem;
+  position: relative;
+  font-size: 0.9rem;
+}
+.milestone-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 2px solid var(--accent);
+  background: transparent;
+}
+.milestone-list li.done::before {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1.5rem;
+}
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist input[type="checkbox"] {
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+/* Timeline overview */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.timeline-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.timeline-item .weeks {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 0.3rem;
+}
+.timeline-item .phase-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.timeline-item .milestone-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+.timeline-item:nth-child(1) { border-top: 3px solid var(--accent); }
+.timeline-item:nth-child(2) { border-top: 3px solid var(--green); }
+.timeline-item:nth-child(3) { border-top: 3px solid var(--amber); }
+.timeline-item:nth-child(4) { border-top: 3px solid var(--purple); }
+
+/* Change mgmt */
+.process-steps {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+  margin: 1rem 0;
+}
+.process-steps li {
+  counter-increment: step;
+  padding: 0.5rem 0 0.5rem 2.5rem;
+  position: relative;
+  font-size: 0.9rem;
+  border-left: 2px solid var(--border);
+  margin-left: 0.9rem;
+}
+.process-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: -0.95rem;
+  top: 0.45rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-header h1 { font-size: 1.6rem; }
+  .timeline { grid-template-columns: 1fr 1fr; }
+  .toc-grid { grid-template-columns: 1fr; }
+  h2 { font-size: 1.3rem; }
+  table { font-size: 0.82rem; }
+  td, thead th { padding: 0.4rem 0.5rem; }
+}
+@media (max-width: 480px) {
+  .timeline { grid-template-columns: 1fr; }
+}
+
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark">Theme</button>
+<div class="container">
+
+<!-- Header -->
+<div class="page-header">
+  <h1>HyperTel SBC &mdash; Actionable Development Plan</h1>
+  <p class="subtitle">35-Week Development Roadmap &middot; 4 Phases &middot; 18 Team Members &middot; 210 Features</p>
+  <div style="margin-top: 0.8rem;">
+    <span class="badge badge-blue">Pre-Dev: Weeks 1&ndash;3</span>
+    <span class="badge badge-blue">Phase 1: Weeks 4&ndash;11</span>
+    <span class="badge badge-green">Phase 2: Weeks 12&ndash;19</span>
+    <span class="badge badge-amber">Phase 3: Weeks 20&ndash;27</span>
+    <span class="badge badge-purple">Phase 4: Weeks 28&ndash;35</span>
+  </div>
+</div>
+
+<!-- Table of Contents -->
+<nav class="toc">
+  <h3>Contents</h3>
+  <div class="toc-grid">
+    <a href="#overview">Timeline Overview</a>
+    <a href="#week1">Week 1: Infrastructure &amp; Repository Setup</a>
+    <a href="#week2">Week 2: Foundation Code</a>
+    <a href="#week3">Week 3: Team Onboarding</a>
+    <a href="#phase1">Phase 1: Core Platform (Weeks 4&ndash;11)</a>
+    <a href="#sprint1">Sprint 1: Auth + Dashboard + System Config</a>
+    <a href="#sprint2">Sprint 2: User Mgmt + Audit + License</a>
+    <a href="#sprint3">Sprint 3: Basic Trunks + Carriers</a>
+    <a href="#sprint4">Sprint 4: CLI + Backup + Polish</a>
+    <a href="#phase2">Phase 2: Core SBC (Weeks 12&ndash;19)</a>
+    <a href="#phase3">Phase 3: Advanced Features (Weeks 20&ndash;27)</a>
+    <a href="#phase4">Phase 4: Enterprise &amp; AI (Weeks 28&ndash;35)</a>
+    <a href="#roles">Role-to-Document Mapping</a>
+    <a href="#change-mgmt">Document Change Management</a>
+    <a href="#success">Success Criteria Per Phase</a>
+  </div>
+</nav>
+
+<!-- Timeline Overview -->
+<h2 id="overview">Timeline Overview</h2>
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="weeks">Weeks 4&ndash;11 (8 weeks)</div>
+    <div class="phase-name">Phase 1</div>
+    <div class="milestone-label">Internal Alpha</div>
+  </div>
+  <div class="timeline-item">
+    <div class="weeks">Weeks 12&ndash;19 (8 weeks)</div>
+    <div class="phase-name">Phase 2</div>
+    <div class="milestone-label">Beta</div>
+  </div>
+  <div class="timeline-item">
+    <div class="weeks">Weeks 20&ndash;27 (8 weeks)</div>
+    <div class="phase-name">Phase 3</div>
+    <div class="milestone-label">Release Candidate</div>
+  </div>
+  <div class="timeline-item">
+    <div class="weeks">Weeks 28&ndash;35 (8 weeks)</div>
+    <div class="phase-name">Phase 4</div>
+    <div class="milestone-label">General Availability</div>
+  </div>
+</div>
+
+<!-- PRE-DEVELOPMENT PHASE -->
+<h2 id="predev">Pre-Development Phase (Weeks 1&ndash;3)</h2>
+<p class="lead">Everything below must be completed <strong>before</strong> any application code is written.</p>
+
+<!-- Week 1 -->
+<h3 id="week1">Week 1: Infrastructure &amp; Repository Setup</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Day</th><th>Task</th><th>Owner</th><th>Deliverable</th></tr></thead>
+<tbody>
+<tr><td><strong>D1</strong></td><td>Create GitHub organization <code>hypertel-sbc</code></td><td>Tech Lead</td><td>GitHub org created</td></tr>
+<tr><td><strong>D1</strong></td><td>Create repositories (see below)</td><td>Tech Lead</td><td>6 repos initialized</td></tr>
+<tr><td><strong>D1</strong></td><td>Set up branch protection rules (main, develop)</td><td>Tech Lead</td><td>No direct push to main</td></tr>
+<tr><td><strong>D1</strong></td><td>Set up GitHub Actions runners</td><td>DevOps</td><td>CI pipeline skeleton</td></tr>
+<tr><td><strong>D2</strong></td><td>Set up development VM (Docker, Go, Node)</td><td>DevOps</td><td>Dev environment playbook</td></tr>
+<tr><td><strong>D2</strong></td><td>Create Docker Compose dev environment</td><td>DevOps</td><td><code>docker-compose.dev.yml</code></td></tr>
+<tr><td><strong>D2</strong></td><td>Set up PostgreSQL with schema migration tool</td><td>Backend Lead</td><td>Empty DB with migration framework</td></tr>
+<tr><td><strong>D2</strong></td><td>Set up Redis</td><td>DevOps</td><td>Redis running in Docker</td></tr>
+<tr><td><strong>D3</strong></td><td>Install and configure Zitadel (dev instance)</td><td>Backend Lead</td><td>Zitadel running, admin account</td></tr>
+<tr><td><strong>D3</strong></td><td>Install OpenSIPS (dev instance)</td><td>SIP Engineer</td><td>OpenSIPS running, basic config</td></tr>
+<tr><td><strong>D3</strong></td><td>Install RTPEngine (dev instance)</td><td>SIP Engineer</td><td>RTPEngine running</td></tr>
+<tr><td><strong>D4</strong></td><td>Go project scaffolding (cobra CLI, service framework)</td><td>Backend Lead</td><td><code>hypertel</code> binary compiles</td></tr>
+<tr><td><strong>D4</strong></td><td>React project scaffolding (Vite/Webpack, TypeScript)</td><td>Frontend Lead</td><td>Portal builds and runs</td></tr>
+<tr><td><strong>D4</strong></td><td>Set up Tailwind CSS + design tokens</td><td>Frontend Lead</td><td>Theme variables defined</td></tr>
+<tr><td><strong>D5</strong></td><td>Integration test: Go &harr; PostgreSQL &harr; Redis &harr; Zitadel</td><td>Backend Lead</td><td>Health check passes</td></tr>
+<tr><td><strong>D5</strong></td><td>Integration test: OpenSIPS &harr; RTPEngine</td><td>SIP Engineer</td><td>Test call completes</td></tr>
+<tr><td><strong>D5</strong></td><td>End-to-end: Portal &harr; Go API &harr; DB</td><td>Frontend Lead</td><td>&ldquo;Hello World&rdquo; page renders</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>Repositories to Create</h4>
+<pre>hypertel-sbc/
+&#9500;&#9472;&#9472; hypertel-engine        &larr; Go binary (API server, routing engine, CLI)
+&#9500;&#9472;&#9472; hypertel-portal        &larr; React micro-frontend shell + modules
+&#9500;&#9472;&#9472; hypertel-ui-kit        &larr; Shared component library (npm package)
+&#9500;&#9472;&#9472; hypertel-opensips      &larr; OpenSIPS configuration templates + scripts
+&#9500;&#9472;&#9472; hypertel-infra         &larr; Docker Compose, Ansible, CI/CD configs
+&#9492;&#9472;&#9472; hypertel-sbc-architecture  &larr; THIS REPO (docs, specs, plans)</pre>
+
+<!-- Week 2 -->
+<h3 id="week2">Week 2: Foundation Code</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Day</th><th>Task</th><th>Owner</th><th>Deliverable</th></tr></thead>
+<tbody>
+<tr><td><strong>D1</strong></td><td>Go: ConfigService + config loading</td><td>Backend Dev 1</td><td>YAML config loads</td></tr>
+<tr><td><strong>D1</strong></td><td>Go: Database connection pool + migration runner</td><td>Backend Dev 2</td><td>Schema migration works</td></tr>
+<tr><td><strong>D1</strong></td><td>React: App shell with Tailwind theme</td><td>Frontend Dev 1</td><td>Dark-themed shell renders</td></tr>
+<tr><td><strong>D1</strong></td><td>React: Router setup + Module Federation config</td><td>Frontend Dev 2</td><td>Lazy module loading works</td></tr>
+<tr><td><strong>D2</strong></td><td>Go: AuthService + Zitadel JWT validation</td><td>Backend Dev 1</td><td>JWT middleware validates tokens</td></tr>
+<tr><td><strong>D2</strong></td><td>Go: AuthzService + Casbin setup</td><td>Backend Dev 2</td><td>RBAC enforcement works</td></tr>
+<tr><td><strong>D2</strong></td><td>React: Auth flow (login &rarr; Zitadel &rarr; redirect)</td><td>Frontend Dev 1</td><td>Login works</td></tr>
+<tr><td><strong>D2</strong></td><td>React: Dynamic menu component</td><td>Frontend Dev 2</td><td>Menu renders from API</td></tr>
+<tr><td><strong>D3</strong></td><td>Go: MenuService (returns menu tree per user)</td><td>Backend Dev 1</td><td><code>GET /api/v1/menu</code> works</td></tr>
+<tr><td><strong>D3</strong></td><td>Go: LicenseService (license file validation)</td><td>Backend Dev 2</td><td>License check works</td></tr>
+<tr><td><strong>D3</strong></td><td>UI Kit: DataTableFrame (basic)</td><td>Frontend Dev 1</td><td>Renders any table schema</td></tr>
+<tr><td><strong>D3</strong></td><td>UI Kit: FormFrame (basic)</td><td>Frontend Dev 2</td><td>Renders any form schema</td></tr>
+<tr><td><strong>D4</strong></td><td>Go: AuditService (audit log writes)</td><td>Backend Dev 1</td><td>Audit trail recording</td></tr>
+<tr><td><strong>D4</strong></td><td>Go: WebSocket server (live updates)</td><td>Backend Dev 2</td><td>WS connection established</td></tr>
+<tr><td><strong>D4</strong></td><td>UI Kit: DetailFrame (basic)</td><td>Frontend Dev 1</td><td>Renders detail pages</td></tr>
+<tr><td><strong>D4</strong></td><td>UI Kit: Status badges, gauges, theme system</td><td>Frontend Dev 2</td><td>Primitives ready</td></tr>
+<tr><td><strong>D5</strong></td><td>Integration: Login &rarr; Menu loads &rarr; Table renders</td><td>All</td><td>Foundation demo</td></tr>
+<tr><td><strong>D5</strong></td><td>Write first schema: Dashboard placeholder</td><td>Frontend Lead</td><td>Schema-driven screen works</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Week 3 -->
+<h3 id="week3">Week 3: Team Onboarding &amp; Knowledge Transfer</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Day</th><th>Task</th><th>Owner</th><th>Attendees</th></tr></thead>
+<tbody>
+<tr><td><strong>D1</strong></td><td>Architecture overview (all 22 documents walk-through)</td><td>Tech Lead</td><td>All team</td></tr>
+<tr><td><strong>D1</strong></td><td>OpenSIPS + RTPEngine fundamentals</td><td>SIP Engineer</td><td>Backend + QA</td></tr>
+<tr><td><strong>D2</strong></td><td>Go engine structure + service boundaries</td><td>Backend Lead</td><td>Backend devs</td></tr>
+<tr><td><strong>D2</strong></td><td>UI Kit frame system + schema writing</td><td>Frontend Lead</td><td>Frontend devs</td></tr>
+<tr><td><strong>D3</strong></td><td>Casbin + RBAC model + Zitadel integration</td><td>Backend Lead</td><td>Backend + Frontend</td></tr>
+<tr><td><strong>D3</strong></td><td>PostgreSQL RLS + Patroni HA</td><td>DevOps + Backend Lead</td><td>Backend + DevOps</td></tr>
+<tr><td><strong>D4</strong></td><td>CI/CD pipeline + Docker development workflow</td><td>DevOps</td><td>All</td></tr>
+<tr><td><strong>D4</strong></td><td>Testing strategy + test writing standards</td><td>QA Lead</td><td>All</td></tr>
+<tr><td><strong>D5</strong></td><td>Sprint 0 planning &mdash; assign Sprint 1 stories</td><td>Product Manager + Tech Lead</td><td>All</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- PHASE 1 -->
+<h2 id="phase1">Phase 1: Core Platform <span class="badge badge-blue">Weeks 4&ndash;11</span></h2>
+<p class="lead"><strong>Goal:</strong> Login, dashboard, system config, user management, basic trunk management. The skeleton that everything else builds on.</p>
+
+<!-- Sprint 1 -->
+<h3 id="sprint1">Sprint 1 (Weeks 4&ndash;5): Auth + Dashboard + System Config</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Reference Doc</th></tr></thead>
+<tbody>
+<tr><td>Go: Complete AuthService (login, logout, refresh, <code>/api/me</code>)</td><td>Backend</td><td>Dev 1</td><td>06-authorization</td></tr>
+<tr><td>Go: Complete AuthzService (all RBAC middleware)</td><td>Backend</td><td>Dev 2</td><td>06-authorization</td></tr>
+<tr><td>Go: UserService (CRUD users via Zitadel proxy)</td><td>Backend</td><td>Dev 3</td><td>09-deployment</td></tr>
+<tr><td>Go: SystemConfigService (system settings CRUD)</td><td>Backend</td><td>Dev 4</td><td>01-backend-services</td></tr>
+<tr><td>Schema: Dashboard screen (KPI cards + placeholder charts)</td><td>Frontend</td><td>Dev 1</td><td>03-screen-blueprint</td></tr>
+<tr><td>Schema: System Config screens (settings forms)</td><td>Frontend</td><td>Dev 2</td><td>01-complete-spec</td></tr>
+<tr><td>Schema: User Management screens (list, detail, invite)</td><td>Frontend</td><td>Dev 3</td><td>03-frontend-arch</td></tr>
+<tr><td>UI Kit: DashboardFrame with Tremor charts</td><td>Frontend</td><td>Dev 4</td><td>ui-kit/README</td></tr>
+<tr><td>OpenSIPS: Basic config template for dev</td><td>SIP</td><td>Engineer 1</td><td>07-production-arch</td></tr>
+<tr><td>Docker: Dev compose with all services</td><td>DevOps</td><td>Engineer 1</td><td>10-devops-infra</td></tr>
+<tr><td>DB: Schema migration v001 (core tables)</td><td>Backend</td><td>Dev 2</td><td>05-data-arch</td></tr>
+<tr><td>Tests: Auth flow E2E</td><td>QA</td><td>QA 1</td><td>02-testing-plan</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Sprint 2 -->
+<h3 id="sprint2">Sprint 2 (Weeks 6&ndash;7): User Mgmt + Audit + License</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Reference Doc</th></tr></thead>
+<tbody>
+<tr><td>Go: Complete user invitation flow</td><td>Backend</td><td>Dev 1</td><td>09-deployment</td></tr>
+<tr><td>Go: Impersonation (token exchange)</td><td>Backend</td><td>Dev 2</td><td>06-authorization</td></tr>
+<tr><td>Go: AuditService (complete with query API)</td><td>Backend</td><td>Dev 3</td><td>01-backend-services</td></tr>
+<tr><td>Go: LicenseService (file validation, feature gates)</td><td>Backend</td><td>Dev 4</td><td>09-deployment</td></tr>
+<tr><td>Schema: Audit log screen</td><td>Frontend</td><td>Dev 1</td><td>01-complete-spec</td></tr>
+<tr><td>Schema: License info screen</td><td>Frontend</td><td>Dev 2</td><td>01-complete-spec</td></tr>
+<tr><td>Schema: User role management screens</td><td>Frontend</td><td>Dev 3</td><td>03-frontend-arch</td></tr>
+<tr><td>UI Kit: SettingsFrame</td><td>Frontend</td><td>Dev 4</td><td>ui-kit/README</td></tr>
+<tr><td>Tests: RBAC matrix tests (all roles &times; core screens)</td><td>QA</td><td>QA 1</td><td>02-testing-plan</td></tr>
+<tr><td>Tests: License gating tests</td><td>QA</td><td>QA 2</td><td>02-testing-plan</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Sprint 3 -->
+<h3 id="sprint3">Sprint 3 (Weeks 8&ndash;9): Basic Trunks + Carriers</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Reference Doc</th></tr></thead>
+<tbody>
+<tr><td>Go: CarrierService (CRUD)</td><td>Backend</td><td>Dev 1</td><td>01-backend-services</td></tr>
+<tr><td>Go: GatewayService (trunk CRUD + OpenSIPS sync)</td><td>Backend</td><td>Dev 2</td><td>01-backend-services</td></tr>
+<tr><td>Go: OpenSIPS MI integration (<code>dr_reload</code>)</td><td>Backend</td><td>Dev 3</td><td>07-production-arch</td></tr>
+<tr><td>DB: Schema migration v002 (M3 tables)</td><td>Backend</td><td>Dev 4</td><td>05-data-arch</td></tr>
+<tr><td>Schema: Carrier list + detail + form</td><td>Frontend</td><td>Dev 1</td><td>03-screen-blueprint</td></tr>
+<tr><td>Schema: Trunk list + detail + form</td><td>Frontend</td><td>Dev 2</td><td>03-screen-blueprint</td></tr>
+<tr><td>Schema: Codec profile screens</td><td>Frontend</td><td>Dev 3</td><td>01-complete-spec</td></tr>
+<tr><td>OpenSIPS: Dynamic routing config (dr module)</td><td>SIP</td><td>Engineer 1</td><td>07-production-arch</td></tr>
+<tr><td>OpenSIPS: Trunk registration handling</td><td>SIP</td><td>Engineer 1</td><td>05-enterprise-routing</td></tr>
+<tr><td>Tests: Trunk CRUD API tests</td><td>QA</td><td>QA 1</td><td>02-testing-plan</td></tr>
+<tr><td>Tests: SIPp basic call through trunk</td><td>QA</td><td>QA 2</td><td>02-testing-plan</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Sprint 4 -->
+<h3 id="sprint4">Sprint 4 (Weeks 10&ndash;11): CLI Foundation + Backup + Polish</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Reference Doc</th></tr></thead>
+<tbody>
+<tr><td>Go: CLI framework (cobra, login, trunk commands)</td><td>Backend</td><td>Dev 1</td><td>CLI spec</td></tr>
+<tr><td>Go: BackupService (config snapshots)</td><td>Backend</td><td>Dev 2</td><td>Backup spec</td></tr>
+<tr><td>Go: Recovery tool (password reset, emergency access)</td><td>Backend</td><td>Dev 3</td><td>Recovery spec</td></tr>
+<tr><td>Go: NotificationService (email)</td><td>Backend</td><td>Dev 4</td><td>01-backend-services</td></tr>
+<tr><td>Schema: Backup management screen</td><td>Frontend</td><td>Dev 1</td><td>Backup spec</td></tr>
+<tr><td>UI Kit: WizardFrame (for setup wizard)</td><td>Frontend</td><td>Dev 2</td><td>ui-kit/README</td></tr>
+<tr><td>Phase 1 bug fixes and polish</td><td>Frontend</td><td>Dev 3&ndash;4</td><td>&mdash;</td></tr>
+<tr><td>Integration: Full E2E test suite (Phase 1)</td><td>QA</td><td>QA 1&ndash;2</td><td>02-testing-plan</td></tr>
+<tr><td>Performance: API response time baseline</td><td>QA</td><td>QA 2</td><td>02-testing-plan</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="phase-card alpha">
+  <h3>Phase 1 Milestone: Internal Alpha</h3>
+  <ul class="milestone-list">
+    <li>Login, dashboard, users, system config, trunks, carriers, CLI basics</li>
+    <li>All screens schema-driven via UI Kit frames</li>
+    <li>RBAC enforced at API + UI level</li>
+    <li>License gating functional</li>
+    <li>Config backup/restore working</li>
+  </ul>
+</div>
+
+<!-- PHASE 2 -->
+<h2 id="phase2">Phase 2: Core SBC <span class="badge badge-green">Weeks 12&ndash;19</span></h2>
+<p class="lead"><strong>Goal:</strong> Route management, CDRs, number translation, real-time monitoring, alerting. The SBC is functionally complete for basic use.</p>
+
+<p><strong>Sprints 5&ndash;8:</strong> Route plans, LCR, number translation, CDR processing pipeline, CDR viewer, real-time dashboards with Tremor charts, alert engine, alert rules UI, codec negotiation, call quality metrics, session monitoring, CLI route/CDR/monitor commands.</p>
+
+<div class="phase-card beta">
+  <h3>Phase 2 Milestone: Beta</h3>
+  <ul class="milestone-list">
+    <li>Complete call routing with LCR</li>
+    <li>CDR generation and viewing</li>
+    <li>Real-time monitoring dashboards (built-in, not Grafana)</li>
+    <li>Alerting engine with email/webhook notifications</li>
+    <li>Number translation</li>
+    <li>CLI fully functional for daily operations</li>
+  </ul>
+</div>
+
+<!-- PHASE 3 -->
+<h2 id="phase3">Phase 3: Advanced Features <span class="badge badge-amber">Weeks 20&ndash;27</span></h2>
+<p class="lead"><strong>Goal:</strong> Recording, security, billing, multi-site. Enterprise features that differentiate the product.</p>
+
+<p><strong>Sprints 9&ndash;12:</strong> Call recording (RTPEngine + SIPREC), security module (firewall, TLS, fraud detection), financial module (rate plans, billing), multi-site management (hub-spoke, site agents, gRPC sync), multi-site CLI commands.</p>
+
+<div class="phase-card rc">
+  <h3>Phase 3 Milestone: Release Candidate</h3>
+  <ul class="milestone-list">
+    <li>All 8 modules functional</li>
+    <li>Multi-site deployment works</li>
+    <li>Recording and playback</li>
+    <li>Security hardening complete</li>
+    <li>Production HA tested</li>
+  </ul>
+</div>
+
+<!-- PHASE 4 -->
+<h2 id="phase4">Phase 4: Enterprise &amp; AI <span class="badge badge-purple">Weeks 28&ndash;35</span></h2>
+<p class="lead"><strong>Goal:</strong> AI analytics, advanced reporting, production hardening, performance testing, documentation.</p>
+
+<p><strong>Sprints 13&ndash;16:</strong> AI call quality analytics, anomaly detection, advanced reporting, load testing (SIPp), penetration testing, documentation, customer-facing setup wizard, upgrade procedures, production deployment guides.</p>
+
+<div class="phase-card ga">
+  <h3>Phase 4 Milestone: General Availability (GA)</h3>
+  <ul class="milestone-list">
+    <li>All features production-ready</li>
+    <li>Load tested to edition-specific limits</li>
+    <li>Security audit passed</li>
+    <li>Customer documentation complete</li>
+    <li>Installer/provisioning engine ready</li>
+  </ul>
+</div>
+
+<!-- ROLE-TO-DOCUMENT MAPPING -->
+<h2 id="roles">Role-to-Document Mapping</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Role</th><th>Hiring Priority</th><th>Documents to Read First</th><th>Primary Work Area</th></tr></thead>
+<tbody>
+<tr><td><strong>Tech Lead / Architect</strong></td><td>Week 1 (before all)</td><td>ALL documents, DECISIONS.md</td><td>Architecture governance, code review, technical decisions</td></tr>
+<tr><td><strong>Backend Go Dev 1 (Auth)</strong></td><td>Week 1</td><td>06-authorization, 09-deployment, 01-backend-services</td><td>AuthService, AuthzService, UserService, Casbin setup</td></tr>
+<tr><td><strong>Backend Go Dev 2 (Core)</strong></td><td>Week 1</td><td>01-backend-services, 05-data-arch, 07-production-arch</td><td>ConfigService, LicenseService, AuditService, DB migrations</td></tr>
+<tr><td><strong>Backend Go Dev 3 (SBC)</strong></td><td>Week 3</td><td>01-backend-services, 05-enterprise-routing, 07-production-arch</td><td>GatewayService, RouteService, CDRService, OpenSIPS integration</td></tr>
+<tr><td><strong>Backend Go Dev 4 (Platform)</strong></td><td>Week 5</td><td>01-backend-services, 08-platform-arch</td><td>BackupService, NotificationService, MetricsService, AlertService</td></tr>
+<tr><td><strong>Frontend Dev 1 (Kit)</strong></td><td>Week 1</td><td>ui-kit/README, 03-frontend-arch, 03-screen-blueprint</td><td>UI Kit frames, DataTableFrame, FormFrame, DetailFrame</td></tr>
+<tr><td><strong>Frontend Dev 2 (Shell)</strong></td><td>Week 1</td><td>03-frontend-arch, 04-frontend-cicd</td><td>App shell, router, Module Federation, auth flow, menu system</td></tr>
+<tr><td><strong>Frontend Dev 3 (Screens)</strong></td><td>Week 3</td><td>03-screen-blueprint, 01-complete-spec</td><td>Schema definitions for all 93 screens</td></tr>
+<tr><td><strong>Frontend Dev 4 (Charts)</strong></td><td>Week 5</td><td>03-frontend-arch, ui-kit/README</td><td>DashboardFrame, MonitorFrame, Tremor charts, WebSocket</td></tr>
+<tr><td><strong>SIP Engineer 1</strong></td><td>Week 1</td><td>07-production-arch, 05-enterprise-routing, 06-carrier-ops</td><td>OpenSIPS config, RTPEngine, SIP call flows, codec negotiation</td></tr>
+<tr><td><strong>SIP Engineer 2</strong></td><td>Week 8</td><td>07-production-arch, 05-enterprise-routing</td><td>Advanced routing, SRTP, recording integration, multi-site SIP</td></tr>
+<tr><td><strong>DevOps Engineer 1</strong></td><td>Week 1</td><td>10-devops-infra, 09-deployment</td><td>Docker, CI/CD, dev environment, Patroni, Redis Sentinel</td></tr>
+<tr><td><strong>DevOps Engineer 2</strong></td><td>Week 8</td><td>10-devops-infra, 09-deployment</td><td>Production HA, monitoring stack, provisioning engine</td></tr>
+<tr><td><strong>QA Engineer 1</strong></td><td>Week 2</td><td>02-testing-plan, 01-complete-spec</td><td>API tests, RBAC matrix tests, E2E test framework</td></tr>
+<tr><td><strong>QA Engineer 2</strong></td><td>Week 4</td><td>02-testing-plan, 05-enterprise-routing</td><td>SIPp tests, load testing, security testing</td></tr>
+<tr><td><strong>QA Engineer 3</strong></td><td>Week 8</td><td>02-testing-plan, 03-screen-blueprint</td><td>Frontend tests, visual regression, accessibility</td></tr>
+<tr><td><strong>UI/UX Designer</strong></td><td>Week 1</td><td>08-ui-mockup, 09-console-mockup, ui-kit/README</td><td>Design system, component design, screen layouts, branding</td></tr>
+<tr><td><strong>Product Manager</strong></td><td>Week 1</td><td>01-complete-spec, 04-commercial-packaging, 07-operational-workflows</td><td>Feature priorities, sprint planning, stakeholder communication</td></tr>
+<tr><td><strong>Security Engineer</strong></td><td>Week 8</td><td>06-authorization, 09-deployment, 10-devops-infra</td><td>Security audit, penetration testing, TLS config, secrets management</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- DOCUMENT CHANGE MANAGEMENT -->
+<h2 id="change-mgmt">Document Change Management</h2>
+
+<h3>How Changes Are Tracked</h3>
+
+<ol class="process-steps">
+  <li>Someone identifies a needed architecture change</li>
+  <li>Create a branch: <code>docs/update-{topic}</code></li>
+  <li>Update the relevant document</li>
+  <li>Add entry to <code>CHANGELOG.md</code></li>
+  <li>If it&rsquo;s a decision change: add new ADR to <code>DECISIONS.md</code></li>
+  <li>Create PR &mdash; requires:<br>
+    &bull; Tech Lead approval (architecture changes)<br>
+    &bull; Product Manager approval (feature/spec changes)<br>
+    &bull; Relevant domain expert (SIP changes &rarr; SIP engineer)</li>
+  <li>Merge to main &mdash; this is now the source of truth</li>
+  <li>Notify affected teams via Slack/email</li>
+</ol>
+
+<h3>CHANGELOG Format</h3>
+<pre>## 2027-01-20
+### Changed
+- 05-data-architecture: Added new table `sip_rate_limits` for M6 security module
+- 03-screen-blueprint: Added rate limiting configuration screen to M6
+### Decision
+- ADR-012: Rate limiting implemented at OpenSIPS level, not Go API level</pre>
+
+<!-- SUCCESS CRITERIA -->
+<h2 id="success">Success Criteria Per Phase</h2>
+
+<h3>Phase 1 &mdash; Internal Alpha (Week 11)</h3>
+<ul class="checklist">
+  <li><input type="checkbox"><span>User can log in, see dashboard, manage users</span></li>
+  <li><input type="checkbox"><span>RBAC blocks unauthorized access (tested for all 7 roles)</span></li>
+  <li><input type="checkbox"><span>License gating hides unlicensed modules</span></li>
+  <li><input type="checkbox"><span>Admin can create/edit/delete trunks and carriers</span></li>
+  <li><input type="checkbox"><span>Trunk registers with SIP provider</span></li>
+  <li><input type="checkbox"><span>CLI: <code>hypertel login</code>, <code>hypertel trunk list</code>, <code>hypertel status</code> work</span></li>
+  <li><input type="checkbox"><span>Config backup creates <code>.htbak</code> file</span></li>
+  <li><input type="checkbox"><span>All screens render via UI Kit frames (zero hardcoded screens)</span></li>
+  <li><input type="checkbox"><span>Dynamic menu loads from API based on role + license</span></li>
+</ul>
+
+<h3>Phase 2 &mdash; Beta (Week 19)</h3>
+<ul class="checklist">
+  <li><input type="checkbox"><span>Complete call: SIP INVITE &rarr; routing &rarr; CDR generated</span></li>
+  <li><input type="checkbox"><span>Route plans with LCR, time-based routing, failover</span></li>
+  <li><input type="checkbox"><span>CDR viewer with filtering, export</span></li>
+  <li><input type="checkbox"><span>Real-time dashboard (CPS, sessions, ASR &mdash; no Grafana)</span></li>
+  <li><input type="checkbox"><span>Alert engine: trunk-down alert fires, email sent</span></li>
+  <li><input type="checkbox"><span>Number translation works end-to-end</span></li>
+  <li><input type="checkbox"><span>CLI: <code>hypertel monitor dashboard</code> renders live TUI</span></li>
+  <li><input type="checkbox"><span>100 CPS sustained for 1 hour (SIPp test)</span></li>
+</ul>
+
+<h3>Phase 3 &mdash; Release Candidate (Week 27)</h3>
+<ul class="checklist">
+  <li><input type="checkbox"><span>Call recording works (listen/download in portal)</span></li>
+  <li><input type="checkbox"><span>Multi-site: 3-site deployment with central management</span></li>
+  <li><input type="checkbox"><span>Firewall: IP blacklisting blocks SIP traffic</span></li>
+  <li><input type="checkbox"><span>TLS certificates managed through portal</span></li>
+  <li><input type="checkbox"><span>Rate plans and billing CDR enrichment</span></li>
+  <li><input type="checkbox"><span>HA: Patroni failover completes in &lt;30s</span></li>
+  <li><input type="checkbox"><span>HA: OpenSIPS failover, zero active call drop</span></li>
+  <li><input type="checkbox"><span>Security audit: no critical/high findings</span></li>
+</ul>
+
+<h3>Phase 4 &mdash; General Availability (Week 35)</h3>
+<ul class="checklist">
+  <li><input type="checkbox"><span>All 210 features implemented and tested</span></li>
+  <li><input type="checkbox"><span>All 93 screens implemented via schema</span></li>
+  <li><input type="checkbox"><span>500 CPS sustained (Enterprise edition target)</span></li>
+  <li><input type="checkbox"><span>Provisioning engine: <code>hypertel setup --init</code> works</span></li>
+  <li><input type="checkbox"><span>On-prem installer: Ansible playbook deploys full HA cluster</span></li>
+  <li><input type="checkbox"><span>SaaS: Tenant provisioning API creates tenant in &lt;60 seconds</span></li>
+  <li><input type="checkbox"><span>Load test: 10,000 concurrent sessions sustained</span></li>
+  <li><input type="checkbox"><span>DR test: Full restore from backup in &lt;1 hour</span></li>
+  <li><input type="checkbox"><span>Customer documentation complete</span></li>
+</ul>
+
+</div><!-- .container -->
+
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — UI Kit Architecture</title>
+<meta name="claude:search" content="HyperTel SBC UI Kit frame-based component architecture. Defines 8 reusable frames (DataTableFrame, FormFrame, DetailFrame, DashboardFrame, WizardFrame, SettingsFrame, MonitorFrame, TreeFrame) that render 93 screens from schema definitions. Uses Radix UI, Tailwind CSS, Tremor charts, TanStack Table. Includes design tokens, theming, white-labeling, and AI integration surface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --purple: #6c3fa0;
+  --purple-bg: #f0e8f8;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a07be0;
+  --purple-bg: #1e1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #a07be0;
+  --purple-bg: #1e1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  padding: 0 16px;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 48px 0 80px; }
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 48px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 32px 0 12px;
+  color: var(--accent);
+  text-wrap: balance;
+}
+h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+p { margin: 0 0 12px; max-width: 68ch; }
+.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 32px; }
+.doc-version { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 24px; }
+ul, ol { margin: 0 0 16px 20px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+pre code { background: none; padding: 0; }
+strong { font-weight: 600; }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.card-header h4 { margin: 0; font-size: 1.05rem; }
+
+.decision {
+  background: var(--accent-light);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 24px 0;
+}
+.decision h3 { color: var(--accent); margin: 0 0 12px; }
+.decision p:last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge-rec { background: var(--green-bg); color: var(--green); }
+.badge-alt { background: var(--amber-bg); color: var(--amber); }
+.badge-rej { background: var(--red-bg); color: var(--red); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-weight: 600;
+  background: var(--bg-code);
+  position: sticky;
+  top: 0;
+}
+tr:hover td { background: var(--bg-surface); }
+
+.note {
+  background: var(--amber-bg);
+  border-left: 3px solid var(--amber);
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.9rem;
+}
+
+.frame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.frame-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+.frame-card:hover { border-color: var(--accent); }
+.frame-card h4 { margin: 0 0 8px; color: var(--accent); font-size: 1rem; }
+.frame-card .frame-num {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+.frame-card p { font-size: 0.88rem; color: var(--text-muted); margin: 0; }
+
+.diagram-box {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.diagram-box pre { background: none; border: none; padding: 0; margin: 0; }
+
+.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.toc h3 { margin: 0 0 12px; font-size: 1rem; color: var(--text); }
+.toc ol { margin: 0 0 0 20px; }
+.toc li { margin-bottom: 4px; font-size: 0.9rem; }
+.toc a { color: var(--accent); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+.token-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+@media (max-width: 600px) {
+  .token-grid, .frame-grid { grid-template-columns: 1fr; }
+}
+.token-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.token-card h4 { margin: 0 0 8px; font-size: 0.95rem; }
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.color-name { color: var(--text-muted); min-width: 100px; }
+.color-value { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-dim); }
+
+.vs-box {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0;
+}
+.vs-side {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.vs-side.bad { border-color: var(--red); }
+.vs-side.good { border-color: var(--green); }
+.vs-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.vs-label.bad { color: var(--red); }
+.vs-label.good { color: var(--green); }
+.vs-divider {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+@media (max-width: 700px) {
+  .vs-box { grid-template-columns: 1fr; }
+  .vs-divider { text-align: center; }
+}
+
+.step-list { counter-reset: step; list-style: none; margin-left: 0; padding-left: 0; }
+.step-list li {
+  counter-increment: step;
+  padding-left: 40px;
+  position: relative;
+  margin-bottom: 16px;
+}
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>HyperTel SBC &mdash; UI Kit Architecture</h1>
+<p class="subtitle">Frame-Based Component System &middot; Schema-Driven Screens &middot; ADR-007</p>
+<p class="doc-version">Document version 1.0 &middot; December 28, 2026 &middot; HyperTel SBC Architecture Repository</p>
+
+<nav class="toc">
+<h3>Contents</h3>
+<ol>
+  <li><a href="#philosophy">Philosophy: Screens Are Data, Not Code</a></li>
+  <li><a href="#frames">Frame Types (8 Reusable Frames)</a></li>
+  <li><a href="#datatable">DataTableFrame &mdash; Schema Example</a></li>
+  <li><a href="#formframe">FormFrame &mdash; Schema Example</a></li>
+  <li><a href="#detailframe">DetailFrame &mdash; Schema Example</a></li>
+  <li><a href="#engine">How Frames Work Internally</a></li>
+  <li><a href="#tokens">Primitive Components &amp; Design Tokens</a></li>
+  <li><a href="#whitelabel">White-Labeling</a></li>
+  <li><a href="#ai">AI Integration</a></li>
+  <li><a href="#adding">Adding a New Screen</a></li>
+</ol>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="philosophy">1. Philosophy: Screens Are Data, Not Code</h2>
+
+<p>Instead of building 93 separate screen components, we build <strong>~8 reusable frames</strong> that render ANY screen based on a schema definition. When you need a new screen, you write a schema (JSON/TypeScript), not a React component.</p>
+
+<div class="vs-box">
+  <div class="vs-side bad">
+    <div class="vs-label bad">Traditional Approach (what we DON'T do)</div>
+    <p style="font-size:0.88rem; margin:0">93 screens &times; custom React component = <strong>93 components</strong> to maintain. Each with its own table, form, layout, validation, API calls. Duplication everywhere. Changes require touching dozens of files.</p>
+  </div>
+  <div class="vs-divider">vs</div>
+  <div class="vs-side good">
+    <div class="vs-label good">Our Approach (frame-based)</div>
+    <p style="font-size:0.88rem; margin:0"><strong>8 frame types</strong> &times; schema per screen = 93 screen definitions. Frames are reusable. Schemas are data. AI can generate schemas. Change a frame &rarr; ALL screens using it update automatically.</p>
+  </div>
+</div>
+
+<div class="decision">
+  <h3>ADR-007: UI Component System</h3>
+  <p>Build a custom HyperTel UI Kit using <strong>Radix UI</strong> primitives (headless), <strong>Tailwind CSS</strong> (utility styling), <strong>Tremor</strong> (charts), <strong>TanStack Table</strong> (data tables), <strong>Lucide</strong> (icons). Do NOT use Ant Design, Material UI, or any pre-styled component library.</p>
+  <p>Existing mockups use a distinctive custom design (DM Sans, dark theme, tabular-numeric). A kit-based approach defines reusable frames that render any data schema &mdash; screens are configuration, not code. AI integration reuses the same frame system.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="frames">2. Frame Types</h2>
+
+<p>Eight reusable frames cover every screen pattern in the SBC Portal. Each frame accepts a schema and renders the complete UI automatically, including RBAC checks, license gates, real-time subscriptions, and API binding.</p>
+
+<div class="frame-grid">
+  <div class="frame-card">
+    <span class="frame-num">1</span>
+    <h4>DataTableFrame</h4>
+    <p>Renders any list/table screen. Used for: trunk list, carrier list, CDR list, user list, alert list, session list, etc.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">2</span>
+    <h4>FormFrame</h4>
+    <p>Renders any create/edit form. Used for: create trunk, edit carrier, configure route, add firewall rule, etc.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">3</span>
+    <h4>DetailFrame</h4>
+    <p>Renders any detail/view page with tabs. Used for: trunk detail, carrier detail, user profile, CDR detail, etc.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">4</span>
+    <h4>DashboardFrame</h4>
+    <p>Renders dashboard/monitoring screens with KPI cards, Tremor charts, and live data via WebSocket.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">5</span>
+    <h4>WizardFrame</h4>
+    <p>Renders multi-step workflows. Used for: carrier creation with trunks, tenant onboarding, initial setup wizard.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">6</span>
+    <h4>SettingsFrame</h4>
+    <p>Renders settings/configuration pages with grouped form sections, save/reset, and validation.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">7</span>
+    <h4>MonitorFrame</h4>
+    <p>Renders real-time monitoring screens with live charts, gauges, event streams, and auto-refresh.</p>
+  </div>
+  <div class="frame-card">
+    <span class="frame-num">8</span>
+    <h4>TreeFrame</h4>
+    <p>Renders hierarchical data. Used for: route plans with rules, organization tree, site hierarchy, codec trees.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="datatable">3. DataTableFrame &mdash; Schema Example</h2>
+
+<p>The <code>DataTableFrame</code> renders any list/table screen from a schema definition. This example shows the Trunk List screen &mdash; zero custom React code needed:</p>
+
+<pre><code><span style="color:var(--text-dim)">// Schema defines the screen &mdash; NOT React code</span>
+const trunkListSchema: DataTableSchema = {
+  id: "trunk-list",
+  title: "Trunks",
+  module: "M3",
+  apiEndpoint: "/api/v1/trunks",
+
+  columns: [
+    { key: "name", label: "Name", sortable: true, filterable: true },
+    { key: "carrier.name", label: "Carrier", sortable: true,
+      link: "/carriers/{carrier.id}" },
+    { key: "status", label: "Status", type: "status-badge",
+      mapping: { up: "green", down: "red", degraded: "amber" } },
+    { key: "active_sessions", label: "Sessions", type: "number",
+      realtime: true },
+    { key: "asr", label: "ASR", type: "percentage",
+      threshold: { warn: 80, critical: 50 } },
+    { key: "cps", label: "CPS", type: "number", realtime: true },
+  ],
+
+  actions: {
+    create: { label: "Add Trunk", permission: "trunk:create" },
+    edit:   { permission: "trunk:update" },
+    delete: { permission: "trunk:delete", confirm: true },
+    test:   { label: "Test", icon: "play", permission: "trunk:read" },
+  },
+
+  filters: [
+    { key: "status", type: "select",
+      options: ["up", "down", "degraded"] },
+    { key: "carrier_id", type: "entity-select",
+      endpoint: "/api/v1/carriers" },
+    { key: "transport", type: "select",
+      options: ["udp", "tcp", "tls", "ws"] },
+  ],
+
+  bulkActions: ["enable", "disable", "delete"],
+
+  realtime: {
+    channel: "trunks:status",
+    updateFields: ["status", "active_sessions", "asr", "cps"]
+  },
+
+  export: { formats: ["csv", "json"], permission: "trunk:export" },
+
+  emptyState: {
+    icon: "phone-forwarded",
+    title: "No trunks configured",
+    description: "Add your first SIP trunk to start routing calls",
+    action: { label: "Add Trunk", route: "/trunks/new" }
+  }
+};
+
+<span style="color:var(--text-dim)">// The DataTableFrame renders this schema &mdash; ZERO custom React code needed</span>
+&lt;DataTableFrame schema={trunkListSchema} /&gt;</code></pre>
+
+<div class="note">
+  <strong>Key point:</strong> Every table screen in the SBC Portal is defined this way. Columns, actions, filters, real-time channels, export formats, and empty states are all schema-driven. The <code>DataTableFrame</code> handles sorting, pagination, bulk selection, real-time updates, permission-based action visibility, and CSV/JSON export automatically.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="formframe">4. FormFrame &mdash; Schema Example</h2>
+
+<p>The <code>FormFrame</code> renders any create or edit form from a schema. Sections, fields, validation, and API binding are all declarative:</p>
+
+<pre><code>const trunkFormSchema: FormSchema = {
+  id: "trunk-form",
+  title: { create: "Add Trunk", edit: "Edit Trunk" },
+  apiEndpoint: "/api/v1/trunks",
+
+  sections: [
+    {
+      title: "Basic Information",
+      fields: [
+        { key: "name", label: "Trunk Name", type: "text",
+          required: true,
+          validation: { pattern: "^[a-zA-Z0-9-_]+$", maxLength: 64 } },
+        { key: "carrier_id", label: "Carrier", type: "entity-select",
+          endpoint: "/api/v1/carriers", required: true },
+        { key: "transport", label: "Transport", type: "select",
+          options: [
+            { value: "udp", label: "UDP" },
+            { value: "tcp", label: "TCP" },
+            { value: "tls", label: "TLS (Recommended)",
+              recommended: true },
+          ] },
+      ]
+    },
+    {
+      title: "SIP Configuration",
+      fields: [
+        { key: "proxy_host", label: "Proxy Host", type: "text",
+          required: true },
+        { key: "proxy_port", label: "Port", type: "number",
+          default: 5060 },
+        { key: "auth_username", label: "Username", type: "text" },
+        { key: "auth_password", label: "Password", type: "password",
+          excludeFromExport: true },
+      ]
+    },
+    {
+      title: "Capacity",
+      fields: [
+        { key: "max_channels", label: "Max Channels", type: "number",
+          min: 1 },
+        { key: "max_cps", label: "Max CPS", type: "number", min: 1 },
+      ]
+    },
+    {
+      title: "Codecs",
+      fields: [
+        { key: "codecs", label: "Codec Priority", type: "sortable-list",
+          options: ["G.711 u-law", "G.711 a-law", "G.729",
+                    "OPUS", "AMR", "AMR-WB"],
+          minItems: 1 },
+      ]
+    }
+  ],
+
+  submitLabel: { create: "Create Trunk", edit: "Save Changes" },
+  successMessage: {
+    create: "Trunk created successfully",
+    edit: "Trunk updated"
+  },
+  redirectOnSuccess: "/trunks/{id}",
+};
+
+&lt;FormFrame schema={trunkFormSchema} mode="create" /&gt;</code></pre>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="detailframe">5. DetailFrame &mdash; Schema Example</h2>
+
+<p>The <code>DetailFrame</code> renders any detail page with tabs, embedded tables, real-time stats, and analytics charts:</p>
+
+<pre><code>const trunkDetailSchema: DetailSchema = {
+  id: "trunk-detail",
+  title: "{name}",  <span style="color:var(--text-dim)">// interpolated from data</span>
+  apiEndpoint: "/api/v1/trunks/{id}",
+
+  headerActions: [
+    { label: "Edit", icon: "edit",
+      route: "/trunks/{id}/edit", permission: "trunk:update" },
+    { label: "Test", icon: "play",
+      action: "testTrunk", permission: "trunk:read" },
+    { label: "Disable", icon: "pause",
+      action: "toggleTrunk", permission: "trunk:update",
+      condition: "data.enabled === true" },
+    { label: "Delete", icon: "trash",
+      action: "deleteTrunk", permission: "trunk:delete",
+      confirm: "Are you sure you want to delete this trunk?",
+      variant: "danger" },
+  ],
+
+  tabs: [
+    {
+      key: "overview", label: "Overview",
+      sections: [
+        { type: "key-value", fields: [
+          { key: "name", label: "Name" },
+          { key: "carrier.name", label: "Carrier",
+            link: "/carriers/{carrier.id}" },
+          { key: "status", label: "Status", type: "status-badge" },
+          { key: "transport", label: "Transport" },
+          { key: "proxy_host", label: "Proxy" },
+        ]},
+        { type: "stats-row", realtime: true, fields: [
+          { key: "active_sessions", label: "Active Sessions",
+            type: "gauge" },
+          { key: "asr", label: "ASR", type: "percentage" },
+          { key: "acd", label: "ACD", type: "duration" },
+          { key: "cps", label: "CPS", type: "number" },
+        ]},
+      ]
+    },
+    {
+      key: "calls", label: "Active Calls",
+      type: "embedded-table", schema: "session-list",
+      filter: { trunk_id: "{id}" }
+    },
+    {
+      key: "cdrs", label: "CDR History",
+      type: "embedded-table", schema: "cdr-list",
+      filter: { trunk_id: "{id}" }
+    },
+    {
+      key: "charts", label: "Analytics",
+      type: "dashboard",
+      charts: [
+        { type: "time-series", metric: "cps",
+          label: "CPS over Time" },
+        { type: "time-series", metric: "asr",
+          label: "ASR Trend" },
+        { type: "bar", metric: "calls_by_codec",
+          label: "Calls by Codec" },
+      ]
+    }
+  ]
+};
+
+&lt;DetailFrame schema={trunkDetailSchema} id={trunkId} /&gt;</code></pre>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="engine">6. How Frames Work Internally</h2>
+
+<p>Every screen follows the same rendering pipeline. The Frame Engine loads the schema, checks license and RBAC gates, resolves the API, determines available actions, subscribes to live channels, and renders:</p>
+
+<div class="diagram-box">
+<pre><code>                    Screen Schema (JSON/TS)
+                           |
+                           v
++--------------------------------------------------+
+|                   Frame Engine                     |
+|                                                    |
+|  1. Load schema definition                         |
+|  2. Check license gate (is module licensed?)       |
+|  3. Check RBAC (can user access this screen?)      |
+|  4. Resolve API endpoint                           |
+|  5. Determine which actions user can perform       |
+|  6. Subscribe to WebSocket channels (if realtime)  |
+|  7. Render frame with resolved data                |
+|                                                    |
+|  Uses: Radix primitives + Tailwind + Tremor charts |
+|  All styled via CSS custom properties (themeable)  |
++--------------------------------------------------+
+                           |
+                           v
+                    Rendered Screen
+                (looks like our mockups)</code></pre>
+</div>
+
+<h3>Frame Rendering Pipeline</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Step</th><th>What Happens</th><th>Failure Behavior</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Schema Load</strong></td>
+      <td>Frame engine reads the schema definition (TypeScript object or JSON)</td>
+      <td>Dev error &mdash; schema validation catches malformed definitions at build time</td>
+    </tr>
+    <tr>
+      <td><strong>2. License Gate</strong></td>
+      <td>Checks if the module (M1&ndash;M8) is included in the customer&rsquo;s license</td>
+      <td>Unlicensed module &rarr; screen not rendered, removed from menu</td>
+    </tr>
+    <tr>
+      <td><strong>3. RBAC Check</strong></td>
+      <td>Casbin evaluates if the user&rsquo;s role has permission to view this screen</td>
+      <td>Unauthorized &rarr; redirect to dashboard with &ldquo;Access denied&rdquo; toast</td>
+    </tr>
+    <tr>
+      <td><strong>4. API Resolve</strong></td>
+      <td>Interpolate endpoint URL with route params, add tenant header</td>
+      <td>API error &rarr; frame shows error state with retry button</td>
+    </tr>
+    <tr>
+      <td><strong>5. Action Filter</strong></td>
+      <td>For each action in schema, check user&rsquo;s permission &mdash; hide unauthorized actions</td>
+      <td>Read-only users see view actions only; no create/edit/delete buttons</td>
+    </tr>
+    <tr>
+      <td><strong>6. WebSocket Sub</strong></td>
+      <td>If schema has <code>realtime</code> config, subscribe to specified channels</td>
+      <td>WebSocket failure &rarr; fall back to polling (30s interval)</td>
+    </tr>
+    <tr>
+      <td><strong>7. Render</strong></td>
+      <td>Compose Radix/Tailwind primitives into the frame layout with resolved data</td>
+      <td>Empty data &rarr; show <code>emptyState</code> from schema</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="tokens">7. Primitive Components &amp; Design Tokens</h2>
+
+<p>All primitives derive from a single theme definition. Every color, spacing value, font, and radius is a CSS custom property that can be swapped for white-labeling:</p>
+
+<pre><code><span style="color:var(--text-dim)">// theme.ts &mdash; single source of truth for all styling</span>
+export const theme = {
+  colors: {
+    <span style="color:var(--text-dim)">// Brand colors (swappable for white-labeling)</span>
+    primary:      "var(--ht-primary)",        <span style="color:var(--text-dim)">// #3B82F6</span>
+    primaryHover: "var(--ht-primary-hover)",
+
+    <span style="color:var(--text-dim)">// Status colors (consistent across ALL frames)</span>
+    success: "var(--ht-success)",             <span style="color:var(--text-dim)">// #10B981</span>
+    warning: "var(--ht-warning)",             <span style="color:var(--text-dim)">// #F59E0B</span>
+    danger:  "var(--ht-danger)",              <span style="color:var(--text-dim)">// #EF4444</span>
+    info:    "var(--ht-info)",                <span style="color:var(--text-dim)">// #6366F1</span>
+
+    <span style="color:var(--text-dim)">// Surface colors (dark theme)</span>
+    bg:           "var(--ht-bg)",             <span style="color:var(--text-dim)">// #0F1117</span>
+    surface:      "var(--ht-surface)",        <span style="color:var(--text-dim)">// #1A1D27</span>
+    surfaceHover: "var(--ht-surface-hover)",
+    border:       "var(--ht-border)",         <span style="color:var(--text-dim)">// #2A2D37</span>
+
+    <span style="color:var(--text-dim)">// Text</span>
+    text:      "var(--ht-text)",              <span style="color:var(--text-dim)">// #E5E7EB</span>
+    textDim:   "var(--ht-text-dim)",          <span style="color:var(--text-dim)">// #9CA3AF</span>
+    textMuted: "var(--ht-text-muted)",        <span style="color:var(--text-dim)">// #6B7280</span>
+  },
+
+  typography: {
+    fontFamily: "'DM Sans', sans-serif",
+    monoFamily: "'IBM Plex Mono', monospace",
+    <span style="color:var(--text-dim)">// ... sizes, weights</span>
+  },
+
+  spacing: { <span style="color:var(--text-dim)">/* 4px grid system */</span> },
+  radius:  { <span style="color:var(--text-dim)">/* border radius tokens */</span> },
+  shadows: { <span style="color:var(--text-dim)">/* elevation system */</span> },
+};</code></pre>
+
+<h3>Color Palette</h3>
+
+<div class="token-grid">
+  <div class="token-card">
+    <h4>Brand &amp; Status Colors</h4>
+    <div class="color-row"><span class="color-swatch" style="background:#3B82F6"></span><span class="color-name">Primary</span><span class="color-value">#3B82F6</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#10B981"></span><span class="color-name">Success</span><span class="color-value">#10B981</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#F59E0B"></span><span class="color-name">Warning</span><span class="color-value">#F59E0B</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#EF4444"></span><span class="color-name">Danger</span><span class="color-value">#EF4444</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#6366F1"></span><span class="color-name">Info</span><span class="color-value">#6366F1</span></div>
+  </div>
+  <div class="token-card">
+    <h4>Surface Colors (Dark Theme)</h4>
+    <div class="color-row"><span class="color-swatch" style="background:#0F1117"></span><span class="color-name">Background</span><span class="color-value">#0F1117</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#1A1D27"></span><span class="color-name">Surface</span><span class="color-value">#1A1D27</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#2A2D37"></span><span class="color-name">Border</span><span class="color-value">#2A2D37</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#E5E7EB"></span><span class="color-name">Text</span><span class="color-value">#E5E7EB</span></div>
+    <div class="color-row"><span class="color-swatch" style="background:#9CA3AF"></span><span class="color-name">Text Dim</span><span class="color-value">#9CA3AF</span></div>
+  </div>
+</div>
+
+<h3>Typography</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Role</th><th>Font</th><th>Usage</th></tr></thead>
+  <tbody>
+    <tr><td>Display / Body</td><td><strong>DM Sans</strong></td><td>All UI text &mdash; headings, labels, body, navigation</td></tr>
+    <tr><td>Monospace / Data</td><td><strong>IBM Plex Mono</strong></td><td>Code blocks, SIP addresses, IP addresses, timestamps, CDR data</td></tr>
+    <tr><td>Numbers / Metrics</td><td>DM Sans <code>tabular-nums</code></td><td>KPI values, session counts, CPS, ASR &mdash; ensures digits align in columns</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="whitelabel">8. White-Labeling</h2>
+
+<p>Customers change CSS variables &mdash; the entire UI updates. No code changes, no rebuild, no redeployment. The theme is loaded from the tenant&rsquo;s branding configuration at login:</p>
+
+<pre><code><span style="color:var(--text-dim)">/* Vateen's custom theme */</span>
+:root {
+  --ht-primary: #E11D48;        <span style="color:var(--text-dim)">/* Vateen red instead of HyperTel blue */</span>
+  --ht-bg: #0A0A0F;
+  --ht-logo-url: url('/branding/vateen-logo.svg');
+  --ht-product-name: 'Vateen SBC';
+}</code></pre>
+
+<div class="card">
+  <div class="card-header"><h4>What White-Labeling Changes</h4></div>
+  <ul>
+    <li><strong>Primary color</strong> &mdash; Buttons, links, active states, accent borders</li>
+    <li><strong>Logo</strong> &mdash; Sidebar logo, login screen, loading spinner</li>
+    <li><strong>Product name</strong> &mdash; Browser tab title, page headers, emails</li>
+    <li><strong>Background colors</strong> &mdash; Surface tones to match brand palette</li>
+    <li><strong>Favicon</strong> &mdash; Customer&rsquo;s own icon in browser tabs</li>
+  </ul>
+  <p style="margin:8px 0 0"><strong>What it does NOT change:</strong> Status colors (green/amber/red &mdash; universal meaning), layout structure, frame behavior, component logic.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="ai">9. AI Integration</h2>
+
+<p>Because screens are schema-driven, AI can interact with the UI Kit directly. The frame system <strong>IS</strong> the AI integration surface:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>AI Capability</th><th>How It Works</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Generate new screens</strong></td>
+      <td>AI writes a schema definition (DataTableSchema, FormSchema, etc.)</td>
+      <td>&ldquo;Create a screen showing top 10 routes by call volume this week&rdquo;</td>
+    </tr>
+    <tr>
+      <td><strong>Modify existing screens</strong></td>
+      <td>AI edits a schema to add columns, change filters, adjust thresholds</td>
+      <td>&ldquo;Add an MOS column to the CDR table and filter by quality &lt; 3.0&rdquo;</td>
+    </tr>
+    <tr>
+      <td><strong>Create dashboards</strong></td>
+      <td>AI composes DashboardFrame schemas with chart definitions</td>
+      <td>&ldquo;Build a dashboard showing ASR trends for all carriers this month&rdquo;</td>
+    </tr>
+    <tr>
+      <td><strong>Build reports</strong></td>
+      <td>AI defines data queries + display format using existing frames</td>
+      <td>&ldquo;Generate a weekly capacity report for Carrier A trunks&rdquo;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <strong>Why this matters:</strong> Traditional UIs require writing React components for AI-generated screens. Our frame-based approach means AI outputs a JSON schema, and the existing frames render it immediately &mdash; no code generation, no compilation, no deployment.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="adding">10. Adding a New Screen</h2>
+
+<p>Adding a new screen to the SBC Portal requires zero React component development:</p>
+
+<ol class="step-list">
+  <li>
+    <strong>Write a schema file</strong><br>
+    <code>vi src/schemas/screens/m3-trunk-list.ts</code><br>
+    <span style="font-size:0.88rem; color:var(--text-muted)">Define the screen using DataTableSchema, FormSchema, DetailSchema, etc.</span>
+  </li>
+  <li>
+    <strong>Register it in the module&rsquo;s route config</strong><br>
+    <span style="font-size:0.88rem; color:var(--text-muted)">The micro-frontend module for M3 (Gateway Management) picks up the schema.</span>
+  </li>
+  <li>
+    <strong>Add menu entry to the menu schema</strong><br>
+    <span style="font-size:0.88rem; color:var(--text-muted)">Or it auto-appears from the module config &mdash; the dynamic menu system discovers registered schemas.</span>
+  </li>
+  <li>
+    <strong>Done &mdash; no React component needed</strong><br>
+    <span style="font-size:0.88rem; color:var(--text-muted)">The frame engine renders the screen based on the schema definition.</span>
+  </li>
+</ol>
+
+<h3>Adding a New Field Type</h3>
+
+<p>If you need a new field type (e.g., <code>sip-uri-input</code>) that doesn&rsquo;t exist in the kit:</p>
+
+<pre><code><span style="color:var(--text-dim)">// 1. Create the field component in ui-kit/fields/</span>
+<span style="color:var(--text-dim)">// src/ui-kit/fields/SipUriField.tsx</span>
+
+<span style="color:var(--text-dim)">// 2. Register it in the field registry</span>
+fieldRegistry.register("sip-uri-input", SipUriField);
+
+<span style="color:var(--text-dim)">// 3. Use it in any schema:</span>
+{ key: "contact_uri", label: "Contact URI", type: "sip-uri-input" }</code></pre>
+
+<div class="card">
+  <div class="card-header"><h4>Frame-to-Screen Coverage</h4></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Frame</th><th>Screens Using It</th><th>% of Total</th></tr></thead>
+    <tbody>
+      <tr><td>DataTableFrame</td><td>~35 list screens (trunks, carriers, CDRs, users, alerts, sessions, routes, etc.)</td><td>38%</td></tr>
+      <tr><td>FormFrame</td><td>~25 create/edit forms (trunk form, carrier form, route form, alert rule, etc.)</td><td>27%</td></tr>
+      <tr><td>DetailFrame</td><td>~15 detail pages (trunk detail, carrier detail, CDR detail, user profile, etc.)</td><td>16%</td></tr>
+      <tr><td>DashboardFrame</td><td>~6 dashboards (main, monitoring, per-carrier, per-trunk, billing, multi-site)</td><td>6%</td></tr>
+      <tr><td>SettingsFrame</td><td>~5 settings pages (system, security, notifications, branding, license)</td><td>5%</td></tr>
+      <tr><td>WizardFrame</td><td>~3 wizards (initial setup, tenant onboarding, carrier+trunk creation)</td><td>3%</td></tr>
+      <tr><td>MonitorFrame</td><td>~2 live monitors (real-time sessions, trunk health)</td><td>2%</td></tr>
+      <tr><td>TreeFrame</td><td>~2 tree views (route plan hierarchy, org structure)</td><td>2%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin:8px 0 0; font-size:0.88rem; color:var(--text-muted)"><strong>Total: 93 screens covered by 8 frames.</strong> Every screen in the SBC Portal is rendered by one of these frames from a schema definition.</p>
+</div>
+
+</div><!-- /.container -->
+</body>
+</html>
