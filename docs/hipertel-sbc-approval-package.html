@@ -757,7 +757,7 @@
         <tr>
           <td>03</td>
           <td><span class="doc-name">Frontend Architecture</span></td>
-          <td>React micro-frontend architecture, Webpack Module Federation, 8 MFE apps, shell application, 93 screens, shared state management</td>
+          <td>React SPA with code-split modules (ADR-012), 34 v1 screens, schema-driven frame rendering, route-based lazy loading, license gating</td>
           <td><span class="reviewer-badge arch">Architecture</span></td>
           <td><span class="doc-file">architecture/03-frontend-architecture.html</span></td>
         </tr>
@@ -1140,7 +1140,43 @@
       <span class="adr-id">ADR-006</span>
       <div class="adr-content">
         <h4>Frontend &mdash; React + Webpack Module Federation</h4>
-        <p>8 MFE apps (one per module) + shared shell. Independent deployment per module. License-based module loading.</p>
+        <p><em>Superseded by ADR-012.</em> Originally proposed MFE with Module Federation; replaced with code-splitting.</p>
+      </div>
+      <span class="adr-status" style="background:rgba(248,81,73,.12);color:#f85149;">Superseded</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-012</span>
+      <div class="adr-content">
+        <h4>Frontend &mdash; Code-Splitting Replaces Module Federation</h4>
+        <p>Single React SPA with React.lazy() + route-based code-splitting. License gating via route registry + backend API.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-013</span>
+      <div class="adr-content">
+        <h4>Deployment &mdash; systemd + CLI Orchestration</h4>
+        <p>On-prem: systemd service units + hipertel CLI orchestrator. Docker Compose demoted to dev/lab only. Dual-path: systemd on-prem, K8s SaaS (v1.5+).</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-014</span>
+      <div class="adr-content">
+        <h4>Alerting &mdash; Alertmanager Headless Behind Portal</h4>
+        <p>Prometheus Alertmanager runs headless (no UI). Portal alert screens are the customer-facing UI via Alertmanager API.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-015</span>
+      <div class="adr-content">
+        <h4>Scope &mdash; v1 Core: 7 Features, 34 Screens, 8 Months</h4>
+        <p>v1.0 ships trunks, routing, security/firewall, CDR, monitoring, single-site HA, management portal+CLI. One edition. Federation, AI, Enterprise deferred to v1.5/v2.</p>
       </div>
       <span class="adr-status">Accepted</span>
     </div>
@@ -1225,7 +1261,7 @@
         <h4>hipertel-portal</h4>
         <span class="repo-lang ts">TypeScript</span>
       </div>
-      <p>React micro-frontend &mdash; shell app + 8 module MFEs (M1&ndash;M8). 93 screen schemas, shared types, API client, auth context.</p>
+      <p>React SPA with 8 code-split modules (ADR-012). 34 v1 screen schemas, shared types, API client, auth context. License gating via route registry.</p>
     </div>
 
     <div class="repo-card">
@@ -1310,7 +1346,7 @@
       <div class="check-box"></div>
       <div>
         <span class="check-label">Frontend Architecture</span>
-        <span class="check-detail">Micro-frontend, Module Federation, frame-based UI Kit</span>
+        <span class="check-detail">React SPA, code-split modules (ADR-012), frame-based UI Kit</span>
       </div>
     </div>
 

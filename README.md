@@ -66,13 +66,13 @@ hipertel-sbc-architecture/
 | Cache/Queue | Redis (Sentinel HA) | ADR-003 |
 | Authentication | Zitadel (white-labeled) | ADR-004 |
 | Authorization | Casbin v3 + Go middleware | ADR-005 |
-| Frontend Framework | React 18 + TypeScript | ADR-006 |
-| Micro-Frontend | Webpack 5 Module Federation | ADR-006 |
+| Frontend Framework | React 18 + TypeScript | ADR-012 |
+| Code-Splitting | React.lazy() + route-based splitting | ADR-012 (supersedes ADR-006) |
 | UI Component System | HiperTel UI Kit (Radix + Tailwind + Tremor) | ADR-007 |
-| State Management | Zustand + TanStack Query | ADR-006 |
+| State Management | Zustand + TanStack Query | ADR-012 |
 | CI/CD | GitHub Actions | ADR-008 |
-| Containers | Docker + Compose | ADR-008 |
-| Monitoring | Prometheus (backend) + Custom UI (frontend) | ADR-009 |
+| Deployment | systemd + CLI (on-prem), Docker Compose (dev) | ADR-013 (supersedes ADR-008 deployment) |
+| Monitoring | Prometheus + Alertmanager (headless) + Custom UI | ADR-009, ADR-014 |
 
 ## How to Use This Repository
 

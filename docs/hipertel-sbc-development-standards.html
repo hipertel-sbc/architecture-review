@@ -531,7 +531,7 @@ Refs: #ISSUE_NUMBER</pre>
 
   <h3>Language &amp; Framework</h3>
   <div class="rule-group">
-    <div class="rule"><span class="icon info">&#9679;</span><div class="text"><strong>Stack:</strong> React 18+ &middot; TypeScript 5+ (strict mode) &middot; Vite &middot; Module Federation (Rspack)</div></div>
+    <div class="rule"><span class="icon info">&#9679;</span><div class="text"><strong>Stack:</strong> React 18+ &middot; TypeScript 5+ (strict mode) &middot; Vite &middot; Route-based code-splitting</div></div>
     <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>TypeScript strict:</strong> <code>"strict": true</code> in <code>tsconfig.json</code>. No <code>any</code> type. No <code>@ts-ignore</code>. No <code>@ts-expect-error</code> without an expiring issue reference.</div></div>
     <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No console.log:</strong> No <code>console.log</code>, <code>console.warn</code>, or <code>console.error</code> in production code. Use the structured logger utility.</div></div>
   </div>
@@ -562,14 +562,14 @@ Refs: #ISSUE_NUMBER</pre>
   <h3>Routing</h3>
   <div class="rule-group">
     <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Data-driven menu:</strong> Routes are loaded from <code>/api/v1/menu</code> at login. No hardcoded route definitions. The menu API returns routes based on the user's role and permissions.</div></div>
-    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Lazy loading:</strong> Every module is a lazy-loaded MFE. Use <code>React.lazy</code> + <code>Suspense</code> with a consistent loading skeleton.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Lazy loading:</strong> Every module is code-split via <code>React.lazy</code> + <code>Suspense</code> with a consistent loading skeleton. License-gated modules are excluded from the route registry at build time.</div></div>
   </div>
 
-  <h3>Module Federation</h3>
+  <h3>Code-Splitting &amp; Module Boundaries (ADR-012)</h3>
   <div class="rule-group">
-    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Independent MFEs:</strong> Each module (Trunks, CDR, Routing, Monitoring, Settings, Admin) is an independent micro-frontend.</div></div>
-    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Shared via shell only:</strong> MFEs share data only through the shell's context providers (auth, theme, tenant). No direct imports between MFEs.</div></div>
-    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Version alignment:</strong> All MFEs share React, React-DOM, and UI Kit at the same version via Module Federation shared scope.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Code-split modules:</strong> Each module (Trunks, CDR, Routing, Monitoring, Settings, Admin) is a code-split chunk loaded via <code>React.lazy()</code>. No Module Federation — single React application.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Module isolation:</strong> Modules share data only through the app's context providers (auth, theme, tenant). No direct cross-module imports.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>License gating:</strong> Unlicensed modules are excluded from the route registry by the backend license API. The frontend never loads code for unlicensed features.</div></div>
   </div>
 
   <h3>Styling</h3>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HiperTel SBC — Complete Product Specification</title>
-<meta name="claude:search" content="HiperTel SBC complete product specification with all 210 features, 93 screens, field definitions, actions, operations, relationships, interconnections, and menu structure. Comprehensive telecom Session Border Controller reference document covering 8 modules: Core SBC, C4 Routing Engine, Interconnect Management, Financial Analytics, Recording and Compliance, Multi-Site Federation, Platform & Tenant Management, AI Operations.">
+<meta name="claude:search" content="HiperTel SBC complete product specification with all 217 features, 101 screens, field definitions, actions, operations, relationships, interconnections, and menu structure. Comprehensive telecom Session Border Controller reference document covering 8 modules: Core SBC, C4 Routing Engine, Interconnect Management, Financial Analytics, Recording and Compliance, Multi-Site Federation, Platform & Tenant Management, AI Operations.">
 <style>
 :root {
   --bg: #ffffff; --surface: #f8f9fa; --border: #dee2e6; --text: #212529;
@@ -75,8 +75,8 @@ details summary:hover { color: var(--primary); }
 Version 2.0 — December 2026</p>
 
 <div class="stats-row">
-<div class="stat-card"><div class="num">210</div><div class="label">Total Features</div></div>
-<div class="stat-card"><div class="num">93</div><div class="label">Total Screens</div></div>
+<div class="stat-card"><div class="num">217</div><div class="label">Total Features</div></div>
+<div class="stat-card"><div class="num">101</div><div class="label">Total Screens</div></div>
 <div class="stat-card"><div class="num">8</div><div class="label">Modules</div></div>
 <div class="stat-card"><div class="num">3</div><div class="label">Editions</div></div>
 <div class="stat-card"><div class="num">6</div><div class="label">Add-ons</div></div>
@@ -94,7 +94,7 @@ Version 2.0 — December 2026</p>
 <li class="group">🏠 Home (1 screen)</li>
 <ul><li><strong>S-01</strong> Platform Dashboard <span class="module-tag m1">M1</span> <span class="edition-tag ess">All Editions</span></li></ul>
 
-<li class="group">📡 Monitor (7 screens)</li>
+<li class="group">📡 Monitor (8 screens)</li>
 <ul>
 <li><strong>S-02</strong> Live Sessions <span class="module-tag m1">M1</span></li>
 <li><strong>S-03</strong> SIP Trace / Ladder Diagram <span class="module-tag m1">M1</span></li>
@@ -103,6 +103,7 @@ Version 2.0 — December 2026</p>
 <li><strong>S-06</strong> CDR Search <span class="module-tag m1">M1</span></li>
 <li><strong>S-07</strong> Registration Status <span class="module-tag m1">M1</span></li>
 <li><strong>S-08</strong> System Health <span class="module-tag m1">M1</span></li>
+<li><strong>S-76</strong> Enable SIP Trace (On-Demand) <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
 </ul>
 
 <li class="group">🔗 Interconnects (8 screens)</li>
@@ -137,7 +138,7 @@ Version 2.0 — December 2026</p>
 <li><strong>S-28</strong> SRTP/DTLS Configuration <span class="module-tag m1">M1</span></li>
 </ul>
 
-<li class="group">🔒 Security (6 screens)</li>
+<li class="group">🔒 Security (6 + 7 screens)</li>
 <ul>
 <li><strong>S-29</strong> TLS & Certificate Management <span class="module-tag m1">M1</span></li>
 <li><strong>S-30</strong> IP Access Control <span class="module-tag m1">M1</span></li>
@@ -145,6 +146,13 @@ Version 2.0 — December 2026</p>
 <li><strong>S-32</strong> Trust Tiers <span class="module-tag m1">M1</span></li>
 <li><strong>S-33</strong> STIR/SHAKEN <span class="module-tag m1">M1</span></li>
 <li><strong>S-34</strong> Blacklists <span class="module-tag m1">M1</span></li>
+<li><strong>S-69</strong> Firewall Zone List <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-70</strong> Firewall Zone Config <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-71</strong> Firewall Rules <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-72</strong> Port-to-Trunk Binding <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-73</strong> Fraud Dashboard <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-74</strong> Velocity Rules Config <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
+<li><strong>S-75</strong> Destination Blocklist <span class="module-tag m1">M1</span> <span class="edition-tag ess">v1 Core</span></li>
 </ul>
 
 <li class="group">📝 SIP Processing (5 screens)</li>
@@ -348,7 +356,7 @@ Version 2.0 — December 2026</p>
 </tbody>
 </table>
 
-<h4>Category C: Security (9 features)</h4>
+<h4>Category C: Security & Fraud Prevention (16 features)</h4>
 <table>
 <thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
 <tbody>
@@ -361,6 +369,13 @@ Version 2.0 — December 2026</p>
 <tr><td>34</td><td>m1.sec.blacklist</td><td>IP/Number Blacklists</td><td><span class="toggle-core">Core</span></td><td>#30</td><td>S-34</td><td>Manual and auto-generated blacklists, temp/permanent, source tracking</td></tr>
 <tr><td>35</td><td>m1.sec.ids</td><td>Intrusion Detection</td><td><span class="toggle-onoff">On/Off</span></td><td>#31</td><td>S-31</td><td>Pattern-based SIP attack detection, anomaly scoring, auto-block</td></tr>
 <tr><td>36</td><td>m1.sec.topology</td><td>Topology Hiding</td><td><span class="toggle-core">Core</span></td><td>#1</td><td>S-36</td><td>Via/Contact/Record-Route stripping, internal IP masking</td></tr>
+<tr><td>36a</td><td>m1.sec.fw_zones</td><td>Built-in Firewall Zones</td><td><span class="toggle-core">Core</span></td><td>—</td><td>S-69, S-70</td><td>Linux nftables 5-zone firewall (WAN, Peering, Management, Media, Internal). Default-deny inter-zone policy.</td></tr>
+<tr><td>36b</td><td>m1.sec.fw_rules</td><td>Firewall Rules Management</td><td><span class="toggle-core">Core</span></td><td>#36a</td><td>S-71</td><td>Ordered nftables rules per zone. Create/edit/reorder. Atomic apply to kernel.</td></tr>
+<tr><td>36c</td><td>m1.sec.port_bind</td><td>Port-to-Trunk Binding</td><td><span class="toggle-core">Core</span></td><td>#36a, #37</td><td>S-72</td><td>Bind SIP listening ports to trunks/customers. Source IP whitelist enforced at kernel level.</td></tr>
+<tr><td>36d</td><td>m1.sec.fraud_dash</td><td>Fraud Dashboard (IRSF)</td><td><span class="toggle-core">Core</span></td><td>#34</td><td>S-73</td><td>Real-time IRSF fraud monitoring: risk score, velocity alerts, financial exposure, auto-suspend.</td></tr>
+<tr><td>36e</td><td>m1.sec.velocity</td><td>Velocity Rules</td><td><span class="toggle-core">Core</span></td><td>#36d</td><td>S-74</td><td>Per-trunk CPS/CPM/CPH limits, concurrent call caps, financial exposure caps, breach actions.</td></tr>
+<tr><td>36f</td><td>m1.sec.dest_block</td><td>Destination Blocklist</td><td><span class="toggle-core">Core</span></td><td>#34</td><td>S-75</td><td>Block premium-rate/fraud destination prefixes. CSV import, auto-entries from fraud detection.</td></tr>
+<tr><td>36g</td><td>m1.mon.on_demand_trace</td><td>On-Demand SIP Tracing</td><td><span class="toggle-core">Core</span></td><td>—</td><td>S-76, S-03</td><td>HEP-based on-demand SIP tracing via OpenSIPS tracer module. Filter by trunk/caller/Call-ID/IP. Auto-expires.</td></tr>
 </tbody>
 </table>
 
@@ -806,7 +821,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">Monitor</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Visual SIP call flow with arrow-based ladder diagram, expandable SIP headers per message, failover visualization, and PCAP export. Topology is hidden from exported traces.</div>
+<div class="screen-desc">Visual SIP call flow with arrow-based ladder diagram, expandable SIP headers per message, failover visualization, and PCAP export. Topology is hidden from exported traces. SIP traces are captured on-demand via the OpenSIPS tracer module using the HEP (Homer Encapsulation Protocol). Tracing is NOT always-on — it is enabled per trunk, caller number, Call-ID, or IP address via S-76 (Enable SIP Trace). This preserves performance while providing full diagnostic capability when needed.</div>
 
 <div class="section-label">Fields & Components</div>
 <table>
@@ -839,6 +854,7 @@ Version 2.0 — December 2026</p>
 <div class="link-list">
 <span class="link-chip">← S-02 Live Sessions</span>
 <span class="link-chip">← S-06 CDR Search</span>
+<span class="link-chip">← S-76 Enable SIP Trace (on-demand capture)</span>
 <span class="link-chip">→ S-06 CDR Search (back-link)</span>
 </div>
 </div>
@@ -902,7 +918,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">Monitor</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Centralized alarm management with severity classification, acknowledgment workflow, SNMP trap history, and notification forwarding configuration.</div>
+<div class="screen-desc">Centralized alarm management with severity classification, acknowledgment workflow, SNMP trap history, and notification forwarding configuration. Backend powered by Prometheus Alertmanager running headless (no customer-facing UI) — this screen is the branded portal interface to Alertmanager's dedup, escalation, silencing, maintenance windows, and notification routing capabilities via its API (per ADR-014).</div>
 
 <div class="section-label">Fields & Components</div>
 <table>
@@ -4206,7 +4222,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">Carrier Operations</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Import vendor CDRs, run call-by-call matching engine against our CDRs, generate reconciliation report. Drill from summary → destination → individual mismatched calls. Configurable per-vendor matching tolerances for time, duration, and rate.</div>
+<div class="screen-desc">Import vendor CDRs, run call-by-call matching engine against our CDRs, generate reconciliation report. Drill from summary → destination → individual mismatched calls. Configurable per-vendor matching tolerances for time, duration, and rate. Internal CDR pipeline uses two-level reconciliation: Level 1 — OpenSIPS acc module flat-file CDRs (source of truth, written by db_flatstore with flush=1), Level 2 — Go routing engine rated CDRs (with business logic: rate plan, cost, LCR decision, tenant). Mismatches between Level 1 and Level 2 are flagged with real-time alerting. Redis is explicitly excluded from the CDR write path (cardinal rule per CDR Pipeline Architecture doc).</div>
 
 <div class="section-label">Features</div>
 <div class="link-list">
@@ -5445,6 +5461,398 @@ Version 2.0 — December 2026</p>
 <span class="link-chip">← S-64 Rule Editor (notify action)</span>
 <span class="link-chip">← S-05 Alarms & Events (alarm notifications)</span>
 <span class="link-chip">→ S-47 Audit Log (delivery events logged)</span>
+</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<!-- NEW SCREENS: S-69 to S-76 (Consultant Review — Blocking Items)    -->
+<!-- Added to address: built-in firewall, IRSF fraud, on-demand trace  -->
+<!-- ================================================================== -->
+
+<!-- S-69 Firewall Zone List -->
+<div class="screen-card" id="s69">
+<div class="screen-header">
+<span class="screen-id">S-69</span>
+<span class="screen-name">Firewall Zone List</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">DataTable showing all nftables firewall zones with status, rule count, and traffic statistics. The SBC appliance includes a built-in Linux kernel firewall (nftables) with 5 predefined zones: WAN (untrusted, customer-facing SIP), Peering (semi-trusted carrier interconnects), Management (admin portal, API, SSH), Media (RTP/SRTP traffic), Internal (inter-service: Go ↔ OpenSIPS, DB). Default-deny between zones with explicit allow rules.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Zone Name</td><td>text</td><td>WAN, Peering, Management, Media, Internal</td><td>—</td><td>Link → <span class="fk">S-70</span></td></tr>
+<tr><td>Status</td><td>enum</td><td>Active (green) / Disabled (gray) / Error (red)</td><td>—</td><td>—</td></tr>
+<tr><td>Interfaces</td><td>text (list)</td><td>Network interfaces assigned to this zone (e.g., eth0, eth1)</td><td>—</td><td>—</td></tr>
+<tr><td>Default Policy</td><td>enum</td><td>DENY / ALLOW</td><td>—</td><td>—</td></tr>
+<tr><td>Rule Count</td><td>number</td><td>Number of active nftables rules in this zone</td><td>—</td><td>Link → <span class="fk">S-71</span></td></tr>
+<tr><td>Packets In</td><td>number (rate)</td><td>Packets/sec entering this zone (live counter)</td><td>—</td><td>—</td></tr>
+<tr><td>Packets Dropped</td><td>number (rate)</td><td>Packets/sec dropped by zone rules</td><td>—</td><td>—</td></tr>
+<tr><td>Last Updated</td><td>datetime</td><td>When zone rules were last modified</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>View Zone Config</td><td>Open zone detail/configuration</td><td>Navigate → <span class="fk">S-70</span></td></tr>
+<tr><td>View Rules</td><td>Open firewall rules filtered by zone</td><td>Navigate → <span class="fk">S-71</span> with zone filter</td></tr>
+<tr><td>Emergency Lockdown</td><td>Block all new connections on WAN zone, keep established</td><td>Applies lockdown nftables ruleset. Audit logged. Requires confirmation.</td></tr>
+<tr><td>Refresh Stats</td><td>Refresh live traffic counters</td><td>UI refresh</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">→ S-70 Firewall Zone Config</span>
+<span class="link-chip">→ S-71 Firewall Rules</span>
+<span class="link-chip">→ S-72 Port-to-Trunk Binding</span>
+<span class="link-chip">→ S-05 Alarms (zone breach alerts)</span>
+<span class="link-chip">→ S-47 Audit Log</span>
+</div>
+</div>
+</div>
+
+<!-- S-70 Firewall Zone Config -->
+<div class="screen-card" id="s70">
+<div class="screen-header">
+<span class="screen-id">S-70</span>
+<span class="screen-name">Firewall Zone Config</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Form to configure a firewall zone: assign network interfaces, set default policy, configure rate limits, and define inter-zone traffic permissions. Changes generate nftables rules via the Go engine and are applied atomically to the kernel.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Zone Name</td><td>text (readonly)</td><td>Predefined zone name</td><td>—</td><td>—</td></tr>
+<tr><td>Description</td><td>text</td><td>Zone purpose description</td><td>No</td><td>—</td></tr>
+<tr><td>Interfaces</td><td>multi-select</td><td>Network interfaces assigned to this zone</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Default Policy</td><td>enum</td><td>DENY (recommended) / ALLOW</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Rate Limit</td><td>number (pps)</td><td>Max packets/sec allowed into zone (0 = unlimited)</td><td>No</td><td>—</td></tr>
+<tr><td>Connection Limit</td><td>number</td><td>Max concurrent connections per source IP</td><td>No</td><td>—</td></tr>
+<tr><td>Allowed Source Zones</td><td>multi-select</td><td>Which other zones can send traffic to this zone</td><td>No</td><td>—</td></tr>
+<tr><td>Logging</td><td>enum</td><td>None / Dropped Only / All</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Apply zone configuration</td><td>PUT /api/v1/firewall/zones/{id}. Generates nftables rules, applies atomically. Audit logged.</td></tr>
+<tr><td>Preview Rules</td><td>Show generated nftables rules before applying</td><td>UI preview, no changes applied</td></tr>
+<tr><td>Reset to Default</td><td>Restore factory zone config</td><td>Confirmation required</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-69 Firewall Zone List</span>
+<span class="link-chip">→ S-71 Firewall Rules</span>
+<span class="link-chip">→ S-47 Audit Log</span>
+</div>
+</div>
+</div>
+
+<!-- S-71 Firewall Rules -->
+<div class="screen-card" id="s71">
+<div class="screen-header">
+<span class="screen-id">S-71</span>
+<span class="screen-name">Firewall Rules</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">DataTable of nftables firewall rules with create/edit/delete/reorder. Rules are applied in order (first match wins). Each rule specifies source, destination, port, protocol, and action. Supports drag-to-reorder for rule priority. Rules are generated as nftables chains and applied atomically to the Linux kernel.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Zone Filter</td><td>enum</td><td>Filter rules by zone</td><td>No</td><td><span class="fk">S-69</span></td></tr>
+<tr><td>Order</td><td>number</td><td>Rule evaluation order (drag to reorder)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Name</td><td>text</td><td>Human-readable rule name</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Zone</td><td>enum</td><td>Zone this rule applies to</td><td><span class="required">Yes</span></td><td><span class="fk">S-69</span></td></tr>
+<tr><td>Source IP/CIDR</td><td>text</td><td>Source IP address or CIDR block (empty = any)</td><td>No</td><td>—</td></tr>
+<tr><td>Destination Port</td><td>number/range</td><td>Port or port range (e.g., 5060, 20000-60000)</td><td>No</td><td>—</td></tr>
+<tr><td>Protocol</td><td>enum</td><td>UDP / TCP / TLS / Any</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Action</td><td>enum</td><td>ALLOW / DENY / RATE-LIMIT / LOG</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Rate Limit</td><td>number (pps)</td><td>If action=RATE-LIMIT, max packets/sec</td><td>If rate-limit</td><td>—</td></tr>
+<tr><td>Hit Count</td><td>number (live)</td><td>Number of packets matched by this rule</td><td>—</td><td>—</td></tr>
+<tr><td>Enabled</td><td>boolean</td><td>Enable/disable rule without deleting</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Rule</td><td>Add a new firewall rule</td><td>POST /api/v1/firewall/rules. Applied atomically.</td></tr>
+<tr><td>Edit Rule</td><td>Modify existing rule</td><td>PUT /api/v1/firewall/rules/{id}</td></tr>
+<tr><td>Delete Rule</td><td>Remove rule (with confirmation)</td><td>DELETE /api/v1/firewall/rules/{id}</td></tr>
+<tr><td>Reorder</td><td>Drag rule to change priority</td><td>PATCH /api/v1/firewall/rules/reorder</td></tr>
+<tr><td>Enable/Disable</td><td>Toggle rule without removing</td><td>PATCH /api/v1/firewall/rules/{id}</td></tr>
+<tr><td>Reset Counters</td><td>Zero the hit count for selected rules</td><td>Resets nftables counters</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-69 Firewall Zone List</span>
+<span class="link-chip">← S-70 Firewall Zone Config</span>
+<span class="link-chip">→ S-47 Audit Log</span>
+</div>
+</div>
+</div>
+
+<!-- S-72 Port-to-Trunk Binding -->
+<div class="screen-card" id="s72">
+<div class="screen-header">
+<span class="screen-id">S-72</span>
+<span class="screen-name">Port-to-Trunk Binding</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">DataTable showing which SIP listening ports are bound to which trunks or customers. Like hardware SBC appliances, HiperTel SBC supports binding a single IP address with multiple SIP ports (5060, 5061, 5062, etc.), each dedicated to a specific trunk or customer. Source IP whitelisting is enforced per port at the nftables kernel level for maximum performance.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Listening Port</td><td>number</td><td>SIP port number (e.g., 5060, 5061)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Protocol</td><td>enum</td><td>UDP / TCP / TLS / WSS</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Bound Trunk</td><td>FK → S-13</td><td>SIP trunk assigned to this port</td><td>No</td><td><span class="fk">S-13</span></td></tr>
+<tr><td>Bound Customer</td><td>text</td><td>Customer/tenant name (for SaaS multi-tenant)</td><td>No</td><td>—</td></tr>
+<tr><td>Source IP Whitelist</td><td>text (CIDR list)</td><td>Allowed source IPs for this port (enforced at kernel level)</td><td>No</td><td>Generates nftables rule → <span class="fk">S-71</span></td></tr>
+<tr><td>Zone</td><td>enum</td><td>Firewall zone this binding is in (WAN or Peering)</td><td><span class="required">Yes</span></td><td><span class="fk">S-69</span></td></tr>
+<tr><td>Active Sessions</td><td>number (live)</td><td>Current active calls on this port</td><td>—</td><td>—</td></tr>
+<tr><td>Status</td><td>enum</td><td>Listening / Down / Error</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Binding</td><td>Bind a new port to a trunk/customer</td><td>POST /api/v1/firewall/port-bindings. Creates OpenSIPS listen directive + nftables rule.</td></tr>
+<tr><td>Edit Binding</td><td>Modify port assignment or whitelist</td><td>PUT /api/v1/firewall/port-bindings/{id}</td></tr>
+<tr><td>Delete Binding</td><td>Remove port binding</td><td>Removes listen directive and firewall rule</td></tr>
+<tr><td>Test Connectivity</td><td>Send SIP OPTIONS to verify port is reachable</td><td>Sends test SIP message</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-69 Firewall Zone List</span>
+<span class="link-chip">→ S-13 SIP Trunk Detail</span>
+<span class="link-chip">→ S-71 Firewall Rules (auto-generated whitelist rules)</span>
+<span class="link-chip">→ S-35 SIP Interfaces</span>
+</div>
+</div>
+</div>
+
+<!-- S-73 Fraud Dashboard -->
+<div class="screen-card" id="s73">
+<div class="screen-header">
+<span class="screen-id">S-73</span>
+<span class="screen-name">Fraud Dashboard (IRSF Protection)</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Real-time fraud monitoring dashboard. IRSF (International Revenue Share Fraud) is the #1 financial risk for carrier customers. This screen provides live fraud risk scoring, velocity alerts, blocked call counters, financial exposure by trunk, and top high-risk destination analysis. Integrates with velocity rules (S-74) and destination blocklist (S-75).</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Overall Risk Score</td><td>gauge (0-100)</td><td>System-wide fraud risk level based on anomaly detection</td><td>—</td><td>—</td></tr>
+<tr><td>Calls Blocked (24h)</td><td>KPI card</td><td>Total calls blocked by fraud rules in last 24 hours</td><td>—</td><td>—</td></tr>
+<tr><td>Financial Exposure</td><td>KPI card ($)</td><td>Estimated financial exposure from suspicious traffic</td><td>—</td><td>—</td></tr>
+<tr><td>Active Velocity Alerts</td><td>KPI card</td><td>Number of trunks currently exceeding velocity thresholds</td><td>—</td><td>Link → <span class="fk">S-74</span></td></tr>
+<tr><td>Trunk Exposure Table</td><td>DataTable</td><td>Per-trunk: calls/min, concurrent sessions, financial exposure/hr, risk level</td><td>—</td><td><span class="fk">S-13</span></td></tr>
+<tr><td>Top High-Risk Destinations</td><td>chart (bar)</td><td>Top 20 called destinations by risk score (premium rate, high-fraud countries)</td><td>—</td><td>—</td></tr>
+<tr><td>Blocked Calls Timeline</td><td>chart (line)</td><td>Blocked calls over time (24h rolling)</td><td>—</td><td>—</td></tr>
+<tr><td>Short-Duration Calls</td><td>computed (count)</td><td>Calls under 10 seconds in last hour (possible test calls before fraud burst)</td><td>—</td><td>—</td></tr>
+<tr><td>Auto-Suspended Trunks</td><td>list</td><td>Trunks automatically suspended due to threshold breach</td><td>—</td><td><span class="fk">S-13</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>View Velocity Rules</td><td>Navigate to velocity rule configuration</td><td>Navigate → <span class="fk">S-74</span></td></tr>
+<tr><td>View Blocklist</td><td>Navigate to destination blocklist</td><td>Navigate → <span class="fk">S-75</span></td></tr>
+<tr><td>Unsuspend Trunk</td><td>Manually unsuspend an auto-suspended trunk</td><td>PATCH /api/v1/trunks/{id}/unsuspend. Audit logged.</td></tr>
+<tr><td>Block Destination</td><td>Quick-add a destination to the blocklist</td><td>POST /api/v1/fraud/blocklist. Immediate effect.</td></tr>
+<tr><td>Export Report</td><td>Download fraud activity report (PDF/CSV)</td><td>File download</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">→ S-74 Velocity Rules Config</span>
+<span class="link-chip">→ S-75 Destination Blocklist</span>
+<span class="link-chip">→ S-13 SIP Trunk Detail (suspended trunks)</span>
+<span class="link-chip">→ S-05 Alarms (fraud alerts)</span>
+<span class="link-chip">→ S-47 Audit Log</span>
+</div>
+</div>
+</div>
+
+<!-- S-74 Velocity Rules Config -->
+<div class="screen-card" id="s74">
+<div class="screen-header">
+<span class="screen-id">S-74</span>
+<span class="screen-name">Velocity Rules Config</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Configure per-trunk velocity limits and financial exposure caps. When a trunk exceeds configured thresholds, the system can alert, throttle, or auto-suspend the trunk. These are the primary IRSF prevention controls.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Trunk</td><td>FK → S-13</td><td>Trunk this rule applies to (or "All Trunks" for global default)</td><td><span class="required">Yes</span></td><td><span class="fk">S-13</span></td></tr>
+<tr><td>CPS Limit</td><td>number</td><td>Max calls per second (new INVITE rate). 0 = unlimited.</td><td>No</td><td>—</td></tr>
+<tr><td>Calls/Minute Limit</td><td>number</td><td>Max calls per minute. 0 = unlimited.</td><td>No</td><td>—</td></tr>
+<tr><td>Calls/Hour Limit</td><td>number</td><td>Max calls per hour. 0 = unlimited.</td><td>No</td><td>—</td></tr>
+<tr><td>Concurrent Call Cap</td><td>number</td><td>Max simultaneous active calls on this trunk</td><td>No</td><td>—</td></tr>
+<tr><td>Short-Duration Threshold</td><td>number (sec)</td><td>Calls under this duration flagged as suspicious (default 10s)</td><td>No</td><td>—</td></tr>
+<tr><td>Short-Duration Count</td><td>number</td><td>How many short calls in 5 min to trigger alert</td><td>No</td><td>—</td></tr>
+<tr><td>Financial Exposure Cap</td><td>number ($/hr)</td><td>Max estimated cost per hour before auto-suspend</td><td>No</td><td>—</td></tr>
+<tr><td>Breach Action</td><td>enum</td><td>Alert Only / Throttle (reject above limit) / Auto-Suspend Trunk</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Enabled</td><td>boolean</td><td>Enable/disable this velocity rule</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Rule</td><td>Add a velocity rule for a trunk</td><td>POST /api/v1/fraud/velocity-rules</td></tr>
+<tr><td>Edit Rule</td><td>Modify thresholds or action</td><td>PUT /api/v1/fraud/velocity-rules/{id}</td></tr>
+<tr><td>Delete Rule</td><td>Remove velocity rule</td><td>DELETE /api/v1/fraud/velocity-rules/{id}</td></tr>
+<tr><td>Test Rule</td><td>Simulate current traffic against rule thresholds</td><td>Shows whether the trunk would currently be in breach</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-73 Fraud Dashboard</span>
+<span class="link-chip">→ S-13 SIP Trunk Detail</span>
+<span class="link-chip">→ S-05 Alarms (velocity breach alerts)</span>
+</div>
+</div>
+</div>
+
+<!-- S-75 Destination Blocklist -->
+<div class="screen-card" id="s75">
+<div class="screen-header">
+<span class="screen-id">S-75</span>
+<span class="screen-name">Destination Blocklist</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Security</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">DataTable of blocked destination prefixes — country codes, premium rate numbers, and known fraud number ranges. Calls to blocked destinations are rejected immediately (403 Forbidden) before routing. Supports manual entries, CSV import/export, and auto-generated entries from fraud detection.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Prefix</td><td>text</td><td>Destination number prefix (e.g., "900", "2252" for Sierra Leone)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Description</td><td>text</td><td>Why this prefix is blocked (e.g., "Premium rate", "IRSF high-risk")</td><td>No</td><td>—</td></tr>
+<tr><td>Source</td><td>enum</td><td>Manual / Auto-Detected / Imported</td><td>—</td><td>—</td></tr>
+<tr><td>Scope</td><td>enum</td><td>All Trunks / Specific Trunk</td><td><span class="required">Yes</span></td><td>If specific: <span class="fk">S-13</span></td></tr>
+<tr><td>Expiry</td><td>datetime</td><td>Auto-remove date (null = permanent)</td><td>No</td><td>—</td></tr>
+<tr><td>Calls Blocked</td><td>number</td><td>Total calls blocked by this entry</td><td>—</td><td>—</td></tr>
+<tr><td>Last Blocked</td><td>datetime</td><td>Timestamp of most recent blocked call</td><td>—</td><td>—</td></tr>
+<tr><td>Enabled</td><td>boolean</td><td>Active/inactive</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Add Prefix</td><td>Block a destination prefix</td><td>POST /api/v1/fraud/blocklist. Immediate effect on routing.</td></tr>
+<tr><td>Remove Prefix</td><td>Unblock a destination</td><td>DELETE /api/v1/fraud/blocklist/{id}</td></tr>
+<tr><td>Import CSV</td><td>Bulk import blocked prefixes from CSV</td><td>POST /api/v1/fraud/blocklist/import</td></tr>
+<tr><td>Export CSV</td><td>Download current blocklist as CSV</td><td>File download</td></tr>
+<tr><td>Enable/Disable</td><td>Toggle entry without removing</td><td>PATCH /api/v1/fraud/blocklist/{id}</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-73 Fraud Dashboard</span>
+<span class="link-chip">← S-34 Blacklists (IP blacklists are separate; this is number-destination blocklist)</span>
+<span class="link-chip">→ S-47 Audit Log</span>
+</div>
+</div>
+</div>
+
+<!-- S-76 Enable SIP Trace (On-Demand) -->
+<div class="screen-card" id="s76">
+<div class="screen-header">
+<span class="screen-id">S-76</span>
+<span class="screen-name">Enable SIP Trace (On-Demand)</span>
+<span class="module-tag m1">M1 Core</span>
+<span class="edition-tag ess">v1 Core</span>
+<span class="nav-group">Monitor</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">On-demand SIP tracing enablement. This is a modal/action accessible from the Trunk Detail screen (S-13) and the System Health screen (S-08). Tracing uses the OpenSIPS tracer module with HEP (Homer Encapsulation Protocol) — capturing is NOT always-on. The user selects a filter, sets a duration, and starts capture. Captured SIP messages flow to the Go trace collector, are stored in PostgreSQL (trace_sessions table with TTL), and are viewable in S-03. This pattern was proven in the existing HiperTel Class 5 switch on the same machine.</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Filter Type</td><td>enum</td><td>By Trunk / By Caller Number / By Call-ID / By Source IP</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Filter Value</td><td>text</td><td>Trunk name, phone number, Call-ID, or IP address</td><td><span class="required">Yes</span></td><td>If trunk: <span class="fk">S-13</span></td></tr>
+<tr><td>Duration</td><td>enum</td><td>5 min / 15 min (default) / 30 min / 1 hour (max)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Active Traces</td><td>list</td><td>Currently running trace sessions with filter, start time, remaining time</td><td>—</td><td>—</td></tr>
+<tr><td>Captured Messages</td><td>number (live)</td><td>Count of SIP messages captured so far in active session</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Start Trace</td><td>Enable HEP capture for the specified filter</td><td>POST /api/v1/traces. Go engine sends MI command to OpenSIPS tracer module. Auto-expires after duration.</td></tr>
+<tr><td>Stop Trace</td><td>Manually stop an active trace session</td><td>DELETE /api/v1/traces/{id}. Disables capture immediately.</td></tr>
+<tr><td>View Results</td><td>Open captured trace in ladder diagram</td><td>Navigate → <span class="fk">S-03</span> filtered by trace session</td></tr>
+<tr><td>Download PCAP</td><td>Export captured messages as PCAP file</td><td>File download (topology hidden)</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-13 SIP Trunk Detail ("Enable Trace" action)</span>
+<span class="link-chip">← S-08 System Health ("Trace" quick action)</span>
+<span class="link-chip">→ S-03 SIP Trace / Ladder Diagram (view captured results)</span>
 </div>
 </div>
 </div>

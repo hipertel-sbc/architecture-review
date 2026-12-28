@@ -41,7 +41,7 @@
 |-----------|-----------|---------|---------|---------|
 | Framework | React | 18+ | MIT | UI rendering |
 | Language | TypeScript | 5+ | Apache-2.0 | Type safety |
-| Bundler | Webpack 5 | Latest | MIT | Module Federation for micro-frontends |
+| Bundler | Vite / Webpack 5 | Latest | MIT | Code-splitting, lazy loading (ADR-012, no Module Federation) |
 | Styling | Tailwind CSS | 3+ | MIT | Utility-first CSS |
 | UI Primitives | Radix UI | Latest | MIT | Headless accessible components |
 | Charts | Tremor | Latest | Apache-2.0 | Data visualization, dashboards |

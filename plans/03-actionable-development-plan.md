@@ -1,5 +1,7 @@
 # HiperTel SBC — Actionable Development Plan
 
+> **SUPERSEDED** — This 35-week plan has been superseded by ADR-015 and the v1 Core Scope document (`plans/hipertel-sbc-v1-scope.html`) with a revised 32-week/8-month timeline, 7 core features, and 34 screens. Retained for reference only.
+
 ## Pre-Development Phase (Weeks 1-3)
 
 Everything below must be completed BEFORE any application code is written.

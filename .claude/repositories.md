@@ -28,22 +28,22 @@
 
 ### 3. `hipertel-portal`
 - **Status:** To be created
-- **Purpose:** React micro-frontend — shell app + 8 module MFEs
+- **Purpose:** React SPA with 8 code-split modules (ADR-012, no Module Federation)
 - **Contains:**
-  - `packages/shell/` — App shell (router, auth, menu, theme)
-  - `packages/m1-dashboard/` — Module 1: Dashboard MFE
-  - `packages/m2-system/` — Module 2: System Config MFE
-  - `packages/m3-connectivity/` — Module 3: Trunks & Carriers MFE
-  - `packages/m4-routing/` — Module 4: Route Management MFE
-  - `packages/m5-financial/` — Module 5: Billing MFE
-  - `packages/m6-security/` — Module 6: Security MFE
-  - `packages/m7-multisite/` — Module 7: Multi-Site MFE
-  - `packages/m8-recording/` — Module 8: Recording MFE
-  - `packages/shared/` — Shared types, API client, auth context
-  - `schemas/` — Screen schema definitions (93 screens)
+  - `src/app/` — App shell (router, auth, menu, theme)
+  - `src/modules/dashboard/` — Module 1: Dashboard (code-split)
+  - `src/modules/system/` — Module 2: System Config (code-split)
+  - `src/modules/connectivity/` — Module 3: Trunks & Carriers (code-split)
+  - `src/modules/routing/` — Module 4: Route Management (code-split)
+  - `src/modules/financial/` — Module 5: Billing (code-split, v1.5)
+  - `src/modules/security/` — Module 6: Security (code-split)
+  - `src/modules/multisite/` — Module 7: Multi-Site (code-split, v1.5)
+  - `src/modules/recording/` — Module 8: Recording (code-split, v1.5)
+  - `src/shared/` — Shared types, API client, auth context
+  - `schemas/` — Screen schema definitions (34 v1 screens)
 - **Who uses it:** Frontend developers
 - **Language:** TypeScript + React
-- **Reference docs:** 03-frontend-architecture, 03-screen-blueprint, 04-frontend-cicd
+- **Reference docs:** 03-frontend-architecture, 03-screen-blueprint, hipertel-sbc-v1-scope
 
 ### 4. `hipertel-ui-kit`
 - **Status:** To be created

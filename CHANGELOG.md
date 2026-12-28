@@ -15,7 +15,7 @@ All notable changes to the HiperTel SBC architecture documentation.
 ### Architecture Documents
 - 01-backend-services-architecture.html — 21 Go services, gRPC interfaces, data flows
 - 02-backend-services-deployment.html — Single binary to cluster scaling
-- 03-frontend-architecture.html — Micro-frontend, 93 screens, Module Federation
+- 03-frontend-architecture.html — React SPA, code-split modules, 34 v1 screens (ADR-012)
 - 04-frontend-cicd.html — Frontend build and deployment pipeline
 - 05-data-architecture.html — 81 PostgreSQL tables, Redis, multi-tenant isolation
 - 06-authorization-framework.html — Casbin v3, 4-layer auth pipeline
@@ -44,7 +44,11 @@ All notable changes to the HiperTel SBC architecture documentation.
 - ADR-003: Database — PostgreSQL + Redis
 - ADR-004: Authentication — Zitadel (white-labeled)
 - ADR-005: Authorization — Casbin v3 + Go middleware
-- ADR-006: Frontend — React + Webpack Module Federation
+- ADR-006: Frontend — React + Webpack Module Federation *(Superseded by ADR-012)*
+- ADR-012: Frontend — Code-Splitting Replaces Module Federation
+- ADR-013: Deployment — systemd + CLI Orchestration
+- ADR-014: Alerting — Alertmanager Headless Behind Portal
+- ADR-015: Scope — v1 Core: 7 Features, 34 Screens, 8 Months
 - ADR-007: UI Component System — HiperTel UI Kit (NOT Ant Design)
 - ADR-008: CI/CD — GitHub Actions + Docker
 - ADR-009: Monitoring — Custom UI (NOT Grafana for customers)

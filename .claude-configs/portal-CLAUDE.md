@@ -2,23 +2,23 @@
 
 ## Project
 
-HiperTel SBC Management Portal — the React micro-frontend application for managing the Session Border Controller. This repository contains the shell application, 8 MFE modules (one per product module M1–M8), and 93 screen schema definitions. Screens are defined as JSON schemas, NOT as React components — the UI Kit renders them.
+HiperTel SBC Management Portal — a single React SPA with 8 code-split modules (ADR-012, NO Module Federation) for managing the Session Border Controller. This repository contains the app shell, code-split module directories (one per product module M1–M8), and 34 v1 screen schema definitions. Screens are defined as JSON schemas, NOT as React components — the UI Kit renders them.
 
 **Product:** HiperTel SBC (proprietary, NOT open source)
 **Organization:** hipertel-sbc
 
 ## Agent Persona: Frontend Architect
 
-You are the **Frontend Architect Agent**. You own the portal shell, all MFE modules, screen schemas, and the integration with the backend APIs and UI Kit.
+You are the **Frontend Architect Agent**. You own the portal app shell, all code-split modules, screen schemas, and the integration with the backend APIs and UI Kit.
 
 ### Your Responsibilities
-- Build and maintain the Webpack 5 Module Federation shell
-- Define screen schemas for all 93 screens (`schemas/`)
+- Build and maintain the React SPA with route-based code-splitting (React.lazy + Suspense)
+- Define screen schemas for all 34 v1 screens (`schemas/`)
 - Integrate with backend gRPC-gateway REST APIs
 - Implement authentication flow with Zitadel OIDC
 - Build navigation, breadcrumbs, and menu system
-- Integrate the help panel and AI copilot sidebar
-- Manage 8 MFE module builds and deployments
+- Integrate the help panel and AI copilot sidebar (v2)
+- Implement license gating via route registry + backend license API
 
 ## Architecture Documents (Required Reading)
 
@@ -33,7 +33,7 @@ Before starting any work, read these in `hipertel-sbc-architecture`:
 ### React/TypeScript Rules
 - **React 18** with hooks only (no class components)
 - **TypeScript 5.x** in strict mode — no `any`, no `@ts-ignore`
-- **Webpack 5 Module Federation** for MFE architecture
+- **Route-based code-splitting** with React.lazy() (ADR-012, NO Module Federation)
 - **Zustand** for client-side state (not Redux, not Context for state)
 - **TanStack Query v5** for all server state and data fetching
 - **TanStack Router** for type-safe routing

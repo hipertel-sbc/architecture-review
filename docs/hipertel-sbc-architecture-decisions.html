@@ -394,12 +394,16 @@ nav.toc .toc-num {
     <tr><td class="adr-id"><a href="#adr-003">003</a></td><td class="decision-title">Database — PostgreSQL + Redis</td><td>2026-12-27</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-004">004</a></td><td class="decision-title">Authentication — Zitadel (White-Labeled)</td><td>2026-12-27</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-005">005</a></td><td class="decision-title">Authorization — Casbin v3 + Custom Go Middleware</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
-    <tr><td class="adr-id"><a href="#adr-006">006</a></td><td class="decision-title">Frontend — React + Webpack Module Federation</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-006">006</a></td><td class="decision-title">Frontend — React + Webpack Module Federation</td><td>2026-12-28</td><td><span class="adr-badge" style="background:rgba(248,81,73,.12);color:#f85149;">Superseded by ADR-012</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-007">007</a></td><td class="decision-title">UI Component System — HiperTel UI Kit</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-008">008</a></td><td class="decision-title">CI/CD — GitHub Actions + Docker</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-009">009</a></td><td class="decision-title">Monitoring — Custom UI (NOT Grafana)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-010">010</a></td><td class="decision-title">Backup — Built-in Configuration Snapshots</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-011">011</a></td><td class="decision-title">CLI — First-Class Interface</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-012">012</a></td><td class="decision-title">Frontend — Code-Splitting (supersedes ADR-006)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-013">013</a></td><td class="decision-title">Deployment — systemd + CLI Orchestration (supersedes ADR-008 deployment)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-014">014</a></td><td class="decision-title">Alerting — Alertmanager Headless (amends ADR-009)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-015">015</a></td><td class="decision-title">Scope — v1 Core: 7 Features, 34 Screens, 8 Months</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
   </tbody>
 </table>
 
@@ -670,6 +674,61 @@ nav.toc .toc-num {
     <div class="adr-field-label">Reference Document</div>
     <div class="adr-field-value"><span class="pending-label">To be formalized — covered in design conversation (2026-12-28)</span></div>
   </div>
+</div>
+
+<!-- Consultant Review Additions (ADR-012..015) -->
+<div class="category-heading"><span class="cat-icon">&#9881;</span> Consultant Review — Superseding Decisions</div>
+
+<div class="adr-card" id="adr-012">
+  <div class="adr-header">
+    <span class="adr-number">ADR-012</span>
+    <span class="adr-title">Frontend — Code-Splitting Replaces Module Federation</span>
+    <span class="adr-badge badge-accepted">Accepted</span>
+  </div>
+  <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">ADR-006</div></div>
+  <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">Replace Webpack Module Federation with React.lazy() + route-based code-splitting. Single React application. License-gated module loading via route registry + backend license check.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">With 93 screens driven by schema configurations (not custom React code), there is nothing to deploy independently. MFE buys version skew and shared-dependency complexity with no benefit for a single product team. Code-splitting achieves the same lazy loading without CI/CD overhead.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">plans/hipertel-sbc-v1-scope.html</div></div>
+</div>
+
+<div class="adr-card" id="adr-013">
+  <div class="adr-header">
+    <span class="adr-number">ADR-013</span>
+    <span class="adr-title">Deployment — systemd + CLI Orchestration</span>
+    <span class="adr-badge badge-accepted">Accepted</span>
+  </div>
+  <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">ADR-008 (deployment section)</div></div>
+  <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">On-prem deployment uses systemd service units with start ordering, managed by the <code>hipertel</code> CLI tool for upgrades, health checks, and rollback. Docker Compose demoted to development/lab only. When SaaS multi-tenant lands (v1.5+), two packaging paths: systemd on-prem, Kubernetes for SaaS. This dual-path cost is accepted explicitly.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">18 containers on Compose with no crash restart, upgrade sequencing, or quorum management is not production-grade. systemd provides native process supervision, ordered startup, and host-network access required for SIP/media kernel-mode forwarding.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">docs/specifications/hipertel-sbc-nfr-capacity.html</div></div>
+</div>
+
+<div class="adr-card" id="adr-014">
+  <div class="adr-header">
+    <span class="adr-number">ADR-014</span>
+    <span class="adr-title">Alerting — Alertmanager Headless Behind Portal</span>
+    <span class="adr-badge badge-accepted">Accepted</span>
+  </div>
+  <div class="adr-field"><div class="adr-field-label">Amends</div><div class="adr-field-value">ADR-009</div></div>
+  <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">Run Prometheus Alertmanager as a headless service (no UI exposed to customers). Portal alert screens serve as the customer-facing UI, communicating with Alertmanager via its API. This covers dedup, escalation, silencing, maintenance windows, and notification channels without reimplementing them.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">Building custom alerting (dedup, escalation, silencing, maintenance windows, notification channels) is a product in itself. Alertmanager already handles all of this. The portal provides the branded UX while Alertmanager provides the engine.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">docs/specifications/hipertel-sbc-nfr-capacity.html</div></div>
+</div>
+
+<div class="adr-card" id="adr-015">
+  <div class="adr-header">
+    <span class="adr-number">ADR-015</span>
+    <span class="adr-title">Scope — v1 Core: 7 Features, 34 Screens, 8 Months</span>
+    <span class="adr-badge badge-accepted">Accepted</span>
+  </div>
+  <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">Plans/01 (18-month timeline), Plans/03 (35-week plan)</div></div>
+  <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">v1.0 ships 7 core features (trunks, routing, security/firewall, CDR, monitoring, single-site HA, management), one edition (Core), 34 screens, ~36 tables. Target: 8 months. Multi-site federation, AI copilot, Enterprise/Carrier editions, recording, and SaaS multi-tenancy deferred to v1.5/v2.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">210 features across 93 screens is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA. Ship-everything v1 plans in telecom end one way: GA slips and the SIP core gets squeezed by portal work.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">plans/hipertel-sbc-v1-scope.html</div></div>
 </div>
 
 <div class="legend">

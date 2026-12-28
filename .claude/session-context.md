@@ -31,7 +31,7 @@
 - Authorization framework evaluation (7 candidates) → Casbin v3 + Go middleware
 - Complete implementation blueprint (4 parallel research agents):
   - Backend services architecture (21 Go services)
-  - Frontend architecture (micro-frontend, 93 screens)
+  - Frontend architecture (code-split SPA per ADR-012, 34 v1 screens)
   - DevOps infrastructure (CI/CD, Docker, HA)
   - Testing & team plan (matrices, timeline)
 - UI framework correction: Ant Design → Custom HiperTel Design System

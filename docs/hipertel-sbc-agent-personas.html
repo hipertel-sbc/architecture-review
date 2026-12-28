@@ -270,7 +270,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
     </div>
     <div class="persona-body">
       <p style="font-size:.9rem;color:var(--text-muted);margin-bottom:1rem">
-        Implements the React micro-frontend shell, all 8 MFE modules, and 93 screen schema definitions. Consumes the UI Kit frames and backend APIs to build the complete management portal.
+        Implements the React SPA shell with 8 code-split modules and 34 v1 screen schema definitions (ADR-012). Consumes the UI Kit frames and backend APIs to build the complete management portal.
       </p>
       <div class="persona-grid">
         <div class="persona-section">
@@ -278,7 +278,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
           <ul>
             <li>React 18 (hooks, Suspense, lazy loading)</li>
             <li>TypeScript 5.x (strict mode)</li>
-            <li>Webpack 5 Module Federation</li>
+            <li>React.lazy() + route-based code-splitting (ADR-012)</li>
             <li>Zustand (state management)</li>
             <li>TanStack Query v5 (server state)</li>
             <li>TanStack Router (type-safe routing)</li>
