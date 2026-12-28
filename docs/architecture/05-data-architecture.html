@@ -181,11 +181,11 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 │   └───────────────┘ └───────────────┘ └───────────────┘ └────────────┘ │
 │                                                                         │
 │   Talks to:                                                             │
-│   → <span class="c">Redis</span> (config cache, state, pub/sub, CDR queue)                   │
-│   → <span class="p">PostgreSQL</span> (persistent storage, all 80+ tables)                    │
+│   → <span class="c">Redis</span> (config cache, session state, pub/sub — NOT CDR path)       │
+│   → <span class="p">PostgreSQL</span> (persistent storage, all 80+ tables, CDR insert)       │
 │   → <span class="a">OpenSIPS MI</span> (:8888 — reload, stats, session control)              │
 │   → <span class="g">RTPEngine</span> (ng protocol — stats, recording control)                │
-│   → <span class="o">ClickHouse</span> (optional — CDR analytics insert)                      │
+│   → <span class="o">ClickHouse</span> (v1.5+ — CDR analytics, deferred from v1)              │
 │   → <span class="pk">Claude API</span> (AI copilot, autonomous agents)                        │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
@@ -240,13 +240,13 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tbody>
 <tr><td><strong>OpenSIPS 3.5+</strong></td><td>Open Source</td><td>C</td><td>SIP signaling: B2BUA, proxy, registrar, topology hiding, security, accounting</td><td>5060-5090, 5061, 443(WSS), 8888(MI)</td><td>RTPEngine, Redis, Go Engine, Homer</td></tr>
 <tr><td><strong>RTPEngine</strong></td><td>Open Source</td><td>C</td><td>Media: RTP relay (kernel-mode), transcoding, SRTP, recording, announcements</td><td>2223(ng), 20000-60000(RTP)</td><td>OpenSIPS (control), disk (recordings)</td></tr>
-<tr><td><strong>HiperTel Engine</strong></td><td>Custom</td><td>Go</td><td>REST API, routing decisions, CDR processing, config gen, license, QoE, AI</td><td>8080(REST), 9090(gRPC internal)</td><td>PostgreSQL, Redis, OpenSIPS MI, RTPEngine, ClickHouse, Claude API</td></tr>
+<tr><td><strong>HiperTel Engine</strong></td><td>Custom</td><td>Go</td><td>REST API, routing decisions, CDR processing, config gen, license, QoE, AI</td><td>8080(REST), 9090(gRPC internal)</td><td>PostgreSQL, Redis, OpenSIPS MI, RTPEngine, ClickHouse (v1.5+), Claude API</td></tr>
 <tr><td><strong>Portal</strong></td><td>Custom</td><td>React/TS</td><td>Web UI: 94 screens, real-time dashboards, config management</td><td>3000(dev), served via Nginx</td><td>Go Engine REST API only</td></tr>
 <tr><td><strong>PostgreSQL 16+</strong></td><td>Open Source</td><td>C</td><td>Persistent storage: 80+ tables, CDR history, config, tenants, routing</td><td>5432</td><td>Go Engine</td></tr>
-<tr><td><strong>Redis 7+</strong></td><td>Open Source</td><td>C</td><td>Real-time: config cache, session state, counters, pub/sub, CDR queue</td><td>6379</td><td>OpenSIPS, Go Engine</td></tr>
+<tr><td><strong>Redis 7+</strong></td><td>Open Source</td><td>C</td><td>Real-time: config cache, session state, counters, pub/sub (NOT in CDR path)</td><td>6379</td><td>OpenSIPS, Go Engine</td></tr>
 <tr><td><strong>Homer + HEPlify</strong></td><td>Open Source</td><td>Go/React</td><td>SIP capture, call trace, ladder diagrams</td><td>9060(HEP)</td><td>OpenSIPS (HEP sender)</td></tr>
 <tr><td><strong>Prometheus + Grafana</strong></td><td>Open Source</td><td>Go</td><td>Metrics collection, dashboards, alerting</td><td>9090, 3001</td><td>Go Engine (exporter), OpenSIPS (exporter)</td></tr>
-<tr><td><strong>ClickHouse</strong></td><td>Open Source</td><td>C++</td><td>Optional: columnar CDR analytics for large-scale reporting</td><td>8123, 9000</td><td>Go Engine (insert)</td></tr>
+<tr><td><strong>ClickHouse</strong></td><td>Open Source</td><td>C++</td><td><em>Deferred to v1.5.</em> Columnar CDR analytics for large-scale reporting. v1 uses PostgreSQL materialized views.</td><td>8123, 9000</td><td>Go Engine (insert)</td></tr>
 <tr><td><strong>Nginx / Caddy</strong></td><td>Open Source</td><td>C/Go</td><td>Reverse proxy, TLS termination, static file serving</td><td>443, 8443</td><td>Go Engine, React Portal</td></tr>
 </tbody>
 </table>
@@ -1535,8 +1535,8 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   │     → Calculate cost, revenue, margin                           │
   │  5. <span class="g">QoE:</span> extract MOS/jitter/loss from RTCP data               │
   │     → Update Redis QoE rolling averages                         │
-  │  6. <span class="p">INSERT into PostgreSQL cdrs table</span>                          │
-  │  7. <span class="o">INSERT into ClickHouse (optional, for analytics)</span>            │
+  │  6. <span class="p">INSERT into PostgreSQL cdrs table</span> (synchronous, durable)    │
+  │  7. <span class="o">INSERT into ClickHouse (v1.5+ — deferred from v1)</span>            │
   │  8. Check CDR export configs → fire RADIUS/webhook/CSV          │
   │  9. Publish session:events:{tenant_id} for live dashboard       │
   │                                                                 │
@@ -1927,10 +1927,14 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   - Each OpenSIPS instance is stateless (dialog state in Redis)
   - usrloc stored in Redis (cachedb_redis) for shared registration
 
-<span class="g">8. CLICKHOUSE FOR ANALYTICS</span>
-───────────────────────────
-  When CDR volume exceeds PostgreSQL query performance:
-  - Go CDR Processor dual-writes: PostgreSQL (operational) + ClickHouse (analytics)
+<span class="g">8. CLICKHOUSE FOR ANALYTICS (DEFERRED TO v1.5)</span>
+─────────────────────────────────────────────
+  v1 uses PostgreSQL with materialized views and daily partitioning.
+  ClickHouse is introduced at v1.5 when dashboard P95 query latency
+  exceeds 2 seconds at sustained load (typically ~50M CDRs/month).
+
+  When deployed (v1.5+):
+  - ETL pipeline: PostgreSQL → ClickHouse (batch, hourly)
   - ClickHouse: columnar, compressed, 100x faster for aggregate queries
   - Use for: revenue dashboards, traffic reports, margin analysis
   - Retention: unlimited (ClickHouse handles billions of rows efficiently)
@@ -1952,7 +1956,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   │ Go Engine          │ 1 instance   │ 2 instances  │ 4-8 instances    │
   │ PostgreSQL         │ Single       │ Primary+1 rep│ Primary+2 rep    │
   │ Redis              │ Single       │ Sentinel (3) │ Cluster (6+)     │
-  │ ClickHouse         │ Not needed   │ Optional     │ Recommended      │
+  │ ClickHouse (v1.5+) │ Not needed   │ Optional     │ Recommended      │
   ├────────────────────┼──────────────┼──────────────┼──────────────────┤
   │ RAM (total)        │ 4GB          │ 16GB         │ 64-256GB         │
   │ CPU (total)        │ 4 cores      │ 16 cores     │ 64-128 cores     │

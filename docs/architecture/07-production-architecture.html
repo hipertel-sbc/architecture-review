@@ -1524,7 +1524,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
 <tr><td><strong>SIP signaling</strong></td><td>OpenSIPS CPU &gt;70%, CPS dropping</td><td>Add OpenSIPS node behind SIP LB</td><td>Each node: ~400 CPS</td></tr>
 <tr><td><strong>Media (RTP)</strong></td><td>RTPEngine CPU &gt;60%, packet loss</td><td>Add RTPEngine node (can be separate from OpenSIPS)</td><td>Each node: ~3,000 concurrent calls (kernel-mode)</td></tr>
 <tr><td><strong>Route computation</strong></td><td>Go engine p99 &gt;5ms on /route</td><td>Add Go engine instance behind LB; ensure Redis cache warm</td><td>Each instance: ~10,000 route/sec</td></tr>
-<tr><td><strong>CDR processing</strong></td><td>Redis CDR queue growing</td><td>Add CDR worker instances (separate Go engine with only CDRSvc enabled)</td><td>Each worker: ~5,000 CDR/sec</td></tr>
+<tr><td><strong>CDR processing</strong></td><td>CDR flat file backlog growing</td><td>Add CDR worker instances (separate Go engine with only CDRSvc enabled)</td><td>Each worker: ~5,000 CDR/sec</td></tr>
 <tr><td><strong>Database writes</strong></td><td>PG primary CPU &gt;60%, write latency</td><td>Vertical scale (more CPU/RAM); partition hot tables; connection pooling tuning</td><td>Varies</td></tr>
 <tr><td><strong>Database reads</strong></td><td>Read query latency increasing</td><td>Add async replica; route reporting queries to replica</td><td>Each replica: matches primary read capacity</td></tr>
 <tr><td><strong>API throughput</strong></td><td>Portal/API response time &gt;200ms</td><td>Add Go engine API instances behind Nginx</td><td>Each instance: ~5,000 req/sec</td></tr>
@@ -1557,7 +1557,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
    ├─ Config cache: shared by all Go engine instances
    ├─ CPS counters: Redis INCR (atomic, cluster-safe)
    ├─ Concurrent call counters: Redis SET operations
-   ├─ CDR queue: Redis LIST (multiple consumers OK)
+   ├─ CDR metadata: counters and processing state only (CDR data in flat files, NOT Redis)
    ├─ Pub/sub: config change notifications
    └─ Deploy: Redis Sentinel (3 nodes) or Redis Cluster
 

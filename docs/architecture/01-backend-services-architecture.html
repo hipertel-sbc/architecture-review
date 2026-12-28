@@ -114,7 +114,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 ├── <span class="g">etcd</span>                   Distributed consensus for Patroni                   Apache 2.0
 ├── <span class="g">PgBouncer</span>              Connection pooler (transaction-mode)                ISC
 ├── <span class="g">pgBackRest</span>             Backup &amp; PITR                                      MIT
-├── <span class="g">Redis 7+</span>              Cache, state engine, pub/sub, CDR queue              BSD-3
+├── <span class="g">Redis 7+</span>              Cache, state engine, pub/sub, session state          BSD-3
 ├── <span class="g">Redis Sentinel</span>         Redis HA (auto-failover)                            BSD-3
 ├── <span class="g">Zitadel</span>                Authentication engine (OIDC, SAML, 2FA)             Apache 2.0
 ├── <span class="g">Nginx</span>                  Reverse proxy, TLS termination                      BSD-2
@@ -196,9 +196,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>OpenSIPS MI commands</strong></td><td>HTTP/JSON (:8888)</td><td>Engine → OpenSIPS for reload, stats, control</td><td>&lt; 100ms</td></tr>
 <tr><td><strong>gRPC (HA sync)</strong></td><td>gRPC + mTLS</td><td>Engine ↔ Engine node config sync</td><td>&lt; 10ms</td></tr>
 <tr><td><strong>gRPC (multi-site)</strong></td><td>gRPC + mTLS</td><td>Central Engine ↔ Site Agent</td><td>&lt; 200ms</td></tr>
-<tr><td><strong>Redis pub/sub</strong></td><td>Redis protocol</td><td>Config change notifications, CDR events</td><td>&lt; 1ms</td></tr>
+<tr><td><strong>Redis pub/sub</strong></td><td>Redis protocol</td><td>Config change notifications, session events</td><td>&lt; 1ms</td></tr>
 <tr><td><strong>WebSocket</strong></td><td>WSS</td><td>Portal ← Engine real-time updates</td><td>&lt; 100ms</td></tr>
-<tr><td><strong>CDR queue</strong></td><td>Redis LPUSH/RPOP</td><td>OpenSIPS → Redis → Go CDR processor</td><td>Async (batch)</td></tr>
+<tr><td><strong>CDR flat files</strong></td><td>Filesystem (acc module)</td><td>OpenSIPS acc → flat files → Go CDR processor → PostgreSQL</td><td>Near-realtime (file poll)</td></tr>
 <tr><td><strong>Nexus license API</strong></td><td>HTTPS REST</td><td>Engine → Nexus for license validation</td><td>&lt; 500ms</td></tr>
 </tbody>
 </table>
@@ -351,7 +351,7 @@ hipertel_session_terminated_total{tenant,reason}
 </pre>
 
 <h4>How It Gets Data</h4>
-<p>Polls OpenSIPS MI <code>dlg_list</code> every 5 seconds. Also receives CDR start/stop events from Redis pub/sub <code>sess:events</code>. WebSocket channel pushes real-time updates to portal.</p>
+<p>Polls OpenSIPS MI <code>dlg_list</code> every 5 seconds. Also receives session start/stop events from Redis pub/sub <code>sess:events</code>. WebSocket channel pushes real-time updates to portal.</p>
 </div>
 </div>
 </div>
@@ -417,7 +417,7 @@ hipertel_cost_total{tenant,carrier}
 <div class="svc">
 <div class="svc-head"><div class="svc-num">4</div><div class="svc-title">CDRService</div><span class="badge b-o">HIGH VOLUME</span></div>
 
-<p><strong>Purpose:</strong> Processes raw CDR events from OpenSIPS (via Redis queue), normalizes them, invokes RatingService for cost/revenue calculation, persists to PostgreSQL, and optionally forwards to ClickHouse for analytics.</p>
+<p><strong>Purpose:</strong> Processes CDR flat files written by OpenSIPS acc module (db_flatstore, flush=1), normalizes them, invokes RatingService for cost/revenue calculation, persists to PostgreSQL. ClickHouse analytics forwarding deferred to v1.5.</p>
 
 <h4>Interface Definition</h4>
 <pre class="d">
@@ -450,10 +450,12 @@ type CDRService interface {
 <div>
 <h4>Redis Keys</h4>
 <pre class="d">
-<span class="g">acc:cdrs</span>                      → LIST — raw CDR queue (OpenSIPS LPUSH)
 <span class="a">cdr:processed:{date}</span>          → Counter of processed CDRs today
-<span class="r">cdr:failed</span>                     → LIST — failed CDRs for retry
+<span class="r">cdr:failed:ids</span>                 → SET — Call-IDs of CDRs that failed processing (for retry)
 <span class="c">cdr:stats:{tenant}:{hour}</span>     → HASH — running hourly stats
+<span class="t2">NOTE: CDR data itself is NEVER stored in Redis. CDRs are written to flat files
+by OpenSIPS acc module (db_flatstore) and read by Go CDRService. Redis holds
+only counters and processing metadata.</span>
 </pre>
 
 <h4>Processing Pipeline</h4>
@@ -1214,11 +1216,12 @@ type MultiSiteService interface {
   │ /mi/tls_reload       │ Reload TLS certificates                  │
   └──────────────────────┴──────────────────────────────────────────┘
 
-<span class="w">Direction 3: OpenSIPS → Redis (CDR emission + state)</span>
-  Module: acc (accounting)
-  Method: Redis LPUSH acc:cdrs (JSON CDR on call end)
+<span class="w">Direction 3: OpenSIPS → Filesystem (CDR) + Redis (state)</span>
+  Module: acc + db_flatstore (accounting)
+  Method: CDR written to flat file on call end (flush=1, fflush per write)
   Module: cachedb_redis
   Purpose: usrloc storage, dialog persistence, rate limiting state
+  NOTE: Redis is for session state only. CDRs go to flat files, never Redis.
 </pre>
 
 <h3>3.2 Inbound Call Flow (SIP INVITE → CDR)</h3>
@@ -1274,10 +1277,11 @@ type MultiSiteService interface {
       │◄── 200 OK ───────────────────│◄─── 200 OK ─────────────────────│
       │                               │                                 │
  13.  │                               │── acc module: generate CDR ─────│
-      │                               │   Redis LPUSH acc:cdrs          │
+      │                               │   write to CDR flat file        │
+      │                               │   (db_flatstore, flush=1)       │
       │                               │                                 │
  14.  │                               │                            │ CDRService
-      │                               │                            │── Redis RPOP acc:cdrs
+      │                               │                            │── Read CDR flat file
       │                               │                            │── Parse &amp; normalize
       │                               │                            │── RatingService.RateCDR()
       │                               │                            │── INSERT INTO cdrs
@@ -1658,14 +1662,14 @@ Events:
 <span class="h">CDR PROCESSING — COMPLETE PIPELINE</span>
 ════════════════════════════════════
 
-  OpenSIPS (acc)     Redis          CDRService          RatingService    PostgreSQL      StatService
+  OpenSIPS (acc)     CDR Files      CDRService          RatingService    PostgreSQL      StatService
       │                │                │                    │               │               │
-  1.  │── LPUSH ──────►│                │                    │               │               │
-      │   acc:cdrs     │                │                    │               │               │
-      │   {raw CDR}    │                │                    │               │               │
+  1.  │── write ──────►│                │                    │               │               │
+      │  db_flatstore  │                │                    │               │               │
+      │  (flush=1)     │                │                    │               │               │
       │                │                │                    │               │               │
-  2.  │                │◄── RPOP ───────│                    │               │               │
-      │                │   (batch=100)  │                    │               │               │
+  2.  │                │◄── read ───────│                    │               │               │
+      │                │  (poll+batch)  │                    │               │               │
       │                │                │                    │               │               │
   3.  │                │                │── Parse JSON ──────│               │               │
       │                │                │── Normalize ───────│               │               │
@@ -2565,7 +2569,7 @@ hipertel-sbc/
 <tr><td><strong>DB HA</strong></td><td>Patroni + etcd</td><td>Latest</td><td>MIT / Apache 2.0</td><td>Automatic failover, leader election</td></tr>
 <tr><td><strong>DB Pooling</strong></td><td>PgBouncer</td><td>Latest</td><td>ISC</td><td>Connection pooling (transaction mode)</td></tr>
 <tr><td><strong>DB Backup</strong></td><td>pgBackRest</td><td>Latest</td><td>MIT</td><td>PITR, incremental backups</td></tr>
-<tr><td><strong>Cache/Queue</strong></td><td>Redis</td><td>7+</td><td>BSD-3</td><td>Config cache, pub/sub, CDR queue, counters</td></tr>
+<tr><td><strong>Cache/State</strong></td><td>Redis</td><td>7+</td><td>BSD-3</td><td>Config cache, pub/sub, session state, counters (NOT CDR path)</td></tr>
 <tr><td><strong>Cache HA</strong></td><td>Redis Sentinel</td><td>7+</td><td>BSD-3</td><td>Redis automatic failover</td></tr>
 <tr><td><strong>Authentication</strong></td><td>Zitadel</td><td>Latest</td><td>Apache 2.0</td><td>OIDC, SAML, 2FA, user management</td></tr>
 <tr><td><strong>Authorization</strong></td><td>Casbin</td><td>v3</td><td>Apache 2.0</td><td>RBAC-with-domains, policy evaluation</td></tr>
