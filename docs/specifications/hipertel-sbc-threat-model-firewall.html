@@ -551,10 +551,14 @@ if (has_totag()) {
 <h3>5.3 Kernel-Level Topology Hiding (nftables DNAT/SNAT)</h3>
 <p>In addition to SIP-layer hiding, nftables provides network-level address translation:</p>
 <pre># SNAT: internal → external (outbound SIP/RTP from internal services)
+# NOTE: Use explicit SNAT with static IP, NOT masquerade.
+# masquerade is not used because SBCs have static addresses;
+# masquerade breaks on interface flap and complicates SIP
+# Contact header rewriting (the SNAT address changes).
 table inet hipertel_nat {
     chain postrouting {
         type nat hook postrouting priority 100;
-        oif "eth0" masquerade   # WAN interface
+        oif "eth0" snat to 203.0.113.10   # explicit static WAN IP
     }
     chain prerouting {
         type nat hook prerouting priority -100;
@@ -883,10 +887,68 @@ table inet hipertel_emergency {
   <li>Score ≥ 50: permanent block until admin review</li>
 </ul>
 
+<!-- ============================================================ -->
+<h2 id="s12">12. Engine-Down Signaling Fallback (F5)</h2>
+
+<p>The Go engine sits in the signaling hot path: every INVITE triggers a synchronous round-trip for routing and policy decisions. This section defines what happens when the engine is unreachable (crash, restart, upgrade). The design preserves dial tone at the cost of routing intelligence.</p>
+
+<div class="card">
+<h4>Failure Detection</h4>
+<ul>
+  <li>OpenSIPS checks Go engine availability via MI socket health probe, polled every <strong>500ms</strong>.</li>
+  <li>Engine is declared <strong>DOWN</strong> after 2 consecutive missed probes (<strong>&lt;1 second detection</strong>).</li>
+  <li>Engine is declared <strong>UP</strong> on the first successful probe after a down state.</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>Established Calls: UNAFFECTED</h4>
+<ul>
+  <li>Dialog state is maintained in OpenSIPS memory (dialog module).</li>
+  <li>Media flows through RTPEngine — the Go engine is not in the media path.</li>
+  <li>BYE, re-INVITE, and in-dialog requests are handled by OpenSIPS without engine involvement.</li>
+  <li><strong>Zero impact on active calls.</strong></li>
+</ul>
+</div>
+
+<div class="card">
+<h4>New Calls: Degraded Routing via Static Fallback</h4>
+<ul>
+  <li>When the engine is DOWN, OpenSIPS activates a <strong>local minimal fallback route</strong>.</li>
+  <li>The fallback route is a static routing table loaded at OpenSIPS startup from configuration.</li>
+  <li>Fallback provides: default carrier selection per prefix (pre-configured), no LCR, no dynamic decisions.</li>
+  <li>CDRs for fallback-routed calls are flagged with <code>engine_fallback=true</code> for reconciliation.</li>
+  <li><strong>Dial tone is preserved. Routing intelligence is degraded.</strong></li>
+  <li>No fraud checks during fallback — concurrent call limits and rate limits from the nftables/pike layer still apply.</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>Engine Recovery</h4>
+<ul>
+  <li>When the engine health probe succeeds, OpenSIPS resumes normal routing on the <strong>next new INVITE</strong>.</li>
+  <li>No restart of OpenSIPS needed. No session disruption.</li>
+  <li>Recovery is logged and an alert fires via Alertmanager.</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>GA Gate #4: Engine-Down Fallback Drill</h4>
+<p>During the 72-hour soak test, the following drill is performed:</p>
+<ul>
+  <li>Kill the Go engine process during sustained traffic (100+ concurrent calls).</li>
+  <li><strong>Verify:</strong> zero dropped established calls.</li>
+  <li><strong>Verify:</strong> new calls route via fallback within &lt;5 seconds of engine death.</li>
+  <li><strong>Verify:</strong> CDRs for fallback calls are flagged <code>engine_fallback=true</code>.</li>
+  <li><strong>Verify:</strong> engine restart restores normal routing within 1 request.</li>
+  <li>This drill is a <strong>mandatory GA gate</strong>.</li>
+</ul>
+</div>
+
 <hr style="margin: 3rem 0; border: 0; border-top: 1px solid var(--b);">
 
 <p style="color: var(--t3); font-size: .78rem; text-align: center;">
-HiperTel SBC — Threat Model &amp; Built-in Firewall &bull; v1.0 &bull; December 2026<br>
+HiperTel SBC — Threat Model &amp; Built-in Firewall &bull; v1.1 &bull; December 2026 &bull; F5/F6 fixes applied<br>
 Part of the <a href="../hipertel-sbc-approval-package.html" style="color:var(--a);">Architecture Approval Package</a><br>
 Research sources: <a href="https://opensips.org/docs/modules/3.6.x/pike" style="color:var(--t3);">OpenSIPS pike</a>,
 <a href="https://opensips.org/docs/modules/3.6.x/topology_hiding" style="color:var(--t3);">OpenSIPS topology_hiding</a>,
