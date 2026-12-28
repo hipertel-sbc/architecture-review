@@ -114,7 +114,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 <div class="co">
   <strong>Consultant verdict (quoted):</strong> <em>"210 features, 93 screens, 8 modules, 81 tables, multi-site federation, AI copilot, recording, and 3 commercial editions is not an 18-month v1 with any team size I'd believe for this domain. A credible v1 SBC is trunks, routing, security, CDR, single-site HA, one edition."</em>
   <br><br>
-  <strong>Response:</strong> Agreed. This document defines a focused v1.0 that ships a real, usable SBC in 6 months. Features are phased into v1.5 and v2.0 based on market criticality, not aspiration.
+  <strong>Response:</strong> Agreed. This document defines a focused v1.0 that ships a real, usable SBC in 8 months (32 weeks, 16 sprints). Features are phased into v1.5 and v2.0 based on market criticality, not aspiration. HA cluster is built from Sprint 5 onward — all subsequent development runs against the 3-node cluster, not single-node.
 </div>
 
 <div class="toc">
@@ -144,7 +144,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 <p>A v1 SBC must do <strong>fewer things correctly</strong> than many things partially. The consultant's feedback identified the core truth: carrier customers buy an SBC for signaling security, reliable routing, and accurate CDRs. Everything else — federation, AI, multi-edition — is differentiation for v1.5+.</p>
 
 <div class="ok">
-  <strong>v1.0 shipping criteria:</strong> A single-site SBC that a small carrier can deploy on 3 nodes, connect trunks to carriers, route calls with LCR, enforce firewall/fraud rules, produce accurate CDRs, and monitor operations — all from one portal and one CLI. One edition. No optional features.
+  <strong>v1.0 shipping criteria:</strong> A single-site SBC that a small carrier can deploy on 3 nodes, connect trunks to carriers, route calls with LCR, enforce firewall/fraud rules, produce accurate CDRs, and monitor operations — all from one portal and one CLI. One edition. No optional features. 8-month timeline with HA from Sprint 5; soak-fix-resoak buffer included.
 </div>
 
 <!-- ───────────────── 2. v1 Features ───────────────── -->
@@ -247,7 +247,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
   </tr>
   <tr>
     <td><strong>Media (RTP)</strong></td>
-    <td>RTP/SRTP media streams (UDP 10000-60000)</td>
+    <td>RTP/SRTP media streams (UDP 20000-60000)</td>
     <td>eth0 (WAN-facing)</td>
     <td>Allow only for active sessions (dynamic rules)</td>
   </tr>
@@ -380,7 +380,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 
 <h3>4.2 &nbsp; Why File-Based Primary</h3>
 <ul>
-  <li><strong>Durability:</strong> OpenSIPS ACC module writes to local syslog/file. File writes are synchronous, fsync'd, and survive process crashes. No network dependency.</li>
+  <li><strong>Durability:</strong> OpenSIPS ACC module writes to local file via db_flatstore. With <code>flush=1</code> (the default, which enables fflush after each write), CDRs reach the kernel page cache immediately — this survives a process crash. It does <em>not</em> fsync to disk, so a power cut could lose the kernel buffer; the synchronous PostgreSQL write path plus reconciliation covers that edge case. No network dependency on the file write.</li>
   <li><strong>No Redis in CDR path:</strong> Redis is used for session cache and rate limiting counters. CDRs never pass through Redis. The CDR file is the primary audit trail.</li>
   <li><strong>Industry standard:</strong> Every carrier-grade switch (Genband, Metaswitch, BroadSoft) writes CDR files first, then ingests into a database. File = truth. Database = queryable copy.</li>
   <li><strong>Disaster recovery:</strong> If the database is down, CDR files continue accumulating on disk. The ingester catches up when the database recovers. Zero CDR loss.</li>
@@ -388,9 +388,9 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 
 <h3>4.3 &nbsp; CDR File Format</h3>
 <ul>
-  <li>One file per day: <code>/var/log/hipertel/cdr/2027-01-15.log</code></li>
+  <li>Hourly per-process files: <code>/var/log/hipertel/cdr/cdr_YYYYMMDD_HH_PID.csv</code> (consistent with CDR Pipeline Architecture doc)</li>
   <li>Format: structured CSV or JSON-lines (configurable)</li>
-  <li>Rotated daily, compressed after 24 hours</li>
+  <li>Rotated hourly, compressed after rotation</li>
   <li>Retained on disk per configurable retention policy (default: 90 days raw, then archive)</li>
   <li>Backed up by pgBackRest alongside the database (CDR files are included in the backup set)</li>
 </ul>
@@ -399,9 +399,11 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 <div class="warn">
   <strong>Consultant concern:</strong> <em>"Tremor charts off Postgres materialized views will not survive carrier CDR volumes for analytics screens; you'll need a columnar store (ClickHouse) or aggressive pre-aggregation by GA."</em>
   <br><br>
-  <strong>v1.0 position:</strong> PostgreSQL with monthly partitioning and materialized views (hourly/daily aggregates) is sufficient for v1.0 scale targets (up to 100 CPS, ~8.6M CDRs/day). Pre-aggregation tables store hourly summaries per trunk, per carrier, per destination prefix.
+  <strong>v1.0 position:</strong> PostgreSQL with daily partitioning and pre-aggregation tables (hourly/daily summaries per trunk, carrier, destination prefix) is sufficient for v1.0 scale targets. A small carrier at 50 CPS average produces ~4.3M CDRs/day (busy-hour-weighted — not 24/7 sustained, which would overcount). Pre-aggregation keeps dashboard queries fast without a columnar store.
   <br><br>
-  <strong>v1.5 decision point:</strong> If customer volumes exceed 500 CPS or CDR retention exceeds 12 months of raw data, introduce ClickHouse as a secondary analytics store. The CDR file ingester will dual-write to both PostgreSQL (billing queries) and ClickHouse (analytics/reporting). This decision is deferred because the architecture supports it without redesign — adding a ClickHouse writer to the ingester is an additive change, not a migration.
+  <strong>v1.5 decision point:</strong> ClickHouse is deferred to v1.5. The decision to add it is triggered when dashboard analytics P95 query latency exceeds 2 seconds at sustained load — typically around 50M CDRs/month on the reference hardware. The trigger is dashboard-query latency degradation, not an arbitrary CPS number, because CDR volume depends on average call duration and busy-hour concentration. The architecture supports adding ClickHouse without redesign — adding a ClickHouse writer to the CDR file ingester is an additive change, not a migration.
+  <br><br>
+  <strong>Consistency:</strong> This position is consistent across all three documents: NFR-001, CDR Pipeline Architecture, and this v1 Scope document all state ClickHouse is deferred to v1.5 with dashboard P95 latency as the trigger.
 </div>
 
 <!-- ───────────────── 5. Alertmanager ───────────────── -->
@@ -576,7 +578,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
   <tr><td>Auth &amp; Users</td><td>users, roles, permissions, audit_log, sessions, api_keys</td><td>6</td></tr>
   <tr><td>Carriers &amp; Trunks</td><td>carriers, trunks, trunk_codecs, trunk_groups, trunk_health</td><td>5</td></tr>
   <tr><td>Routing</td><td>route_plans, route_rules, number_translations, lcr_rates</td><td>4</td></tr>
-  <tr><td>CDR</td><td>cdr (partitioned monthly), cdr_raw (from ACC files), cdr_reconciliation, cdr_aggregates_hourly, cdr_aggregates_daily</td><td>5</td></tr>
+  <tr><td>CDR</td><td>cdr (partitioned daily), cdr_raw (from ACC files), cdr_reconciliation, cdr_aggregates_hourly, cdr_aggregates_daily</td><td>5</td></tr>
   <tr><td>Rating</td><td>rate_tables, rate_entries</td><td>2</td></tr>
   <tr><td>Security</td><td>firewall_zones, firewall_rules, ip_blocklist, fraud_rules, fraud_events</td><td>5</td></tr>
   <tr><td>Monitoring</td><td>alert_rules, alert_history, alert_acks, notification_channels</td><td>4</td></tr>
@@ -588,33 +590,45 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 <!-- ───────────────── 11. Timeline ───────────────── -->
 <h2 id="timeline"><span class="section-num">11</span> Revised Timeline</h2>
 
+<h3>11.1 &nbsp; Team Size</h3>
+<table>
+  <tr><th>Role</th><th>FTE</th><th>Sprints Active</th><th>Key Skills</th></tr>
+  <tr><td><strong>Backend / SIP Engineer</strong></td><td>1.0</td><td>All (1–16)</td><td>Go, PostgreSQL, gRPC, OpenSIPS MI, Casbin, SIPp</td></tr>
+  <tr><td><strong>Frontend Engineer</strong></td><td>1.0</td><td>All (1–16)</td><td>React 18, TypeScript, Tailwind, Radix UI, Tremor, TanStack</td></tr>
+  <tr><td><strong>DevOps / Infra Engineer</strong></td><td>0.5</td><td>All (1–16, shared)</td><td>Docker, systemd, Ansible, GitHub Actions, Patroni, keepalived</td></tr>
+  <tr><td><strong>QA Engineer</strong></td><td>0.5</td><td>Sprint 10+ (joins for CDR, HA, soak)</td><td>SIPp, Playwright, load testing, carrier interop</td></tr>
+  <tr><td><strong>Product Owner / Architect</strong></td><td>0.5</td><td>All (oversight, sprint reviews)</td><td>Telecom domain, product scope, ADR governance</td></tr>
+</table>
+<p><strong>Total: ~3.5 FTE equivalent.</strong> With AI-accelerated development (Claude Code agents per repo), effective output is estimated at 2–3× individual headcount — but this timeline is based on conservative, human-only estimates. The AI acceleration is a productivity boost, not a schedule dependency.</p>
+
+<h3>11.2 &nbsp; Release Roadmap</h3>
 <table>
   <tr><th>Release</th><th>Duration</th><th>Cumulative</th><th>Scope</th><th>Edition</th></tr>
   <tr>
     <td><span class="badge badge-green">v1.0 Core</span></td>
-    <td>6 months (24 weeks)</td>
-    <td>Month 6</td>
-    <td>7 core features, 34 screens, single-site HA, CLI</td>
+    <td>8 months (32 weeks, 16 sprints)</td>
+    <td>Month 8</td>
+    <td>7 core features, 34 screens, single-site HA (from Sprint 5), CLI, 72h soak + interop. Includes hardening buffer.</td>
     <td>Core only</td>
   </tr>
   <tr>
     <td><span class="badge badge-purple">v1.5 Extended</span></td>
     <td>+3 months (12 weeks)</td>
-    <td>Month 9</td>
+    <td>Month 11</td>
     <td>Multi-site federation, SIPREC recording, SIP normalization UI, Enterprise edition, white-labeling, ClickHouse analytics, STIR/SHAKEN verification</td>
     <td>Core + Enterprise</td>
   </tr>
   <tr>
     <td><span class="badge badge-blue">v2.0 Full</span></td>
     <td>+6 months (24 weeks)</td>
-    <td>Month 15</td>
+    <td>Month 17</td>
     <td>AI copilot, Carrier edition, SaaS multi-tenant, WebRTC, STIR/SHAKEN signing, all 210 features, full 93 screens</td>
     <td>Core + Enterprise + Carrier</td>
   </tr>
 </table>
 
 <div class="ok">
-  <strong>Key difference:</strong> v1.0 ships a <em>real, usable, billable product</em> at month 6. It's not a beta or a demo — it's what a small carrier can deploy in production. v1.5 and v2.0 add differentiation, not viability.
+  <strong>Key difference from original plan:</strong> v1.0 GA at month 8 (not 6). The extra 2 months are the soak-fix-resoak cycle (3–4 weeks) and the HA bring-up moved earlier (runs from Sprint 5, not Sprint 11). This is an honest timeline. The 72-hour soak test, carrier interop lab, and failover injection are not "if we have time" — they are GA gates that will find issues and require fixes.
 </div>
 
 <!-- ───────────────── 12. Sprints ───────────────── -->
