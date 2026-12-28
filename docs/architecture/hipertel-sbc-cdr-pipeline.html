@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — CDR Pipeline &amp; SIP Tracing Architecture</title>
+<meta name="claude:search" content="CDR pipeline architecture for HiperTel SBC. Zero-loss CDR write path using OpenSIPS acc module flat files as primary source, two-level reconciliation with Go routing engine, PostgreSQL partitioned storage, ClickHouse analytics at scale. SIP tracing via OpenSIPS tracer module with on-demand HEP capture. SIPREC RFC 7866 session recording. RTPEngine transcoding vs passthrough capacity model. Lawful intercept position. CDR file backup and archive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06090f;
+  --s: #0d1117;
+  --s2: #161b22;
+  --s3: #1c2333;
+  --b: #21262d;
+  --b2: #30363d;
+  --t: #e6edf3;
+  --t2: #8b949e;
+  --t3: #6e7681;
+  --a: #58a6ff;
+  --a2: #79c0ff;
+  --a3: #388bfd;
+  --g: #3fb950;
+  --gb: rgba(63,185,80,.12);
+  --am: #d29922;
+  --ab: rgba(210,153,34,.12);
+  --r: #f85149;
+  --rb: rgba(248,81,73,.12);
+  --p: #bc8cff;
+  --pb: rgba(188,140,255,.12);
+  --c: #39d2c0;
+  --cb: rgba(57,210,192,.12);
+  --o: #f0883e;
+  --ob: rgba(240,136,62,.12);
+  --ff: 'Inter', system-ui, -apple-system, sans-serif;
+  --fm: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--ff); background: var(--bg); color: var(--t); line-height: 1.65; padding: 1.5rem; }
+.ctr { max-width: 1400px; margin: 0 auto; }
+
+h1 { font-size: 1.75rem; color: #fff; margin-bottom: .35rem; }
+h2 { font-size: 1.3rem; color: #fff; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--b); }
+h3 { font-size: 1.05rem; color: var(--a2); margin: 1.75rem 0 .75rem; }
+h4 { font-size: .9rem; color: #fff; margin: 1.25rem 0 .5rem; }
+.sub { color: var(--t2); font-size: .92rem; margin-bottom: 2rem; max-width: 90ch; }
+p { color: var(--t2); margin-bottom: .85rem; font-size: .88rem; max-width: 90ch; }
+ul, ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+li { color: var(--t2); font-size: .85rem; padding: .15rem 0; }
+li strong { color: var(--t); }
+code { font-family: var(--fm); font-size: .8rem; background: var(--s2); padding: 1px 5px; border-radius: 4px; color: var(--c); }
+
+.toc { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+.toc h3 { margin-top: 0; color: var(--t); font-size: .95rem; }
+.toc ol { padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+.toc li { padding: .2rem 0; }
+.toc a { color: var(--a2); text-decoration: none; font-size: .84rem; }
+.toc a:hover { text-decoration: underline; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.badge-blue { background: rgba(88,166,255,.12); color: var(--a); }
+.badge-green { background: var(--gb); color: var(--g); }
+.badge-amber { background: var(--ab); color: var(--am); }
+.badge-red { background: var(--rb); color: var(--r); }
+.badge-purple { background: var(--pb); color: var(--p); }
+.badge-cyan { background: var(--cb); color: var(--c); }
+
+.co { background: var(--s2); border-left: 3px solid var(--a); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.co p { margin: 0; }
+.co.warn { border-left-color: var(--am); background: var(--ab); }
+.co.crit { border-left-color: var(--r); background: var(--rb); }
+.co.ok { border-left-color: var(--g); background: var(--gb); }
+
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: .84rem; }
+th { background: var(--s2); color: var(--t); font-weight: 600; text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--b2); }
+td { padding: .55rem .75rem; border-bottom: 1px solid var(--b); color: var(--t2); vertical-align: top; }
+tr:hover td { background: rgba(88,166,255,.03); }
+
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem; margin: 1rem 0; }
+.card h4 { margin-top: 0; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+@media (max-width: 900px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.pipeline { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.5rem; margin: 1.5rem 0; overflow-x: auto; }
+.pipeline pre { font-family: var(--fm); font-size: .78rem; color: var(--t); line-height: 1.6; white-space: pre; }
+.pipeline .hl { color: var(--a); font-weight: 600; }
+.pipeline .g { color: var(--g); }
+.pipeline .r { color: var(--r); }
+.pipeline .am { color: var(--am); }
+.pipeline .p { color: var(--p); }
+.pipeline .c { color: var(--c); }
+
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; margin: 1.25rem 0; }
+.kpi { background: var(--s); border: 1px solid var(--b); border-radius: 8px; padding: 1rem; text-align: center; }
+.kpi .val { font-family: 'IBM Plex Mono', var(--fm); font-size: 1.5rem; font-weight: 600; color: #fff; }
+.kpi .label { font-size: .75rem; color: var(--t2); margin-top: .25rem; }
+
+.tag { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: .7rem; font-weight: 500; margin: 0 2px; }
+.tag-file { background: var(--gb); color: var(--g); }
+.tag-pg { background: rgba(88,166,255,.12); color: var(--a); }
+.tag-ch { background: var(--ab); color: var(--am); }
+.tag-redis { background: var(--rb); color: var(--r); }
+
+.seq { counter-reset: seq; margin: 1rem 0; }
+.seq .step { display: flex; gap: 1rem; align-items: flex-start; padding: .75rem 0; border-bottom: 1px solid var(--b); }
+.seq .step:last-child { border-bottom: none; }
+.seq .step::before { counter-increment: seq; content: counter(seq); display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; background: var(--a); color: #fff; font-size: .78rem; font-weight: 700; }
+.seq .step .body { flex: 1; }
+.seq .step .body strong { color: var(--t); }
+.seq .step .body p { margin: .25rem 0 0; }
+
+.status-card { display: flex; align-items: center; gap: .75rem; background: var(--s); border: 1px solid var(--b); border-radius: 8px; padding: .75rem 1rem; margin: .5rem 0; }
+.status-card .icon { font-size: 1.2rem; }
+
+@media print {
+  body { background: #fff; color: #000; }
+  .co { background: #f0f0f0; }
+  .card, .pipeline, .kpi, .toc { border-color: #ccc; background: #f8f8f8; }
+  th { background: #eee; }
+}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HiperTel SBC — CDR Pipeline &amp; SIP Tracing Architecture</h1>
+<p class="sub">
+  Zero-loss CDR write path, two-level reconciliation, on-demand SIP tracing, SIPREC recording, transcoding capacity model, and lawful intercept position.<br>
+  <span class="badge badge-red">CONSULTANT BLOCKING ITEM</span> &nbsp;
+  <span class="badge badge-blue">Architecture Document</span> &nbsp;
+  <span class="badge badge-amber">Version 1.0 — December 2026</span>
+</p>
+
+<div class="co crit">
+  <p><strong>Why this document exists:</strong> The architecture consultant flagged CDR durability as a <strong>blocking item</strong>. &ldquo;CDRs are money. The CDR pipeline needs a durable, acknowledged write path (synchronous Postgres insert or a durable log), and the package should say so explicitly.&rdquo; This document defines that path.</p>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#s1">CDR Pipeline Architecture — Overview</a></li>
+    <li><a href="#s2">Primary CDR Source — OpenSIPS acc Module</a></li>
+    <li><a href="#s3">Two-Level CDR Reconciliation</a></li>
+    <li><a href="#s4">PostgreSQL CDR Storage</a></li>
+    <li><a href="#s5">ClickHouse for Analytics at Scale</a></li>
+    <li><a href="#s6">SIP Tracing — On-Demand Built-In Capture</a></li>
+    <li><a href="#s7">SIPREC &amp; Lawful Intercept Position</a></li>
+    <li><a href="#s8">Transcoding Capacity Model</a></li>
+    <li><a href="#s9">CDR File Backup &amp; Archive</a></li>
+    <li><a href="#s10">CDR Field Specification</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: CDR PIPELINE OVERVIEW -->
+<!-- ============================================================ -->
+<h2 id="s1">1. CDR Pipeline Architecture — Overview</h2>
+
+<div class="co crit">
+  <p><strong>CARDINAL RULE:</strong> Redis is <strong>NEVER</strong> in the CDR write path. CDRs go from OpenSIPS directly to flat files and to PostgreSQL. Redis is used only for real-time session state and caching. Any CDR that touches Redis as its only durable store is a revenue-loss bug.</p>
+</div>
+
+<p>The CDR pipeline has <strong>zero tolerance for data loss</strong>. Every CDR represents a billable event — a lost CDR is lost revenue. The pipeline is designed with two independent, durable write paths that can be reconciled against each other.</p>
+
+<div class="pipeline">
+<pre>
+<span class="hl">╔══════════════════════════════════════════════════════════════════════════════════════╗</span>
+<span class="hl">║                        HiperTel SBC — CDR Pipeline                                  ║</span>
+<span class="hl">╚══════════════════════════════════════════════════════════════════════════════════════╝</span>
+
+                           ┌─────────────────┐
+                           │   SIP Call Flow  │
+                           └────────┬────────┘
+                                    │ INVITE → 200 OK → BYE
+                     ┌──────────────┴──────────────┐
+                     │                              │
+              <span class="g">┌──────▼───────┐</span>              <span class="am">┌──────▼───────┐</span>
+              <span class="g">│   OpenSIPS    │</span>              <span class="am">│  Go Routing  │</span>
+              <span class="g">│  acc module   │</span>              <span class="am">│    Engine    │</span>
+              <span class="g">│  (dialog CDR) │</span>              <span class="am">│ (rated CDR)  │</span>
+              <span class="g">└──────┬───────┘</span>              <span class="am">└──────┬───────┘</span>
+                     │                              │
+                     │ <span class="g">fsync write</span>                  │ <span class="am">sync INSERT</span>
+                     │                              │
+              <span class="g">┌──────▼───────┐</span>              <span class="am">┌──────▼───────┐</span>
+              <span class="g">│  CDR Flat     │</span>              <span class="am">│  PostgreSQL  │</span>
+              <span class="g">│  Files        │</span>              <span class="am">│  rated_cdrs  │</span>
+              <span class="g">│  (PRIMARY     │</span>              <span class="am">│  table       │</span>
+              <span class="g">│   SOURCE)     │</span>              <span class="am">│  (partitioned│</span>
+              <span class="g">└──────┬───────┘</span>              <span class="am">│   by day)    │</span>
+                     │                              <span class="am">└──────┬───────┘</span>
+                     │ <span class="p">Go CDR Processor</span>              │
+                     │ reads &amp; parses               │
+              <span class="p">┌──────▼───────┐</span>                     │
+              <span class="p">│  PostgreSQL  │   <span class="r">◄── RECONCILE ──►</span>  │</span>
+              <span class="p">│  raw_cdrs    │</span>                     │
+              <span class="p">│  table       │</span>                     │
+              <span class="p">└──────┬───────┘</span>                     │
+                     │                              │
+                     └──────────────┬───────────────┘
+                                    │
+                            <span class="c">┌───────▼────────┐</span>
+                            <span class="c">│   Materialized  │</span>  v1 (PostgreSQL)
+                            <span class="c">│   Views / Aggr  │</span>
+                            <span class="c">└───────┬────────┘</span>
+                                    │
+                            <span class="am">┌───────▼────────┐</span>
+                            <span class="am">│   ClickHouse    │</span>  post-v1 (when &gt;50M CDRs/month)
+                            <span class="am">│   (columnar)    │</span>
+                            <span class="am">└────────────────┘</span>
+</pre>
+</div>
+
+<h3>Design Principles</h3>
+<div class="grid2">
+  <div class="card">
+    <h4>Dual Write Paths</h4>
+    <p>Two independent CDR sources — OpenSIPS file-based and Go engine database-based — ensure no single component failure can lose CDR data. If the Go engine crashes mid-call, the OpenSIPS acc module still writes the CDR file. If the filesystem fills up, the Go engine still writes to PostgreSQL.</p>
+  </div>
+  <div class="card">
+    <h4>Reconciliation Over Queuing</h4>
+    <p>Instead of a single CDR passing through a queue (where queue failure = data loss), both paths write independently and a reconciliation process cross-checks them. Mismatches trigger alerts. This is how carrier-grade billing systems work.</p>
+  </div>
+  <div class="card">
+    <h4>Synchronous Writes Only</h4>
+    <p>Both paths use synchronous, durable writes. OpenSIPS acc uses <code>fsync</code> via db_flatstore. Go engine uses PostgreSQL synchronous commit. No asynchronous fire-and-forget patterns on the CDR path.</p>
+  </div>
+  <div class="card">
+    <h4>Redis Exclusion Zone</h4>
+    <p>Redis is used for real-time session state (active calls, registrations), menu caching, and rate limiting. It is <strong>never</strong> in the CDR write path, CDR queue, or CDR acknowledgment chain. CDR data must survive a full Redis failure with zero loss.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: PRIMARY CDR SOURCE -->
+<!-- ============================================================ -->
+<h2 id="s2">2. Primary CDR Source — OpenSIPS acc Module (File-Based)</h2>
+
+<p>The OpenSIPS <code>acc</code> module with <code>db_flatstore</code> backend is the <strong>primary, authoritative CDR source</strong>. It operates at the SIP layer, independent of the Go routing engine, and writes directly to local files with synchronous I/O.</p>
+
+<h3>How It Works</h3>
+<div class="seq">
+  <div class="step">
+    <div class="body">
+      <strong>Dialog flag on INVITE</strong>
+      <p>When an initial INVITE arrives, the OpenSIPS routing script calls <code>do_accounting("db", "cdr")</code> which sets the CDR flag on the dialog. This tells the acc module to generate a CDR when the dialog ends (BYE or timeout).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Dialog-based timing</strong>
+      <p>The <code>dialog</code> module tracks call setup time, connect time, and disconnect time. These are attached to the CDR automatically. Extra fields (trunk ID, tenant ID, codec) are set via <code>$acc_extra(field_name)</code> AVPs during routing.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Flat file write via db_flatstore</strong>
+      <p>The acc module writes CDR records to the flatstore backend. The <code>db_flatstore</code> module writes pipe-delimited records to files on disk. With <code>flush=0</code>, each write is immediately flushed to disk (no kernel buffering). Files are written to a dedicated CDR partition, separate from the OS partition.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Per-process file isolation</strong>
+      <p>By default, each OpenSIPS worker process writes to its own file (e.g., <code>acc_1.log</code>, <code>acc_2.log</code>). This avoids lock contention between processes. The <code>single_file</code> parameter can force all workers into one file, but at the cost of lock overhead — we keep per-process files for performance.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Hourly rotation</strong>
+      <p>A cron job (or the Go CDR processor) renames the current files and sends the <code>db_flatstore:rotate</code> MI command to OpenSIPS. OpenSIPS closes the old file handles and reopens new ones. The renamed files are now immutable and ready for processing.</p>
+    </div>
+  </div>
+</div>
+
+<h3>File Configuration</h3>
+<table>
+  <tr><th>Parameter</th><th>Value</th><th>Rationale</th></tr>
+  <tr><td><code>db_url</code></td><td><code>flatstore:/var/lib/hipertel/cdr/active/</code></td><td>Dedicated CDR partition, separate from OS</td></tr>
+  <tr><td><code>flush</code></td><td><code>0</code> (immediate flush)</td><td>No buffering — data on disk immediately after write</td></tr>
+  <tr><td><code>delimiter</code></td><td><code>|</code> (pipe)</td><td>Standard for CDR flat files, avoids comma conflicts in SIP URIs</td></tr>
+  <tr><td><code>single_file</code></td><td><code>0</code> (per-process files)</td><td>No lock contention between workers</td></tr>
+  <tr><td><code>suffix</code></td><td><code>.cdr</code></td><td>Clear file type identification</td></tr>
+  <tr><td>Rotation interval</td><td>Hourly (via cron + MI <code>db_flatstore:rotate</code>)</td><td>Bounded file size, predictable processing</td></tr>
+  <tr><td>CDR partition mount</td><td><code>/var/lib/hipertel/cdr/</code></td><td>Separate disk/partition from OS, prevents OS disk full from blocking CDRs</td></tr>
+  <tr><td>File naming (after rotation)</td><td><code>cdr_YYYYMMDD_HHMMSS_{pid}.cdr</code></td><td>Sortable by time, traceable to process</td></tr>
+</table>
+
+<h3>OpenSIPS Configuration Snippet</h3>
+<div class="card" style="font-family: var(--fm); font-size: .78rem;">
+<pre style="color: var(--t); line-height: 1.6; white-space: pre-wrap;">
+# Load modules
+loadmodule "acc.so"
+loadmodule "db_flatstore.so"
+loadmodule "dialog.so"
+
+# Flatstore configuration
+modparam("db_flatstore", "flush", 0)              # Immediate fsync
+modparam("db_flatstore", "delimiter", "|")
+modparam("db_flatstore", "suffix", ".cdr")
+
+# ACC module — CDR mode via dialog tracking
+modparam("acc", "db_url", "flatstore:/var/lib/hipertel/cdr/active/")
+modparam("acc", "db_flag", "ACC_DB")
+modparam("acc", "cdr_flag", "CDR_FLAG")
+modparam("acc", "extra_fields",
+  "db: $avp(trunk_id) -> trunk_id; "
+  "db: $avp(tenant_id) -> tenant_id; "
+  "db: $avp(src_codec) -> src_codec; "
+  "db: $avp(dst_codec) -> dst_codec; "
+  "db: $avp(route_id) -> route_id; "
+  "db: $avp(carrier_id) -> carrier_id; "
+  "db: $avp(direction) -> direction; "
+  "db: $avp(disconnect_reason) -> disconnect_reason")
+
+# In routing script — on initial INVITE:
+# setflag(CDR_FLAG);
+# $avp(trunk_id) = "trunk_123";
+# $avp(tenant_id) = "tenant_456";
+# do_accounting("db", "cdr");
+</pre>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: TWO-LEVEL RECONCILIATION -->
+<!-- ============================================================ -->
+<h2 id="s3">3. Two-Level CDR Reconciliation</h2>
+
+<p>CDR reconciliation is a standard practice in carrier billing. The idea: two independent systems both record the same call event, and a reconciliation process cross-checks them. Any mismatch is a billing anomaly that must be investigated.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h4><span class="tag tag-file">LEVEL 1</span> OpenSIPS File CDRs (Source of Truth)</h4>
+    <ul>
+      <li>Generated by OpenSIPS <code>acc</code> module directly at the SIP layer</li>
+      <li>Written to local filesystem via <code>db_flatstore</code></li>
+      <li>Contains raw SIP-level call data: Call-ID, From, To, timestamps, SIP response codes, duration</li>
+      <li>Extra fields: trunk ID, tenant ID, codecs, disconnect reason</li>
+      <li><strong>This is the authoritative record</strong> — if OpenSIPS says a call happened, it happened</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4><span class="tag tag-pg">LEVEL 2</span> Go Routing Engine CDRs (Rated CDRs)</h4>
+    <ul>
+      <li>Generated by the Go routing engine during call processing</li>
+      <li>Contains business logic data: rate plan applied, cost per minute, LCR decision, margin</li>
+      <li>Stored directly in PostgreSQL <code>rated_cdrs</code> table (synchronous INSERT)</li>
+      <li>Enriched with tenant context, billing period, invoice reference</li>
+      <li><strong>This is the billing record</strong> — it has the financial data</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Reconciliation Process</h3>
+<div class="pipeline">
+<pre>
+  <span class="g">OpenSIPS CDR Files</span>                    <span class="am">Go Engine rated_cdrs</span>
+        │                                        │
+        └──────────┐              ┌──────────────┘
+                   │              │
+            <span class="p">┌──────▼──────────────▼──────┐</span>
+            <span class="p">│   Go CDR Reconciliation    │</span>
+            <span class="p">│   Service (runs every 5m)  │</span>
+            <span class="p">└──────────────┬─────────────┘</span>
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       <span class="g">┌──────▼──────┐  ┌──▼───────┐  ┌▼──────────┐</span>
+       <span class="g">│  MATCHED    │</span>  <span class="am">│ FILE-ONLY│</span>  <span class="r">│  DB-ONLY  │</span>
+       <span class="g">│  (normal)   │</span>  <span class="am">│ (alert!) │</span>  <span class="r">│ (alert!)  │</span>
+       <span class="g">└─────────────┘</span>  <span class="am">└──────────┘</span>  <span class="r">└───────────┘</span>
+</pre>
+</div>
+
+<table>
+  <tr><th>Scenario</th><th>Meaning</th><th>Action</th></tr>
+  <tr>
+    <td><span class="badge badge-green">MATCHED</span></td>
+    <td>Both OpenSIPS file and Go engine have a CDR for this Call-ID with matching duration (±2 seconds)</td>
+    <td>Normal. Merge file CDR fields with rated CDR fields into final <code>reconciled_cdrs</code> record.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-amber">FILE-ONLY</span></td>
+    <td>OpenSIPS has a CDR but Go engine doesn't</td>
+    <td>Possible Go engine crash during call, or routing bypass. Alert generated. CDR imported from file with &ldquo;unrated&rdquo; flag. Must be manually rated or investigated.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-red">DB-ONLY</span></td>
+    <td>Go engine has a CDR but no matching file CDR</td>
+    <td>Possible OpenSIPS restart during call, or file rotation issue. Alert generated. CDR kept but flagged for investigation.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-amber">DURATION MISMATCH</span></td>
+    <td>Both exist but durations differ by &gt;2 seconds</td>
+    <td>Possible timing drift or dialog tracking issue. Flagged for review. OpenSIPS file value is authoritative.</td>
+  </tr>
+</table>
+
+<h3>Reconciliation Timing</h3>
+<ul>
+  <li><strong>Near real-time:</strong> Runs every 5 minutes, processing CDRs where the call ended &gt;5 minutes ago (to allow for delayed BYE processing)</li>
+  <li><strong>Catch-up:</strong> On startup, processes all unreconciled CDRs from the last 24 hours</li>
+  <li><strong>Monthly report:</strong> End-of-month reconciliation report comparing total call volume, duration, and revenue between both sources. This report is an input to billing accuracy audits.</li>
+</ul>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: POSTGRESQL CDR STORAGE -->
+<!-- ============================================================ -->
+<h2 id="s4">4. PostgreSQL CDR Storage</h2>
+
+<p>PostgreSQL is the structured CDR storage for the SBC. CDRs are written synchronously (no Redis queue, no async worker) and partitioned by day for efficient querying and retention management.</p>
+
+<h3>Table Design</h3>
+
+<div class="grid2">
+  <div class="card">
+    <h4><code>raw_cdrs</code> — From OpenSIPS Files</h4>
+    <p>The Go CDR processor reads rotated OpenSIPS flat files and inserts parsed records into this table. Each record maps 1:1 to a file CDR line.</p>
+    <ul>
+      <li>Partitioned by <code>call_end_time</code> (daily)</li>
+      <li>Indexed on <code>call_id</code>, <code>call_end_time</code>, <code>trunk_id</code></li>
+      <li>Source file reference stored (filename + line number)</li>
+      <li>Immutable after insert — no UPDATEs on raw CDRs</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4><code>rated_cdrs</code> — From Go Engine</h4>
+    <p>Written by the Go routing engine during call teardown. Contains business/billing data.</p>
+    <ul>
+      <li>Partitioned by <code>call_end_time</code> (daily)</li>
+      <li>Indexed on <code>call_id</code>, <code>call_end_time</code>, <code>tenant_id</code>, <code>trunk_id</code></li>
+      <li>Synchronous INSERT with <code>synchronous_commit = on</code></li>
+      <li>Rate plan, cost, margin, LCR path, billing period fields</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h4><code>reconciled_cdrs</code> — Merged Final Record</h4>
+  <p>The reconciliation service merges matched raw + rated CDRs into this table. This is the table that the portal, analytics, and invoicing systems query.</p>
+  <ul>
+    <li>Contains all fields from both raw and rated CDRs</li>
+    <li>Reconciliation status: <code>matched</code>, <code>file_only</code>, <code>db_only</code>, <code>duration_mismatch</code></li>
+    <li>Partitioned by <code>call_end_time</code> (daily)</li>
+    <li>Materialized views for dashboard KPIs (hourly refresh)</li>
+  </ul>
+</div>
+
+<h3>Retention &amp; Partitioning</h3>
+<table>
+  <tr><th>Tier</th><th>Duration</th><th>Storage</th><th>Access</th></tr>
+  <tr><td><strong>Hot</strong></td><td>0–90 days</td><td>PostgreSQL (SSD partitions)</td><td>Full query, portal UI, real-time dashboards</td></tr>
+  <tr><td><strong>Warm</strong></td><td>90–365 days</td><td>PostgreSQL (HDD partitions, or ClickHouse)</td><td>Query with longer latency, historical reports</td></tr>
+  <tr><td><strong>Cold</strong></td><td>1–7 years</td><td>Compressed CDR files (object storage / NFS)</td><td>Archive retrieval for audits, regulatory compliance</td></tr>
+  <tr><td><strong>File archive</strong></td><td>Indefinite</td><td>Original OpenSIPS flat files, compressed</td><td>Ultimate source of truth for disputes</td></tr>
+</table>
+
+<div class="co ok">
+  <p><strong>Partition management:</strong> Old daily partitions are detached (not dropped) and moved to warm storage. The original flat files are compressed and archived. For regulatory compliance, some jurisdictions require CDR retention up to 7 years — the cold tier handles this via compressed file archives.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: CLICKHOUSE -->
+<!-- ============================================================ -->
+<h2 id="s5">5. ClickHouse for Analytics at Scale</h2>
+
+<p>PostgreSQL materialized views are sufficient for small-to-medium CDR volumes (&lt;50M records/month). Beyond that, dashboard query latency degrades because PostgreSQL is row-oriented. ClickHouse, a columnar OLAP database, provides sub-second analytics on billions of rows.</p>
+
+<div class="co warn">
+  <p><strong>Decision point:</strong> ClickHouse is <strong>not part of v1</strong>. It is a planned enhancement when CDR volumes exceed the PostgreSQL materialized view threshold. The portal analytics layer is designed with a query abstraction that can switch between PostgreSQL and ClickHouse backends without UI changes.</p>
+</div>
+
+<h3>When to Introduce ClickHouse</h3>
+<table>
+  <tr><th>Metric</th><th>PostgreSQL OK</th><th>ClickHouse Needed</th></tr>
+  <tr><td>Monthly CDR volume</td><td>&lt;50M records</td><td>&gt;50M records</td></tr>
+  <tr><td>Dashboard query latency</td><td>&lt;2 seconds</td><td>&gt;5 seconds (materialized views stale)</td></tr>
+  <tr><td>Retained CDR history</td><td>&lt;500M total rows</td><td>&gt;500M total rows</td></tr>
+  <tr><td>Concurrent analytics users</td><td>&lt;20</td><td>&gt;50</td></tr>
+</table>
+
+<h3>ETL Pipeline (Post-v1)</h3>
+<div class="pipeline">
+<pre>
+  <span class="p">PostgreSQL reconciled_cdrs</span>
+            │
+            │  Hourly batch ETL (Go worker)
+            │  SELECT from latest partition
+            │  INSERT INTO ClickHouse in batches of 10,000–100,000
+            │
+  <span class="am">ClickHouse cdr_analytics</span>
+            │
+            │  Denormalized: trunk name, tenant name, carrier name
+            │  Pre-aggregated: hourly summaries, daily rollups
+            │  Separate fact tables: voice_cdrs, sms_cdrs (future)
+            │
+  <span class="c">Portal Analytics Layer</span>
+            │
+            │  Query abstraction: if ClickHouse available → query ClickHouse
+            │                     else → query PostgreSQL materialized views
+</pre>
+</div>
+
+<h3>ClickHouse Schema Design (Planned)</h3>
+<ul>
+  <li><strong>Engine:</strong> <code>MergeTree()</code> with <code>ORDER BY (tenant_id, call_end_time, trunk_id)</code></li>
+  <li><strong>Partitioning:</strong> By month (<code>toYYYYMM(call_end_time)</code>) — allows dropping old months cleanly</li>
+  <li><strong>Denormalized:</strong> No JOINs at query time — trunk name, carrier name, tenant name baked into each row</li>
+  <li><strong>Compression:</strong> LZ4 (default) achieves 5–10x compression on CDR data due to field repetition</li>
+  <li><strong>Retention:</strong> TTL-based expiry (<code>TTL call_end_time + INTERVAL 2 YEAR</code>)</li>
+</ul>
+
+<p><em>Reference: <a href="https://www.tinybird.co/blog/clickhouse-telecom-data" style="color:var(--a)">ClickHouse for Telecom Data</a> (Tinybird); <a href="https://opensips.org/events/Summit-2021Distributed/assets/presentations/2021-jon-abrams-big-telco-data-with-clickhouse.pdf" style="color:var(--a)">Big Telco Data with ClickHouse</a> (OpenSIPS Summit 2021)</em></p>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: SIP TRACING -->
+<!-- ============================================================ -->
+<h2 id="s6">6. SIP Tracing — On-Demand Built-In Capture</h2>
+
+<p>HiperTel SBC uses the OpenSIPS <code>tracer</code> module with HEP (Homer Encapsulation Protocol) for SIP tracing. The critical design choice: tracing is <strong>on-demand, not always-on</strong>. Always-on SIP capture at carrier volumes degrades signaling performance and generates storage that nobody reads.</p>
+
+<div class="co">
+  <p><strong>Prior art:</strong> This approach is already implemented and proven in the HiperTel Class 5 switch running on the same infrastructure. The SBC reuses the same on-demand tracing pattern.</p>
+</div>
+
+<h3>How On-Demand Tracing Works</h3>
+<div class="seq">
+  <div class="step">
+    <div class="body">
+      <strong>User enables tracing via Portal or CLI</strong>
+      <p>The operator selects a trace target: a trunk, a caller number, a destination number, a Call-ID, or a source IP. They set a duration (default: 15 minutes, max: 1 hour).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Go engine sends MI command to OpenSIPS</strong>
+      <p>The engine calls the <code>trace_start</code> MI command on the OpenSIPS <code>tracer</code> module, specifying the filter and a HEP destination pointing to the Go trace collector service. Dynamic tracing destinations can be created for real-time debugging of specific calls or destinations.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>OpenSIPS captures matching SIP messages</strong>
+      <p>The tracer module matches SIP messages against the active filter. Matching messages are encapsulated in HEP v3 packets and sent to the Go trace collector. Non-matching traffic is unaffected — zero overhead for calls not being traced.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Go trace collector stores messages</strong>
+      <p>The collector receives HEP packets, decodes SIP headers, and stores them in PostgreSQL (<code>trace_sessions</code> table with TTL). Each trace session gets a unique ID.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Portal renders call flow ladder diagram</strong>
+      <p>The SIP Trace Viewer in the portal queries the trace session and renders a visual ladder diagram showing the SIP exchange: INVITE → 100 Trying → 180 Ringing → 200 OK → ACK → BYE → 200 OK. Each message is expandable to show full SIP headers.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Auto-disable after configured duration</strong>
+      <p>The Go engine sends the <code>trace</code> MI command with <code>mode=off</code> after the configured duration expires. Dynamic trace destinations do not survive an OpenSIPS restart.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Trace Filter Options</h3>
+<table>
+  <tr><th>Filter</th><th>Example</th><th>Use Case</th></tr>
+  <tr><td><strong>Trunk ID</strong></td><td><code>trunk_id=trunk_att_01</code></td><td>Debug all calls on a specific carrier trunk</td></tr>
+  <tr><td><strong>Caller number</strong></td><td><code>from_user=+15551234567</code></td><td>Trace calls from a specific number</td></tr>
+  <tr><td><strong>Destination</strong></td><td><code>to_user=+447...</code></td><td>Trace calls to a specific destination pattern</td></tr>
+  <tr><td><strong>Call-ID</strong></td><td><code>call_id=abc123@host</code></td><td>Trace a specific ongoing or recent call</td></tr>
+  <tr><td><strong>Source IP</strong></td><td><code>src_ip=203.0.113.50</code></td><td>Trace all SIP traffic from a specific peer</td></tr>
+</table>
+
+<h3>Homer Integration (Optional)</h3>
+<p>For customers who already run a Homer SIP capture platform, HiperTel SBC can send HEP packets to an external Homer server <strong>in addition to</strong> the built-in capture. This is configured per-system, not per-trace — it&rsquo;s a global mirror, not an on-demand feature.</p>
+<ul>
+  <li>Configure via Portal: Settings → SIP Tracing → External HEP Destination</li>
+  <li>HEP v3 over TCP or UDP</li>
+  <li>Optional: always-on capture to Homer (the customer's choice, not the default)</li>
+  <li>The built-in on-demand tracing remains independent and always available</li>
+</ul>
+
+<p><em>References: <a href="https://opensips.org/docs/modules/3.5.x/tracer.html" style="color:var(--a)">OpenSIPS Tracer Module</a>; <a href="https://docs.opensips.org/modules/3-5/proto_hep" style="color:var(--a)">proto_hep Module</a></em></p>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: SIPREC & LI -->
+<!-- ============================================================ -->
+<h2 id="s7">7. SIPREC &amp; Lawful Intercept Position</h2>
+
+<h3>SIPREC Support (RFC 7866)</h3>
+<p>HiperTel SBC supports the Session Recording Protocol (SIPREC) as defined in RFC 7866. The SBC acts as a <strong>Session Recording Client (SRC)</strong>, forking media to an external <strong>Session Recording Server (SRS)</strong>.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h4>How SIPREC Works in HiperTel</h4>
+    <ul>
+      <li>SBC detects a call that matches recording rules (per-trunk, per-tenant, or on-demand)</li>
+      <li>SBC sends a SIP INVITE to the configured SRS, with SIPREC metadata (XML body per RFC 7866)</li>
+      <li>RTPEngine forks the media streams (both legs) to the SRS</li>
+      <li>Recording continues for the duration of the call</li>
+      <li>On call teardown, SBC sends BYE to the SRS to end the recording session</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>RTPEngine Recording (Built-In)</h4>
+    <ul>
+      <li>RTPEngine supports built-in call recording via <code>--recording-method=pcap</code> (libpcap captures) or <code>--recording-method=proc</code> (kernel proc interface)</li>
+      <li>The <code>rtpengine-recording</code> daemon can transcode captured media into audio formats (WAV, MP3) using ffmpeg</li>
+      <li>Recording is triggered per-call via the RTPEngine control protocol</li>
+      <li>PCAP files stored in <code>/var/spool/rtpengine/</code></li>
+      <li>This is the built-in recording; SIPREC is for external recording servers</li>
+    </ul>
+    <p><em>Reference: <a href="https://rtpengine.readthedocs.io/en/latest/call_recording.html" style="color:var(--a)">RTPEngine Call Recording</a></em></p>
+  </div>
+</div>
+
+<h3>Lawful Intercept — Position Statement</h3>
+
+<div class="co warn">
+  <p><strong>HiperTel SBC is NOT a Lawful Intercept solution.</strong> The SBC provides standard interfaces and hooks that enable LI compliance when integrated with the customer's LI infrastructure. HiperTel does not provide the capturing, storage, or delivery components of a full LI system.</p>
+</div>
+
+<h4>What HiperTel Provides for LI</h4>
+<table>
+  <tr><th>Capability</th><th>Method</th><th>Standard</th></tr>
+  <tr>
+    <td><strong>SIP signaling capture</strong></td>
+    <td>On-demand SIP tracing (HEP) + optional always-on mirror to Homer</td>
+    <td>HEP v3</td>
+  </tr>
+  <tr>
+    <td><strong>Media capture</strong></td>
+    <td>SIPREC media forking to external SRS</td>
+    <td>RFC 7866</td>
+  </tr>
+  <tr>
+    <td><strong>Packet-level capture</strong></td>
+    <td>Port mirroring at network/switch level (customer infrastructure)</td>
+    <td>SPAN / RSPAN</td>
+  </tr>
+  <tr>
+    <td><strong>CDR access</strong></td>
+    <td>API access to CDR data for call detail records</td>
+    <td>REST API</td>
+  </tr>
+  <tr>
+    <td><strong>Built-in recording</strong></td>
+    <td>RTPEngine PCAP recording (on-demand or rule-based)</td>
+    <td>libpcap</td>
+  </tr>
+</table>
+
+<h4>What the Customer Provides</h4>
+<ul>
+  <li>Lawful intercept management system (LIMS)</li>
+  <li>Mediation/delivery function to law enforcement</li>
+  <li>ETSI LI / CALEA compliance layer</li>
+  <li>Warrant management and access controls</li>
+  <li>Network-level port mirroring configuration on their switches/routers</li>
+</ul>
+
+<h4>STIR/SHAKEN Position</h4>
+<p>STIR/SHAKEN (Secure Telephone Identity Revisited / Signature-based Handling of Asserted information using toKENs) is <strong>planned for v2</strong>. It requires:</p>
+<ul>
+  <li>STI-CA certificate integration</li>
+  <li>SIP Identity header signing (origination) and verification (termination)</li>
+  <li>Attestation level assignment (A, B, C)</li>
+  <li>Certificate management and renewal</li>
+</ul>
+<p>This is deferred from v1 because it requires carrier-specific PKI integration and regulatory certification. The API and database schema will reserve fields for STIR/SHAKEN data from v1.</p>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: TRANSCODING CAPACITY -->
+<!-- ============================================================ -->
+<h2 id="s8">8. Transcoding Capacity Model</h2>
+
+<p>The consultant correctly identified that passthrough (kernel-mode forwarding) and transcoding (userspace codec conversion) have <strong>dramatically different capacity profiles</strong>. This must be stated explicitly in the NFR document, and customers must size their hardware accordingly.</p>
+
+<h3>RTPEngine Operating Modes</h3>
+<div class="grid3">
+  <div class="card">
+    <h4>Kernel Forwarding (Passthrough)</h4>
+    <p>RTP packets are forwarded in kernel space via the <code>xt_RTPENGINE</code> iptables module. No codec conversion. Packets never enter userspace.</p>
+    <p><strong>Use:</strong> Same codec on both legs (e.g., G.711 ↔ G.711)</p>
+    <p style="color: var(--g);"><strong>Very high capacity</strong></p>
+  </div>
+  <div class="card">
+    <h4>Userspace Forwarding</h4>
+    <p>RTP packets processed in userspace but no transcoding. Used for SRTP ↔ RTP conversion, DTLS-SRTP, or ICE processing.</p>
+    <p><strong>Use:</strong> Same codec, different encryption/transport</p>
+    <p style="color: var(--am);"><strong>High capacity</strong></p>
+  </div>
+  <div class="card">
+    <h4>Transcoding</h4>
+    <p>Full codec conversion in userspace. CPU-intensive per-packet DSP operations. Requires ffmpeg/codec libraries.</p>
+    <p><strong>Use:</strong> G.711 ↔ Opus, G.711 ↔ AMR, G.729 ↔ G.711</p>
+    <p style="color: var(--r);"><strong>Low capacity</strong></p>
+  </div>
+</div>
+
+<h3>Capacity Estimates (Per CPU Core, Modern Xeon/EPYC)</h3>
+
+<div class="co warn">
+  <p><strong>These are planning estimates, not benchmarks.</strong> Actual capacity depends on hardware, kernel version, codec complexity, and packet rate. The NFR document will state specific targets validated by HiperTel's own SIPp + RTPEngine load tests on reference hardware.</p>
+</div>
+
+<table>
+  <tr><th>Mode</th><th>Sessions/Core</th><th>Codec</th><th>Notes</th></tr>
+  <tr>
+    <td><span class="badge badge-green">Kernel passthrough</span></td>
+    <td><strong>2,000–5,000</strong></td>
+    <td>G.711 ↔ G.711 (same)</td>
+    <td>Kernel module handles forwarding. Limited by NIC PPS and memory bandwidth, not CPU.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-blue">Userspace forwarding</span></td>
+    <td><strong>500–1,500</strong></td>
+    <td>SRTP ↔ RTP, ICE</td>
+    <td>Crypto operations in userspace. AES-NI acceleration helps significantly.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-amber">Transcoding (simple)</span></td>
+    <td><strong>100–200</strong></td>
+    <td>G.711 ↔ G.711 (a-law ↔ μ-law)</td>
+    <td>Simple lookup-table conversion, low CPU per packet.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-red">Transcoding (complex)</span></td>
+    <td><strong>50–100</strong></td>
+    <td>G.711 ↔ Opus, G.711 ↔ AMR</td>
+    <td>Full DSP encode/decode per packet. This is the expensive operation.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-red">Transcoding (G.729)</span></td>
+    <td><strong>30–80</strong></td>
+    <td>G.729 ↔ G.711</td>
+    <td>G.729 is computationally heavy. License required for commercial use.</td>
+  </tr>
+</table>
+
+<p><em>Estimates derived from: <a href="https://zyno-io.github.io/rtpbridge/guide/performance.html" style="color:var(--a)">RTPBridge Performance Tuning</a>; <a href="https://lists.kamailio.org/pipermail/sr-users/2018-February/100485.html" style="color:var(--a)">Kamailio mailing list transcoding benchmarks discussion</a>; <a href="https://www.ecosmob.com/rtp-scaling-architecture-concurrent-media-streams/" style="color:var(--a)">Ecosmob RTP Scaling Architecture</a></em></p>
+
+<h3>Capacity Planning Rule</h3>
+<div class="co">
+  <p><strong>Rule of thumb:</strong> 1 transcoded session (G.711↔Opus) consumes approximately 20–50x more CPU than 1 kernel-forwarded passthrough session. When sizing hardware, the customer must state their expected transcoding ratio. A system sized for 10,000 passthrough sessions may only handle 200–500 transcoded sessions on the same hardware.</p>
+</div>
+
+<h3>Per-Trunk Codec Policy</h3>
+<table>
+  <tr><th>Policy</th><th>Behavior</th><th>Performance Impact</th></tr>
+  <tr><td><code>passthrough</code> (default)</td><td>No codec manipulation. Both legs must negotiate a common codec.</td><td>Kernel forwarding, highest capacity</td></tr>
+  <tr><td><code>transcode</code></td><td>SBC transcodes between leg codecs. Configured codec preference list per trunk.</td><td>Userspace processing, lowest capacity</td></tr>
+  <tr><td><code>offer-filter</code></td><td>SBC strips unwanted codecs from SDP offer to force passthrough-compatible codec selection.</td><td>Kernel forwarding after negotiation</td></tr>
+  <tr><td><code>transcode-on-mismatch</code></td><td>Attempt passthrough; fall back to transcoding only if legs can't agree on a codec.</td><td>Mixed — depends on actual call mix</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- SECTION 9: CDR BACKUP & ARCHIVE -->
+<!-- ============================================================ -->
+<h2 id="s9">9. CDR File Backup &amp; Archive</h2>
+
+<h3>Archive Pipeline</h3>
+<div class="seq">
+  <div class="step">
+    <div class="body">
+      <strong>Rotation</strong>
+      <p>Hourly cron job renames active CDR files and sends <code>db_flatstore:rotate</code> MI command. Renamed files are immutable.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Processing</strong>
+      <p>Go CDR processor reads rotated files, parses records, inserts into PostgreSQL <code>raw_cdrs</code> table. Marks each file as &ldquo;processed&rdquo; in a tracking table.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Verification</strong>
+      <p>After processing, the processor verifies row count matches file line count. Mismatches trigger an alert and the file is reprocessed.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Compression</strong>
+      <p>Processed files are compressed with <code>zstd</code> (high compression ratio, fast decompression). Original file hash (SHA-256) stored in the tracking table.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Archive</strong>
+      <p>Compressed files moved to archive storage. Configurable destination: local NFS mount, S3-compatible object storage, or dedicated archive partition.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="body">
+      <strong>Index</strong>
+      <p>Archive index in PostgreSQL: filename, date range, record count, compressed size, SHA-256 hash, storage location. Enables fast retrieval for audits without scanning all archives.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Retention Configuration</h3>
+<table>
+  <tr><th>Data Type</th><th>Default Retention</th><th>Configurable Range</th><th>Regulatory Note</th></tr>
+  <tr><td>Hot CDRs (PostgreSQL)</td><td>90 days</td><td>30–365 days</td><td>Operational queries</td></tr>
+  <tr><td>Warm CDRs (PostgreSQL/ClickHouse)</td><td>365 days</td><td>90 days – 3 years</td><td>Historical reporting</td></tr>
+  <tr><td>Compressed file archives</td><td>7 years</td><td>1–10 years</td><td>EU: 6 months minimum. US: varies by state. Many carriers retain 7 years.</td></tr>
+  <tr><td>SIP trace sessions</td><td>7 days</td><td>1–30 days</td><td>Debug data, not billing — shorter retention</td></tr>
+  <tr><td>Call recordings (PCAP)</td><td>90 days</td><td>30 days – 7 years</td><td>Varies by jurisdiction and customer policy</td></tr>
+</table>
+
+<div class="co">
+  <p><strong>Disk monitoring:</strong> The SBC monitors CDR partition usage. At 80% capacity, an alert is generated. At 90%, old archive files are eligible for automatic purge (oldest first) if the retention period has passed. At 95%, CDR processing switches to emergency mode: files are still written (never stop writing CDRs) but archive compression is deferred.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 10: CDR FIELD SPECIFICATION -->
+<!-- ============================================================ -->
+<h2 id="s10">10. CDR Field Specification</h2>
+
+<h3>OpenSIPS Flat File CDR Fields (Level 1)</h3>
+<table>
+  <tr><th>#</th><th>Field</th><th>Source</th><th>Example</th></tr>
+  <tr><td>1</td><td><code>call_id</code></td><td>SIP Call-ID header</td><td><code>abc123@192.168.1.1</code></td></tr>
+  <tr><td>2</td><td><code>from_uri</code></td><td>SIP From header</td><td><code>sip:+15551234567@sbc.example.com</code></td></tr>
+  <tr><td>3</td><td><code>to_uri</code></td><td>SIP To header</td><td><code>sip:+447700900000@carrier.example.com</code></td></tr>
+  <tr><td>4</td><td><code>from_tag</code></td><td>SIP From tag</td><td><code>as5e4f3c2b</code></td></tr>
+  <tr><td>5</td><td><code>to_tag</code></td><td>SIP To tag</td><td><code>gK0a1b2c3d</code></td></tr>
+  <tr><td>6</td><td><code>call_start_time</code></td><td>Dialog create time</td><td><code>2026-12-28T14:30:00.000Z</code></td></tr>
+  <tr><td>7</td><td><code>call_answer_time</code></td><td>Dialog confirmed time (200 OK)</td><td><code>2026-12-28T14:30:02.150Z</code></td></tr>
+  <tr><td>8</td><td><code>call_end_time</code></td><td>Dialog destroyed time (BYE)</td><td><code>2026-12-28T14:35:45.300Z</code></td></tr>
+  <tr><td>9</td><td><code>duration</code></td><td>Computed (end - answer) in seconds</td><td><code>343.15</code></td></tr>
+  <tr><td>10</td><td><code>setup_time</code></td><td>Computed (answer - start) in ms</td><td><code>2150</code></td></tr>
+  <tr><td>11</td><td><code>sip_code</code></td><td>Final SIP response code</td><td><code>200</code></td></tr>
+  <tr><td>12</td><td><code>sip_reason</code></td><td>SIP reason phrase</td><td><code>OK</code></td></tr>
+  <tr><td>13</td><td><code>src_ip</code></td><td>Source IP of INVITE</td><td><code>203.0.113.50</code></td></tr>
+  <tr><td>14</td><td><code>dst_ip</code></td><td>Destination IP of relayed INVITE</td><td><code>198.51.100.10</code></td></tr>
+  <tr><td>15</td><td><code>trunk_id</code></td><td>AVP (set by routing)</td><td><code>trunk_att_01</code></td></tr>
+  <tr><td>16</td><td><code>tenant_id</code></td><td>AVP (set by auth)</td><td><code>tenant_acme</code></td></tr>
+  <tr><td>17</td><td><code>src_codec</code></td><td>AVP (from SDP)</td><td><code>PCMU</code></td></tr>
+  <tr><td>18</td><td><code>dst_codec</code></td><td>AVP (from SDP)</td><td><code>PCMU</code></td></tr>
+  <tr><td>19</td><td><code>route_id</code></td><td>AVP (from LCR)</td><td><code>route_us_local</code></td></tr>
+  <tr><td>20</td><td><code>carrier_id</code></td><td>AVP (from routing)</td><td><code>carrier_telia</code></td></tr>
+  <tr><td>21</td><td><code>direction</code></td><td>AVP (<code>inbound</code>/<code>outbound</code>)</td><td><code>outbound</code></td></tr>
+  <tr><td>22</td><td><code>disconnect_reason</code></td><td>AVP (BYE reason or timeout)</td><td><code>caller_hangup</code></td></tr>
+</table>
+
+<h3>Go Routing Engine CDR Fields (Level 2 — Additional)</h3>
+<table>
+  <tr><th>Field</th><th>Source</th><th>Description</th></tr>
+  <tr><td><code>rate_plan_id</code></td><td>Go engine</td><td>Applied rate plan identifier</td></tr>
+  <tr><td><code>cost_per_minute</code></td><td>Go engine</td><td>Rated cost per minute (seller side)</td></tr>
+  <tr><td><code>sell_per_minute</code></td><td>Go engine</td><td>Sell rate per minute (buyer side)</td></tr>
+  <tr><td><code>total_cost</code></td><td>Go engine</td><td>Total call cost (cost × duration, rounded per billing increment)</td></tr>
+  <tr><td><code>total_sell</code></td><td>Go engine</td><td>Total sell amount</td></tr>
+  <tr><td><code>margin</code></td><td>Go engine</td><td>Sell - cost</td></tr>
+  <tr><td><code>billing_increment</code></td><td>Go engine</td><td>Billing increment in seconds (e.g., 6/6, 1/1, 60/60)</td></tr>
+  <tr><td><code>billing_period</code></td><td>Go engine</td><td>Invoice billing period (e.g., 2026-12)</td></tr>
+  <tr><td><code>lcr_attempts</code></td><td>Go engine</td><td>Number of LCR routes attempted before connection</td></tr>
+  <tr><td><code>lcr_path</code></td><td>Go engine</td><td>Ordered list of carriers attempted</td></tr>
+  <tr><td><code>number_prefix</code></td><td>Go engine</td><td>Matched rate prefix (e.g., +4477 for UK mobile)</td></tr>
+  <tr><td><code>destination_name</code></td><td>Go engine</td><td>Destination description (e.g., &ldquo;UK Mobile - Vodafone&rdquo;)</td></tr>
+  <tr><td><code>fraud_score</code></td><td>Go engine</td><td>Fraud detection score (0–100)</td></tr>
+</table>
+
+<!-- FOOTER -->
+<div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--b); text-align: center;">
+  <p style="font-size: .78rem; color: var(--t3); max-width: none;">
+    HiperTel SBC — CDR Pipeline &amp; SIP Tracing Architecture &nbsp;|&nbsp; Version 1.0 &nbsp;|&nbsp; December 2026<br>
+    Part of the <a href="https://github.com/hipertel-sbc/hipertel-sbc-architecture" style="color:var(--a)">HiperTel SBC Architecture</a> documentation suite.<br>
+    This document addresses consultant blocking item #3 (CDR Durability) and covers items #8 (Transcoding) and #9 (LI/STIR-SHAKEN).
+  </p>
+</div>
+
+</div>
+</body>
+</html>
