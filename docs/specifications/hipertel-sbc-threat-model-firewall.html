@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — Threat Model &amp; Built-in Firewall</title>
+<meta name="claude:search" content="HiperTel SBC threat model, built-in Linux nftables firewall with network security zones (WAN, Peering, Management, Media, Internal), SIP flood protection via OpenSIPS pike and ratelimit modules, topology hiding, SIP normalization and header manipulation engine, IRSF toll fraud detection and prevention, per-port trunk binding, overload control, TLS/SRTP encryption, malformed SIP message hardening, firewall configuration model. Carrier-grade SBC security architecture for on-premises and SaaS deployment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06090f;
+  --s: #0d1117;
+  --s2: #161b22;
+  --s3: #1c2333;
+  --b: #21262d;
+  --b2: #30363d;
+  --t: #e6edf3;
+  --t2: #8b949e;
+  --t3: #6e7681;
+  --a: #58a6ff;
+  --a2: #79c0ff;
+  --a3: #388bfd;
+  --g: #3fb950;
+  --gb: rgba(63,185,80,.12);
+  --am: #d29922;
+  --ab: rgba(210,153,34,.12);
+  --r: #f85149;
+  --rb: rgba(248,81,73,.12);
+  --p: #bc8cff;
+  --pb: rgba(188,140,255,.12);
+  --c: #39d2c0;
+  --cb: rgba(57,210,192,.12);
+  --o: #f0883e;
+  --ob: rgba(240,136,62,.12);
+  --ff: 'Inter', system-ui, -apple-system, sans-serif;
+  --fm: 'JetBrains Mono', 'Fira Code', monospace;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--ff); background: var(--bg); color: var(--t); line-height: 1.65; padding: 1.5rem; }
+.ctr { max-width: 1400px; margin: 0 auto; }
+h1 { font-size: 1.75rem; color: #fff; margin-bottom: .35rem; }
+h2 { font-size: 1.3rem; color: #fff; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--b); }
+h3 { font-size: 1.05rem; color: var(--a2); margin: 1.75rem 0 .75rem; }
+h4 { font-size: .9rem; color: #fff; margin: 1.25rem 0 .5rem; }
+.sub { color: var(--t2); font-size: .92rem; margin-bottom: 2rem; max-width: 90ch; }
+p { color: var(--t2); margin-bottom: .85rem; font-size: .88rem; max-width: 90ch; }
+ul, ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+li { color: var(--t2); font-size: .85rem; padding: .15rem 0; }
+li strong { color: var(--t); }
+code { font-family: var(--fm); font-size: .8rem; background: var(--s2); padding: 1px 5px; border-radius: 4px; color: var(--c); }
+pre { background: var(--s); border: 1px solid var(--b); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; margin: 1rem 0; font-family: var(--fm); font-size: .78rem; color: var(--t2); line-height: 1.6; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.badge-red { background: var(--rb); color: var(--r); }
+.badge-amber { background: var(--ab); color: var(--am); }
+.badge-green { background: var(--gb); color: var(--g); }
+.badge-blue { background: rgba(88,166,255,.12); color: var(--a); }
+.badge-purple { background: var(--pb); color: var(--p); }
+
+.co { background: var(--s2); border-left: 3px solid var(--a); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.co.warn { border-left-color: var(--r); background: rgba(248,81,73,.06); }
+.co.note { border-left-color: var(--am); background: rgba(210,153,34,.06); }
+.co.ok { border-left-color: var(--g); background: rgba(63,185,80,.06); }
+
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: .82rem; }
+th { background: var(--s2); color: #fff; text-align: left; padding: .6rem .75rem; font-weight: 600; border-bottom: 1px solid var(--b2); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+td { padding: .55rem .75rem; border-bottom: 1px solid var(--b); color: var(--t2); vertical-align: top; }
+tr:hover td { background: rgba(88,166,255,.03); }
+
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.card-header { font-size: .95rem; color: #fff; font-weight: 600; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+
+.zone-diagram { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 1.5rem 0; }
+.zone-row { display: grid; grid-template-columns: 160px 1fr; gap: 0; }
+.zone-label { padding: .6rem .75rem; font-size: .78rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; border-radius: 6px 0 0 6px; }
+.zone-content { padding: .6rem .75rem; font-size: .78rem; color: var(--t2); background: var(--s); border-radius: 0 6px 6px 0; border: 1px solid var(--b); border-left: none; }
+.zone-wan .zone-label { background: var(--rb); color: var(--r); }
+.zone-peer .zone-label { background: var(--ab); color: var(--am); }
+.zone-mgmt .zone-label { background: rgba(88,166,255,.12); color: var(--a); }
+.zone-media .zone-label { background: var(--pb); color: var(--p); }
+.zone-int .zone-label { background: var(--gb); color: var(--g); }
+
+.toc { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+.toc h3 { margin-top: 0; color: var(--t); font-size: .95rem; }
+.toc ol { padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+.toc li { padding: .2rem 0; }
+.toc a { color: var(--a2); text-decoration: none; font-size: .84rem; }
+.toc a:hover { text-decoration: underline; }
+
+.flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+.flow-step { background: var(--s2); border: 1px solid var(--b); border-radius: 6px; padding: .4rem .75rem; font-size: .78rem; color: var(--t); }
+.flow-arrow { color: var(--t3); font-size: .85rem; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .toc ol { columns: 1; } }
+
+.tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .68rem; font-weight: 500; font-family: var(--fm); }
+.tag-nft { background: rgba(57,210,192,.12); color: var(--c); }
+.tag-osi { background: rgba(88,166,255,.12); color: var(--a); }
+.tag-go { background: rgba(188,140,255,.12); color: var(--p); }
+.tag-portal { background: rgba(63,185,80,.12); color: var(--g); }
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<p><span class="badge badge-red">BLOCKING — CONSULTANT REQUIRED</span> &nbsp; <span class="badge badge-blue">SBC SECURITY</span></p>
+<h1>HiperTel SBC — Threat Model &amp; Built-in Firewall</h1>
+<p class="sub">Complete SBC security architecture: network zones, SIP-layer attack mitigation, built-in nftables firewall, SIP normalization engine, IRSF fraud controls, topology hiding, overload protection, and encryption. This document addresses the consultant's blocking requirement for SBC-specific threat surface coverage.</p>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+  <li><a href="#s1">SBC Threat Landscape</a></li>
+  <li><a href="#s2">Built-in Firewall Architecture (nftables)</a></li>
+  <li><a href="#s3">Per-Port Trunk Binding &amp; Interconnect Scaling</a></li>
+  <li><a href="#s4">SIP Flood Protection &amp; Overload Control</a></li>
+  <li><a href="#s5">Topology Hiding</a></li>
+  <li><a href="#s6">SIP Normalization &amp; Header Manipulation Engine</a></li>
+  <li><a href="#s7">Fraud Controls (IRSF Protection)</a></li>
+  <li><a href="#s8">TLS &amp; Encryption</a></li>
+  <li><a href="#s9">Malformed Message Hardening</a></li>
+  <li><a href="#s10">Firewall Configuration Model</a></li>
+  <li><a href="#s11">Security Monitoring &amp; Audit</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. SBC Threat Landscape</h2>
+
+<p>An SBC sits at the network edge between untrusted public networks and the internal voice infrastructure. Unlike a web application, its primary attack surface is on <strong>UDP/5060</strong> (SIP signaling) and the <strong>RTP media plane</strong> — not HTTP. The threat model must cover both planes plus the management interface.</p>
+
+<div class="co warn">
+<strong>Key principle:</strong> The management plane (portal, API, SSH) is a secondary attack surface. The <em>product</em> attack surface is SIP/RTP on the WAN. Web-application security (TLS, JWT, RLS, encrypted backups) protects the management plane but does nothing against the threats below.
+</div>
+
+<h3>1.1 Signaling Plane Attacks</h3>
+<table>
+<tr><th>Attack Vector</th><th>Description</th><th>Impact</th><th>Mitigation Layer</th></tr>
+<tr><td><strong>INVITE Flood</strong></td><td>Massive INVITE requests to exhaust dialog/transaction state and CPU</td><td>Service denial for all calls</td><td><span class="tag tag-nft">nftables</span> <span class="tag tag-osi">pike</span></td></tr>
+<tr><td><strong>REGISTER Brute Force</strong></td><td>Dictionary attack against SIP credentials to hijack registrations</td><td>Call interception, toll fraud</td><td><span class="tag tag-osi">pike</span> <span class="tag tag-go">Go engine</span></td></tr>
+<tr><td><strong>BYE / CANCEL Injection</strong></td><td>Forged BYE/CANCEL for active dialogs to tear down legitimate calls</td><td>Call disruption</td><td><span class="tag tag-osi">topology_hiding</span></td></tr>
+<tr><td><strong>OPTIONS Scanning</strong></td><td>Reconnaissance to discover SBC presence, vendor, and capabilities</td><td>Information leakage</td><td><span class="tag tag-osi">OpenSIPS</span> <span class="tag tag-nft">nftables</span></td></tr>
+<tr><td><strong>SIP SUBSCRIBE/NOTIFY Abuse</strong></td><td>Flood of subscription requests to exhaust memory</td><td>Memory exhaustion</td><td><span class="tag tag-osi">ratelimit</span></td></tr>
+<tr><td><strong>Re-INVITE Storm</strong></td><td>Rapid SDP renegotiation to exhaust RTPEngine</td><td>Media disruption</td><td><span class="tag tag-osi">ratelimit</span> <span class="tag tag-go">Go engine</span></td></tr>
+<tr><td><strong>Registration Hijacking</strong></td><td>Register with stolen credentials to redirect calls</td><td>Call interception, impersonation</td><td><span class="tag tag-go">Go engine</span> (digest auth)</td></tr>
+<tr><td><strong>Man-in-the-Middle</strong></td><td>Intercept unencrypted SIP to modify or eavesdrop</td><td>Call interception, modification</td><td>TLS / mTLS</td></tr>
+</table>
+
+<h3>1.2 Media Plane Attacks</h3>
+<table>
+<tr><th>Attack Vector</th><th>Description</th><th>Impact</th><th>Mitigation</th></tr>
+<tr><td><strong>RTP Injection</strong></td><td>Inject audio into active media streams via guessed SSRC/ports</td><td>Audio corruption, eavesdropping</td><td>SRTP, comedia mode, nftables source filtering</td></tr>
+<tr><td><strong>SRTP Downgrade</strong></td><td>Strip encryption from SDP to force plaintext RTP</td><td>Eavesdropping</td><td>Enforce SRTP policy per trunk</td></tr>
+<tr><td><strong>RTP Flood / Amplification</strong></td><td>Massive UDP packets to media ports to overwhelm network</td><td>Media disruption, bandwidth exhaustion</td><td><span class="tag tag-nft">nftables</span> rate limit on media zone</td></tr>
+<tr><td><strong>Codec Exploitation</strong></td><td>Malformed codec payloads targeting transcoding path</td><td>Crash, potential code execution</td><td>Input validation in RTPEngine, fuzz testing</td></tr>
+</table>
+
+<h3>1.3 Toll Fraud (IRSF)</h3>
+
+<div class="co warn">
+<strong>IRSF is the #1 financial risk for carrier customers.</strong> International Revenue Share Fraud costs the telecom industry an estimated $6–7 billion annually (CFCA 2023 survey). Attackers compromise a trunk or PBX, then route calls to premium-rate numbers they control in high-cost destinations. A single compromised trunk can generate $50,000+ in fraudulent charges in hours. The SBC is the primary enforcement point.
+</div>
+
+<table>
+<tr><th>Fraud Type</th><th>Mechanism</th><th>Detection Signal</th></tr>
+<tr><td><strong>Classic IRSF</strong></td><td>Route calls to premium-rate international numbers via compromised trunk</td><td>Spike in calls to high-risk prefixes (Cuba, Somalia, Guinea-Bissau, Comoros, etc.)</td></tr>
+<tr><td><strong>Wangiri (One-Ring)</strong></td><td>Missed-call callback to premium number</td><td>High volume of very short-duration outbound calls</td></tr>
+<tr><td><strong>PBX Hacking</strong></td><td>Compromise customer PBX, route through SBC trunk</td><td>Anomalous channel count, off-hours traffic</td></tr>
+<tr><td><strong>Short-Stopping</strong></td><td>Terminate international calls domestically, pocket the settlement</td><td>CDR analysis: short duration + high volume to same prefix</td></tr>
+<tr><td><strong>Subscription Fraud</strong></td><td>Fake identity to open trunk, generate traffic, disappear</td><td>Credit limits, velocity limits from day 1</td></tr>
+</table>
+
+<h3>1.4 Management Plane Attacks</h3>
+<table>
+<tr><th>Attack</th><th>Mitigation</th></tr>
+<tr><td>Portal brute force</td><td>Zitadel account lockout, MFA, management zone firewall</td></tr>
+<tr><td>API exploitation</td><td>JWT RS256, Casbin RBAC, rate limiting, audit log</td></tr>
+<tr><td>SSH brute force</td><td>Key-only auth, management zone IP whitelist</td></tr>
+<tr><td>Supply chain (dependency)</td><td>SBOM, dependency audit in CI, container image scanning</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Built-in Firewall Architecture (Linux nftables)</h2>
+
+<p>The HiperTel SBC ships as a software appliance with a <strong>built-in firewall</strong>, comparable to hardware SBC appliances from Oracle (OCSBC), Ribbon (SBC 5000/7000), and AudioCodes (Mediant). The firewall is implemented using <strong>Linux nftables</strong> (the successor to iptables), configured declaratively through the HiperTel engine and manageable via portal and CLI.</p>
+
+<div class="co ok">
+<strong>Why nftables, not iptables:</strong> nftables offers better performance (single evaluation per packet via sets), native conntrack integration, atomic rule replacement (no packet loss during reloads), and is the standard firewall framework for all current Linux distributions (RHEL 9+, Debian 12+, Ubuntu 22.04+).
+</div>
+
+<h3>2.1 Network Security Zones</h3>
+
+<p>The SBC defines five network security zones. Each zone is bound to specific network interfaces or VLANs. All inter-zone traffic is <strong>denied by default</strong> — only explicitly permitted flows are allowed.</p>
+
+<div class="zone-diagram">
+  <div class="zone-row zone-wan">
+    <div class="zone-label">⛔ WAN (Untrusted)</div>
+    <div class="zone-content">
+      <strong>Purpose:</strong> Customer-facing SIP trunks, public internet, unknown sources<br>
+      <strong>Interfaces:</strong> eth0 / bond0 (public-facing NIC or VLAN)<br>
+      <strong>Allowed inbound:</strong> SIP (UDP/TCP 5060, TLS 5061, per-trunk custom ports), RTP range (udp 20000–60000), STUN<br>
+      <strong>Rate limits:</strong> Per-source-IP SIP rate limit (configurable, default 25 req/sec), RTP rate limit per session<br>
+      <strong>Default action:</strong> DROP all non-SIP/RTP traffic silently
+    </div>
+  </div>
+  <div class="zone-row zone-peer">
+    <div class="zone-label">⚠️ Peering (Semi-trusted)</div>
+    <div class="zone-content">
+      <strong>Purpose:</strong> Carrier interconnects, trusted partner networks, transit providers<br>
+      <strong>Interfaces:</strong> eth1 / bond1 or VLAN-tagged subinterface<br>
+      <strong>Allowed inbound:</strong> SIP from whitelisted carrier IPs only, RTP range, ICMP ping<br>
+      <strong>Rate limits:</strong> Per-carrier CPS limit (contractual), higher thresholds than WAN<br>
+      <strong>Default action:</strong> REJECT with ICMP admin-prohibited (carrier needs error feedback)
+    </div>
+  </div>
+  <div class="zone-row zone-mgmt">
+    <div class="zone-label">🔒 Management (Trusted)</div>
+    <div class="zone-content">
+      <strong>Purpose:</strong> Admin portal (HTTPS), REST API, SSH, Zitadel IdP, Prometheus metrics<br>
+      <strong>Interfaces:</strong> eth2 / dedicated management NIC or VLAN<br>
+      <strong>Allowed inbound:</strong> HTTPS 443 (portal/API), SSH 22 (key-only), Prometheus 9090 (internal scrape)<br>
+      <strong>Source restriction:</strong> IP whitelist only — no public access to management<br>
+      <strong>Default action:</strong> DROP
+    </div>
+  </div>
+  <div class="zone-row zone-media">
+    <div class="zone-label">🎵 Media</div>
+    <div class="zone-content">
+      <strong>Purpose:</strong> RTP/SRTP media traffic handled by RTPEngine<br>
+      <strong>Interfaces:</strong> Same NIC as WAN/Peering (shared), or dedicated media NIC for high-capacity<br>
+      <strong>Allowed:</strong> UDP only, port range 20000–60000, comedia source learning for NAT traversal<br>
+      <strong>Rate limits:</strong> Per-session bandwidth cap, aggregate media pps limit<br>
+      <strong>Default action:</strong> DROP non-UDP, DROP outside port range
+    </div>
+  </div>
+  <div class="zone-row zone-int">
+    <div class="zone-label">✅ Internal</div>
+    <div class="zone-content">
+      <strong>Purpose:</strong> Inter-service communication: Go engine ↔ OpenSIPS (MI), Go ↔ PostgreSQL, Go ↔ Redis, Go ↔ RTPEngine (ng)<br>
+      <strong>Interfaces:</strong> lo (loopback) or private VLAN for clustered deployments<br>
+      <strong>Allowed:</strong> Only known service ports (5060/MI, 5432/PG, 6379/Redis, 22222/RTPEngine-ng, 2379/etcd)<br>
+      <strong>Source restriction:</strong> localhost only on single-node; cluster node IPs on HA<br>
+      <strong>Default action:</strong> DROP
+    </div>
+  </div>
+</div>
+
+<h3>2.2 Zone Traffic Matrix</h3>
+<table>
+<tr><th>From ↓ / To →</th><th>WAN</th><th>Peering</th><th>Management</th><th>Media</th><th>Internal</th></tr>
+<tr><td><strong>WAN</strong></td><td>—</td><td>❌</td><td>❌</td><td>✅ RTP only</td><td>❌</td></tr>
+<tr><td><strong>Peering</strong></td><td>❌</td><td>—</td><td>❌</td><td>✅ RTP only</td><td>❌</td></tr>
+<tr><td><strong>Management</strong></td><td>❌</td><td>❌</td><td>—</td><td>❌</td><td>✅ API/DB</td></tr>
+<tr><td><strong>Media</strong></td><td>✅ RTP reply</td><td>✅ RTP reply</td><td>❌</td><td>—</td><td>✅ RTPEngine ctl</td></tr>
+<tr><td><strong>Internal</strong></td><td>✅ SIP out</td><td>✅ SIP out</td><td>✅ Metrics</td><td>✅ RTPEngine ctl</td><td>—</td></tr>
+</table>
+
+<h3>2.3 nftables Rule Structure</h3>
+
+<p>Rules are organized as one nftables table per zone, with input/forward/output chains. The Go engine generates rules from declarative YAML config and applies them atomically.</p>
+
+<pre># HiperTel SBC Firewall — Generated by hipertel-engine
+# DO NOT EDIT MANUALLY — managed via portal or CLI
+
+table inet hipertel_wan {
+    set trusted_carriers {
+        type ipv4_addr
+        flags interval
+        # Populated from trunk configuration
+        elements = { 203.0.113.10, 198.51.100.0/24 }
+    }
+
+    set blocked_ips {
+        type ipv4_addr
+        flags dynamic,timeout
+        timeout 1h
+        # Auto-populated by pike/fraud detection
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # Drop known bad actors immediately
+        ip saddr @blocked_ips counter drop
+
+        # Allow established/related (stateful)
+        ct state established,related accept
+
+        # SIP signaling — rate limited per source
+        ip protocol udp udp dport 5060 \
+            meter sip_rate { ip saddr limit rate 25/second burst 50 packets } \
+            accept
+        ip protocol udp udp dport 5060 counter drop  # Over rate = drop
+
+        # SIP TLS
+        tcp dport 5061 ip saddr @trusted_carriers accept
+
+        # Custom trunk ports (5062-5099 range, per-trunk binding)
+        udp dport 5062-5099 ip saddr @trusted_carriers accept
+        tcp dport 5062-5099 ip saddr @trusted_carriers accept
+
+        # RTP media range
+        udp dport 20000-60000 accept
+
+        # ICMP (rate limited)
+        icmp type echo-request limit rate 10/second accept
+
+        # Everything else: silent drop
+        counter drop
+    }
+}
+
+table inet hipertel_peering {
+    set carrier_peers {
+        type ipv4_addr
+        flags interval
+        # Only whitelisted carrier IPs
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+        ct state established,related accept
+        ip saddr @carrier_peers ip protocol udp udp dport 5060 accept
+        ip saddr @carrier_peers tcp dport 5061 accept
+        ip saddr @carrier_peers udp dport 20000-60000 accept
+        counter reject with icmpx admin-prohibited
+    }
+}
+
+table inet hipertel_mgmt {
+    set admin_networks {
+        type ipv4_addr
+        flags interval
+        elements = { 10.0.0.0/8, 172.16.0.0/12 }
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+        ct state established,related accept
+        ip saddr @admin_networks tcp dport 443 accept     # Portal/API
+        ip saddr @admin_networks tcp dport 22 accept      # SSH
+        ip saddr @admin_networks tcp dport 9090 accept    # Prometheus
+        counter drop
+    }
+}
+
+table inet hipertel_internal {
+    chain input {
+        type filter hook input priority 0; policy drop;
+        iif lo accept                                      # Loopback
+        # Cluster peers (HA mode only)
+        # ip saddr @cluster_nodes tcp dport {5432,6379,2379,2380} accept
+        counter drop
+    }
+}</pre>
+
+<h3>2.4 Atomic Rule Reload</h3>
+
+<p>nftables supports <strong>atomic rule replacement</strong> — the entire ruleset is replaced in a single kernel transaction. During a firewall config change:</p>
+
+<div class="flow">
+  <div class="flow-step">Portal/CLI change</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Go engine validates YAML</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Generate nftables script</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step"><code>nft -f /etc/hipertel/firewall.nft</code></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Atomic apply (zero packet loss)</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Audit log entry</div>
+</div>
+
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Per-Port Trunk Binding &amp; Interconnect Scaling</h2>
+
+<p>Hardware SBC appliances (Oracle OCSBC, Ribbon SBC 5000/7000, AudioCodes Mediant) support binding specific SIP listening ports to specific trunks or customers on a single IP address. HiperTel implements the same model using OpenSIPS multi-listener configuration and nftables per-port rules.</p>
+
+<div class="co">
+<strong>Reference:</strong> Ribbon SBC Core supports up to 16 SIP Signaling Ports per zone, each bound to a unique UDP/TCP port on the same IP. Oracle's SIP Port Mapping feature allocates unique transport addresses per registered endpoint. HiperTel follows this model.
+</div>
+
+<h3>3.1 Architecture</h3>
+
+<table>
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td><strong>OpenSIPS listeners</strong></td><td>Multiple <code>listen=udp:0.0.0.0:506X</code> directives — one per trunk or customer group</td></tr>
+<tr><td><strong>nftables per-port rules</strong></td><td>Each port has its own source-IP whitelist (carrier IPs) at the kernel level</td></tr>
+<tr><td><strong>Go engine mapping</strong></td><td>Trunk → port assignment stored in DB, synced to OpenSIPS config and nftables rules</td></tr>
+<tr><td><strong>Portal UI</strong></td><td>"Connectivity → Trunks" shows port assignment, source IPs, and per-port stats</td></tr>
+</table>
+
+<h3>3.2 Example: Multi-Carrier Single IP</h3>
+
+<pre># Single public IP: 203.0.113.50
+# Carrier A (AT&T)      → Port 5060, Source: 12.0.0.0/8
+# Carrier B (Lumen)     → Port 5062, Source: 4.0.0.0/8
+# Carrier C (Telia)     → Port 5063, Source: 62.115.0.0/16
+# Customer trunks       → Port 5064-5099, Source: per-customer IP
+
+listen=udp:203.0.113.50:5060   # Carrier A
+listen=udp:203.0.113.50:5062   # Carrier B
+listen=udp:203.0.113.50:5063   # Carrier C
+listen=udp:203.0.113.50:5064   # Customer pool start</pre>
+
+<h3>3.3 nftables Per-Port Source Filtering</h3>
+<pre># Per-port carrier source whitelist
+table inet hipertel_trunk_binding {
+    set carrier_a_ips { type ipv4_addr; flags interval; elements = { 12.0.0.0/8 } }
+    set carrier_b_ips { type ipv4_addr; flags interval; elements = { 4.0.0.0/8 } }
+    set carrier_c_ips { type ipv4_addr; flags interval; elements = { 62.115.0.0/16 } }
+
+    chain input {
+        type filter hook input priority -10; policy accept;
+        # Port 5060: only Carrier A
+        udp dport 5060 ip saddr != @carrier_a_ips drop
+        # Port 5062: only Carrier B
+        udp dport 5062 ip saddr != @carrier_b_ips drop
+        # Port 5063: only Carrier C
+        udp dport 5063 ip saddr != @carrier_c_ips drop
+        # Ports 5064-5099: per-customer sets (dynamically generated)
+    }
+}</pre>
+
+<h3>3.4 Scaling Limits</h3>
+<table>
+<tr><th>Deployment</th><th>Max SIP Ports</th><th>Max Trunks per Port</th><th>Notes</th></tr>
+<tr><td>Single node (Core)</td><td>40 (5060–5099)</td><td>1 carrier or customer group</td><td>Sufficient for most on-prem</td></tr>
+<tr><td>HA cluster (Professional)</td><td>40 per node, shared via VIP</td><td>Same</td><td>Keepalived VIP failover</td></tr>
+<tr><td>Multi-site (Enterprise)</td><td>40 per site</td><td>Same</td><td>Independent per site</td></tr>
+<tr><td>SaaS multi-tenant</td><td>Pooled across tenants</td><td>Tenant isolation via source IP + port</td><td>nftables sets per tenant</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<h2 id="s4">4. SIP Flood Protection &amp; Overload Control</h2>
+
+<p>Overload control uses a <strong>three-layer defense</strong>: kernel-level nftables rate limiting → OpenSIPS pike/ratelimit modules → Go engine application-level controls. The critical invariant: <strong>established calls must never be degraded to protect against new-call floods.</strong></p>
+
+<h3>4.1 Layer 1: Kernel (nftables)</h3>
+<table>
+<tr><th>Control</th><th>Implementation</th><th>Default</th></tr>
+<tr><td>Per-source SIP rate</td><td><code>meter sip_rate { ip saddr limit rate 25/second burst 50 }</code></td><td>25 req/s, burst 50</td></tr>
+<tr><td>Aggregate SIP rate</td><td><code>limit rate 5000/second</code> on SIP ports</td><td>5000 req/s total</td></tr>
+<tr><td>RTP pps limit</td><td><code>limit rate 500000/second</code> on media range</td><td>500K pps</td></tr>
+<tr><td>Auto-block</td><td>Pike-detected IPs added to <code>blocked_ips</code> set via <code>nft add element</code></td><td>1 hour timeout</td></tr>
+</table>
+
+<h3>4.2 Layer 2: OpenSIPS (pike + ratelimit)</h3>
+
+<div class="grid-2">
+<div class="card">
+  <div class="card-header"><span class="tag tag-osi">pike</span> Per-Source-IP Detection</div>
+  <p>The pike module tracks SIP message density per source IP in a sliding time window. When an IP exceeds the threshold, it fires <code>E_PIKE_BLOCKED</code> event.</p>
+  <ul>
+    <li><code>sampling_time_unit = 2</code> — 2-second sampling window</li>
+    <li><code>reqs_density_per_unit = 30</code> — max 30 requests per 2 seconds</li>
+    <li><code>remove_latency = 120</code> — keep blocked for 120 seconds</li>
+    <li>On detection: <code>pike_check_req()</code> returns -2 (new block) or -1 (ongoing)</li>
+    <li>Blocked IPs pushed to nftables <code>blocked_ips</code> set via Go engine event handler</li>
+  </ul>
+</div>
+<div class="card">
+  <div class="card-header"><span class="tag tag-osi">ratelimit</span> Per-Method Rate Limiting</div>
+  <p>The ratelimit module limits by SIP method type, protecting against specific attack patterns.</p>
+  <ul>
+    <li><code>INVITE</code> — max CPS per system (tied to NFR target)</li>
+    <li><code>REGISTER</code> — max registrations per second (protects auth backend)</li>
+    <li><code>OPTIONS</code> — low limit (10/s) to block scanning</li>
+    <li><code>SUBSCRIBE</code> — low limit (5/s) per source</li>
+    <li>Algorithm: Token Bucket (smooth) or Red (adaptive)</li>
+    <li>Redis backend for distributed rate limiting across cluster</li>
+  </ul>
+</div>
+</div>
+
+<h3>4.3 Layer 3: Go Engine Application Controls</h3>
+<table>
+<tr><th>Control</th><th>Scope</th><th>Action</th></tr>
+<tr><td><strong>Per-trunk CPS cap</strong></td><td>Individual trunk</td><td>Reject INVITE with 503, log, alert</td></tr>
+<tr><td><strong>Per-trunk concurrent cap</strong></td><td>Individual trunk</td><td>Reject INVITE with 486 Busy</td></tr>
+<tr><td><strong>Per-tenant CPS cap</strong></td><td>SaaS tenant (all trunks)</td><td>Reject INVITE with 503</td></tr>
+<tr><td><strong>System CPS cap</strong></td><td>Entire SBC node</td><td>Reject with 503, trigger overload mode</td></tr>
+<tr><td><strong>Registration rate cap</strong></td><td>Per source IP / per trunk</td><td>Reject REGISTER with 503</td></tr>
+<tr><td><strong>Failed auth lockout</strong></td><td>Per source IP</td><td>Block after N failures (default 5 in 60s)</td></tr>
+</table>
+
+<h3>4.4 Progressive Overload Response</h3>
+
+<div class="flow">
+  <div class="flow-step" style="background:var(--gb); border-color:var(--g);">Normal<br><small>All calls accepted</small></div>
+  <div class="flow-arrow">→ 70% CPS</div>
+  <div class="flow-step" style="background:var(--ab); border-color:var(--am);">Warning<br><small>Alert fired, stats logged</small></div>
+  <div class="flow-arrow">→ 85% CPS</div>
+  <div class="flow-step" style="background:var(--ob); border-color:var(--o);">Throttle<br><small>Low-priority trunks shed</small></div>
+  <div class="flow-arrow">→ 95% CPS</div>
+  <div class="flow-step" style="background:var(--rb); border-color:var(--r);">Shed<br><small>New calls rejected 503</small></div>
+  <div class="flow-arrow">→ 100% CPS</div>
+  <div class="flow-step" style="background:var(--rb); border-color:var(--r);">Block<br><small>Only established calls</small></div>
+</div>
+
+<div class="co ok">
+<strong>Invariant:</strong> Established calls are NEVER torn down during overload. Load shedding applies only to new INVITE processing. In-dialog requests (re-INVITE, BYE, ACK) for existing calls always pass through, even at 100% overload.
+</div>
+
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Topology Hiding</h2>
+
+<p>Topology hiding prevents external peers from learning the internal network architecture. HiperTel uses the OpenSIPS <code>topology_hiding</code> module in dialog mode for INVITE-based dialogs.</p>
+
+<h3>5.1 What Gets Hidden</h3>
+<table>
+<tr><th>SIP Header</th><th>Action</th><th>Purpose</th></tr>
+<tr><td><code>Via</code></td><td>All internal Via headers stripped; replaced with SBC external address</td><td>Hide internal hop topology</td></tr>
+<tr><td><code>Record-Route</code></td><td>Internal Record-Route headers removed; SBC inserts itself</td><td>Hide routing path</td></tr>
+<tr><td><code>Contact</code></td><td>Rewritten to SBC external URI</td><td>Hide internal endpoint addresses</td></tr>
+<tr><td><code>Call-ID</code></td><td>Optionally replaced (configurable per trunk)</td><td>Prevent call correlation across legs</td></tr>
+<tr><td>SDP <code>c=</code> line</td><td>Rewritten by RTPEngine to media proxy address</td><td>Hide internal media IPs</td></tr>
+<tr><td>SDP <code>o=</code> line</td><td>Username sanitized</td><td>Prevent internal user enumeration</td></tr>
+<tr><td><code>Server</code> / <code>User-Agent</code></td><td>Replaced with generic "HiperTel SBC"</td><td>Hide platform identity from scanners</td></tr>
+</table>
+
+<h3>5.2 OpenSIPS Configuration</h3>
+<pre># topology_hiding module — dialog mode (shorter messages, state in dialog)
+loadmodule "topology_hiding.so"
+modparam("topology_hiding", "th_callid_passwd", "$RANDOM_SECRET")
+
+# In INVITE processing:
+if (is_method("INVITE") && !has_totag()) {
+    topology_hiding("CV");   # C=hide Contact, V=hide Via
+    # Call-ID hiding: add "C" flag for full topology isolation
+}
+
+# In sequential requests:
+if (has_totag()) {
+    if (topology_hiding_match()) {
+        # Headers restored from dialog state
+        t_relay();
+        exit;
+    }
+}</pre>
+
+<h3>5.3 Kernel-Level Topology Hiding (nftables DNAT/SNAT)</h3>
+<p>In addition to SIP-layer hiding, nftables provides network-level address translation:</p>
+<pre># SNAT: internal → external (outbound SIP/RTP from internal services)
+table inet hipertel_nat {
+    chain postrouting {
+        type nat hook postrouting priority 100;
+        oif "eth0" masquerade   # WAN interface
+    }
+    chain prerouting {
+        type nat hook prerouting priority -100;
+        # DNAT for specific carrier requirements
+        # tcp dport 5080 dnat to 10.0.0.5:5060
+    }
+}</pre>
+
+
+<!-- ============================================================ -->
+<h2 id="s6">6. SIP Normalization &amp; Header Manipulation Engine</h2>
+
+<div class="co warn">
+<strong>Consultant flag:</strong> "Every real SBC deployment lives or dies on interop fixups per carrier. If this isn't a first-class feature, the field engineers will hack it in OpenSIPS config and you lose the product boundary." — This is a first-class feature in HiperTel, exposed through both portal UI and CLI.
+</div>
+
+<h3>6.1 Industry Reference</h3>
+<p>Oracle OCSBC calls this "Header Manipulation Rules" (HMR) — rulesets applied inbound or outbound per session agent. AudioCodes calls it "SIP Message Normalization" with condition→action rules. HiperTel implements an equivalent engine in Go, applied per-trunk via the routing engine, keeping the manipulation logic outside OpenSIPS config.</p>
+
+<h3>6.2 Architecture</h3>
+
+<div class="flow">
+  <div class="flow-step">Inbound SIP</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">OpenSIPS receives</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step" style="border-color:var(--a);">Go Normalization Engine<br><small>Inbound rules applied</small></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Routing decision</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step" style="border-color:var(--a);">Go Normalization Engine<br><small>Outbound rules applied</small></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">OpenSIPS sends</div>
+</div>
+
+<h3>6.3 Rule Engine</h3>
+
+<p>Each normalization rule is a <strong>condition → action</strong> pair, evaluated in order. Rules are grouped into <strong>profiles</strong> that can be assigned per trunk.</p>
+
+<table>
+<tr><th>Condition Type</th><th>Examples</th></tr>
+<tr><td><strong>Header exists</strong></td><td><code>IF header("P-Asserted-Identity") EXISTS</code></td></tr>
+<tr><td><strong>Header matches</strong></td><td><code>IF header("User-Agent") CONTAINS "Oracl"</code></td></tr>
+<tr><td><strong>Method equals</strong></td><td><code>IF method == "INVITE"</code></td></tr>
+<tr><td><strong>Direction</strong></td><td><code>IF direction == "inbound"</code></td></tr>
+<tr><td><strong>Source trunk</strong></td><td><code>IF trunk == "carrier-att-primary"</code></td></tr>
+<tr><td><strong>Request URI matches</strong></td><td><code>IF ruri.user MATCHES "^1[0-9]{10}$"</code></td></tr>
+<tr><td><strong>SDP attribute</strong></td><td><code>IF sdp.codec CONTAINS "G729"</code></td></tr>
+</table>
+
+<table>
+<tr><th>Action Type</th><th>Examples</th></tr>
+<tr><td><strong>Add header</strong></td><td><code>ADD header("X-Custom-Route", "premium")</code></td></tr>
+<tr><td><strong>Remove header</strong></td><td><code>REMOVE header("P-Early-Media")</code></td></tr>
+<tr><td><strong>Replace header value</strong></td><td><code>SET header("P-Asserted-Identity") = "+1" + ruri.user + "@sbc.example.com"</code></td></tr>
+<tr><td><strong>Rewrite Request URI</strong></td><td><code>SET ruri.user = REGEX_REPLACE(ruri.user, "^0", "+44")</code></td></tr>
+<tr><td><strong>Rewrite From/To</strong></td><td><code>SET from.display = trunk.display_name</code></td></tr>
+<tr><td><strong>SDP manipulation</strong></td><td><code>SET sdp.codec_order = ["PCMU", "PCMA", "G729"]</code></td></tr>
+<tr><td><strong>Remove SDP attribute</strong></td><td><code>REMOVE sdp.attribute("sendonly")</code></td></tr>
+</table>
+
+<h3>6.4 Pre-built Interop Profiles</h3>
+
+<p>HiperTel ships with pre-built profiles for common carriers and platforms, eliminating day-1 interop pain:</p>
+
+<table>
+<tr><th>Profile</th><th>What It Fixes</th></tr>
+<tr><td><strong>Microsoft Teams Direct Routing</strong></td><td>P-Asserted-Identity format, Contact header fix, SDP answer mode, OPTIONS keepalive</td></tr>
+<tr><td><strong>Cisco CUCM</strong></td><td>Update/re-INVITE timing, codec negotiation, early media handling</td></tr>
+<tr><td><strong>Generic ITSP</strong></td><td>Strip proprietary headers, normalize From display, fix codec order</td></tr>
+<tr><td><strong>US CLEC/ILEC</strong></td><td>NPDI/LRN header handling, charge-number passthrough, JIP</td></tr>
+<tr><td><strong>International Transit</strong></td><td>E.164 normalization, P-Charge-Info, Diversion header mapping</td></tr>
+<tr><td><strong>WebRTC Gateway</strong></td><td>ICE candidate stripping, DTLS-SRTP to SRTP bridging, Offe/Answer SDP mode</td></tr>
+</table>
+
+<h3>6.5 Testing Before Apply</h3>
+<p>The portal provides a <strong>"Test Normalization"</strong> screen where operators can:</p>
+<ol>
+  <li>Paste a raw SIP message (or select from recent captured messages)</li>
+  <li>Select the normalization profile to test</li>
+  <li>See the before/after diff of the SIP message</li>
+  <li>Validate that the output is correct before applying to live traffic</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Fraud Controls (IRSF Protection)</h2>
+
+<h3>7.1 Real-Time Enforcement (at the SBC)</h3>
+
+<p>Fraud controls are enforced in real-time at the SBC for every INVITE, before the call is routed. The Go engine evaluates rules synchronously — sub-millisecond latency impact.</p>
+
+<table>
+<tr><th>Control</th><th>Scope</th><th>Default</th><th>Action on Breach</th></tr>
+<tr><td><strong>Destination blocklist</strong></td><td>System-wide</td><td>Pre-loaded with known IRSF prefixes (Cuba +53, Somalia +252, Guinea-Bissau +245, Comoros +269, etc.)</td><td>Reject 403 Forbidden, alert</td></tr>
+<tr><td><strong>Destination allowlist</strong></td><td>Per trunk</td><td>Optional — restrict trunk to specific country codes only</td><td>Reject 403 if not in allowlist</td></tr>
+<tr><td><strong>CPS velocity limit</strong></td><td>Per trunk</td><td>Configurable (e.g., 10 CPS for SMB, 100 for carrier)</td><td>Reject 503, alert</td></tr>
+<tr><td><strong>Concurrent call cap</strong></td><td>Per trunk</td><td>Configurable (e.g., 20 for SMB, 1000 for carrier)</td><td>Reject 486 Busy Here, alert</td></tr>
+<tr><td><strong>Calls-per-hour limit</strong></td><td>Per trunk</td><td>Configurable</td><td>Reject 503 after threshold</td></tr>
+<tr><td><strong>Financial exposure cap</strong></td><td>Per trunk</td><td>Max $/hour based on rate deck × concurrent calls</td><td>Reject new calls, alert, optional auto-suspend</td></tr>
+<tr><td><strong>Short-call detection</strong></td><td>Per trunk</td><td>Flag if >10 calls under 5 seconds in 10 minutes</td><td>Alert (precursor to IRSF burst)</td></tr>
+<tr><td><strong>Off-hours policy</strong></td><td>Per trunk</td><td>Optional: block international calls outside business hours</td><td>Reject 403</td></tr>
+</table>
+
+<h3>7.2 Retrospective CDR Analysis</h3>
+<p>Real-time controls catch known patterns. Retrospective analysis catches slow-burn attacks:</p>
+<ul>
+  <li><strong>Hourly:</strong> CDR aggregation per trunk per destination prefix — flag anomalous volume increases</li>
+  <li><strong>Daily:</strong> ASR/ACD analysis per destination — flag low-ASR high-volume destinations (IRSF signature)</li>
+  <li><strong>Weekly:</strong> Trend analysis — new destinations appearing, gradual volume shifts</li>
+</ul>
+
+<h3>7.3 Auto-Suspend</h3>
+<div class="flow">
+  <div class="flow-step">Fraud rule triggered</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Alert fired (portal + email/webhook)</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">If auto-suspend enabled:<br>Trunk set to SUSPENDED</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">All new calls on trunk rejected</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Existing calls allowed to complete</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Admin reviews, re-enables via portal/CLI</div>
+</div>
+
+
+<!-- ============================================================ -->
+<h2 id="s8">8. TLS &amp; Encryption</h2>
+
+<h3>8.1 Signaling Encryption</h3>
+<table>
+<tr><th>Protocol</th><th>Zone</th><th>Requirement</th></tr>
+<tr><td><strong>SIP over TLS (SIPS)</strong></td><td>WAN</td><td>Mandatory for all customer-facing trunks. Minimum TLS 1.2, prefer 1.3.</td></tr>
+<tr><td><strong>Mutual TLS (mTLS)</strong></td><td>Peering</td><td>Recommended for carrier peering. Certificates pre-exchanged.</td></tr>
+<tr><td><strong>Plain SIP (UDP/TCP)</strong></td><td>Internal</td><td>Allowed only on loopback / internal zone (Go ↔ OpenSIPS).</td></tr>
+</table>
+
+<h3>8.2 Media Encryption</h3>
+<table>
+<tr><th>Protocol</th><th>Use Case</th><th>Notes</th></tr>
+<tr><td><strong>SRTP</strong></td><td>Standard encrypted media</td><td>RTPEngine handles key exchange via SDP crypto attributes</td></tr>
+<tr><td><strong>DTLS-SRTP</strong></td><td>WebRTC interop</td><td>RTPEngine bridges DTLS-SRTP ↔ SRTP transparently</td></tr>
+<tr><td><strong>RTP (plain)</strong></td><td>Legacy carriers that don't support SRTP</td><td>Peering zone only, flagged in portal as "unencrypted"</td></tr>
+</table>
+
+<h3>8.3 Certificate Management</h3>
+<ul>
+  <li><strong>Let's Encrypt:</strong> Automated renewal via ACME protocol for public-facing TLS</li>
+  <li><strong>Customer certificates:</strong> Upload via portal for mTLS peering</li>
+  <li><strong>Certificate expiry monitoring:</strong> Alert 30/14/7/1 days before expiry</li>
+  <li><strong>Cipher suite control:</strong> Configurable per listener, secure defaults (no SSLv3, no RC4, no SHA1)</li>
+</ul>
+
+<div class="co note">
+<strong>Operational note:</strong> Expired certificates are an availability risk — Microsoft Teams Direct Routing drops immediately on cert expiry. Certificate monitoring is a first-class alert, not just a log entry.
+</div>
+
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Malformed Message Hardening</h2>
+
+<p>SIP is a text-based protocol, making it vulnerable to parsing attacks. HiperTel hardens at both the OpenSIPS and Go engine layers.</p>
+
+<table>
+<tr><th>Attack</th><th>Defense</th><th>Layer</th></tr>
+<tr><td><strong>Oversized SIP message</strong></td><td>Max message size: 64KB (configurable). Reject 513 Message Too Large.</td><td>OpenSIPS</td></tr>
+<tr><td><strong>Oversized headers</strong></td><td>Max header count: 64. Max header value: 4KB. Reject 400.</td><td>OpenSIPS</td></tr>
+<tr><td><strong>Null byte injection</strong></td><td>Strip null bytes from all header values before processing</td><td>Go engine</td></tr>
+<tr><td><strong>UTF-8 encoding attacks</strong></td><td>Normalize to UTF-8, reject invalid sequences</td><td>Go engine</td></tr>
+<tr><td><strong>SQL injection via SIP headers</strong></td><td>All database queries use parameterized statements (sqlc). No header values in SQL.</td><td>Go engine</td></tr>
+<tr><td><strong>CRLF injection</strong></td><td>Reject headers containing bare CR or LF within values</td><td>OpenSIPS + Go</td></tr>
+<tr><td><strong>Recursive/deeply nested SDP</strong></td><td>Max SDP body depth: 3 levels. Max media descriptions: 8.</td><td>Go engine</td></tr>
+<tr><td><strong>Buffer overflow in header parsing</strong></td><td>Go: memory-safe language. OpenSIPS: fuzz-tested in CI with AFL/libFuzzer.</td><td>Both</td></tr>
+</table>
+
+<h3>9.1 SIPVicious / SIPp Hardening</h3>
+<ul>
+  <li>Block known scanning tool User-Agent strings (optional — security-through-obscurity, defense in depth)</li>
+  <li>Rate limit OPTIONS responses (max 10/sec per source IP)</li>
+  <li>Generic <code>Server</code> header ("HiperTel SBC") — no version number exposed</li>
+  <li>404 for unknown users instead of 403 (don't reveal valid extensions)</li>
+</ul>
+
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Firewall Configuration Model</h2>
+
+<h3>10.1 Declarative YAML Configuration</h3>
+
+<p>Operators never write nftables rules directly. All firewall configuration is declared in YAML, validated by the Go engine, and compiled to nftables.</p>
+
+<pre># /etc/hipertel/firewall.yaml
+# This file is managed by the HiperTel engine. Do not edit manually.
+
+zones:
+  wan:
+    interfaces: ["eth0"]
+    default_policy: drop
+    sip_rate_limit: 25/s
+    rtp_port_range: "20000-60000"
+
+  peering:
+    interfaces: ["eth1"]
+    default_policy: reject
+    trusted_sources: auto  # Populated from trunk config
+
+  management:
+    interfaces: ["eth2"]
+    default_policy: drop
+    allowed_sources:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+    services:
+      - https: 443
+      - ssh: 22
+
+  media:
+    interfaces: ["eth0", "eth1"]  # Shared with WAN/Peering
+    protocol: udp
+    port_range: "20000-60000"
+    pps_limit: 500000
+
+  internal:
+    interfaces: ["lo"]
+    default_policy: drop
+    services:
+      - postgresql: 5432
+      - redis: 6379
+      - etcd: 2379
+      - rtpengine: 22222
+
+trunk_bindings:
+  auto_sync: true  # Sync port↔trunk from DB on change
+
+overload:
+  warning_threshold: 70   # % of max CPS
+  throttle_threshold: 85
+  shed_threshold: 95
+  block_threshold: 100
+
+emergency:
+  lockdown_enabled: true  # CLI: hipertel firewall lockdown
+  lockdown_behavior: "block-new-keep-established"</pre>
+
+<h3>10.2 Portal UI: Security → Firewall</h3>
+<p>The firewall screen shows:</p>
+<ul>
+  <li><strong>Zone overview:</strong> Each zone with interface assignment, policy, active rules count</li>
+  <li><strong>Rule list:</strong> Per-zone rules with source, destination, port, action, hit count</li>
+  <li><strong>Blocked IPs:</strong> Currently blocked IPs with reason (pike, fraud, manual), expiry time</li>
+  <li><strong>Traffic heat map:</strong> Requests per zone over time</li>
+  <li><strong>Change history:</strong> Audit trail of all firewall changes with who/when/what</li>
+</ul>
+
+<h3>10.3 CLI Commands</h3>
+<pre>hipertel firewall status           # Show zone summary and stats
+hipertel firewall rules [zone]     # List rules for a zone
+hipertel firewall block &lt;ip&gt; [duration]  # Manually block an IP
+hipertel firewall unblock &lt;ip&gt;     # Remove block
+hipertel firewall blocked          # List currently blocked IPs
+hipertel firewall lockdown         # Emergency: block all new connections
+hipertel firewall unlock           # Remove lockdown
+hipertel firewall reload           # Recompile and apply rules from config
+hipertel firewall test &lt;ip&gt;        # Test what would happen to traffic from IP</pre>
+
+<h3>10.4 Emergency Lockdown Mode</h3>
+<div class="co warn">
+<strong>When to use:</strong> Active attack, suspected compromise, or maintenance window. Lockdown blocks ALL new SIP connections while keeping established calls alive. Media for existing calls continues to flow. Lockdown is applied atomically via nftables and takes effect in &lt;1 second.
+</div>
+
+<pre># Emergency lockdown: drop all NEW SIP, keep ESTABLISHED
+# Applied by: hipertel firewall lockdown
+table inet hipertel_emergency {
+    chain input {
+        type filter hook input priority -200; policy accept;
+        # Only when lockdown is active (chain exists)
+        ct state established,related accept
+        udp dport 5060-5099 counter drop
+        tcp dport 5060-5099 counter drop
+        # Management stays open
+        tcp dport {22, 443} accept
+    }
+}</pre>
+
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Security Monitoring &amp; Audit</h2>
+
+<h3>11.1 Security Events</h3>
+<table>
+<tr><th>Event</th><th>Source</th><th>Severity</th><th>Auto-Action</th></tr>
+<tr><td>IP blocked (pike)</td><td>OpenSIPS → Go engine</td><td><span class="badge badge-amber">Warning</span></td><td>Add to nftables blocked set</td></tr>
+<tr><td>IRSF threshold breached</td><td>Go engine fraud module</td><td><span class="badge badge-red">Critical</span></td><td>Alert + optional trunk suspend</td></tr>
+<tr><td>TLS certificate expiring</td><td>Go engine cert monitor</td><td><span class="badge badge-amber">Warning</span></td><td>Alert at 30/14/7/1 day</td></tr>
+<tr><td>Auth failure burst</td><td>Go engine auth module</td><td><span class="badge badge-amber">Warning</span></td><td>Temporary source block</td></tr>
+<tr><td>Firewall rule changed</td><td>Go engine audit</td><td><span class="badge badge-blue">Info</span></td><td>Audit log entry</td></tr>
+<tr><td>Emergency lockdown activated</td><td>CLI / portal</td><td><span class="badge badge-red">Critical</span></td><td>Notify all admins</td></tr>
+<tr><td>Malformed SIP detected</td><td>Go engine parser</td><td><span class="badge badge-amber">Warning</span></td><td>Increment source risk score</td></tr>
+<tr><td>New carrier IP detected</td><td>nftables + Go engine</td><td><span class="badge badge-blue">Info</span></td><td>Alert if not in trusted set</td></tr>
+</table>
+
+<h3>11.2 Audit Trail</h3>
+<p>Every security-relevant action is logged with:</p>
+<ul>
+  <li><strong>Who:</strong> User, API key, or system process</li>
+  <li><strong>What:</strong> Action performed (rule change, block, unblock, lockdown)</li>
+  <li><strong>When:</strong> UTC timestamp</li>
+  <li><strong>Where:</strong> Source IP, session ID</li>
+  <li><strong>Before/After:</strong> For config changes, the diff</li>
+</ul>
+<p>Audit logs are stored in PostgreSQL (append-only, RLS-protected) and optionally exported to external SIEM via syslog/webhook.</p>
+
+<h3>11.3 Source Risk Scoring</h3>
+<p>Each source IP accumulates a risk score based on observed behavior:</p>
+<ul>
+  <li>+1: Failed authentication attempt</li>
+  <li>+2: Malformed SIP message</li>
+  <li>+3: Hit rate limit</li>
+  <li>+5: Pike block triggered</li>
+  <li>+10: IRSF pattern detected</li>
+  <li>Score decays by 1 point per hour</li>
+  <li>Score ≥ 10: auto-block for 1 hour</li>
+  <li>Score ≥ 25: auto-block for 24 hours</li>
+  <li>Score ≥ 50: permanent block until admin review</li>
+</ul>
+
+<hr style="margin: 3rem 0; border: 0; border-top: 1px solid var(--b);">
+
+<p style="color: var(--t3); font-size: .78rem; text-align: center;">
+HiperTel SBC — Threat Model &amp; Built-in Firewall &bull; v1.0 &bull; December 2026<br>
+Part of the <a href="../hipertel-sbc-approval-package.html" style="color:var(--a);">Architecture Approval Package</a><br>
+Research sources: <a href="https://opensips.org/docs/modules/3.6.x/pike" style="color:var(--t3);">OpenSIPS pike</a>,
+<a href="https://opensips.org/docs/modules/3.6.x/topology_hiding" style="color:var(--t3);">OpenSIPS topology_hiding</a>,
+<a href="https://opensips.org/docs/modules/3.6.x/ratelimit" style="color:var(--t3);">OpenSIPS ratelimit</a>,
+<a href="https://docs.oracle.com/en/industries/communications/session-border-controller/9.2.0/security/sbc-security-features.html" style="color:var(--t3);">Oracle OCSBC Security</a>,
+<a href="https://docs.oracle.com/en/industries/communications/session-border-controller/8.2.0/hmr/header-manipulation-rules.html" style="color:var(--t3);">Oracle HMR</a>,
+<a href="https://techdocs.audiocodes.com/session-border-controller-sbc/sip-manipulation/version-740/Content/SIPManipulation/SIP%20Message%20Normalization.htm" style="color:var(--t3);">AudioCodes SIP Normalization</a>,
+<a href="https://publicdoc.rbbn.com/x/Q4erF" style="color:var(--t3);">Ribbon SBC Signaling Ports</a>,
+<a href="https://docs.oracle.com/en/industries/communications/session-border-controller/9.3.0/configuration/sip-port-mapping.html" style="color:var(--t3);">Oracle SIP Port Mapping</a>,
+<a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/configuring_firewalls_and_packet_filters/getting-started-with-nftables" style="color:var(--t3);">RHEL nftables</a>
+</p>
+
+</div>
+</body>
+</html>

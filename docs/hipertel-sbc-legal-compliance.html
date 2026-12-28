@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — Legal &amp; Compliance Position</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06090f;
+  --s: #0d1117;
+  --s2: #161b22;
+  --s3: #1c2333;
+  --b: #21262d;
+  --b2: #30363d;
+  --t: #e6edf3;
+  --t2: #8b949e;
+  --t3: #6e7681;
+  --a: #58a6ff;
+  --a2: #79c0ff;
+  --a3: #388bfd;
+  --g: #3fb950;
+  --gb: rgba(63,185,80,.12);
+  --am: #d29922;
+  --ab: rgba(210,153,34,.12);
+  --r: #f85149;
+  --rb: rgba(248,81,73,.12);
+  --p: #bc8cff;
+  --pb: rgba(188,140,255,.12);
+  --c: #39d2c0;
+  --cb: rgba(57,210,192,.12);
+  --o: #f0883e;
+  --ob: rgba(240,136,62,.12);
+  --ff: 'Inter', system-ui, -apple-system, sans-serif;
+  --fm: 'JetBrains Mono', 'Fira Code', monospace;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--ff); background: var(--bg); color: var(--t); line-height: 1.65; padding: 1.5rem; }
+.ctr { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 1.75rem; color: #fff; margin-bottom: .35rem; }
+h2 { font-size: 1.3rem; color: #fff; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--b); }
+h3 { font-size: 1.05rem; color: var(--a2); margin: 1.75rem 0 .75rem; }
+h4 { font-size: .9rem; color: #fff; margin: 1.25rem 0 .5rem; }
+.sub { color: var(--t2); font-size: .92rem; margin-bottom: 2rem; max-width: 90ch; }
+p { color: var(--t2); margin-bottom: .85rem; font-size: .88rem; max-width: 90ch; }
+ul, ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+li { color: var(--t2); font-size: .85rem; padding: .15rem 0; }
+li strong { color: var(--t); }
+code { font-family: var(--fm); font-size: .8rem; background: var(--s2); padding: 1px 5px; border-radius: 4px; color: var(--c); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.badge-red { background: var(--rb); color: var(--r); }
+.badge-green { background: var(--gb); color: var(--g); }
+.badge-amber { background: var(--ab); color: var(--am); }
+.badge-blue { background: rgba(88,166,255,.12); color: var(--a); }
+.badge-purple { background: var(--pb); color: var(--p); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+.card-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.card-header h4 { margin: 0; }
+.co { background: var(--s2); border-left: 3px solid var(--a); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.warn { background: var(--s2); border-left: 3px solid var(--am); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.danger { background: var(--s2); border-left: 3px solid var(--r); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .82rem; }
+th { background: var(--s2); color: var(--t); text-align: left; padding: .6rem .8rem; font-weight: 600; border: 1px solid var(--b); }
+td { padding: .55rem .8rem; border: 1px solid var(--b); color: var(--t2); }
+tr:nth-child(even) { background: rgba(13,17,23,.5); }
+.toc { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+.toc h3 { margin-top: 0; color: var(--t); font-size: .95rem; }
+.toc ol { padding-left: 1.25rem; }
+.toc li { padding: .2rem 0; }
+.toc a { color: var(--a2); text-decoration: none; font-size: .84rem; }
+.toc a:hover { text-decoration: underline; }
+.meta { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.meta-item { font-size: .82rem; color: var(--t3); }
+.meta-item strong { color: var(--t2); }
+.arch-diagram { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.5rem; margin: 1.5rem 0; font-family: var(--fm); font-size: .75rem; line-height: 1.5; overflow-x: auto; }
+.arch-diagram pre { color: var(--t2); white-space: pre; }
+.section-num { color: var(--a3); font-size: .85rem; font-weight: 600; margin-right: .5rem; }
+@media print {
+  body { background: #fff; color: #111; }
+  .card { border: 1px solid #ddd; }
+  h2 { border-bottom-color: #ddd; }
+}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HiperTel SBC — Legal &amp; Compliance Position</h1>
+<p class="sub">GPL distribution analysis, lawful intercept position, STIR/SHAKEN roadmap, and regulatory compliance matrix for the HiperTel SBC product.</p>
+
+<div class="meta">
+  <div class="meta-item"><strong>Version:</strong> 1.0</div>
+  <div class="meta-item"><strong>Date:</strong> December 2026</div>
+  <div class="meta-item"><strong>Status:</strong> <span class="badge badge-amber">REVIEW REQUIRED</span></div>
+  <div class="meta-item"><strong>Classification:</strong> Internal / Consultant Review</div>
+</div>
+
+<div class="warn">
+  <strong>Disclaimer:</strong> This document provides a technical analysis of licensing and compliance positions. It is not legal advice. HiperTel must engage qualified legal counsel to validate these positions before commercial distribution. All references cite GPL text, FSF guidance, and regulatory standards — not court rulings specific to this product.
+</div>
+
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#gpl">GPL Distribution Analysis</a></li>
+    <li><a href="#arch">Architecture: GPL Boundary Diagram</a></li>
+    <li><a href="#compliance">Distribution Compliance Mechanism</a></li>
+    <li><a href="#li">Lawful Intercept (LI) Position</a></li>
+    <li><a href="#stir">STIR/SHAKEN Position &amp; Roadmap</a></li>
+    <li><a href="#regulatory">Regulatory Compliance Matrix</a></li>
+    <li><a href="#sign">Legal Review &amp; Sign-Off</a></li>
+  </ol>
+</div>
+
+<!-- ───────────────────────────────────── 1. GPL ───────────────────────────────────── -->
+<h2 id="gpl"><span class="section-num">1</span> GPL Distribution Analysis</h2>
+
+<p>HiperTel SBC ships as an on-premises appliance containing both proprietary and GPL-licensed software. The critical legal question is whether bundling GPL components with proprietary software creates a "derivative work" subject to GPL's copyleft requirements, or constitutes "mere aggregation" — separate programs distributed together on the same medium.</p>
+
+<h3>1.1 &nbsp; OpenSIPS — GPL-2.0-only</h3>
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-red">GPL-2.0</span>
+    <h4>SIP Proxy / B2BUA Engine</h4>
+  </div>
+  <p><strong>How HiperTel uses OpenSIPS:</strong> OpenSIPS runs as a <em>separate operating system process</em>. The HiperTel Go engine communicates with OpenSIPS exclusively via the Management Interface (MI) over HTTP/JSON or Unix domain socket. There is no code linking, no shared memory, no library calls between the Go binary and OpenSIPS.</p>
+
+  <h4>Analysis: Mere Aggregation</h4>
+  <ul>
+    <li><strong>GPL-2.0 §2 (mere aggregation clause):</strong> <em>"In addition, mere aggregation of another work not based on the Program with the Program (or with a work based on the Program) on a volume of a storage or distribution medium does not bring the other work under the scope of this License."</em></li>
+    <li><strong>FSF FAQ guidance:</strong> The FSF's GPL FAQ states that if two programs communicate only through pipes, sockets, or command-line arguments, they are normally separate programs. This is the HiperTel architecture — Go engine and OpenSIPS communicate via HTTP REST (MI interface).</li>
+    <li><strong>No code linking:</strong> The Go binary does not link against any OpenSIPS library. The Go binary does not include any OpenSIPS header files. The Go binary does not call any OpenSIPS function directly.</li>
+    <li><strong>Conclusion:</strong> HiperTel's proprietary Go engine is <strong>not a derivative work</strong> of OpenSIPS. The combined distribution is mere aggregation of separate programs.</li>
+  </ul>
+
+  <h4>Distribution Obligations</h4>
+  <ul>
+    <li><strong>Source code:</strong> Must provide OpenSIPS source code (or a written offer valid for 3 years, per GPL-2.0 §3b) to every customer who receives the on-premises product.</li>
+    <li><strong>License text:</strong> Must include a copy of the GPL-2.0 license with every distribution.</li>
+    <li><strong>Config scripts (.cfg files):</strong> OpenSIPS configuration files are <em>not</em> derivative works — they are data consumed by the program, analogous to configuration files for any application. No GPL obligation applies to .cfg files.</li>
+    <li><strong>Source modifications:</strong> If HiperTel modifies OpenSIPS C source code, those modifications must be distributed under GPL-2.0. <strong>Recommendation:</strong> Do NOT modify OpenSIPS source. Use the standard module API, MI interface, and configuration scripting to achieve all product functionality.</li>
+  </ul>
+</div>
+
+<h3>1.2 &nbsp; RTPEngine — GPL-3.0</h3>
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-red">GPL-3.0</span>
+    <h4>Media Proxy / Forwarding Engine</h4>
+  </div>
+  <p><strong>How HiperTel uses RTPEngine:</strong> RTPEngine runs as a <em>separate daemon</em> (rtpengine process). OpenSIPS communicates with RTPEngine via the ng protocol (bencode over UDP). The Go engine does not communicate with RTPEngine directly — all media control is through OpenSIPS.</p>
+
+  <h4>Analysis: Mere Aggregation</h4>
+  <ul>
+    <li>Same analysis as OpenSIPS applies — separate process, socket communication, no code linking.</li>
+    <li>RTPEngine's kernel module (<code>xt_RTPENGINE</code> / <code>nft_rtpengine</code>) is loaded via standard Linux kernel module mechanisms (iptables/nftables). It is GPL-3.0 licensed.</li>
+    <li>The kernel module is a separate work that interfaces with the Linux kernel via the standard netfilter API.</li>
+  </ul>
+
+  <h4>GPL-3.0 Additional Requirements vs GPL-2.0</h4>
+  <ul>
+    <li><strong>Source code:</strong> Same as GPL-2.0 — must provide or offer RTPEngine source code.</li>
+    <li><strong>Installation Information (Section 6):</strong> GPL-3.0 adds an anti-tivoization provision. For "User Products" (consumer products), the distributor must provide "Installation Information" — the methods, procedures, authorization keys, or other information required to install and execute modified versions of the covered work.</li>
+    <li><strong>Applicability to HiperTel:</strong> An SBC appliance sold to a telecom carrier is a <em>business product</em>, not a "User Product" (consumer product or household item). The Software Freedom Conservancy's analysis confirms that GPL-3.0 Section 6 Installation Information requirements apply only to User Products. Business/enterprise equipment is excluded from this provision.</li>
+    <li><strong>However:</strong> Even for business products, HiperTel must not use technical measures (e.g., secure boot signing) to prevent customers from installing modified versions of RTPEngine on the appliance. While not legally required by Section 6, doing so would be commercially hostile and could trigger GPL enforcement disputes.</li>
+    <li><strong>Recommendation:</strong> Do NOT lock down the appliance. Customers should be able to replace the RTPEngine binary with a recompiled version. This is also good practice for allowing customers to apply security patches.</li>
+  </ul>
+</div>
+
+<h3>1.3 &nbsp; keepalived — GPL-2.0</h3>
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-red">GPL-2.0</span>
+    <h4>Virtual IP Failover</h4>
+  </div>
+  <p>keepalived runs as a separate system daemon. Same mere aggregation analysis applies. Must distribute keepalived source or provide written offer.</p>
+</div>
+
+<h3>1.4 &nbsp; Proprietary Components (No GPL Obligations)</h3>
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-green">PROPRIETARY</span>
+    <h4>HiperTel-Owned Code</h4>
+  </div>
+  <table>
+    <tr><th>Component</th><th>Language</th><th>Communication with GPL</th><th>GPL Risk</th></tr>
+    <tr><td>HiperTel Engine (21 services)</td><td>Go</td><td>REST/MI (HTTP/Unix socket) to OpenSIPS</td><td>None — socket IPC</td></tr>
+    <tr><td>HiperTel Portal</td><td>React/TypeScript</td><td>None — talks to Go engine only</td><td>None — no GPL contact</td></tr>
+    <tr><td>HiperTel UI Kit</td><td>React/TypeScript</td><td>None — consumed by Portal</td><td>None — no GPL contact</td></tr>
+    <tr><td>HiperTel CLI (<code>hipertel</code>)</td><td>Go</td><td>REST/MI to OpenSIPS</td><td>None — socket IPC</td></tr>
+    <tr><td>Database schemas &amp; migrations</td><td>SQL</td><td>None — PostgreSQL is permissive</td><td>None</td></tr>
+    <tr><td>Ansible playbooks</td><td>YAML</td><td>Install/configure GPL components</td><td>None — configuration data</td></tr>
+    <tr><td>Docker Compose files</td><td>YAML</td><td>Orchestrate all containers</td><td>None — configuration data</td></tr>
+  </table>
+</div>
+
+<h3>1.5 &nbsp; Zitadel — Apache-2.0</h3>
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-green">Apache-2.0</span>
+    <h4>Identity &amp; Access Management</h4>
+  </div>
+  <ul>
+    <li><strong>License:</strong> Apache License 2.0 — permissive. Permits commercial distribution, modification, sublicensing, and patent use.</li>
+    <li><strong>Distribution obligation:</strong> Include copyright notice and a copy of the Apache-2.0 license text. No source code distribution required.</li>
+    <li><strong>White-labeling:</strong> Explicitly permitted. HiperTel may customize the Zitadel login UI with HiperTel or customer branding.</li>
+    <li><strong>On-prem deployment:</strong> No licensing concern. Zitadel ships as a separate binary; Apache-2.0 is compatible with proprietary distribution.</li>
+    <li><strong>Trademark:</strong> HiperTel must not use the Zitadel trademark in customer-facing UI without permission. The white-labeled deployment removes Zitadel branding, so this is already handled.</li>
+  </ul>
+</div>
+
+<!-- ───────────────────────── 2. Architecture Diagram ───────────────────────── -->
+<h2 id="arch"><span class="section-num">2</span> Architecture: GPL Boundary Diagram</h2>
+
+<div class="arch-diagram"><pre>
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        HiperTel SBC Appliance                                │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐  │
+│  │                   PROPRIETARY LAYER (No GPL)                           │  │
+│  │                                                                         │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  ┌─────────────┐  │  │
+│  │  │  Go Engine    │  │  React Portal│  │  UI Kit    │  │  CLI Tool   │  │  │
+│  │  │  (21 services)│  │  (SPA)       │  │  (npm pkg) │  │  (hipertel) │  │  │
+│  │  │  BSD-3 (Go)   │  │  MIT (React) │  │  MIT       │  │  BSD-3 (Go) │  │  │
+│  │  └──────┬───────┘  └──────────────┘  └────────────┘  └──────┬──────┘  │  │
+│  │         │ REST/HTTP                                          │ REST    │  │
+│  └─────────┼────────────────────────────────────────────────────┼─────────┘  │
+│            │                                                    │            │
+│  ══════════╪══════ GPL BOUNDARY (socket/HTTP only) ═════════════╪═══════════ │
+│            │                                                    │            │
+│  ┌─────────┼────────────────────────────────────────────────────┼─────────┐  │
+│  │         ▼ MI Interface (HTTP/JSON)                           ▼         │  │
+│  │  ┌──────────────┐        UDP (ng protocol)        ┌──────────────┐    │  │
+│  │  │  OpenSIPS     │◄──────────────────────────────►│  RTPEngine    │    │  │
+│  │  │  GPL-2.0      │                                │  GPL-3.0      │    │  │
+│  │  └──────────────┘                                 │  + kernel mod │    │  │
+│  │                                                   └──────────────┘    │  │
+│  │                   GPL LAYER (source must be offered)                   │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                   PERMISSIVE LAYER (notice only)                      │  │
+│  │  PostgreSQL (PostgreSQL License) · Redis (BSD-3) · Zitadel (Apache)  │  │
+│  │  Patroni (MIT) · etcd (Apache) · PgBouncer (ISC) · Nginx (BSD-2)    │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+COMMUNICATION ACROSS GPL BOUNDARY:
+  Go Engine  ───HTTP/JSON──►  OpenSIPS MI    (network socket)
+  Go Engine  ───(none)────►   RTPEngine      (no direct contact)
+  OpenSIPS   ───UDP/ng─────►  RTPEngine      (network socket)
+  CLI Tool   ───HTTP/JSON──►  OpenSIPS MI    (network socket)
+
+  ✓ All cross-boundary communication is via standard network protocols
+  ✓ No code linking, no shared libraries, no shared memory
+  ✓ Meets GPL "mere aggregation" criteria
+</pre></div>
+
+<!-- ───────────────────────────── 3. Compliance ───────────────────────────── -->
+<h2 id="compliance"><span class="section-num">3</span> Distribution Compliance Mechanism</h2>
+
+<h3>3.1 &nbsp; NOTICES File</h3>
+<p>Every HiperTel SBC distribution (appliance image, Docker image set, or source distribution) must include a <code>NOTICES</code> file at the root level listing all third-party components with their licenses:</p>
+
+<div class="card">
+<pre style="font-family: var(--fm); font-size: .78rem; color: var(--t2); white-space: pre-wrap;">
+HIPERTEL SBC — THIRD-PARTY SOFTWARE NOTICES
+============================================
+
+This product includes the following open-source software:
+
+COMPONENT          VERSION    LICENSE        SOURCE AVAILABILITY
+─────────────────────────────────────────────────────────────────
+OpenSIPS           3.x        GPL-2.0-only   Source code available upon request (see below)
+RTPEngine          latest     GPL-3.0-only   Source code available upon request (see below)
+keepalived         latest     GPL-2.0-only   Source code available upon request (see below)
+SIPp               latest     GPL-2.0-only   Source code available upon request (see below)
+PostgreSQL         16+        PostgreSQL      https://www.postgresql.org/
+Redis              7+         BSD-3-Clause    https://redis.io/
+Zitadel            latest     Apache-2.0      https://github.com/zitadel/zitadel
+Patroni            latest     MIT             https://github.com/zalando/patroni
+etcd               latest     Apache-2.0      https://github.com/etcd-io/etcd
+PgBouncer          latest     ISC             https://www.pgbouncer.org/
+Nginx              latest     BSD-2-Clause    https://nginx.org/
+...
+
+GPL SOURCE CODE OFFER:
+For GPL-licensed components included in this product, you may obtain
+the complete corresponding source code by sending a written request to:
+
+  HiperTel — Open Source Compliance
+  [address]
+  [email]
+
+This offer is valid for three (3) years from the date of product delivery,
+per the terms of the GNU General Public License version 2, section 3(b)
+and the GNU General Public License version 3, section 6.
+
+Full license texts are included in the /licenses/ directory of this distribution.
+</pre>
+</div>
+
+<h3>3.2 &nbsp; Source Code Hosting</h3>
+<ul>
+  <li>Maintain a private download page (e.g., <code>source.hipertel.com</code>) hosting the exact source code for each GPL component that ships with each product version.</li>
+  <li>Tag source archives with the product version: <code>opensips-3.4.1-hipertel-sbc-1.0.0.tar.gz</code></li>
+  <li>Retain source archives for 3 years after the last shipment of each product version (GPL-2.0 §3b).</li>
+  <li>If HiperTel ships unmodified GPL binaries, the source offer may point to the upstream project's repository for that exact version.</li>
+</ul>
+
+<h3>3.3 &nbsp; Version Tracking</h3>
+<table>
+  <tr><th>Product Version</th><th>OpenSIPS</th><th>RTPEngine</th><th>keepalived</th><th>Source Offer Expires</th></tr>
+  <tr><td>HiperTel SBC 1.0.0</td><td>3.4.x</td><td>13.x</td><td>2.x</td><td>3 years after last shipment</td></tr>
+  <tr><td>HiperTel SBC 1.5.0</td><td>TBD</td><td>TBD</td><td>TBD</td><td>TBD</td></tr>
+</table>
+
+<h3>3.4 &nbsp; Key Prohibitions</h3>
+<div class="danger">
+  <strong>DO NOT:</strong>
+  <ul>
+    <li>Link any proprietary code against OpenSIPS or RTPEngine libraries</li>
+    <li>Include OpenSIPS or RTPEngine headers in Go, React, or any proprietary source</li>
+    <li>Modify OpenSIPS or RTPEngine C source code (use configuration and MI interface instead)</li>
+    <li>Use secure boot or DRM to prevent customers from replacing GPL binaries on the appliance</li>
+    <li>Claim the product "avoids GPL" — it distributes GPL software and complies with its terms</li>
+    <li>Distribute GPL binaries without the corresponding license text</li>
+  </ul>
+</div>
+
+<!-- ───────────────────────── 4. Lawful Intercept ───────────────────────── -->
+<h2 id="li"><span class="section-num">4</span> Lawful Intercept (LI) Position</h2>
+
+<div class="co">
+  <strong>Position Statement:</strong> HiperTel SBC is not a Lawful Intercept solution. HiperTel SBC provides standard SIP and network interfaces that enable integration with the customer's chosen LI platform.
+</div>
+
+<h3>4.1 &nbsp; What HiperTel Provides</h3>
+<table>
+  <tr><th>Capability</th><th>Standard/Protocol</th><th>Description</th><th>Version</th></tr>
+  <tr>
+    <td><strong>SIPREC Media Forking</strong></td>
+    <td>RFC 7866 (SIP Recording)</td>
+    <td>OpenSIPS <code>siprec</code> module forks media to an external Session Recording Server (SRS). Both signaling metadata and media streams are delivered to the recording server via standard SIP/RTP.</td>
+    <td>v1.0</td>
+  </tr>
+  <tr>
+    <td><strong>On-Demand SIP Tracing</strong></td>
+    <td>OpenSIPS <code>tracer</code> module</td>
+    <td>Capture SIP signaling for specific calls, trunks, or source IPs. Traces are stored locally and exported via the portal or CLI. Can be enabled/disabled per-trunk or per-call without service interruption. This is an existing capability already proven in the HiperTel Class 5 switch running on the same infrastructure.</td>
+    <td>v1.0</td>
+  </tr>
+  <tr>
+    <td><strong>SIP Header Transparency</strong></td>
+    <td>RFC 3261</td>
+    <td>Preserve and pass through all SIP headers required for LI metadata extraction, including P-Asserted-Identity, P-Charging-Vector, and custom headers.</td>
+    <td>v1.0</td>
+  </tr>
+  <tr>
+    <td><strong>Port Mirroring Compatibility</strong></td>
+    <td>Standard Ethernet</td>
+    <td>Standard Linux network interfaces support switch-level port mirroring (SPAN). Customers can capture all traffic at the network level using their own packet capture infrastructure.</td>
+    <td>v1.0</td>
+  </tr>
+  <tr>
+    <td><strong>HEP/EEP Protocol Export</strong></td>
+    <td>HEP v3 (HOMER)</td>
+    <td>OpenSIPS <code>proto_hep</code> module exports SIP signaling in HEP format to external capture servers (e.g., HOMER/heplify-server). This provides a programmatic, real-time SIP trace feed without port mirroring.</td>
+    <td>v1.0</td>
+  </tr>
+</table>
+
+<h3>4.2 &nbsp; What HiperTel Does NOT Provide</h3>
+<ul>
+  <li>No LI mediation or delivery function (no ETSI LI HI1/HI2/HI3 interfaces)</li>
+  <li>No warrant management system</li>
+  <li>No target identification or interception triggering based on law enforcement requests</li>
+  <li>No CALEA-compliant collection function</li>
+  <li>No storage or archival of intercepted communications beyond on-demand SIP traces</li>
+</ul>
+
+<h3>4.3 &nbsp; RFP Response Template</h3>
+<div class="card">
+  <p><em>"HiperTel SBC supports SIPREC-based media recording (RFC 7866), HEP/v3 signaling export, on-demand SIP tracing, and standard network interfaces for port-mirrored packet capture. These capabilities enable integration with the customer's lawful intercept platform of choice. LI collection, mediation, delivery, and warrant management functions are the responsibility of the customer's LI vendor. HiperTel does not provide, and is not positioned as, a lawful intercept solution."</em></p>
+</div>
+
+<!-- ───────────────────────── 5. STIR/SHAKEN ───────────────────────── -->
+<h2 id="stir"><span class="section-num">5</span> STIR/SHAKEN Position &amp; Roadmap</h2>
+
+<p>STIR/SHAKEN (Secure Telephone Identity Revisited / Signature-based Handling of Asserted information using toKENs) is the US regulatory framework for caller ID authentication, mandated by the FCC under the TRACED Act. The technical standards are defined in RFC 8224 (SIP Identity header), RFC 8225 (PASSporT token format), and RFC 8226 (telephone number certificates).</p>
+
+<h3>5.1 &nbsp; Current Status (December 2026)</h3>
+<ul>
+  <li>The FCC's Eighth Caller ID Authentication Report and Order (August 2025) strengthened third-party signing requirements — the obligated provider must make all attestation level decisions.</li>
+  <li>A 2026 FCC notice proposes further raising attestation standards and closing implementation gaps.</li>
+  <li>OpenSIPS includes a <code>stir_shaken</code> module that provides signing (attestation) and verification functions.</li>
+</ul>
+
+<h3>5.2 &nbsp; HiperTel Roadmap</h3>
+<table>
+  <tr><th>Version</th><th>Capability</th><th>Details</th></tr>
+  <tr>
+    <td><span class="badge badge-blue">v1.0</span></td>
+    <td><strong>Transparent Passthrough</strong></td>
+    <td>SBC passes SIP Identity headers and PASSporT tokens transparently between endpoints without modification. Existing STIR/SHAKEN-signed calls transit the SBC unaltered. This is the correct default for an SBC that sits between carriers who handle their own attestation.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-purple">v1.5</span></td>
+    <td><strong>Verification (Inbound)</strong></td>
+    <td>Verify incoming PASSporT tokens using the OpenSIPS <code>stir_shaken</code> module. Report verification results (pass/fail/no-signature) in CDRs and dashboard. Enable policy-based actions: reject, flag, or log calls with failed verification.</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-purple">v2.0</span></td>
+    <td><strong>Full Signing &amp; Verification</strong></td>
+    <td>Attestation signing (Full A, Partial B, Gateway C) for outbound calls. Certificate management (STI-CA integration, ACME renewal). REST API integration with external STI-AS (Authentication Service) and STI-VS (Verification Service) per the Oracle SBC model. Full A/B/C attestation level configuration per trunk.</td>
+  </tr>
+</table>
+
+<h3>5.3 &nbsp; Non-US Markets</h3>
+<p>STIR/SHAKEN is a US/Canadian regulatory requirement. For deployments in other markets:</p>
+<ul>
+  <li><strong>EU:</strong> No STIR/SHAKEN mandate. CLI (Calling Line Identification) is managed per-country. The SBC's SIP header manipulation and number translation handle EU caller ID requirements.</li>
+  <li><strong>APAC:</strong> No regional mandate. Some countries (Australia, Singapore) are evaluating caller ID authentication frameworks. The OpenSIPS module ensures future readiness.</li>
+  <li><strong>Position:</strong> The architecture supports STIR/SHAKEN natively via OpenSIPS. Even in non-US markets, having the capability is a competitive differentiator and future-proofs the product.</li>
+</ul>
+
+<!-- ───────────────────────── 6. Regulatory Matrix ───────────────────────── -->
+<h2 id="regulatory"><span class="section-num">6</span> Regulatory Compliance Matrix</h2>
+
+<table>
+  <tr>
+    <th>Requirement</th>
+    <th>US</th>
+    <th>EU</th>
+    <th>APAC</th>
+    <th>HiperTel Position</th>
+    <th>Version</th>
+  </tr>
+  <tr>
+    <td><strong>Lawful Intercept</strong></td>
+    <td>CALEA</td>
+    <td>EU Directive 2006/24/EC<br>(varies by member state)</td>
+    <td>Varies by country</td>
+    <td>SIPREC + HEP export + port mirroring interfaces.<br>Not an LI solution; enables LI vendor integration.</td>
+    <td><span class="badge badge-blue">v1.0</span></td>
+  </tr>
+  <tr>
+    <td><strong>Caller ID Auth</strong></td>
+    <td>STIR/SHAKEN<br>(FCC mandate)</td>
+    <td>CLI (per-country)</td>
+    <td>Varies</td>
+    <td>Transparent passthrough (v1.0).<br>Verification (v1.5). Full signing (v2.0).</td>
+    <td><span class="badge badge-blue">v1.0</span> → <span class="badge badge-purple">v2.0</span></td>
+  </tr>
+  <tr>
+    <td><strong>Emergency Calls</strong></td>
+    <td>911 / E911</td>
+    <td>112</td>
+    <td>Varies (000 AU, 110/119 JP)</td>
+    <td>SIP routing rules with priority handling. Emergency routes bypass LCR and security rules. SBC is not an E911 endpoint — it routes emergency SIP signaling to the appropriate carrier/PSAP trunk.</td>
+    <td><span class="badge badge-blue">v1.0</span></td>
+  </tr>
+  <tr>
+    <td><strong>Data Retention</strong></td>
+    <td>Varies by state</td>
+    <td>GDPR (Art. 5(1)(e))</td>
+    <td>Varies</td>
+    <td>Configurable CDR retention periods per jurisdiction. Automatic purge after configured retention window. CDR export before purge. GDPR right-to-erasure support via CLI.</td>
+    <td><span class="badge badge-blue">v1.0</span></td>
+  </tr>
+  <tr>
+    <td><strong>Encryption</strong></td>
+    <td>Recommended</td>
+    <td>Recommended<br>(mandatory for some carriers)</td>
+    <td>Recommended</td>
+    <td>TLS 1.2+ for SIP signaling. SRTP for media. Mutual TLS (mTLS) for inter-carrier trunks. TLS certificate management via portal and CLI.</td>
+    <td><span class="badge badge-blue">v1.0</span></td>
+  </tr>
+  <tr>
+    <td><strong>Robocall Mitigation</strong></td>
+    <td>FCC (TRACED Act)</td>
+    <td>Not applicable</td>
+    <td>Varies</td>
+    <td>STIR/SHAKEN verification (v1.5). Rate limiting and pattern detection (v1.0). Destination blocklists (v1.0).</td>
+    <td><span class="badge badge-blue">v1.0</span> → <span class="badge badge-purple">v1.5</span></td>
+  </tr>
+  <tr>
+    <td><strong>Number Portability</strong></td>
+    <td>LNP (NPAC)</td>
+    <td>MNP (varies)</td>
+    <td>Varies</td>
+    <td>Number translation rules support LNP dip integration via REST API. SBC does not perform LNP queries itself — integrates with customer's LNP provider.</td>
+    <td><span class="badge badge-blue">v1.0</span></td>
+  </tr>
+</table>
+
+<!-- ───────────────────────── 7. Sign-Off ───────────────────────── -->
+<h2 id="sign"><span class="section-num">7</span> Legal Review &amp; Sign-Off</h2>
+
+<div class="warn">
+  <strong>Required before commercial distribution:</strong> This document must be reviewed and approved by qualified legal counsel. The analysis above is a technical position paper, not legal advice.
+</div>
+
+<table>
+  <tr><th>Reviewer</th><th>Area</th><th>Approved</th><th>Date</th><th>Conditions</th></tr>
+  <tr>
+    <td>IP / Open Source Counsel</td>
+    <td>GPL distribution analysis, NOTICES, source offer</td>
+    <td style="width:80px;"></td>
+    <td style="width:100px;"></td>
+    <td style="width:200px;"></td>
+  </tr>
+  <tr>
+    <td>Telecom Regulatory Counsel</td>
+    <td>LI position, STIR/SHAKEN, emergency calls</td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Data Protection / Privacy Counsel</td>
+    <td>GDPR compliance, data retention, CDR handling</td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Product / Commercial Lead</td>
+    <td>RFP response positioning, market strategy</td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+<div style="margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--b); font-size: .75rem; color: var(--t3);">
+  HiperTel SBC — Legal &amp; Compliance Position v1.0 · December 2026 · Internal / Consultant Review<br>
+  Sources: <a href="https://www.gnu.org/licenses/gpl-2.0.html" style="color:var(--t3);">GPL-2.0</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html" style="color:var(--t3);">GPL-3.0</a> · <a href="https://sfconservancy.org/blog/2021/jul/23/tivoization-and-the-gpl-right-to-install/" style="color:var(--t3);">SFC on Tivoization</a> · <a href="https://softwarefreedom.org/resources/2014/SFLC-Guide_to_GPL_Compliance_2d_ed.html" style="color:var(--t3);">SFLC GPL Compliance Guide</a> · <a href="https://docs.fcc.gov/public/attachments/DA-25-730A1.pdf" style="color:var(--t3);">FCC 8th STIR/SHAKEN Order</a> · <a href="https://docs.oracle.com/en/industries/communications/session-border-controller/9.3.0/configuration/stirshaken-client-operation.html" style="color:var(--t3);">Oracle SBC STIR/SHAKEN</a>
+</div>
+
+</div>
+</body>
+</html>

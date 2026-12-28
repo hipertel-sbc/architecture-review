@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — v1 Core Scope &amp; Revised Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06090f;
+  --s: #0d1117;
+  --s2: #161b22;
+  --s3: #1c2333;
+  --b: #21262d;
+  --b2: #30363d;
+  --t: #e6edf3;
+  --t2: #8b949e;
+  --t3: #6e7681;
+  --a: #58a6ff;
+  --a2: #79c0ff;
+  --a3: #388bfd;
+  --g: #3fb950;
+  --gb: rgba(63,185,80,.12);
+  --am: #d29922;
+  --ab: rgba(210,153,34,.12);
+  --r: #f85149;
+  --rb: rgba(248,81,73,.12);
+  --p: #bc8cff;
+  --pb: rgba(188,140,255,.12);
+  --c: #39d2c0;
+  --cb: rgba(57,210,192,.12);
+  --o: #f0883e;
+  --ob: rgba(240,136,62,.12);
+  --ff: 'Inter', system-ui, -apple-system, sans-serif;
+  --fm: 'JetBrains Mono', 'Fira Code', monospace;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--ff); background: var(--bg); color: var(--t); line-height: 1.65; padding: 1.5rem; }
+.ctr { max-width: 1200px; margin: 0 auto; }
+h1 { font-size: 1.75rem; color: #fff; margin-bottom: .35rem; }
+h2 { font-size: 1.3rem; color: #fff; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--b); }
+h3 { font-size: 1.05rem; color: var(--a2); margin: 1.75rem 0 .75rem; }
+h4 { font-size: .9rem; color: #fff; margin: 1.25rem 0 .5rem; }
+.sub { color: var(--t2); font-size: .92rem; margin-bottom: 2rem; max-width: 90ch; }
+p { color: var(--t2); margin-bottom: .85rem; font-size: .88rem; max-width: 90ch; }
+ul, ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+li { color: var(--t2); font-size: .85rem; padding: .15rem 0; }
+li strong { color: var(--t); }
+code { font-family: var(--fm); font-size: .8rem; background: var(--s2); padding: 1px 5px; border-radius: 4px; color: var(--c); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.badge-blue { background: rgba(88,166,255,.12); color: var(--a); }
+.badge-green { background: var(--gb); color: var(--g); }
+.badge-amber { background: var(--ab); color: var(--am); }
+.badge-red { background: var(--rb); color: var(--r); }
+.badge-purple { background: var(--pb); color: var(--p); }
+.badge-cyan { background: var(--cb); color: var(--c); }
+.card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+.card-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.card-header h4 { margin: 0; }
+.co { background: var(--s2); border-left: 3px solid var(--a); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.warn { background: var(--s2); border-left: 3px solid var(--am); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+.ok { background: var(--s2); border-left: 3px solid var(--g); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin: 1.25rem 0; font-size: .88rem; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .82rem; }
+th { background: var(--s2); color: var(--t); text-align: left; padding: .6rem .8rem; font-weight: 600; border: 1px solid var(--b); }
+td { padding: .55rem .8rem; border: 1px solid var(--b); color: var(--t2); vertical-align: top; }
+tr:nth-child(even) { background: rgba(13,17,23,.5); }
+.toc { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+.toc h3 { margin-top: 0; color: var(--t); font-size: .95rem; }
+.toc ol { padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
+.toc li { padding: .2rem 0; }
+.toc a { color: var(--a2); text-decoration: none; font-size: .84rem; }
+.toc a:hover { text-decoration: underline; }
+.meta { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.meta-item { font-size: .82rem; color: var(--t3); }
+.meta-item strong { color: var(--t2); }
+.section-num { color: var(--a3); font-size: .85rem; font-weight: 600; margin-right: .5rem; }
+.timeline { display: grid; grid-template-columns: 100px 1fr; gap: 0; margin: 1.5rem 0; }
+.tl-label { padding: .6rem .8rem; background: var(--s2); border: 1px solid var(--b); font-size: .78rem; font-weight: 600; color: var(--t); display: flex; align-items: center; }
+.tl-bar { padding: .6rem .8rem; border: 1px solid var(--b); font-size: .78rem; color: var(--t2); }
+.deferred { opacity: .5; }
+.deferred td { color: var(--t3); }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.feature-card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1.25rem; }
+.feature-card h4 { margin-top: 0; display: flex; align-items: center; gap: .5rem; }
+.feature-card .num { font-family: var(--fm); font-size: 1.5rem; font-weight: 800; color: var(--a3); }
+.sprint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.sprint-card { background: var(--s); border: 1px solid var(--b); border-radius: 10px; padding: 1rem; }
+.sprint-card h4 { margin-top: 0; font-size: .9rem; }
+.sprint-card .weeks { font-size: .75rem; color: var(--t3); }
+.sprint-card ul { margin-top: .5rem; margin-bottom: 0; }
+@media print {
+  body { background: #fff; color: #111; }
+  .card, .feature-card, .sprint-card { border: 1px solid #ddd; }
+  h2 { border-bottom-color: #ddd; }
+}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HiperTel SBC — v1 Core Scope &amp; Revised Timeline</h1>
+<p class="sub">Focused v1.0 scope addressing consultant feedback: credible feature set, honest timeline, and clear deferral of non-core features. Reconciles the 18-month vs 35-week contradiction in the original plan.</p>
+
+<div class="meta">
+  <div class="meta-item"><strong>Version:</strong> 1.0</div>
+  <div class="meta-item"><strong>Date:</strong> December 2026</div>
+  <div class="meta-item"><strong>Status:</strong> <span class="badge badge-amber">PENDING APPROVAL</span></div>
+  <div class="meta-item"><strong>Supersedes:</strong> Plans/01 (18-month), Plans/03 (35-week)</div>
+</div>
+
+<div class="co">
+  <strong>Consultant verdict (quoted):</strong> <em>"210 features, 93 screens, 8 modules, 81 tables, multi-site federation, AI copilot, recording, and 3 commercial editions is not an 18-month v1 with any team size I'd believe for this domain. A credible v1 SBC is trunks, routing, security, CDR, single-site HA, one edition."</em>
+  <br><br>
+  <strong>Response:</strong> Agreed. This document defines a focused v1.0 that ships a real, usable SBC in 6 months. Features are phased into v1.5 and v2.0 based on market criticality, not aspiration.
+</div>
+
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#philosophy">Scoping Philosophy</a></li>
+    <li><a href="#v1-features">v1.0 Core Features (7)</a></li>
+    <li><a href="#firewall">Built-in Firewall Architecture</a></li>
+    <li><a href="#cdr">CDR Pipeline Architecture</a></li>
+    <li><a href="#alerting">Alertmanager Integration</a></li>
+    <li><a href="#sip-tracing">On-Demand SIP Tracing</a></li>
+    <li><a href="#transcoding">Transcoding Position</a></li>
+    <li><a href="#deferred">Explicitly Deferred Features</a></li>
+    <li><a href="#screens">v1 Screen Count (34)</a></li>
+    <li><a href="#tables">v1 Database Tables (~35)</a></li>
+    <li><a href="#timeline">Revised Timeline</a></li>
+    <li><a href="#sprints">v1 Sprint Plan (12 sprints)</a></li>
+    <li><a href="#mfe">Module Federation Decision</a></li>
+    <li><a href="#ha">HA &amp; Orchestration</a></li>
+    <li><a href="#gates">GA Quality Gates</a></li>
+  </ol>
+</div>
+
+<!-- ───────────────── 1. Philosophy ───────────────── -->
+<h2 id="philosophy"><span class="section-num">1</span> Scoping Philosophy</h2>
+
+<p>A v1 SBC must do <strong>fewer things correctly</strong> than many things partially. The consultant's feedback identified the core truth: carrier customers buy an SBC for signaling security, reliable routing, and accurate CDRs. Everything else — federation, AI, multi-edition — is differentiation for v1.5+.</p>
+
+<div class="ok">
+  <strong>v1.0 shipping criteria:</strong> A single-site SBC that a small carrier can deploy on 3 nodes, connect trunks to carriers, route calls with LCR, enforce firewall/fraud rules, produce accurate CDRs, and monitor operations — all from one portal and one CLI. One edition. No optional features.
+</div>
+
+<!-- ───────────────── 2. v1 Features ───────────────── -->
+<h2 id="v1-features"><span class="section-num">2</span> v1.0 Core Features</h2>
+
+<div class="feature-grid">
+  <div class="feature-card">
+    <h4><span class="num">1</span> Trunk Management</h4>
+    <p>SIP trunk configuration for origination and termination. Codec negotiation and ordering. TLS/SRTP per trunk. Health monitoring with SIP OPTIONS probes. Trunk groups for capacity management. Per-trunk concurrent call limits.</p>
+    <ul>
+      <li>Carrier CRUD (create, list, detail, edit, delete)</li>
+      <li>Trunk CRUD with codec profiles</li>
+      <li>TLS certificate management</li>
+      <li>Trunk status dashboard (real-time)</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">2</span> Routing Engine</h4>
+    <p>Route plans with prefix-based matching. Number translation (regex-based, before/after routing). Basic Least Cost Routing (LCR) with rate-based carrier selection. Failover routing (try next carrier on SIP error). Time-of-day routing.</p>
+    <ul>
+      <li>Route plan CRUD</li>
+      <li>Number translation rules</li>
+      <li>LCR rate table import (CSV)</li>
+      <li>Routing test tool (dry-run a number)</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">3</span> Security &amp; Firewall</h4>
+    <p>Built-in firewall based on Linux nftables (see Section 3 below). SIP flood protection with rate limiting. Topology hiding (strip internal headers). IRSF fraud controls: velocity limits, destination blocklists, concurrent call caps per trunk. SIP access control lists (ACL) per trunk.</p>
+    <ul>
+      <li>Firewall zone management</li>
+      <li>Firewall rule CRUD</li>
+      <li>Fraud rule configuration</li>
+      <li>Real-time blocked call log</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">4</span> CDR &amp; Rating</h4>
+    <p>Dual-write CDR pipeline: file-based primary + PostgreSQL (see Section 4 below). Two-level CDR reconciliation: OpenSIPS ACC module file log vs Go routing engine records. Basic rating with per-trunk cost/sell rates. CDR export (CSV, JSON). CDR search and filtering in portal.</p>
+    <ul>
+      <li>CDR list with advanced filters</li>
+      <li>CDR detail view</li>
+      <li>CDR export (CSV/JSON)</li>
+      <li>Rate table management</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">5</span> Monitoring &amp; Alerting</h4>
+    <p>Built-in dashboard with real-time call stats (CPS, concurrent, ASR, ACD, NER). Alert rules engine backed by Prometheus Alertmanager running headless (see Section 5 below). Notification channels: email, webhook, Slack. Alert history and acknowledgement. System health metrics (CPU, RAM, disk, SIP response times).</p>
+    <ul>
+      <li>Live monitoring dashboard</li>
+      <li>Alert rules CRUD</li>
+      <li>Alert history list</li>
+      <li>System health panel</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">6</span> Single-Site HA</h4>
+    <p>3-node minimum cluster. keepalived for virtual IP failover (signaling). Patroni + etcd for PostgreSQL HA (3-node quorum — no 2-node split-brain). RTPEngine clustering with Redis-backed session state for mid-call media survival. Redis Sentinel for cache HA.</p>
+    <ul>
+      <li>Cluster status in dashboard</li>
+      <li>Node health monitoring</li>
+      <li>Failover testing tool (CLI)</li>
+      <li>Automated failover — no manual intervention</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4><span class="num">7</span> Management</h4>
+    <p>Portal (Core edition — single theme, no white-labeling). CLI with break-glass local access mode. RBAC with 4 roles: admin, operator, viewer, auditor. Audit log for all configuration changes. Backup &amp; restore (config + database). License key management.</p>
+    <ul>
+      <li>User management (CRUD)</li>
+      <li>Audit log (list, detail)</li>
+      <li>System settings</li>
+      <li>Backup/restore, license, login, profile</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────── 3. Firewall ───────────────── -->
+<h2 id="firewall"><span class="section-num">3</span> Built-in Firewall Architecture</h2>
+
+<p>The consultant correctly identified that SBC security is not web security. A soft SBC must include its own firewall capability, comparable to appliance-based SBCs like AudioCodes, Oracle, and Ribbon. HiperTel implements this using the Linux kernel's nftables framework.</p>
+
+<h3>3.1 &nbsp; Firewall Zones</h3>
+<p>The SBC defines network zones at the nftables level, providing isolation between different traffic types:</p>
+
+<table>
+  <tr><th>Zone</th><th>Purpose</th><th>Typical Interfaces</th><th>Default Policy</th></tr>
+  <tr>
+    <td><strong>SIP Signaling</strong></td>
+    <td>Carrier SIP traffic (UDP/TCP/TLS 5060-5061)</td>
+    <td>eth0 (WAN-facing)</td>
+    <td>Allow from trunk ACL, deny all others</td>
+  </tr>
+  <tr>
+    <td><strong>Media (RTP)</strong></td>
+    <td>RTP/SRTP media streams (UDP 10000-60000)</td>
+    <td>eth0 (WAN-facing)</td>
+    <td>Allow only for active sessions (dynamic rules)</td>
+  </tr>
+  <tr>
+    <td><strong>Management</strong></td>
+    <td>Portal, API, SSH access</td>
+    <td>eth1 (management VLAN)</td>
+    <td>Allow from management subnet only</td>
+  </tr>
+  <tr>
+    <td><strong>Internal</strong></td>
+    <td>Inter-node cluster traffic (Patroni, etcd, Redis, gRPC)</td>
+    <td>eth2 (cluster network)</td>
+    <td>Allow between cluster nodes only</td>
+  </tr>
+</table>
+
+<h3>3.2 &nbsp; Implementation: Go + nftables</h3>
+<div class="card">
+  <p>The HiperTel Go engine manages nftables rules programmatically:</p>
+  <ul>
+    <li><strong>Static rules:</strong> Base zone policies, management access, cluster traffic — applied at boot from configuration.</li>
+    <li><strong>Dynamic rules:</strong> Per-trunk SIP ACLs (allow specific carrier IPs), RTP pinhole rules (opened/closed per active call session via OpenSIPS MI callbacks).</li>
+    <li><strong>Rate limiting:</strong> nftables rate limiting for SIP INVITE floods, REGISTER storms, and OPTIONS probes. Configurable thresholds per source IP and per trunk.</li>
+    <li><strong>IP blocklisting:</strong> Automatic temporary blocks for sources exceeding rate limits. Permanent blocklist managed via portal/CLI.</li>
+    <li><strong>Go library:</strong> Use <code>github.com/google/nftables</code> (Go library for nftables netlink API) for programmatic rule management. No shell-out to <code>nft</code> CLI.</li>
+  </ul>
+</div>
+
+<h3>3.3 &nbsp; Per-Port / Per-Trunk Binding</h3>
+<p>Some SBCs provide per-trunk port binding: a single IP with multiple listening ports, each bound to a specific carrier. HiperTel supports this model:</p>
+<ul>
+  <li>OpenSIPS <code>listen</code> directives can bind to specific ports (e.g., <code>5060</code> for Carrier A, <code>5062</code> for Carrier B, <code>5064</code> for Carrier C).</li>
+  <li>nftables rules enforce per-port ACLs: port 5060 only accepts traffic from Carrier A's IP ranges.</li>
+  <li>This provides logical separation even on a single-IP deployment, and simplifies firewall rules for customers with many carriers.</li>
+  <li>Alternative: multi-IP binding — each carrier gets a dedicated IP address. Supported via Linux interface aliases and OpenSIPS per-socket listen directives.</li>
+</ul>
+
+<h3>3.4 &nbsp; SIP-Layer Security (Above Firewall)</h3>
+<table>
+  <tr><th>Control</th><th>Mechanism</th><th>Configurable?</th></tr>
+  <tr><td>SIP flood protection</td><td>nftables rate limiting + OpenSIPS <code>pike</code> module</td><td>Thresholds per source IP, global</td></tr>
+  <tr><td>REGISTER storm protection</td><td>Rate limiting on REGISTER method</td><td>Per-trunk, global</td></tr>
+  <tr><td>Topology hiding</td><td>OpenSIPS <code>topology_hiding</code> module</td><td>Per-trunk enable/disable</td></tr>
+  <tr><td>SIP message validation</td><td>OpenSIPS parser rejects malformed SIP</td><td>Built-in (not configurable)</td></tr>
+  <tr><td>IRSF velocity limits</td><td>Go engine: calls/minute per trunk, per destination prefix</td><td>Per-trunk, per-prefix</td></tr>
+  <tr><td>Destination blocklists</td><td>Go engine: prefix blocklist (high-risk IRSF destinations)</td><td>Importable list, manual entry</td></tr>
+  <tr><td>Concurrent call caps</td><td>Go engine + OpenSIPS dialog module</td><td>Per-trunk, per-carrier, global</td></tr>
+  <tr><td>Max call duration</td><td>OpenSIPS dialog module</td><td>Per-trunk, global default</td></tr>
+  <tr><td>SIP header manipulation</td><td>OpenSIPS script + Go engine rules</td><td>CLI-based rule engine (v1), UI (v1.5)</td></tr>
+</table>
+
+<div class="warn">
+  <strong>SIP Normalization Engine:</strong> The consultant correctly identified this as critical — <em>"Every real SBC deployment lives or dies on interop fixups per carrier."</em> In v1.0, SIP header manipulation is managed via CLI-defined rules (regex-based header rewrite, add, remove, modify). The graphical rule editor in the portal is a v1.5 feature. The underlying engine exists in v1 — only the UI is deferred.
+</div>
+
+<!-- ───────────────── 4. CDR Pipeline ───────────────── -->
+<h2 id="cdr"><span class="section-num">4</span> CDR Pipeline Architecture</h2>
+
+<div class="co">
+  <strong>Consultant concern (quoted):</strong> <em>"CDRs are money. The CDR pipeline needs a durable, acknowledged write path (synchronous Postgres insert or a durable log)."</em>
+  <br><br>
+  <strong>Response:</strong> CDRs never touch Redis on the write path. The primary CDR source is OpenSIPS ACC module file-based logs. This is the telecom-grade approach.
+</div>
+
+<h3>4.1 &nbsp; Dual-Write CDR Architecture</h3>
+
+<div class="card">
+<pre style="font-family: var(--fm); font-size: .75rem; color: var(--t2); white-space: pre; line-height: 1.6; overflow-x: auto;">
+                         CDR WRITE PATH (Two Independent Sources)
+
+   ┌─────────────────────────────────────────────────────────────────────┐
+   │                        CALL IN PROGRESS                            │
+   │   Caller ──► OpenSIPS (B2BUA) ──► RTPEngine ──► Carrier/Callee    │
+   └────────┬────────────────────────────────────┬──────────────────────┘
+            │                                    │
+            ▼                                    ▼
+   ┌────────────────────┐              ┌────────────────────┐
+   │  SOURCE 1 (Primary)│              │  SOURCE 2 (Engine) │
+   │  OpenSIPS ACC      │              │  Go Routing Engine  │
+   │  Module            │              │                     │
+   │                    │              │  Writes CDR to      │
+   │  Writes syslog/    │              │  PostgreSQL via     │
+   │  file-based CDR    │              │  synchronous INSERT │
+   │  log per call      │              │  with acknowledged  │
+   │                    │              │  transaction        │
+   │  Fields: call-id,  │              │                     │
+   │  from, to, start,  │              │  Fields: routing    │
+   │  end, duration,    │              │  decision, carrier  │
+   │  sip-code,         │              │  selected, cost     │
+   │  src-ip, dst-ip    │              │  rate, sell rate,   │
+   │                    │              │  margin, fraud      │
+   │  ► Local file      │              │  check result       │
+   │    /var/log/        │              │                     │
+   │    hipertel/        │              │  ► PostgreSQL       │
+   │    cdr/             │              │    cdr table        │
+   │    YYYY-MM-DD.log   │              │    (partitioned by  │
+   └────────┬───────────┘              │     month)          │
+            │                          └────────┬───────────┘
+            │                                   │
+            ▼                                   │
+   ┌────────────────────┐                       │
+   │  CDR File Ingester │                       │
+   │  (Go service)      │                       │
+   │                    │                       │
+   │  Reads ACC log     │                       │
+   │  files, parses,    │                       │
+   │  writes to         │                       │
+   │  PostgreSQL        │                       │
+   │  cdr_raw table     │                       │
+   └────────┬───────────┘                       │
+            │                                   │
+            ▼                                   ▼
+   ┌─────────────────────────────────────────────────────────┐
+   │                   RECONCILIATION                        │
+   │                                                         │
+   │  Go service matches cdr_raw (from ACC files) against    │
+   │  cdr (from routing engine) by call-id.                  │
+   │                                                         │
+   │  Mismatches are flagged:                                │
+   │  - CDR in file but not in DB → routing engine missed it │
+   │  - CDR in DB but not in file → ACC module missed it     │
+   │  - Duration mismatch → timing discrepancy               │
+   │                                                         │
+   │  Reconciliation report available in portal + CLI.       │
+   │  Billing uses ONLY reconciled CDRs.                     │
+   └─────────────────────────────────────────────────────────┘
+</pre>
+</div>
+
+<h3>4.2 &nbsp; Why File-Based Primary</h3>
+<ul>
+  <li><strong>Durability:</strong> OpenSIPS ACC module writes to local syslog/file. File writes are synchronous, fsync'd, and survive process crashes. No network dependency.</li>
+  <li><strong>No Redis in CDR path:</strong> Redis is used for session cache and rate limiting counters. CDRs never pass through Redis. The CDR file is the primary audit trail.</li>
+  <li><strong>Industry standard:</strong> Every carrier-grade switch (Genband, Metaswitch, BroadSoft) writes CDR files first, then ingests into a database. File = truth. Database = queryable copy.</li>
+  <li><strong>Disaster recovery:</strong> If the database is down, CDR files continue accumulating on disk. The ingester catches up when the database recovers. Zero CDR loss.</li>
+</ul>
+
+<h3>4.3 &nbsp; CDR File Format</h3>
+<ul>
+  <li>One file per day: <code>/var/log/hipertel/cdr/2027-01-15.log</code></li>
+  <li>Format: structured CSV or JSON-lines (configurable)</li>
+  <li>Rotated daily, compressed after 24 hours</li>
+  <li>Retained on disk per configurable retention policy (default: 90 days raw, then archive)</li>
+  <li>Backed up by pgBackRest alongside the database (CDR files are included in the backup set)</li>
+</ul>
+
+<h3>4.4 &nbsp; Analytics at Scale (v1.5 Decision)</h3>
+<div class="warn">
+  <strong>Consultant concern:</strong> <em>"Tremor charts off Postgres materialized views will not survive carrier CDR volumes for analytics screens; you'll need a columnar store (ClickHouse) or aggressive pre-aggregation by GA."</em>
+  <br><br>
+  <strong>v1.0 position:</strong> PostgreSQL with monthly partitioning and materialized views (hourly/daily aggregates) is sufficient for v1.0 scale targets (up to 100 CPS, ~8.6M CDRs/day). Pre-aggregation tables store hourly summaries per trunk, per carrier, per destination prefix.
+  <br><br>
+  <strong>v1.5 decision point:</strong> If customer volumes exceed 500 CPS or CDR retention exceeds 12 months of raw data, introduce ClickHouse as a secondary analytics store. The CDR file ingester will dual-write to both PostgreSQL (billing queries) and ClickHouse (analytics/reporting). This decision is deferred because the architecture supports it without redesign — adding a ClickHouse writer to the ingester is an additive change, not a migration.
+</div>
+
+<!-- ───────────────── 5. Alertmanager ───────────────── -->
+<h2 id="alerting"><span class="section-num">5</span> Alertmanager Integration</h2>
+
+<div class="co">
+  <strong>Consultant concern:</strong> <em>"Built-in monitoring and alerting means you now own dedup, escalation, silencing, maintenance windows, and notification channels — that's a product in itself. Run Alertmanager headless behind your portal."</em>
+  <br><br>
+  <strong>Response:</strong> Agreed. We reverse the earlier decision to reject Alertmanager. Alertmanager runs headless (no customer-facing UI). The HiperTel portal is the UI for Alertmanager.
+</div>
+
+<h3>5.1 &nbsp; Architecture</h3>
+<div class="card">
+<pre style="font-family: var(--fm); font-size: .75rem; color: var(--t2); white-space: pre; line-height: 1.6;">
+   HiperTel Portal                    Go Engine                     Alertmanager
+   ┌────────────┐                  ┌────────────┐                ┌──────────────┐
+   │ Alert Rules │───REST API────►│ Alert       │──HTTP API────►│  Headless     │
+   │ Alert List  │◄──REST API─────│ Service     │◄─HTTP API─────│  (no UI)      │
+   │ Silences    │                │             │               │               │
+   │ Maint Wind. │                │ Translates  │               │  Handles:     │
+   │ Notif Cfg   │                │ portal      │               │  - Dedup      │
+   └────────────┘                 │ requests to │               │  - Grouping   │
+                                  │ Alertmanager│               │  - Silencing  │
+   HiperTel CLI                   │ API calls   │               │  - Routing    │
+   ┌────────────┐                 │             │               │  - Escalation │
+   │ hipertel    │───REST API────►│             │               │  - Inhibition │
+   │ alert list  │                └────────────┘               │               │
+   │ alert ack   │                                              │  Sends via:   │
+   │ silence add │                Prometheus                    │  - Email      │
+   └────────────┘                 ┌────────────┐               │  - Webhook    │
+                                  │ Scrapes     │──alerts────►│  - Slack      │
+                                  │ /metrics    │               │  - PagerDuty  │
+                                  │ from all    │               └──────────────┘
+                                  │ services    │
+                                  └────────────┘
+</pre>
+</div>
+
+<h3>5.2 &nbsp; What HiperTel Portal Owns vs Alertmanager Owns</h3>
+<table>
+  <tr><th>Concern</th><th>Owned By</th><th>How</th></tr>
+  <tr><td>Alert rule definitions</td><td>Portal / CLI</td><td>Go engine writes PromQL rules to Prometheus rule files. Portal provides SBC-specific rule templates (ASR below threshold, trunk down, CPS spike, disk usage).</td></tr>
+  <tr><td>Alert deduplication</td><td>Alertmanager</td><td>Built-in. Same alert from multiple Prometheus instances is deduped.</td></tr>
+  <tr><td>Alert grouping</td><td>Alertmanager</td><td>Configured via Go engine: group by trunk, carrier, severity.</td></tr>
+  <tr><td>Silence management</td><td>Portal / CLI → Alertmanager API</td><td>Portal creates/deletes silences via Alertmanager HTTP API v2.</td></tr>
+  <tr><td>Maintenance windows</td><td>Portal / CLI → Alertmanager API</td><td>Portal creates time-bound silences = maintenance windows.</td></tr>
+  <tr><td>Notification channels</td><td>Alertmanager config</td><td>Go engine writes Alertmanager config file with receiver definitions. Portal collects email/webhook/Slack config, Go engine translates to Alertmanager YAML.</td></tr>
+  <tr><td>Escalation</td><td>Alertmanager</td><td>Built-in routing tree with time-based escalation.</td></tr>
+  <tr><td>Alert acknowledgement</td><td>Portal / CLI</td><td>Stored in PostgreSQL (HiperTel-specific metadata). Alertmanager doesn't have ack natively — HiperTel adds it.</td></tr>
+</table>
+
+<h3>5.3 &nbsp; Why This Works</h3>
+<ul>
+  <li><strong>Not reinventing the wheel:</strong> Alertmanager handles dedup, escalation, silencing, grouping, notification routing — battle-tested at scale by thousands of organizations.</li>
+  <li><strong>Customer sees only HiperTel:</strong> Alertmanager has no exposed UI, no exposed port. All interaction goes through the portal and CLI.</li>
+  <li><strong>SBC-specific layer:</strong> The Go engine adds SBC-specific alert templates (ASR, NER, CPS, trunk status) and telecom-domain semantics. Alertmanager handles the plumbing.</li>
+  <li><strong>License:</strong> Alertmanager is Apache-2.0 — no GPL concern.</li>
+</ul>
+
+<div class="warn">
+  <strong>Technology stack update required:</strong> The tech stack document currently lists "Prometheus AlertManager" under "NOT Used (Explicitly Rejected)" with reason "Too generic, doesn't understand SBC/telecom metrics." This rejection is reversed. Alertmanager runs headless; the Go engine adds the SBC-specific semantics. Update the tech stack doc accordingly.
+</div>
+
+<!-- ───────────────── 6. SIP Tracing ───────────────── -->
+<h2 id="sip-tracing"><span class="section-num">6</span> On-Demand SIP Tracing</h2>
+
+<p>SIP tracing is built into OpenSIPS via the <code>tracer</code> module. HiperTel does NOT use a separate HOMER deployment as the primary tracing mechanism. Instead:</p>
+
+<div class="card">
+  <h4>How It Works</h4>
+  <ul>
+    <li><strong>On-demand activation:</strong> Enable SIP tracing per trunk, per source IP, or per call-id via portal or CLI. No always-on capture overhead.</li>
+    <li><strong>Storage:</strong> Traced SIP messages are stored in PostgreSQL <code>sip_trace</code> table (partitioned, auto-purged after configurable retention).</li>
+    <li><strong>Viewing:</strong> Portal displays SIP ladder diagrams rendered from stored trace data. CLI can export traces as PCAP or text.</li>
+    <li><strong>HEP export (optional):</strong> For customers who want external analysis, the OpenSIPS <code>proto_hep</code> module can export to an external HOMER/heplify-server. This is an optional integration, not the primary mechanism.</li>
+    <li><strong>Proven capability:</strong> This on-demand SIP tracing is already implemented and running in the HiperTel Class 5 switch on the same infrastructure. The v1 SBC reuses this proven approach.</li>
+  </ul>
+</div>
+
+<!-- ───────────────── 7. Transcoding ───────────────── -->
+<h2 id="transcoding"><span class="section-num">7</span> Transcoding Position</h2>
+
+<div class="co">
+  <strong>Consultant concern:</strong> <em>"RTPEngine kernel-mode forwarding is passthrough-only; the moment a carrier needs G.711↔Opus/AMR, you're in userspace transcoding with a completely different CPU budget."</em>
+</div>
+
+<table>
+  <tr><th>Mode</th><th>Performance</th><th>Use Case</th><th>v1 Support</th></tr>
+  <tr>
+    <td><strong>Kernel-mode passthrough</strong></td>
+    <td>10,000+ concurrent sessions per node<br>(minimal CPU — kernel forwards packets directly)</td>
+    <td>Same codec on both sides (G.711↔G.711, most common)</td>
+    <td><span class="badge badge-green">YES</span></td>
+  </tr>
+  <tr>
+    <td><strong>Userspace transcoding</strong></td>
+    <td>~500-2,000 concurrent sessions per node<br>(CPU-intensive — depends on codec pair)</td>
+    <td>Codec mismatch (G.711↔Opus, G.711↔AMR)</td>
+    <td><span class="badge badge-green">YES</span> (RTPEngine native)</td>
+  </tr>
+</table>
+
+<p>RTPEngine supports both modes natively. The NFR document (separate) will state capacity targets for both passthrough and transcoded sessions independently. The portal's capacity dashboard will display separate gauges for passthrough and transcoded session counts.</p>
+
+<!-- ───────────────── 8. Deferred ───────────────── -->
+<h2 id="deferred"><span class="section-num">8</span> Explicitly Deferred Features</h2>
+
+<table>
+  <tr><th>Feature</th><th>Deferred To</th><th>Reason</th></tr>
+  <tr class="deferred"><td>Multi-site federation (hub-spoke, gRPC sync)</td><td><span class="badge badge-purple">v1.5</span></td><td>Requires v1.0 single-site proven stable first</td></tr>
+  <tr class="deferred"><td>AI Copilot</td><td><span class="badge badge-purple">v2.0</span></td><td>Differentiation, not core SBC function</td></tr>
+  <tr class="deferred"><td>Enterprise &amp; Carrier editions</td><td><span class="badge badge-purple">v1.5</span></td><td>v1 ships one edition; license gating is additive</td></tr>
+  <tr class="deferred"><td>SIPREC recording</td><td><span class="badge badge-purple">v1.5</span></td><td>On-demand SIP tracing covers v1 needs; full recording is v1.5</td></tr>
+  <tr class="deferred"><td>WebRTC gateway</td><td><span class="badge badge-purple">v2.0</span></td><td>Different market segment</td></tr>
+  <tr class="deferred"><td>ClickHouse analytics</td><td><span class="badge badge-purple">v1.5</span></td><td>PostgreSQL pre-aggregation sufficient for v1 scale</td></tr>
+  <tr class="deferred"><td>White-labeling / SaaS multi-tenant</td><td><span class="badge badge-purple">v1.5</span></td><td>v1 is on-prem single-tenant only</td></tr>
+  <tr class="deferred"><td>SIP normalization UI</td><td><span class="badge badge-purple">v1.5</span></td><td>CLI-based rules in v1; graphical editor in v1.5</td></tr>
+  <tr class="deferred"><td>Module Federation (MFE)</td><td><span class="badge badge-red">DROPPED</span></td><td>Contradicts schema-driven UI kit; replaced by code-splitting</td></tr>
+  <tr class="deferred"><td>STIR/SHAKEN signing</td><td><span class="badge badge-purple">v2.0</span></td><td>Passthrough in v1; verification in v1.5; signing in v2.0</td></tr>
+  <tr class="deferred"><td>Right-side help panel</td><td><span class="badge badge-purple">v1.5</span></td><td>Non-essential for v1 operators (CLI docs + tooltips sufficient)</td></tr>
+</table>
+
+<!-- ───────────────── 9. Screens ───────────────── -->
+<h2 id="screens"><span class="section-num">9</span> v1 Screen Count: 34</h2>
+
+<p>Cut from 93 screens to 34 — only screens required by the 7 core features:</p>
+
+<table>
+  <tr><th>Module</th><th>Screen</th><th>Frame Type</th><th>Count</th></tr>
+  <tr><td rowspan="1"><strong>Dashboard</strong></td><td>Main Dashboard</td><td>DashboardFrame</td><td>1</td></tr>
+  <tr><td rowspan="3"><strong>Carriers</strong></td><td>Carrier List</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>Carrier Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td>Carrier Detail</td><td>DetailFrame</td></tr>
+  <tr><td rowspan="3"><strong>Trunks</strong></td><td>Trunk List</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>Trunk Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td>Trunk Detail</td><td>DetailFrame</td></tr>
+  <tr><td rowspan="3"><strong>Routes</strong></td><td>Route Plan List</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>Route Plan Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td>Route Plan Detail</td><td>DetailFrame</td></tr>
+  <tr><td rowspan="2"><strong>Number Translation</strong></td><td>Translation Rules List</td><td>DataTableFrame</td><td rowspan="2">2</td></tr>
+  <tr><td>Translation Rule Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td rowspan="3"><strong>CDR</strong></td><td>CDR List (search + filter)</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>CDR Detail</td><td>DetailFrame</td></tr>
+  <tr><td>CDR Export</td><td>FormFrame</td></tr>
+  <tr><td rowspan="2"><strong>Rate Tables</strong></td><td>Rate Table List</td><td>DataTableFrame</td><td rowspan="2">2</td></tr>
+  <tr><td>Rate Table Import/Edit</td><td>FormFrame</td></tr>
+  <tr><td rowspan="3"><strong>Firewall</strong></td><td>Firewall Rules List</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>Firewall Rule Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td>Firewall Zone Config</td><td>SettingsFrame</td></tr>
+  <tr><td rowspan="3"><strong>Monitoring</strong></td><td>Live Dashboard</td><td>MonitorFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>Alert Rules List</td><td>DataTableFrame</td></tr>
+  <tr><td>Alert History</td><td>DataTableFrame</td></tr>
+  <tr><td rowspan="3"><strong>Users</strong></td><td>User List</td><td>DataTableFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>User Create/Edit</td><td>FormFrame</td></tr>
+  <tr><td>User Detail</td><td>DetailFrame</td></tr>
+  <tr><td rowspan="2"><strong>Audit</strong></td><td>Audit Log List</td><td>DataTableFrame</td><td rowspan="2">2</td></tr>
+  <tr><td>Audit Log Detail</td><td>DetailFrame</td></tr>
+  <tr><td rowspan="3"><strong>System</strong></td><td>General Settings</td><td>SettingsFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>TLS Certificate Management</td><td>SettingsFrame</td></tr>
+  <tr><td>Backup &amp; Restore</td><td>SettingsFrame</td></tr>
+  <tr><td rowspan="2"><strong>Auth</strong></td><td>Login</td><td>FormFrame</td><td rowspan="2">2</td></tr>
+  <tr><td>Profile / License</td><td>SettingsFrame</td></tr>
+</table>
+
+<p style="margin-top: 1rem;"><strong>Total: 34 screens</strong> (vs 93 in original spec). All 8 frame types are exercised, proving the UI Kit architecture.</p>
+
+<!-- ───────────────── 10. Tables ───────────────── -->
+<h2 id="tables"><span class="section-num">10</span> v1 Database Tables: ~35</h2>
+
+<table>
+  <tr><th>Category</th><th>Tables</th><th>Count</th></tr>
+  <tr><td>Auth &amp; Users</td><td>users, roles, permissions, audit_log, sessions, api_keys</td><td>6</td></tr>
+  <tr><td>Carriers &amp; Trunks</td><td>carriers, trunks, trunk_codecs, trunk_groups, trunk_health</td><td>5</td></tr>
+  <tr><td>Routing</td><td>route_plans, route_rules, number_translations, lcr_rates</td><td>4</td></tr>
+  <tr><td>CDR</td><td>cdr (partitioned monthly), cdr_raw (from ACC files), cdr_reconciliation, cdr_aggregates_hourly, cdr_aggregates_daily</td><td>5</td></tr>
+  <tr><td>Rating</td><td>rate_tables, rate_entries</td><td>2</td></tr>
+  <tr><td>Security</td><td>firewall_zones, firewall_rules, ip_blocklist, fraud_rules, fraud_events</td><td>5</td></tr>
+  <tr><td>Monitoring</td><td>alert_rules, alert_history, alert_acks, notification_channels</td><td>4</td></tr>
+  <tr><td>System</td><td>system_config, tls_certificates, backups, license, sip_trace (partitioned)</td><td>5</td></tr>
+</table>
+
+<p><strong>Total: ~36 tables</strong> (vs 81 in original spec). Partitioned tables (cdr, sip_trace) count as 1 each.</p>
+
+<!-- ───────────────── 11. Timeline ───────────────── -->
+<h2 id="timeline"><span class="section-num">11</span> Revised Timeline</h2>
+
+<table>
+  <tr><th>Release</th><th>Duration</th><th>Cumulative</th><th>Scope</th><th>Edition</th></tr>
+  <tr>
+    <td><span class="badge badge-green">v1.0 Core</span></td>
+    <td>6 months (24 weeks)</td>
+    <td>Month 6</td>
+    <td>7 core features, 34 screens, single-site HA, CLI</td>
+    <td>Core only</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-purple">v1.5 Extended</span></td>
+    <td>+3 months (12 weeks)</td>
+    <td>Month 9</td>
+    <td>Multi-site federation, SIPREC recording, SIP normalization UI, Enterprise edition, white-labeling, ClickHouse analytics, STIR/SHAKEN verification</td>
+    <td>Core + Enterprise</td>
+  </tr>
+  <tr>
+    <td><span class="badge badge-blue">v2.0 Full</span></td>
+    <td>+6 months (24 weeks)</td>
+    <td>Month 15</td>
+    <td>AI copilot, Carrier edition, SaaS multi-tenant, WebRTC, STIR/SHAKEN signing, all 210 features, full 93 screens</td>
+    <td>Core + Enterprise + Carrier</td>
+  </tr>
+</table>
+
+<div class="ok">
+  <strong>Key difference:</strong> v1.0 ships a <em>real, usable, billable product</em> at month 6. It's not a beta or a demo — it's what a small carrier can deploy in production. v1.5 and v2.0 add differentiation, not viability.
+</div>
+
+<!-- ───────────────── 12. Sprints ───────────────── -->
+<h2 id="sprints"><span class="section-num">12</span> v1 Sprint Plan (12 Sprints × 2 Weeks)</h2>
+
+<div class="sprint-grid">
+  <div class="sprint-card">
+    <h4>Sprint 1-2 <span class="weeks">Weeks 1-4</span></h4>
+    <span class="badge badge-blue">FOUNDATION</span>
+    <ul>
+      <li>Go project scaffolding (cmd/, internal/, api/)</li>
+      <li>PostgreSQL schema + migrations (Patroni dev setup)</li>
+      <li>Zitadel integration (auth service, JWT validation)</li>
+      <li>Casbin RBAC setup (4 roles)</li>
+      <li>React shell + UI Kit foundation (DataTableFrame, FormFrame)</li>
+      <li>Dashboard skeleton (DashboardFrame)</li>
+      <li>CI/CD pipeline (GitHub Actions: build, test, lint)</li>
+      <li>OpenSIPS base config (single node, basic routing)</li>
+    </ul>
+  </div>
+
+  <div class="sprint-card">
+    <h4>Sprint 3-4 <span class="weeks">Weeks 5-8</span></h4>
+    <span class="badge badge-blue">TRUNKS &amp; CARRIERS</span>
+    <ul>
+      <li>Carrier CRUD (API + portal screens)</li>
+      <li>Trunk CRUD with codec profiles</li>
+      <li>TLS certificate management</li>
+      <li>Trunk health monitoring (SIP OPTIONS)</li>
+      <li>OpenSIPS dynamic trunk loading from DB</li>
+      <li>DetailFrame, SettingsFrame implementation</li>
+      <li>SIPp test: basic call through trunk</li>
+    </ul>
+  </div>
+
+  <div class="sprint-card">
+    <h4>Sprint 5-6 <span class="weeks">Weeks 9-12</span></h4>
+    <span class="badge badge-blue">ROUTING</span>
+    <ul>
+      <li>Route plan CRUD (API + portal)</li>
+      <li>Number translation rules (regex engine)</li>
+      <li>Basic LCR with rate table import (CSV)</li>
+      <li>Failover routing (try next carrier on SIP error)</li>
+      <li>Time-of-day routing</li>
+      <li>Routing test tool (dry-run a number, show carrier selected)</li>
+      <li>OpenSIPS routing script integration with Go engine</li>
+      <li>SIPp tests: LCR, failover, translation</li>
+    </ul>
+  </div>
+
+  <div class="sprint-card">
+    <h4>Sprint 7-8 <span class="weeks">Weeks 13-16</span></h4>
+    <span class="badge badge-amber">FIREWALL &amp; SECURITY</span>
+    <ul>
+      <li>nftables zone management (Go + google/nftables library)</li>
+      <li>Firewall rule CRUD (API + portal)</li>
+      <li>Per-trunk ACLs + per-port binding</li>
+      <li>SIP flood protection (pike module + nftables rate limiting)</li>
+      <li>Topology hiding</li>
+      <li>IRSF fraud controls (velocity limits, blocklists, concurrent caps)</li>
+      <li>SIP header manipulation (CLI-based rules)</li>
+      <li>SIPp tests: flood, malformed SIP, ACL enforcement</li>
+    </ul>
+  </div>
+
+  <div class="sprint-card">
+    <h4>Sprint 9-10 <span class="weeks">Weeks 17-20</span></h4>
+    <span class="badge badge-amber">CDR &amp; RATING</span>
+    <ul>
+      <li>OpenSIPS ACC module file-based CDR logging</li>
+      <li>CDR file ingester (Go service)</li>
+      <li>Go engine CDR write (synchronous PostgreSQL)</li>
+      <li>CDR reconciliation service</li>
+      <li>CDR search/filter/detail in portal</li>
+      <li>CDR export (CSV, JSON)</li>
+      <li>Rate table management + basic rating</li>
+      <li>CDR partition management (monthly auto-create)</li>
+      <li>Pre-aggregation tables (hourly/daily)</li>
+    </ul>
+  </div>
+
+  <div class="sprint-card">
+    <h4>Sprint 11-12 <span class="weeks">Weeks 21-24</span></h4>
+    <span class="badge badge-green">HA &amp; GA PREP</span>
+    <ul>
+      <li>Patroni + etcd 3-node HA cluster</li>
+      <li>keepalived VIP failover</li>
+      <li>RTPEngine clustering + Redis session state</li>
+      <li>Redis Sentinel HA</li>
+      <li>Alertmanager headless integration</li>
+      <li>Alert rules, notification channels, silence management</li>
+      <li>Monitoring dashboard (live metrics)</li>
+      <li>Backup &amp; restore</li>
+      <li>CLI break-glass mode</li>
+      <li>On-demand SIP tracing</li>
+      <li>Audit log</li>
+      <li>SIPp soak test (72-hour sustained load)</li>
+      <li>Failover injection tests</li>
+      <li>GA quality gate checklist</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────── 13. MFE Decision ───────────────── -->
+<h2 id="mfe"><span class="section-num">13</span> Module Federation Decision: DROPPED</h2>
+
+<div class="co">
+  <strong>Consultant:</strong> <em>"If 93 screens are schema configurations, there is almost nothing to deploy independently — the shell + ui-kit + schemas is one artifact. Module Federation buys independent team deployment; with one product team it buys you version skew, shared-dependency hell, and a CI/CD doc that exists to manage self-inflicted complexity."</em>
+</div>
+
+<p><strong>Decision: Drop Module Federation. Use code-splitting instead.</strong></p>
+
+<ul>
+  <li><strong>What changes:</strong> The portal is a single React application, not 8 micro-frontends. Webpack code-splitting loads module bundles on-demand (same user experience as MFE).</li>
+  <li><strong>License gating:</strong> The Go engine's license service controls which routes/schemas are available. The portal simply doesn't render screens for unlicensed modules — no MFE needed.</li>
+  <li><strong>What stays:</strong> The schema-driven UI Kit architecture (8 frame types rendering screens from schema definitions). The module concept (M1-M8) for menu organization and license gating. Code-split bundles per module for performance.</li>
+  <li><strong>What's removed:</strong> Webpack Module Federation config, remote entry points, shared dependency management, independent MFE deployment pipeline, the entire Arch/04 Frontend CI/CD complexity.</li>
+  <li><strong>Impact:</strong> Removes ~4 weeks of infrastructure work from the timeline. Simplifies CI/CD to a single build pipeline. Eliminates version skew risk entirely.</li>
+</ul>
+
+<div class="warn">
+  <strong>Architecture documents to update:</strong>
+  <ul>
+    <li>ADR-006 (Frontend Framework) — amend to remove MFE, keep schema-driven kit</li>
+    <li>Arch/03 (Frontend Architecture) — rewrite MFE sections as code-splitting</li>
+    <li>Arch/04 (Frontend CI/CD) — simplify to single-app build pipeline</li>
+  </ul>
+</div>
+
+<!-- ───────────────── 14. HA & Orchestration ───────────────── -->
+<h2 id="ha"><span class="section-num">14</span> HA &amp; On-Prem Orchestration</h2>
+
+<div class="co">
+  <strong>Consultant:</strong> <em>"Who handles start ordering, crash restarts, upgrade sequencing of Zitadel + Patroni + etcd + Redis Sentinel + OpenSIPS + RTPEngine + app on a customer's box?"</em>
+</div>
+
+<h3>14.1 &nbsp; Minimum HA Topology: 3 Nodes</h3>
+<table>
+  <tr><th>Component</th><th>Node 1</th><th>Node 2</th><th>Node 3</th><th>Quorum?</th></tr>
+  <tr><td>OpenSIPS</td><td>Active</td><td>Standby</td><td>—</td><td>No (VIP failover)</td></tr>
+  <tr><td>RTPEngine</td><td>Active</td><td>Active</td><td>—</td><td>No (load balanced)</td></tr>
+  <tr><td>Go Engine</td><td>Active</td><td>Active</td><td>Active</td><td>No (stateless)</td></tr>
+  <tr><td>PostgreSQL (Patroni)</td><td>Leader</td><td>Replica</td><td>Replica</td><td><strong>Yes (3-node)</strong></td></tr>
+  <tr><td>etcd</td><td>Member</td><td>Member</td><td>Member</td><td><strong>Yes (3-node)</strong></td></tr>
+  <tr><td>Redis Sentinel</td><td>Sentinel</td><td>Sentinel</td><td>Sentinel</td><td><strong>Yes (3-node)</strong></td></tr>
+  <tr><td>Zitadel</td><td>Active</td><td>Active</td><td>—</td><td>No (connects to PG)</td></tr>
+  <tr><td>Nginx</td><td>Active</td><td>Active</td><td>—</td><td>No (VIP failover)</td></tr>
+  <tr><td>keepalived</td><td>Master</td><td>Backup</td><td>—</td><td>No (VRRP)</td></tr>
+</table>
+
+<div class="danger">
+  <strong>No 2-node HA.</strong> Two-node clusters without a tiebreaker are split-brain machines. The minimum HA deployment is 3 nodes. Single-node deployment is supported for lab/small installations without HA.
+</div>
+
+<h3>14.2 &nbsp; Orchestration: systemd + hipertel CLI</h3>
+<p>Instead of Docker Compose as the orchestrator on customer premises, the on-prem deployment uses systemd for process management:</p>
+<ul>
+  <li><strong>systemd units:</strong> Each component has a systemd service unit with proper <code>After=</code> dependencies (start ordering), <code>Restart=always</code> (crash recovery), and health check integration.</li>
+  <li><strong><code>hipertel</code> CLI as orchestrator:</strong> The CLI wraps upgrade sequencing: <code>hipertel upgrade</code> performs rolling upgrades across the cluster (drain node → upgrade packages → restart services → verify health → next node).</li>
+  <li><strong>Start order:</strong> etcd → PostgreSQL (Patroni) → Redis → Zitadel → Go Engine → OpenSIPS → RTPEngine → Nginx → keepalived</li>
+  <li><strong>Health verification:</strong> Each service must pass its health check before the next service starts. The Go engine's <code>/health</code> endpoint checks all downstream dependencies.</li>
+  <li><strong>Docker option:</strong> Docker Compose remains available for lab/dev deployments and for customers who prefer containerized deployment. But it is NOT the primary production deployment model.</li>
+</ul>
+
+<!-- ───────────────── 15. GA Gates ───────────────── -->
+<h2 id="gates"><span class="section-num">15</span> GA Quality Gates</h2>
+
+<div class="co">
+  <strong>Consultant:</strong> <em>"The testing plan must show a SIPp scenario matrix, a carrier interop lab plan, and soak tests (72-hour sustained load with failover injection) as GA gates."</em>
+</div>
+
+<table>
+  <tr><th>#</th><th>Gate</th><th>Criteria</th><th>Tool</th><th>Pass/Fail</th></tr>
+  <tr>
+    <td>1</td>
+    <td><strong>SIPp Scenario Matrix</strong></td>
+    <td>All call flows tested: basic call, early media, re-INVITE, CANCEL, BYE, transfer, forking. Per-trunk codec negotiation. TLS/SRTP. Failover. Number translation.</td>
+    <td>SIPp</td>
+    <td>100% scenarios pass</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><strong>Load Test (CPS)</strong></td>
+    <td>Sustain target CPS (defined in NFR doc) for 1 hour with &lt;1% call failure rate, &lt;100ms average PDD.</td>
+    <td>SIPp</td>
+    <td>Meets NFR targets</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><strong>72-Hour Soak Test</strong></td>
+    <td>Sustained load at 70% of max CPS for 72 hours continuous. No memory leaks, no connection leaks, no CDR loss, no degradation.</td>
+    <td>SIPp + monitoring</td>
+    <td>Zero anomalies</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><strong>Failover Injection</strong></td>
+    <td>During soak test: kill primary PostgreSQL, kill primary OpenSIPS, kill one RTPEngine. Measure: in-progress calls survive (media), new calls route within RTO, CDRs for in-flight calls are not lost.</td>
+    <td>SIPp + chaos</td>
+    <td>Meets RTO targets</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td><strong>Carrier Interop Lab</strong></td>
+    <td>Tested against at least 3 real carrier SIP stacks (or carrier simulators): one Tier 1 (AT&amp;T/Lumen-class), one wholesale (Telia/BICS-class), one VoIP-native. SIP interop issues documented and resolved with header manipulation rules.</td>
+    <td>Lab setup</td>
+    <td>Clean calls, no SIP errors</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td><strong>CDR Accuracy</strong></td>
+    <td>CDR reconciliation: &lt;0.01% mismatch between file-based CDRs and engine CDRs over 72-hour soak. Zero CDR loss on failover.</td>
+    <td>Reconciliation service</td>
+    <td>&lt;0.01% mismatch</td>
+  </tr>
+  <tr>
+    <td>7</td>
+    <td><strong>Security Scan</strong></td>
+    <td>SIP fuzz testing (malformed INVITE, oversized headers, SQL injection in SIP headers). OWASP ZAP on portal. Dependency audit (no known CVEs).</td>
+    <td>SIPVicious, ZAP</td>
+    <td>Zero high/critical</td>
+  </tr>
+  <tr>
+    <td>8</td>
+    <td><strong>RBAC Matrix Test</strong></td>
+    <td>Every role × every API endpoint: admin can do everything, operator can manage trunks/routes but not users, viewer is read-only, auditor sees logs only.</td>
+    <td>Automated test suite</td>
+    <td>100% matrix correct</td>
+  </tr>
+  <tr>
+    <td>9</td>
+    <td><strong>Backup/Restore</strong></td>
+    <td>Full backup, destroy cluster, restore from backup. All config, CDRs, users, audit log intact. Time-to-restore measured.</td>
+    <td>hipertel CLI</td>
+    <td>&lt;30 min restore</td>
+  </tr>
+  <tr>
+    <td>10</td>
+    <td><strong>Documentation</strong></td>
+    <td>Admin guide, API reference (OpenAPI), CLI reference, deployment guide, upgrade guide, troubleshooting runbook.</td>
+    <td>Manual review</td>
+    <td>Complete for all v1 features</td>
+  </tr>
+</table>
+
+<div class="ok">
+  <strong>No GA without all 10 gates passing.</strong> The soak test and interop lab are the most important gates — they catch the issues that unit tests and code review cannot.
+</div>
+
+<div style="margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--b); font-size: .75rem; color: var(--t3);">
+  HiperTel SBC — v1 Core Scope &amp; Revised Timeline v1.0 · December 2026 · Supersedes Plans/01 and Plans/03
+</div>
+
+</div>
+</body>
+</html>
