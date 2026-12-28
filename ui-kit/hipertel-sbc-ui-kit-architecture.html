@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — UI Kit Architecture</title>
-<meta name="claude:search" content="HyperTel SBC UI Kit frame-based component architecture. Defines 8 reusable frames (DataTableFrame, FormFrame, DetailFrame, DashboardFrame, WizardFrame, SettingsFrame, MonitorFrame, TreeFrame) that render 93 screens from schema definitions. Uses Radix UI, Tailwind CSS, Tremor charts, TanStack Table. Includes design tokens, theming, white-labeling, and AI integration surface.">
+<title>HiperTel SBC — UI Kit Architecture</title>
+<meta name="claude:search" content="HiperTel SBC UI Kit frame-based component architecture. Defines 8 reusable frames (DataTableFrame, FormFrame, DetailFrame, DashboardFrame, WizardFrame, SettingsFrame, MonitorFrame, TreeFrame) that render 93 screens from schema definitions. Uses Radix UI, Tailwind CSS, Tremor charts, TanStack Table. Includes design tokens, theming, white-labeling, and AI integration surface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -356,9 +356,9 @@ tr:hover td { background: var(--bg-surface); }
 <body>
 <div class="container">
 
-<h1>HyperTel SBC &mdash; UI Kit Architecture</h1>
+<h1>HiperTel SBC &mdash; UI Kit Architecture</h1>
 <p class="subtitle">Frame-Based Component System &middot; Schema-Driven Screens &middot; ADR-007</p>
-<p class="doc-version">Document version 1.0 &middot; December 28, 2026 &middot; HyperTel SBC Architecture Repository</p>
+<p class="doc-version">Document version 1.0 &middot; December 28, 2026 &middot; HiperTel SBC Architecture Repository</p>
 
 <nav class="toc">
 <h3>Contents</h3>
@@ -395,7 +395,7 @@ tr:hover td { background: var(--bg-surface); }
 
 <div class="decision">
   <h3>ADR-007: UI Component System</h3>
-  <p>Build a custom HyperTel UI Kit using <strong>Radix UI</strong> primitives (headless), <strong>Tailwind CSS</strong> (utility styling), <strong>Tremor</strong> (charts), <strong>TanStack Table</strong> (data tables), <strong>Lucide</strong> (icons). Do NOT use Ant Design, Material UI, or any pre-styled component library.</p>
+  <p>Build a custom HiperTel UI Kit using <strong>Radix UI</strong> primitives (headless), <strong>Tailwind CSS</strong> (utility styling), <strong>Tremor</strong> (charts), <strong>TanStack Table</strong> (data tables), <strong>Lucide</strong> (icons). Do NOT use Ant Design, Material UI, or any pre-styled component library.</p>
   <p>Existing mockups use a distinctive custom design (DM Sans, dark theme, tabular-numeric). A kit-based approach defines reusable frames that render any data schema &mdash; screens are configuration, not code. AI integration reuses the same frame system.</p>
 </div>
 
@@ -810,7 +810,7 @@ export const theme = {
 
 <pre><code><span style="color:var(--text-dim)">/* Vateen's custom theme */</span>
 :root {
-  --ht-primary: #E11D48;        <span style="color:var(--text-dim)">/* Vateen red instead of HyperTel blue */</span>
+  --ht-primary: #E11D48;        <span style="color:var(--text-dim)">/* Vateen red instead of HiperTel blue */</span>
   --ht-bg: #0A0A0F;
   --ht-logo-url: url('/branding/vateen-logo.svg');
   --ht-product-name: 'Vateen SBC';

@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Frontend Architecture & CI/CD Pipeline</title>
-<meta name="description" content="Comprehensive frontend architecture documentation for HyperTel SBC: React 18 micro-frontend architecture with Webpack 5 Module Federation, 8 MFE modules, 93 screens, data-driven menus, license gating, RBAC, Zitadel auth, Casbin authorization, white-labeling, and complete CI/CD pipeline with GitHub Actions.">
-<meta name="claude:search" content="HyperTel SBC frontend architecture documentation covering React 18 TypeScript micro-frontend architecture with Webpack 5 Module Federation, Shell App orchestrating 8 Module MFEs (mfe-core, mfe-routing, mfe-interconnect, mfe-financial, mfe-recording, mfe-multisite, mfe-platform, mfe-ai), 93 screens, data-driven menu system from API, license gating with 3 editions and 8 add-ons, RBAC with 11 roles and Casbin authorization, Zitadel JWT authentication, white-label theming, shared component library, state management with React Query and WebSocket, and CI/CD pipeline with GitHub Actions, Docker multi-stage builds, container registry, environment promotion, deployment strategies, monitoring with Prometheus/Grafana, and quality gates.">
+<title>HiperTel SBC — Frontend Architecture & CI/CD Pipeline</title>
+<meta name="description" content="Comprehensive frontend architecture documentation for HiperTel SBC: React 18 micro-frontend architecture with Webpack 5 Module Federation, 8 MFE modules, 93 screens, data-driven menus, license gating, RBAC, Zitadel auth, Casbin authorization, white-labeling, and complete CI/CD pipeline with GitHub Actions.">
+<meta name="claude:search" content="HiperTel SBC frontend architecture documentation covering React 18 TypeScript micro-frontend architecture with Webpack 5 Module Federation, Shell App orchestrating 8 Module MFEs (mfe-core, mfe-routing, mfe-interconnect, mfe-financial, mfe-recording, mfe-multisite, mfe-platform, mfe-ai), 93 screens, data-driven menu system from API, license gating with 3 editions and 8 add-ons, RBAC with 11 roles and Casbin authorization, Zitadel JWT authentication, white-label theming, shared component library, state management with React Query and WebSocket, and CI/CD pipeline with GitHub Actions, Docker multi-stage builds, container registry, environment promotion, deployment strategies, monitoring with Prometheus/Grafana, and quality gates.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -82,7 +82,7 @@ td.p{color:var(--p);font-weight:600}
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC -- Frontend Architecture & CI/CD Pipeline</h1>
+<h1>HiperTel SBC -- Frontend Architecture & CI/CD Pipeline</h1>
 <p class="sub">Exhaustive technical reference for the React 18 micro-frontend architecture (Webpack 5 Module Federation), Shell App + 8 Module MFEs, 93 screens, data-driven menus, license gating (3 editions + 8 add-ons), RBAC (11 roles, Casbin), Zitadel authentication, white-labeling, shared component library, state management, and complete CI/CD pipeline covering build, test, deploy, monitoring, and quality gates.</p>
 
 <div class="stat-row">
@@ -129,7 +129,7 @@ td.p{color:var(--p);font-weight:600}
 
 <h2 id="s1">1. Architecture Overview</h2>
 
-<p>HyperTel SBC uses a <strong>micro-frontend (MFE) architecture</strong> built on React 18+ with TypeScript, orchestrated by Webpack 5 Module Federation. A central <strong>Shell Application</strong> acts as the host, dynamically loading 8 independent Module MFEs at runtime. Each MFE owns its screens, routes, and state, while sharing a common dependency set (React, React Router, React Query, design tokens) through Module Federation's shared scope.</p>
+<p>HiperTel SBC uses a <strong>micro-frontend (MFE) architecture</strong> built on React 18+ with TypeScript, orchestrated by Webpack 5 Module Federation. A central <strong>Shell Application</strong> acts as the host, dynamically loading 8 independent Module MFEs at runtime. Each MFE owns its screens, routes, and state, while sharing a common dependency set (React, React Router, React Query, design tokens) through Module Federation's shared scope.</p>
 
 <pre class="d">
 <span class="h">                     HYPERTEL SBC  --  MICRO-FRONTEND ARCHITECTURE</span>
@@ -175,7 +175,7 @@ td.p{color:var(--p);font-weight:600}
 
 <h3>1.2 Repository Structure</h3>
 <pre class="d">
-hypertel-sbc/
+hipertel-sbc/
   apps/
     <span class="a">shell/</span>                  # Host application
       src/
@@ -1269,7 +1269,7 @@ interface WSMessage {
 <!-- ================================================================== -->
 <h2 id="s11">11. Theming & White-Label</h2>
 
-<p>HyperTel SBC supports full white-labeling: each tenant can customize the logo, favicon, brand colors, company name, and login page appearance. Theming is implemented through CSS custom properties that are dynamically set by the <code>ThemeProvider</code> at the shell level.</p>
+<p>HiperTel SBC supports full white-labeling: each tenant can customize the logo, favicon, brand colors, company name, and login page appearance. Theming is implemented through CSS custom properties that are dynamically set by the <code>ThemeProvider</code> at the shell level.</p>
 
 <h3>11.1 Branding API</h3>
 <pre class="d">
@@ -1351,10 +1351,10 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
 
 <h3>11.4 Custom Domain Setup</h3>
 <ul>
-<li><strong>CNAME record:</strong> Tenant creates CNAME: <code>sbc.acme-telecom.com</code> pointing to <code>{tenant-slug}.hypertel.cloud</code></li>
+<li><strong>CNAME record:</strong> Tenant creates CNAME: <code>sbc.acme-telecom.com</code> pointing to <code>{tenant-slug}.hipertel.cloud</code></li>
 <li><strong>TLS certificate:</strong> Automatically provisioned via Let's Encrypt or uploaded custom certificate</li>
-<li><strong>Domain verification:</strong> DNS TXT record <code>_hypertel-verify.acme-telecom.com</code> with tenant-specific token</li>
-<li><strong>Login page:</strong> Uses the same branding API, resolved by domain. Visitors to <code>sbc.acme-telecom.com</code> see ACME branding, not HyperTel branding.</li>
+<li><strong>Domain verification:</strong> DNS TXT record <code>_hipertel-verify.acme-telecom.com</code> with tenant-specific token</li>
+<li><strong>Login page:</strong> Uses the same branding API, resolved by domain. Visitors to <code>sbc.acme-telecom.com</code> see ACME branding, not HiperTel branding.</li>
 </ul>
 
 <h3>11.5 White-Label Configuration Screen (S-P11)</h3>
@@ -1637,7 +1637,7 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
   |                      |                                            |
   |           +----------v-----------+                                |
   |           | <span class="p">Push to Registry</span>     |                                |
-  |           | ghcr.io/hypertel/*   |                                |
+  |           | ghcr.io/hipertel/*   |                                |
   |           +----------+-----------+                                |
   |                      |                                            |
   |           +----------v-----------+                                |
@@ -1705,8 +1705,8 @@ const ThemeProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children
 <span class="h">Go Build Configuration</span>
 
 <span class="w"># Multi-architecture build</span>
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VERSION}" -o bin/hypertel-sbc-amd64 ./cmd/server
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VERSION}" -o bin/hypertel-sbc-arm64 ./cmd/server
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VERSION}" -o bin/hipertel-sbc-amd64 ./cmd/server
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VERSION}" -o bin/hipertel-sbc-arm64 ./cmd/server
 
 <span class="w"># Build flags:</span>
   <span class="a">CGO_ENABLED=0</span>    <span class="w">→ Static binary, no C dependencies, works in scratch/distroless containers</span>
@@ -1762,14 +1762,14 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /hypertel-api ./cmd/api
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /hipertel-api ./cmd/api
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=builder /hypertel-api /hypertel-api
+COPY --from=builder /hipertel-api /hipertel-api
 COPY --from=builder /app/migrations /migrations
 EXPOSE 8080
 USER nonroot:nonroot
-ENTRYPOINT ["/hypertel-api"]
+ENTRYPOINT ["/hipertel-api"]
 
 <span class="h"># Dockerfile.frontend (Nginx serving React)</span>
 FROM node:20-alpine AS builder
@@ -1790,9 +1790,9 @@ EXPOSE 80
 <thead><tr><th>Artifact</th><th>Version Source</th><th>Format</th><th>Example</th></tr></thead>
 <tbody>
 <tr><td>Git tag</td><td>Manual (release manager)</td><td>Semantic versioning</td><td><code>v1.2.3</code></td></tr>
-<tr><td>Docker image</td><td>Git tag + SHA</td><td><code>{service}:{version}</code></td><td><code>hypertel/api:v1.2.3</code>, <code>hypertel/api:sha-1a2b3c4</code></td></tr>
+<tr><td>Docker image</td><td>Git tag + SHA</td><td><code>{service}:{version}</code></td><td><code>hipertel/api:v1.2.3</code>, <code>hipertel/api:sha-1a2b3c4</code></td></tr>
 <tr><td>MFE bundles</td><td>Package.json + build hash</td><td><code>{name}@{version}</code></td><td><code>mfe-core@1.2.3</code></td></tr>
-<tr><td>On-prem package</td><td>Git tag</td><td><code>hypertel-sbc-{version}.tar.gz</code></td><td><code>hypertel-sbc-v1.2.3.tar.gz</code></td></tr>
+<tr><td>On-prem package</td><td>Git tag</td><td><code>hipertel-sbc-{version}.tar.gz</code></td><td><code>hipertel-sbc-v1.2.3.tar.gz</code></td></tr>
 <tr><td>DB migration</td><td>Sequential + timestamp</td><td><code>{NNNN}_{description}.sql</code></td><td><code>0042_add_ai_credits.sql</code></td></tr>
 </tbody>
 </table>
@@ -1803,14 +1803,14 @@ EXPOSE 80
 
 <h3>15.1 Image Naming Convention</h3>
 <pre class="d">
-<span class="h">Registry: ghcr.io/hypertel</span>
+<span class="h">Registry: ghcr.io/hipertel</span>
 
-<span class="a">hypertel/sbc-engine</span>:{version}       <span class="w">→ OpenSIPS SBC engine (signaling + media)</span>
-<span class="a">hypertel/api</span>:{version}              <span class="w">→ Go REST API server</span>
-<span class="a">hypertel/frontend</span>:{version}         <span class="w">→ Nginx + React (Shell + all MFEs)</span>
-<span class="a">hypertel/migration</span>:{version}        <span class="w">→ DB migration runner (golang-migrate)</span>
-<span class="a">hypertel/websocket</span>:{version}        <span class="w">→ WebSocket gateway (Go, real-time events)</span>
-<span class="a">hypertel/worker</span>:{version}           <span class="w">→ Background job worker (CDR processing, reports)</span>
+<span class="a">hipertel/sbc-engine</span>:{version}       <span class="w">→ OpenSIPS SBC engine (signaling + media)</span>
+<span class="a">hipertel/api</span>:{version}              <span class="w">→ Go REST API server</span>
+<span class="a">hipertel/frontend</span>:{version}         <span class="w">→ Nginx + React (Shell + all MFEs)</span>
+<span class="a">hipertel/migration</span>:{version}        <span class="w">→ DB migration runner (golang-migrate)</span>
+<span class="a">hipertel/websocket</span>:{version}        <span class="w">→ WebSocket gateway (Go, real-time events)</span>
+<span class="a">hipertel/worker</span>:{version}           <span class="w">→ Background job worker (CDR processing, reports)</span>
 </pre>
 
 <h3>15.2 Tagging Strategy</h3>
@@ -1830,11 +1830,11 @@ EXPOSE 80
 <span class="h">Trivy Scanning in CI Pipeline</span>
 
 <span class="w"># Run after Docker build, before push</span>
-trivy image --severity HIGH,CRITICAL --exit-code 1 hypertel/api:sha-${GITHUB_SHA}
-trivy image --severity HIGH,CRITICAL --exit-code 1 hypertel/frontend:sha-${GITHUB_SHA}
+trivy image --severity HIGH,CRITICAL --exit-code 1 hipertel/api:sha-${GITHUB_SHA}
+trivy image --severity HIGH,CRITICAL --exit-code 1 hipertel/frontend:sha-${GITHUB_SHA}
 
 <span class="w"># Nightly full scan (all severities, all images)</span>
-trivy image --severity LOW,MEDIUM,HIGH,CRITICAL --format json --output trivy-report.json hypertel/api:latest
+trivy image --severity LOW,MEDIUM,HIGH,CRITICAL --format json --output trivy-report.json hipertel/api:latest
 
 <span class="w"># Exit codes:</span>
   <span class="a">0</span> = no HIGH/CRITICAL vulnerabilities found
@@ -1936,17 +1936,17 @@ trivy image --severity LOW,MEDIUM,HIGH,CRITICAL --format json --output trivy-rep
 <pre class="d">
 <span class="h">On-Prem Update Package Structure</span>
 
-hypertel-sbc-v1.2.3.tar.gz
+hipertel-sbc-v1.2.3.tar.gz
   |
   +-- <span class="a">docker-compose.yml</span>          <span class="w">→ Updated service definitions</span>
   +-- <span class="a">docker-compose.override.yml</span>  <span class="w">→ Customer-specific overrides (preserved on update)</span>
   +-- images/
-  |     +-- hypertel-sbc-engine-v1.2.3.tar   <span class="w">→ Docker image archives</span>
-  |     +-- hypertel-api-v1.2.3.tar
-  |     +-- hypertel-frontend-v1.2.3.tar
-  |     +-- hypertel-migration-v1.2.3.tar
-  |     +-- hypertel-websocket-v1.2.3.tar
-  |     +-- hypertel-worker-v1.2.3.tar
+  |     +-- hipertel-sbc-engine-v1.2.3.tar   <span class="w">→ Docker image archives</span>
+  |     +-- hipertel-api-v1.2.3.tar
+  |     +-- hipertel-frontend-v1.2.3.tar
+  |     +-- hipertel-migration-v1.2.3.tar
+  |     +-- hipertel-websocket-v1.2.3.tar
+  |     +-- hipertel-worker-v1.2.3.tar
   +-- migrations/
   |     +-- 0042_add_ai_credits.up.sql
   |     +-- 0042_add_ai_credits.down.sql
@@ -2052,7 +2052,7 @@ hypertel-sbc-v1.2.3.tar.gz
 }
 
 <span class="w">Log aggregation: Loki (Grafana stack) or customer's existing ELK/Splunk.</span>
-<span class="w">On-prem: logs written to /var/log/hypertel/ with logrotate (7 days, compressed).</span>
+<span class="w">On-prem: logs written to /var/log/hipertel/ with logrotate (7 days, compressed).</span>
 </pre>
 
 <h3>18.5 Distributed Tracing (OpenTelemetry)</h3>
@@ -2081,7 +2081,7 @@ hypertel-sbc-v1.2.3.tar.gz
 
 <h3>19.1 Update Server API</h3>
 <pre class="d">
-<span class="h">Update Check API (hosted by HyperTel)</span>
+<span class="h">Update Check API (hosted by HiperTel)</span>
 
 <span class="a">GET /api/v1/updates/check</span>
   Query: ?current_version=v1.2.0&edition=professional&arch=amd64
@@ -2092,11 +2092,11 @@ hypertel-sbc-v1.2.3.tar.gz
     "available": true,
     "version": "v1.2.3",
     "release_date": "2026-12-15",
-    "changelog_url": "https://updates.hypertel.cloud/changelog/v1.2.3",
-    "download_url": "https://updates.hypertel.cloud/packages/hypertel-sbc-v1.2.3-amd64.tar.gz",
+    "changelog_url": "https://updates.hipertel.cloud/changelog/v1.2.3",
+    "download_url": "https://updates.hipertel.cloud/packages/hipertel-sbc-v1.2.3-amd64.tar.gz",
     "size_bytes": 245000000,
     "sha256": "a1b2c3d4...",
-    "gpg_signature_url": "https://updates.hypertel.cloud/packages/hypertel-sbc-v1.2.3-amd64.tar.gz.sig",
+    "gpg_signature_url": "https://updates.hipertel.cloud/packages/hipertel-sbc-v1.2.3-amd64.tar.gz.sig",
     "min_version": "v1.1.0",         <span class="w">// minimum version that can upgrade directly</span>
     "breaking_changes": false,
     "requires_downtime": false,
@@ -2130,17 +2130,17 @@ hypertel-sbc-v1.2.3.tar.gz
      Display changelog, breaking changes, estimated downtime
 
   2. <span class="a">Download package</span>
-     wget {download_url} -O hypertel-sbc-v1.2.3.tar.gz
+     wget {download_url} -O hipertel-sbc-v1.2.3.tar.gz
      Verify: sha256sum --check (compare with response sha256)
      Verify: gpg --verify {signature} checksums.sha256
 
   3. <span class="w">Pre-update backup</span>
-     - Database: pg_dump hypertel > backup-$(date +%Y%m%d).sql
-     - Config: tar czf config-backup.tar.gz /etc/hypertel/
+     - Database: pg_dump hipertel > backup-$(date +%Y%m%d).sql
+     - Config: tar czf config-backup.tar.gz /etc/hipertel/
      - Docker volumes: snapshot if supported
 
   4. <span class="a">Extract and validate</span>
-     tar xzf hypertel-sbc-v1.2.3.tar.gz
+     tar xzf hipertel-sbc-v1.2.3.tar.gz
      ./update.sh --dry-run  <span class="w">(validates everything without making changes)</span>
 
   5. <span class="w">Execute update</span>

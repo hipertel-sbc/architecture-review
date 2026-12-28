@@ -1,19 +1,19 @@
-# HyperTel SBC — Repository Structure
+# HiperTel SBC — Repository Structure
 
 ## 6 Repositories
 
-### 1. `hypertel-sbc-architecture` (THIS REPO)
-- **Status:** Created ✅ — https://github.com/hipertel-sbc/hypertel-sbc-architecture
+### 1. `hipertel-sbc-architecture` (THIS REPO)
+- **Status:** Created ✅ — https://github.com/hipertel-sbc/hipertel-sbc-architecture
 - **Purpose:** Single source of truth for all architecture, specifications, and plans
 - **Contains:** 22 HTML architecture docs, ADRs, development plan, UI Kit spec, session context
 - **Who uses it:** Everyone — read before writing code, update before changing architecture
 - **Language:** Markdown + HTML (no code)
 
-### 2. `hypertel-engine`
+### 2. `hipertel-engine`
 - **Status:** To be created
 - **Purpose:** The Go backend — single binary containing API server, routing engine, CLI, all 21 services
 - **Contains:**
-  - `cmd/hypertel/` — CLI entry point (cobra)
+  - `cmd/hipertel/` — CLI entry point (cobra)
   - `internal/services/` — 21 service packages (auth, gateway, route, cdr, backup, etc.)
   - `internal/opensips/` — OpenSIPS MI/REST integration
   - `internal/casbin/` — Authorization models and policies
@@ -26,7 +26,7 @@
 - **Language:** Go
 - **Reference docs:** 01-backend-services-architecture, 05-data-architecture, 06-authorization-framework, 07-production-architecture
 
-### 3. `hypertel-portal`
+### 3. `hipertel-portal`
 - **Status:** To be created
 - **Purpose:** React micro-frontend — shell app + 8 module MFEs
 - **Contains:**
@@ -45,7 +45,7 @@
 - **Language:** TypeScript + React
 - **Reference docs:** 03-frontend-architecture, 03-screen-blueprint, 04-frontend-cicd
 
-### 4. `hypertel-ui-kit`
+### 4. `hipertel-ui-kit`
 - **Status:** To be created
 - **Purpose:** Shared component library — the 8 frame types + design tokens + primitives
 - **Contains:**
@@ -55,12 +55,12 @@
   - `src/theme/` — Design tokens, CSS variables, dark/light themes
   - `src/fields/` — Field registry (text, select, entity-select, sortable-list, etc.)
   - `storybook/` — Component documentation and visual testing
-  - Published as: `@hypertel/ui-kit` (private npm package)
-- **Who uses it:** Frontend developers (consumed by hypertel-portal)
+  - Published as: `@hipertel/ui-kit` (private npm package)
+- **Who uses it:** Frontend developers (consumed by hipertel-portal)
 - **Language:** TypeScript + React
 - **Reference docs:** ui-kit/README, 03-frontend-architecture
 
-### 5. `hypertel-opensips`
+### 5. `hipertel-opensips`
 - **Status:** To be created
 - **Purpose:** OpenSIPS + RTPEngine configuration templates, scripts, and integration
 - **Contains:**
@@ -75,7 +75,7 @@
 - **Language:** OpenSIPS config language, Bash, SIPp XML
 - **Reference docs:** 07-production-architecture, 05-enterprise-routing, 09-deployment-scenarios
 
-### 6. `hypertel-infra`
+### 6. `hipertel-infra`
 - **Status:** To be created
 - **Purpose:** Infrastructure as Code — Docker Compose, CI/CD, Ansible, monitoring configs
 - **Contains:**

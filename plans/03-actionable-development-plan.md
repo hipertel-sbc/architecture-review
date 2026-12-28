@@ -1,4 +1,4 @@
-# HyperTel SBC — Actionable Development Plan
+# HiperTel SBC — Actionable Development Plan
 
 ## Pre-Development Phase (Weeks 1-3)
 
@@ -8,7 +8,7 @@ Everything below must be completed BEFORE any application code is written.
 
 | Day | Task | Owner | Deliverable |
 |-----|------|-------|-------------|
-| **D1** | Create GitHub organization `hypertel-sbc` | Tech Lead | GitHub org created |
+| **D1** | Create GitHub organization `hipertel-sbc` | Tech Lead | GitHub org created |
 | **D1** | Create repositories (see below) | Tech Lead | 6 repos initialized |
 | **D1** | Set up branch protection rules (main, develop) | Tech Lead | No direct push to main |
 | **D1** | Set up GitHub Actions runners | DevOps | CI pipeline skeleton |
@@ -19,7 +19,7 @@ Everything below must be completed BEFORE any application code is written.
 | **D3** | Install and configure Zitadel (dev instance) | Backend Lead | Zitadel running, admin account |
 | **D3** | Install OpenSIPS (dev instance) | SIP Engineer | OpenSIPS running, basic config |
 | **D3** | Install RTPEngine (dev instance) | SIP Engineer | RTPEngine running |
-| **D4** | Go project scaffolding (cobra CLI, service framework) | Backend Lead | `hypertel` binary compiles |
+| **D4** | Go project scaffolding (cobra CLI, service framework) | Backend Lead | `hipertel` binary compiles |
 | **D4** | React project scaffolding (Vite/Webpack, TypeScript) | Frontend Lead | Portal builds and runs |
 | **D4** | Set up Tailwind CSS + design tokens | Frontend Lead | Theme variables defined |
 | **D5** | Integration test: Go ↔ PostgreSQL ↔ Redis ↔ Zitadel | Backend Lead | Health check passes |
@@ -29,13 +29,13 @@ Everything below must be completed BEFORE any application code is written.
 **Repositories to create:**
 
 ```
-hypertel-sbc/
-├── hypertel-engine        ← Go binary (API server, routing engine, CLI)
-├── hypertel-portal        ← React micro-frontend shell + modules
-├── hypertel-ui-kit        ← Shared component library (npm package)
-├── hypertel-opensips      ← OpenSIPS configuration templates + scripts
-├── hypertel-infra         ← Docker Compose, Ansible, CI/CD configs
-└── hypertel-sbc-architecture  ← THIS REPO (docs, specs, plans)
+hipertel-sbc/
+├── hipertel-engine        ← Go binary (API server, routing engine, CLI)
+├── hipertel-portal        ← React micro-frontend shell + modules
+├── hipertel-ui-kit        ← Shared component library (npm package)
+├── hipertel-opensips      ← OpenSIPS configuration templates + scripts
+├── hipertel-infra         ← Docker Compose, Ansible, CI/CD configs
+└── hipertel-sbc-architecture  ← THIS REPO (docs, specs, plans)
 ```
 
 ### Week 2: Foundation Code
@@ -265,7 +265,7 @@ hypertel-sbc/
 - [ ] License gating hides unlicensed modules
 - [ ] Admin can create/edit/delete trunks and carriers
 - [ ] Trunk registers with SIP provider
-- [ ] CLI: `hypertel login`, `hypertel trunk list`, `hypertel status` work
+- [ ] CLI: `hipertel login`, `hipertel trunk list`, `hipertel status` work
 - [ ] Config backup creates `.htbak` file
 - [ ] All screens render via UI Kit frames (zero hardcoded screens)
 - [ ] Dynamic menu loads from API based on role + license
@@ -277,7 +277,7 @@ hypertel-sbc/
 - [ ] Real-time dashboard (CPS, sessions, ASR — no Grafana)
 - [ ] Alert engine: trunk-down alert fires, email sent
 - [ ] Number translation works end-to-end
-- [ ] CLI: `hypertel monitor dashboard` renders live TUI
+- [ ] CLI: `hipertel monitor dashboard` renders live TUI
 - [ ] 100 CPS sustained for 1 hour (SIPp test)
 
 ### Phase 3 — Release Candidate (Week 27)
@@ -294,7 +294,7 @@ hypertel-sbc/
 - [ ] All 210 features implemented and tested
 - [ ] All 93 screens implemented via schema
 - [ ] 500 CPS sustained (Enterprise edition target)
-- [ ] Provisioning engine: `hypertel setup --init` works
+- [ ] Provisioning engine: `hipertel setup --init` works
 - [ ] On-prem installer: Ansible playbook deploys full HA cluster
 - [ ] SaaS: Tenant provisioning API creates tenant in <60 seconds
 - [ ] Load test: 10,000 concurrent sessions sustained

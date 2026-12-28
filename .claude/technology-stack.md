@@ -1,4 +1,4 @@
-# HyperTel SBC — Complete Technology Stack
+# HiperTel SBC — Complete Technology Stack
 
 ## Core SIP/Media
 | Component | Technology | Version | License | Purpose |
@@ -12,7 +12,7 @@
 |-----------|-----------|---------|---------|---------|
 | Language | Go | 1.22+ | BSD-3 | Single binary with 21 internal services |
 | Internal RPC | gRPC + Protobuf | Latest | Apache-2.0 | Service-to-service communication |
-| CLI Framework | Cobra | Latest | Apache-2.0 | `hypertel` CLI command structure |
+| CLI Framework | Cobra | Latest | Apache-2.0 | `hipertel` CLI command structure |
 | HTTP Router | Chi or Gin | Latest | MIT | REST API routing |
 | Config | Viper | Latest | MIT | YAML config loading |
 | Auth Library | Casbin v3 | Latest | Apache-2.0 | RBAC-with-domains authorization |
@@ -61,7 +61,7 @@
 | Reverse Proxy | Nginx | Latest | BSD-2 | TLS termination, path routing |
 | HA (Network) | keepalived | Latest | GPL-2.0 | Virtual IP failover |
 | Monitoring | Prometheus | Latest | Apache-2.0 | Metrics collection (backend only) |
-| Internal Dashboards | Grafana | Latest | AGPL-3.0 | HyperTel DevOps ONLY, never customer-facing |
+| Internal Dashboards | Grafana | Latest | AGPL-3.0 | HiperTel DevOps ONLY, never customer-facing |
 | Log Aggregation | Loki | Latest | AGPL-3.0 | Centralized logging |
 
 ## NOT Used (Explicitly Rejected)

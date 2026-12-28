@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Frontend Architecture</title>
-<meta name="claude:search" content="HyperTel SBC frontend architecture document. React TypeScript micro-frontend SPA with Vite Module Federation, 93 screens across 8 modules (M1-M8). App shell with data-driven dynamic menu, TanStack Query v5, Radix UI, Tailwind CSS dark theme, Zitadel OIDC PKCE authentication, Casbin RBAC authorization, WebSocket real-time updates, license-gated module loading, pnpm workspace, Playwright E2E testing.">
+<title>HiperTel SBC — Frontend Architecture</title>
+<meta name="claude:search" content="HiperTel SBC frontend architecture document. React TypeScript micro-frontend SPA with Vite Module Federation, 93 screens across 8 modules (M1-M8). App shell with data-driven dynamic menu, TanStack Query v5, Radix UI, Tailwind CSS dark theme, Zitadel OIDC PKCE authentication, Casbin RBAC authorization, WebSocket real-time updates, license-gated module loading, pnpm workspace, Playwright E2E testing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -66,7 +66,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Frontend Architecture</h1>
+<h1>HiperTel SBC — Frontend Architecture</h1>
 <p class="sub">Complete blueprint for the React/TypeScript micro-frontend portal. Covers Vite Module Federation, app shell design, data-driven dynamic menu system, all 93 screens mapped to 8 module packages, TanStack Query v5 state management, Radix UI + Tailwind component library, Zitadel OIDC authentication, Casbin-based authorization in UI, WebSocket real-time updates, license-gated module loading, testing strategy, build/deployment pipeline, and feature toggle architecture. This is the definitive frontend development reference — all decisions are final.</p>
 
 <div class="toc">
@@ -110,7 +110,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
                     └────────────────────────────┬─────────────────────────────────────┘
                                                  │
                     ┌────────────────────────────▼─────────────────────────────────────┐
-                    │                    <span class="pk">HyperTel Portal SPA</span>                          │
+                    │                    <span class="pk">HiperTel Portal SPA</span>                          │
                     │                                                                  │
                     │  ┌──────────────────────────────────────────────────────────────┐ │
                     │  │                    <span class="w">App Shell (Host)</span>                        │ │
@@ -168,7 +168,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
 <h3>1.2 Backend Integration Summary</h3>
 
-<p>The portal communicates exclusively with a single Go binary (<code>hypertel-engine</code>) that exposes a REST API (prefix <code>/api/v1/</code>) and a WebSocket endpoint (<code>/ws</code>). The engine contains 17 internal services: RouteService, SessionService, RatingService, CDRService, StatService, ThresholdService, ResourceService, AttributeService, ConfigService, AuthService, GatewayService, SchedulerService, LicenseService, AuditService, NotificationService, RecordingService, and MultiSiteService. The frontend never interacts with individual services directly — all requests go through the unified API surface.</p>
+<p>The portal communicates exclusively with a single Go binary (<code>hipertel-engine</code>) that exposes a REST API (prefix <code>/api/v1/</code>) and a WebSocket endpoint (<code>/ws</code>). The engine contains 17 internal services: RouteService, SessionService, RatingService, CDRService, StatService, ThresholdService, ResourceService, AttributeService, ConfigService, AuthService, GatewayService, SchedulerService, LicenseService, AuditService, NotificationService, RecordingService, and MultiSiteService. The frontend never interacts with individual services directly — all requests go through the unified API surface.</p>
 
 <table class="m">
 <thead><tr><th>API Prefix</th><th>Backend Service</th><th>Frontend Module</th></tr></thead>
@@ -288,7 +288,7 @@ export default defineConfig({
         'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
         'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
         '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-        '@hypertel/shared': { singleton: true },
+        '@hipertel/shared': { singleton: true },
       }</span>,
     }),
   ],
@@ -323,7 +323,7 @@ export default defineConfig({
         'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
         'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
         '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-        '@hypertel/shared': { singleton: true },
+        '@hipertel/shared': { singleton: true },
       },
     }),
   ],
@@ -638,7 +638,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 <strong>Complete mapping</strong> of every screen to its module package, route path, required permissions (Casbin resource + action), required license (edition or add-on), primary API endpoints, and WebSocket channels for real-time data.
 </div>
 
-<h3>5.1 M1: Core SBC (39 screens) — Package: <code>@hypertel/core-sbc</code></h3>
+<h3>5.1 M1: Core SBC (39 screens) — Package: <code>@hipertel/core-sbc</code></h3>
 
 <h4>Home (1 screen)</h4>
 <table class="m">
@@ -735,7 +735,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 
 <p><strong>M1 Subtotal: 1 + 7 + 5 + 5 + 6 + 5 + 5 + 3 = 37 screens</strong> (plus 2 shared with M2 for Interconnects group: S-09 Carriers, S-10 Carrier Detail)</p>
 
-<h3>5.2 M2: C4 Routing Engine (18 screens) — Package: <code>@hypertel/routing</code></h3>
+<h3>5.2 M2: C4 Routing Engine (18 screens) — Package: <code>@hipertel/routing</code></h3>
 
 <h4>Interconnects — M2 portion (3 screens)</h4>
 <table class="m">
@@ -779,7 +779,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 
 <p><strong>M2 Subtotal: 3 + 7 + 9 = 19 screens</strong> (Note: S-66 Announcements is an add-on screen within the M2 route space)</p>
 
-<h3>5.3 M3: Interconnect Management (7 screens) — Package: <code>@hypertel/interconnect</code></h3>
+<h3>5.3 M3: Interconnect Management (7 screens) — Package: <code>@hipertel/interconnect</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -794,7 +794,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 </tbody>
 </table>
 
-<h3>5.4 M4: Financial Analytics (5 screens) — Package: <code>@hypertel/financial</code></h3>
+<h3>5.4 M4: Financial Analytics (5 screens) — Package: <code>@hipertel/financial</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -807,7 +807,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 </tbody>
 </table>
 
-<h3>5.5 M5: Recording &amp; Compliance (4 screens) — Package: <code>@hypertel/recording</code></h3>
+<h3>5.5 M5: Recording &amp; Compliance (4 screens) — Package: <code>@hipertel/recording</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -819,7 +819,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 </tbody>
 </table>
 
-<h3>5.6 M6: Multi-Site Federation (3 screens) — Package: <code>@hypertel/multisite</code></h3>
+<h3>5.6 M6: Multi-Site Federation (3 screens) — Package: <code>@hipertel/multisite</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -830,7 +830,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 </tbody>
 </table>
 
-<h3>5.7 M7: Platform &amp; Tenant Management (11 screens) — Package: <code>@hypertel/platform</code></h3>
+<h3>5.7 M7: Platform &amp; Tenant Management (11 screens) — Package: <code>@hipertel/platform</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -849,7 +849,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 </tbody>
 </table>
 
-<h3>5.8 M8: AI Operations (7 screens) — Package: <code>@hypertel/ai-ops</code></h3>
+<h3>5.8 M8: AI Operations (7 screens) — Package: <code>@hipertel/ai-ops</code></h3>
 
 <table class="m">
 <thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
@@ -869,14 +869,14 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 <table class="m">
 <thead><tr><th>Module</th><th>Package</th><th>Screen Count</th><th>Screen IDs</th></tr></thead>
 <tbody>
-<tr><td><strong>M1</strong></td><td>@hypertel/core-sbc</td><td>37</td><td>S-01 to S-08, S-12 to S-16, S-24 to S-47</td></tr>
-<tr><td><strong>M2</strong></td><td>@hypertel/routing</td><td>19</td><td>S-09 to S-11, S-17 to S-23, S-60 to S-68</td></tr>
-<tr><td><strong>M3</strong></td><td>@hypertel/interconnect</td><td>7</td><td>S-48 to S-54</td></tr>
-<tr><td><strong>M4</strong></td><td>@hypertel/financial</td><td>5</td><td>S-55 to S-59</td></tr>
-<tr><td><strong>M5</strong></td><td>@hypertel/recording</td><td>4</td><td>S-R1 to S-R4</td></tr>
-<tr><td><strong>M6</strong></td><td>@hypertel/multisite</td><td>3</td><td>S-F1 to S-F3</td></tr>
-<tr><td><strong>M7</strong></td><td>@hypertel/platform</td><td>11</td><td>S-P01 to S-P11</td></tr>
-<tr><td><strong>M8</strong></td><td>@hypertel/ai-ops</td><td>7</td><td>S-A01 to S-A07</td></tr>
+<tr><td><strong>M1</strong></td><td>@hipertel/core-sbc</td><td>37</td><td>S-01 to S-08, S-12 to S-16, S-24 to S-47</td></tr>
+<tr><td><strong>M2</strong></td><td>@hipertel/routing</td><td>19</td><td>S-09 to S-11, S-17 to S-23, S-60 to S-68</td></tr>
+<tr><td><strong>M3</strong></td><td>@hipertel/interconnect</td><td>7</td><td>S-48 to S-54</td></tr>
+<tr><td><strong>M4</strong></td><td>@hipertel/financial</td><td>5</td><td>S-55 to S-59</td></tr>
+<tr><td><strong>M5</strong></td><td>@hipertel/recording</td><td>4</td><td>S-R1 to S-R4</td></tr>
+<tr><td><strong>M6</strong></td><td>@hipertel/multisite</td><td>3</td><td>S-F1 to S-F3</td></tr>
+<tr><td><strong>M7</strong></td><td>@hipertel/platform</td><td>11</td><td>S-P01 to S-P11</td></tr>
+<tr><td><strong>M8</strong></td><td>@hipertel/ai-ops</td><td>7</td><td>S-A01 to S-A07</td></tr>
 <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>93</strong></td><td>All screen IDs accounted for</td></tr>
 </tbody>
 </table>
@@ -1032,13 +1032,13 @@ const toggleTrunkStatus = useMutation({
 <h2 id="s7">7. Component Library &amp; Design System</h2>
 
 <div class="co co-p">
-<strong>Shared package:</strong> <code>@hypertel/shared</code>. All UI components built on <strong>Radix UI</strong> (accessible headless primitives) + <strong>Tailwind CSS</strong> (utility-first styling). <strong>Dark theme only</strong> — no light mode toggle. The design system uses the dark palette defined in the CSS custom properties at the top of this document.
+<strong>Shared package:</strong> <code>@hipertel/shared</code>. All UI components built on <strong>Radix UI</strong> (accessible headless primitives) + <strong>Tailwind CSS</strong> (utility-first styling). <strong>Dark theme only</strong> — no light mode toggle. The design system uses the dark palette defined in the CSS custom properties at the top of this document.
 </div>
 
 <h3>7.1 Component Categories</h3>
 
 <pre class="d">
-<span class="h">SHARED COMPONENT LIBRARY — @hypertel/shared</span>
+<span class="h">SHARED COMPONENT LIBRARY — @hipertel/shared</span>
 ═════════════════════════════════════════════
 
 <span class="w">LAYOUT COMPONENTS</span>
@@ -1193,7 +1193,7 @@ export default {
      │                           │                      │                       │
   4. │◄── Redirect to Zitadel ──│                      │                       │
      │   /oauth/v2/authorize     │                      │                       │
-     │   ?client_id=hypertel     │                      │                       │
+     │   ?client_id=hipertel     │                      │                       │
      │   &amp;response_type=code     │                      │                       │
      │   &amp;code_challenge=...     │                      │                       │
      │   &amp;scope=openid profile   │                      │                       │
@@ -1242,8 +1242,8 @@ export default {
 
 {
   "sub":                           "u-101",
-  "iss":                           "https://auth.hypertel.com",
-  "aud":                           ["hypertel-portal"],
+  "iss":                           "https://auth.hipertel.com",
+  "aud":                           ["hipertel-portal"],
   "exp":                           1703894400,
   "urn:zitadel:iam:user:resourceowner:id":    "vateen-uuid",
   "urn:zitadel:iam:user:resourceowner:name":  "Vateen Telecom",
@@ -1378,7 +1378,7 @@ a prominent red banner appears at the top of the portal:
 <span class="h">WEBSOCKET ARCHITECTURE — REAL-TIME DATA FLOW</span>
 ═════════════════════════════════════════════
 
-  Browser                  Nginx                   Go Engine (hypertel-engine)
+  Browser                  Nginx                   Go Engine (hipertel-engine)
      │                       │                          │
      │── WSS connect ───────►│── Upgrade ──────────────►│
      │   wss://portal/ws     │   WebSocket              │
@@ -1959,11 +1959,11 @@ find /usr/share/nginx/html -name '*.js' -exec sed -i \
 
 <span class="a"># Docker run example:</span>
 docker run -d \
-  -e VITE_API_URL=https://api.customer.hypertel.com \
-  -e VITE_WS_URL=wss://api.customer.hypertel.com/ws \
-  -e VITE_ZITADEL_URL=https://auth.customer.hypertel.com \
-  -e VITE_ZITADEL_CLIENT_ID=hypertel-portal-prod \
-  hypertel/portal:2.1.0
+  -e VITE_API_URL=https://api.customer.hipertel.com \
+  -e VITE_WS_URL=wss://api.customer.hipertel.com/ws \
+  -e VITE_ZITADEL_URL=https://auth.customer.hipertel.com \
+  -e VITE_ZITADEL_CLIENT_ID=hipertel-portal-prod \
+  hipertel/portal:2.1.0
 </pre>
 
 <h3>11.6 Deployment Topologies</h3>
@@ -1976,7 +1976,7 @@ docker run -d \
   ┌───────────────────────────────────────────┐
   │  Linux Server                             │
   │  ┌─────────┐  ┌──────────────────────┐   │
-  │  │  Nginx   │  │   hypertel-engine    │   │
+  │  │  Nginx   │  │   hipertel-engine    │   │
   │  │  :443    ├──►   :8080 (REST+WS)   │   │
   │  │  Portal  │  │   PostgreSQL :5432   │   │
   │  │  static  │  │   Zitadel   :8081   │   │
@@ -2617,7 +2617,7 @@ export const api = ky.create({
   - Screen views tracked (which screens are used most?)
   - Feature usage tracked (which features are ignored?)
   - License upgrade prompt views (conversion tracking)
-  - All analytics data stays within the HyperTel platform (no third-party)
+  - All analytics data stays within the HiperTel platform (no third-party)
 
 <span class="w">Module Load Metrics:</span>
   - remoteEntry.js load time per module

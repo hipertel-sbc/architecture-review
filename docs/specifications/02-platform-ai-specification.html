@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Platform Management & AI Operations Specification</title>
-<meta name="claude:search" content="HyperTel SBC platform management specification covering multi-tenant SaaS architecture, license management, deployment orchestration (shared cloud, dedicated cloud, on-premise), subscription billing, white-label configuration, and AI Operations assistant with approval gate, credit management, and third-party model integration. Extends the core SBC specification with M7 Platform Management (27 features, 11 screens) and M8 AI Operations (15 features, 6 screens).">
+<title>HiperTel SBC — Platform Management & AI Operations Specification</title>
+<meta name="claude:search" content="HiperTel SBC platform management specification covering multi-tenant SaaS architecture, license management, deployment orchestration (shared cloud, dedicated cloud, on-premise), subscription billing, white-label configuration, and AI Operations assistant with approval gate, credit management, and third-party model integration. Extends the core SBC specification with M7 Platform Management (27 features, 11 screens) and M8 AI Operations (15 features, 6 screens).">
 <style>
 :root {
   --bg: #ffffff; --surface: #f8f9fa; --border: #dee2e6; --text: #212529;
@@ -65,7 +65,7 @@ tr:hover td { background: #f8f9fa; }
 <body>
 <div class="container">
 
-<h1>HyperTel SBC — Platform Management & AI Operations</h1>
+<h1>HiperTel SBC — Platform Management & AI Operations</h1>
 <p class="subtitle">Extension Specification: Multi-Tenant SaaS, License Management, Deployment Orchestration, AI Assistant<br>
 Addendum to Complete Product Specification v1.0 — December 2026</p>
 
@@ -84,7 +84,7 @@ Addendum to Complete Product Specification v1.0 — December 2026</p>
 <h2 id="arch">1. Platform Architecture</h2>
 
 <h3>1.1 System Layers</h3>
-<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">The HyperTel SBC operates across three architectural layers. The Platform Layer is the business owner's control plane that manages all tenants, licenses, and deployments. Each SBC Instance runs the product layer (M1–M6). The AI Layer provides intelligent operations across both.</p>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">The HiperTel SBC operates across three architectural layers. The Platform Layer is the business owner's control plane that manages all tenants, licenses, and deployments. Each SBC Instance runs the product layer (M1–M6). The AI Layer provides intelligent operations across both.</p>
 
 <div class="arch-box">
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -141,8 +141,8 @@ Addendum to Complete Product Specification v1.0 — December 2026</p>
 <table>
 <thead><tr><th>Model</th><th>Description</th><th>Tenant Isolation</th><th>License Method</th><th>Managed By</th><th>Use Case</th></tr></thead>
 <tbody>
-<tr><td><strong>Shared Cloud</strong><br><span class="edition-tag platform">Standard SaaS</span></td><td>Multiple tenants share the same SBC infrastructure. Logical isolation via namespaces, separate databases per tenant, shared compute.</td><td>Namespace isolation. Shared RTPEngine pools. Separate OpenSIPS config per tenant. Tenant data fully segregated at DB level.</td><td>Online — automatic license provisioning from platform. No license file needed.</td><td>HyperTel (provider)</td><td>SMB and mid-market ITSPs. Cost-efficient. Quick provisioning.</td></tr>
-<tr><td><strong>Dedicated Cloud</strong><br><span class="edition-tag pro">Premium</span></td><td>Separate VM/container per tenant. Dedicated compute, network, and storage. Full traffic segregation.</td><td>Full isolation — dedicated VM, dedicated IP, dedicated RTPEngine instance. No shared resources.</td><td>Online — automatic. Instance-bound license.</td><td>HyperTel (provider)</td><td>Large carriers requiring data segregation, compliance, or high-traffic isolation.</td></tr>
+<tr><td><strong>Shared Cloud</strong><br><span class="edition-tag platform">Standard SaaS</span></td><td>Multiple tenants share the same SBC infrastructure. Logical isolation via namespaces, separate databases per tenant, shared compute.</td><td>Namespace isolation. Shared RTPEngine pools. Separate OpenSIPS config per tenant. Tenant data fully segregated at DB level.</td><td>Online — automatic license provisioning from platform. No license file needed.</td><td>HiperTel (provider)</td><td>SMB and mid-market ITSPs. Cost-efficient. Quick provisioning.</td></tr>
+<tr><td><strong>Dedicated Cloud</strong><br><span class="edition-tag pro">Premium</span></td><td>Separate VM/container per tenant. Dedicated compute, network, and storage. Full traffic segregation.</td><td>Full isolation — dedicated VM, dedicated IP, dedicated RTPEngine instance. No shared resources.</td><td>Online — automatic. Instance-bound license.</td><td>HiperTel (provider)</td><td>Large carriers requiring data segregation, compliance, or high-traffic isolation.</td></tr>
 <tr><td><strong>On-Premise</strong><br><span class="edition-tag ent">Enterprise</span></td><td>Customer installs and runs SBC on their own infrastructure. Registered with platform for license management and monitoring.</td><td>Complete — customer owns all infrastructure.</td><td>Offline encrypted license file (primary) + online license pull (optional, for auto-renewal). Heartbeat to license service.</td><td>Customer (self-managed) with platform license governance</td><td>Enterprises with regulatory requirements, data sovereignty, or existing infrastructure.</td></tr>
 </tbody>
 </table>
@@ -334,7 +334,7 @@ User types in AI Chat (S-AI2)
 <table>
 <thead><tr><th>Role</th><th>Access Level</th><th>Sees Screens</th><th>Use Case</th></tr></thead>
 <tbody>
-<tr><td><strong>Platform Admin</strong></td><td>All tenants, all instances, all licenses</td><td>S-P01–P11, S-AI1–AI6, plus any tenant's M1–M6</td><td>HyperTel business owner / operations team</td></tr>
+<tr><td><strong>Platform Admin</strong></td><td>All tenants, all instances, all licenses</td><td>S-P01–P11, S-AI1–AI6, plus any tenant's M1–M6</td><td>HiperTel business owner / operations team</td></tr>
 <tr><td><strong>Reseller</strong></td><td>Own tenants only, within allocated limits</td><td>S-P01–P04, S-P10–P11, S-AI2 (if enabled)</td><td>Channel partner managing sub-customers</td></tr>
 <tr><td><strong>Tenant Admin</strong></td><td>Own tenant, own instances</td><td>M1–M6 for own instances, S-AI2 (if add-on)</td><td>End customer managing their SBC(s)</td></tr>
 <tr><td><strong>Tenant Operator</strong></td><td>Own tenant, restricted operations</td><td>Subset of M1–M6 per RBAC, S-AI2 read-only</td><td>NOC engineer at customer site</td></tr>
@@ -501,7 +501,7 @@ User types in AI Chat (S-AI2)
 <span class="nav-group">Platform</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Single-pane business owner view across all tenants, deployments, subscriptions, and licenses. KPI summary, revenue trend, tenant growth, session distribution, and license utilization — the control plane for the company operating the HyperTel platform.</div>
+<div class="screen-desc">Single-pane business owner view across all tenants, deployments, subscriptions, and licenses. KPI summary, revenue trend, tenant growth, session distribution, and license utilization — the control plane for the company operating the HiperTel platform.</div>
 
 <div class="section-label">Features</div>
 <div class="link-list">
@@ -748,7 +748,7 @@ User types in AI Chat (S-AI2)
 <tr><td>Deployment Type</td><td>enum badge</td><td>Shared (blue) / Dedicated (purple) / On-Prem (green)</td><td>—</td><td>—</td></tr>
 <tr><td>Region</td><td>text</td><td>Cloud region or on-prem location</td><td>—</td><td>—</td></tr>
 <tr><td>Status</td><td>enum badge</td><td>Running (green) / Stopped (grey) / Provisioning (blue) / Error (red)</td><td>—</td><td>—</td></tr>
-<tr><td>Version</td><td>text</td><td>HyperTel SBC software version</td><td>—</td><td>—</td></tr>
+<tr><td>Version</td><td>text</td><td>HiperTel SBC software version</td><td>—</td><td>—</td></tr>
 <tr><td>Sessions</td><td>text</td><td>Active / Max (e.g. "342 / 500")</td><td>—</td><td>—</td></tr>
 <tr><td>Health Score</td><td>percentage + badge</td><td>Composite health metric (0-100%)</td><td>—</td><td>—</td></tr>
 <tr><td>Last Heartbeat</td><td>relative time</td><td>Time since last check-in (e.g. "2 min ago")</td><td>—</td><td>Stale if &gt; heartbeat interval × 3</td></tr>
@@ -808,7 +808,7 @@ User types in AI Chat (S-AI2)
 <tr><td>Deployment Type</td><td>enum</td><td>Shared / Dedicated / On-Prem</td><td><span class="required">Yes</span></td><td>Determines config tab fields</td></tr>
 <tr><td>Region</td><td>enum</td><td>Cloud region (us-east-1, eu-west-1, etc.) or "On-Premises"</td><td>Yes (cloud)</td><td>—</td></tr>
 <tr><td>Status</td><td>enum (read-only)</td><td>Running / Stopped / Provisioning / Error / Decommissioning</td><td>—</td><td>—</td></tr>
-<tr><td>Version</td><td>text</td><td>HyperTel SBC version installed</td><td>—</td><td>Upgrade action available</td></tr>
+<tr><td>Version</td><td>text</td><td>HiperTel SBC version installed</td><td>—</td><td>Upgrade action available</td></tr>
 <tr><td>IP Address</td><td>IP</td><td>Public signaling IP</td><td>—</td><td>—</td></tr>
 <tr><td>Created At</td><td>datetime (auto)</td><td>Instance creation timestamp</td><td>Auto</td><td>—</td></tr>
 </tbody>
@@ -2061,7 +2061,7 @@ User types in AI Chat (S-AI2)
 </table>
 
 <div style="margin-top:48px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;">
-<p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px;">HyperTel SBC — Platform Management & AI Operations Specification v1.0</p>
+<p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px;">HiperTel SBC — Platform Management & AI Operations Specification v1.0</p>
 <p style="font-size:12px;color:var(--text-muted);">206 Features · 93 Screens · 8 Modules · 3 Editions · 8 Add-ons</p>
 <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">Proprietary & Confidential — December 2026</p>
 </div>

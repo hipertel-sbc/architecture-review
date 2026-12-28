@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Implementation & Resource Plan</title>
-<meta name="claude:search" content="HyperTel SBC implementation and resource planning document. Covers 18-month development timeline, team structure of 15-18 engineers, 6 development phases, sprint planning, testing strategy for all 8 modules (210 features, 93 screens), authorization and license testing matrix, provisioning engine design, setup and upgrade workflows, quality gates, risk register, cost estimation, and development standards for a commercial telecom Session Border Controller built with Go, React, OpenSIPS, PostgreSQL, and Redis.">
+<title>HiperTel SBC — Implementation & Resource Plan</title>
+<meta name="claude:search" content="HiperTel SBC implementation and resource planning document. Covers 18-month development timeline, team structure of 15-18 engineers, 6 development phases, sprint planning, testing strategy for all 8 modules (210 features, 93 screens), authorization and license testing matrix, provisioning engine design, setup and upgrade workflows, quality gates, risk register, cost estimation, and development standards for a commercial telecom Session Border Controller built with Go, React, OpenSIPS, PostgreSQL, and Redis.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -65,7 +65,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Implementation & Resource Plan</h1>
+<h1>HiperTel SBC — Implementation & Resource Plan</h1>
 <p class="sub">Comprehensive 18-month development plan covering team structure, sprint planning, module breakdowns, testing strategy, provisioning design, quality gates, risk management, and cost estimation. This document translates the 210-feature, 93-screen product specification into an actionable engineering execution plan.</p>
 
 <div class="grid-3" style="margin-bottom:2rem">
@@ -108,7 +108,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 </div>
 
 <h3>1.1 Product Scope</h3>
-<p>HyperTel SBC is an 8-module commercial telecom product targeting ITSPs, carriers, and enterprises. It ships in 3 editions (Essentials $500/mo, Professional $2,000/mo, Enterprise $5,000/mo) with 8 optional add-ons. The system handles SIP session management, carrier-grade routing (10 strategies including LCR and QoE-based), CDR processing with financial rating, vendor reconciliation, call recording, multi-site federation, multi-tenant SaaS platform management, and AI-powered operations.</p>
+<p>HiperTel SBC is an 8-module commercial telecom product targeting ITSPs, carriers, and enterprises. It ships in 3 editions (Essentials $500/mo, Professional $2,000/mo, Enterprise $5,000/mo) with 8 optional add-ons. The system handles SIP session management, carrier-grade routing (10 strategies including LCR and QoE-based), CDR processing with financial rating, vendor reconciliation, call recording, multi-site federation, multi-tenant SaaS platform management, and AI-powered operations.</p>
 
 <h3>1.2 Key Numbers</h3>
 <table class="m">
@@ -139,7 +139,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <span class="h">TECHNOLOGY DECISIONS — FINAL</span>
 ═══════════════════════════════
 
-<span class="w">Backend</span>          Go 1.22+           Single binary (hypertel-engine), 17 services
+<span class="w">Backend</span>          Go 1.22+           Single binary (hipertel-engine), 17 services
 <span class="w">Frontend</span>         React 18 + TS      Micro-frontend shell, TanStack Query, Zustand
 <span class="w">SIP Engine</span>       OpenSIPS 3.5+      B2BUA + stateful proxy, GPLv2
 <span class="w">Media Engine</span>     RTPEngine           Kernel-mode RTP relay, transcoding, GPLv3
@@ -338,7 +338,7 @@ Sprint    S1   S3   S5   S7   S9  S11  S13  S15  S17  S19  S21  S23  S25  S27  S
 <thead><tr><th>Sprint</th><th>Activities</th><th>Criteria</th></tr></thead>
 <tbody>
 <tr><td><strong>S29-S32</strong></td><td>Performance optimization (500+ CPS target), load testing (k6), security audit and penetration testing, OWASP top-10 remediation, license encryption audit, accessibility review (WCAG 2.1 AA)</td><td>All P1 performance benchmarks met, zero critical/high vulnerabilities</td></tr>
-<tr><td><strong>S33-S34</strong></td><td>Documentation (API docs, admin guide, deployment guide), hypertel-setup CLI polish, installer testing (single VM, HA pair, cluster), upgrade path testing, customer pilot onboarding (3-5 beta customers)</td><td>Beta customers deployed and providing feedback, documentation complete</td></tr>
+<tr><td><strong>S33-S34</strong></td><td>Documentation (API docs, admin guide, deployment guide), hipertel-setup CLI polish, installer testing (single VM, HA pair, cluster), upgrade path testing, customer pilot onboarding (3-5 beta customers)</td><td>Beta customers deployed and providing feedback, documentation complete</td></tr>
 <tr><td><strong>S35-S36</strong></td><td>Bug fixes from beta feedback, final regression testing, production infrastructure setup, marketing materials, pricing page, sales enablement, GA release, support runbook</td><td><strong>GA RELEASE</strong> — production deployment, first revenue</td></tr>
 </tbody>
 </table>
@@ -430,7 +430,7 @@ Sprint    S1   S3   S5   S7   S9  S11  S13  S15  S17  S19  S21  S23  S25  S27  S
 <tbody>
 <tr><td><strong>Features</strong></td><td>8 features: Peer Discovery (2), Cross-Site Routing (3), Config Sync (3)</td></tr>
 <tr><td><strong>Screens</strong></td><td>3: S-F1 Peer Nodes, S-F2 Cross-Site Routing, S-F3 Config Sync</td></tr>
-<tr><td><strong>Backend Services</strong></td><td>MultiSiteService (1 of 17) + hypertel-site-agent (separate Go binary)</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>MultiSiteService (1 of 17) + hipertel-site-agent (separate Go binary)</td></tr>
 <tr><td><strong>DB Tables</strong></td><td>3: peer_nodes, cross_site_routes, config_sync_jobs</td></tr>
 <tr><td><strong>Story Points</strong></td><td>~130 SP</td></tr>
 <tr><td><strong>Dependencies</strong></td><td>M1 (TLS/mTLS, ConfigService), gRPC framework</td></tr>
@@ -710,15 +710,15 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
 <!-- ================================================================== -->
 <h2 id="s8">8. Provisioning Engine Design</h2>
 
-<h3>8.1 <code>hypertel-setup</code> CLI Overview</h3>
+<h3>8.1 <code>hipertel-setup</code> CLI Overview</h3>
 
-<div class="co co-c"><strong>Purpose:</strong> <code>hypertel-setup</code> is a Go CLI tool (separate binary from <code>hypertel-engine</code>) that handles initial system provisioning, configuration, and health verification. It generates Docker Compose files, initializes databases, provisions Zitadel, uploads licenses, configures TLS, and runs health checks.</div>
+<div class="co co-c"><strong>Purpose:</strong> <code>hipertel-setup</code> is a Go CLI tool (separate binary from <code>hipertel-engine</code>) that handles initial system provisioning, configuration, and health verification. It generates Docker Compose files, initializes databases, provisions Zitadel, uploads licenses, configures TLS, and runs health checks.</div>
 
 <pre class="d">
 <span class="h">HYPERTEL-SETUP CLI — COMMAND STRUCTURE</span>
 ════════════════════════════════════════
 
-<span class="w">hypertel-setup</span>
+<span class="w">hipertel-setup</span>
 ├── <span class="g">init</span>              Full system initialization (interactive wizard)
 │   ├── --mode single     Single VM deployment
 │   ├── --mode ha         HA pair (active-standby)
@@ -830,15 +830,15 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
 </pre>
 
 <h3>8.3 Docker Compose Generation</h3>
-<p>The <code>hypertel-setup generate compose</code> command generates a complete <code>docker-compose.yml</code> for the selected topology, with proper networking, volumes, health checks, restart policies, resource limits, and environment variables. The generated file is fully self-contained.</p>
+<p>The <code>hipertel-setup generate compose</code> command generates a complete <code>docker-compose.yml</code> for the selected topology, with proper networking, volumes, health checks, restart policies, resource limits, and environment variables. The generated file is fully self-contained.</p>
 
 <h3>8.4 Database Initialization Sequence</h3>
 <pre class="d">
-<span class="h">DATABASE INITIALIZATION (hypertel-setup db init)</span>
+<span class="h">DATABASE INITIALIZATION (hipertel-setup db init)</span>
 ═══════════════════════════════════════════════════
 
 <span class="g">Step 1: Create Database</span>
-  CREATE DATABASE hypertel OWNER hypertel_admin;
+  CREATE DATABASE hipertel OWNER hipertel_admin;
   CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
   CREATE EXTENSION IF NOT EXISTS "pg_trgm";
   CREATE EXTENSION IF NOT EXISTS "btree_gist";
@@ -877,7 +877,7 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
 ═════════════════════════════
 
 <span class="g">1. Prerequisites Check</span>
-   hypertel-setup init --mode single
+   hipertel-setup init --mode single
    → Checks: Docker 24+, Docker Compose v2, 8+ CPU, 16+ GB RAM, 100+ GB disk
    → Checks: Ports 443, 5060, 5061, 8080, 8443 available
    → Checks: DNS resolution, NTP sync
@@ -904,26 +904,26 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
    → Waits for each service health check to pass
 
 <span class="g">5. Initialize Database</span>
-   hypertel-setup db init
+   hipertel-setup db init
    → Runs all migrations (81 tables)
    → Seeds default data
    → Creates CDR partitions
 
 <span class="g">6. Provision Authentication</span>
-   hypertel-setup auth init
-   → Creates Zitadel project "HyperTel"
+   hipertel-setup auth init
+   → Creates Zitadel project "HiperTel"
    → Creates OIDC application
    → Creates admin user with provided credentials
    → Syncs Casbin roles
 
 <span class="g">7. Activate License</span>
-   hypertel-setup license activate --key=HT-XXXX-XXXX-XXXX
+   hipertel-setup license activate --key=HT-XXXX-XXXX-XXXX
    → Validates against Nexus API (online) or verifies .lic signature (offline)
    → Writes license to database
    → Engine hot-reloads feature gates
 
 <span class="g">8. Health Verification</span>
-   hypertel-setup health check
+   hipertel-setup health check
    → Verifies all 7 components are healthy
    → Runs basic SIP test (OPTIONS ping)
    → Outputs: "System ready. Access portal at https://your-host:8443"
@@ -935,10 +935,10 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
 ══════════════════════════════════════
 
 <span class="g">Phase 1: Preparation</span>
-  hypertel-setup upgrade prepare --version 2.1.0
+  hipertel-setup upgrade prepare --version 2.1.0
   → Downloads new Docker images to both nodes
   → Runs pre-flight checks (disk space, DB compatibility)
-  → Creates automatic backup (hypertel-setup backup create --type pre_upgrade)
+  → Creates automatic backup (hipertel-setup backup create --type pre_upgrade)
   → Validates migration compatibility (dry-run)
 
 <span class="a">Phase 2: Database Migration</span>
@@ -981,14 +981,14 @@ func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
 
 Phase 1-2 failure:
   → No action needed — system still on old version
-  → If migration partially applied: hypertel-setup db rollback
+  → If migration partially applied: hipertel-setup db rollback
 
 Phase 3 failure (standby upgrade failed):
   → Restart standby with old version images
   → System continues on primary (no downtime occurred)
 
 Phase 4-5 failure (after failover):
-  → hypertel-setup upgrade rollback
+  → hipertel-setup upgrade rollback
   → Reverts Patroni to original leader
   → Restarts old version on both nodes
   → Runs migration rollback if needed
@@ -1050,7 +1050,7 @@ Phase 4-5 failure (after failover):
 <tbody>
 <tr><td><strong>Calls Per Second (CPS)</strong></td><td>>500 sustained</td><td>SIPp load test, 1-hour sustained</td></tr>
 <tr><td><strong>Concurrent Sessions</strong></td><td>>10,000</td><td>SIPp with long-duration calls, monitor memory/CPU</td></tr>
-<tr><td><strong>Route Lookup Latency</strong></td><td><5ms p99</td><td>Prometheus histogram: hypertel_route_lookup_duration_seconds</td></tr>
+<tr><td><strong>Route Lookup Latency</strong></td><td><5ms p99</td><td>Prometheus histogram: hipertel_route_lookup_duration_seconds</td></tr>
 <tr><td><strong>API Response Time</strong></td><td><50ms p99 (CRUD), <200ms p99 (reports)</td><td>k6 load test against REST API endpoints</td></tr>
 <tr><td><strong>CDR Processing</strong></td><td>>1,000 CDRs/sec</td><td>Redis RPOP + PostgreSQL INSERT throughput</td></tr>
 <tr><td><strong>Dashboard Load</strong></td><td><2s full render</td><td>Playwright timing, Lighthouse performance score >80</td></tr>
@@ -1177,9 +1177,9 @@ Phase 4-5 failure (after failover):
 
 <span class="w">Project Structure</span> (single repo, cmd/ + internal/ pattern)
   cmd/
-    hypertel-engine/main.go      ← single binary entry point
-    hypertel-setup/main.go       ← CLI tool entry point
-    hypertel-site-agent/main.go  ← multi-site agent entry point
+    hipertel-engine/main.go      ← single binary entry point
+    hipertel-setup/main.go       ← CLI tool entry point
+    hipertel-site-agent/main.go  ← multi-site agent entry point
   internal/
     api/                         ← HTTP handler layer (chi router)
       carriers.go, routes.go, cdrs.go, tenants.go, ...
@@ -1334,7 +1334,7 @@ Phase 4-5 failure (after failover):
   5. Generate changelog from commits
   6. Tag release in Git
   7. Push release images to production registry
-  8. Deploy to production via hypertel-setup upgrade
+  8. Deploy to production via hipertel-setup upgrade
 </pre>
 
 <h3>13.4 API Versioning Strategy</h3>
@@ -1392,7 +1392,7 @@ Phase 4-5 failure (after failover):
 <span class="w">Required Environment Variables:</span>
   HYPERTEL_DB_HOST ............. PostgreSQL host (default: localhost)
   HYPERTEL_DB_PORT ............. PostgreSQL port (default: 5432)
-  HYPERTEL_DB_NAME ............. Database name (default: hypertel)
+  HYPERTEL_DB_NAME ............. Database name (default: hipertel)
   HYPERTEL_DB_USER ............. Database user
   HYPERTEL_DB_PASSWORD ......... Database password (from secret manager)
   HYPERTEL_REDIS_URL ........... Redis connection URL
@@ -1423,7 +1423,7 @@ Phase 4-5 failure (after failover):
 <table class="m">
 <thead><tr><th>Layer</th><th>Tool</th><th>Metrics / Signals</th><th>Alert Thresholds</th></tr></thead>
 <tbody>
-<tr><td><strong>Application (Go)</strong></td><td>Prometheus exporter (:9100)</td><td>hypertel_active_sessions, hypertel_cps_current, hypertel_route_lookup_duration_seconds, hypertel_cdr_processed_total, hypertel_api_request_duration_seconds</td><td>CPS > 90% capacity, route lookup > 10ms p99, error rate > 1%</td></tr>
+<tr><td><strong>Application (Go)</strong></td><td>Prometheus exporter (:9100)</td><td>hipertel_active_sessions, hipertel_cps_current, hipertel_route_lookup_duration_seconds, hipertel_cdr_processed_total, hipertel_api_request_duration_seconds</td><td>CPS > 90% capacity, route lookup > 10ms p99, error rate > 1%</td></tr>
 <tr><td><strong>Application (React)</strong></td><td>Browser Performance API</td><td>Page load time, API call latency, WebSocket reconnections, JavaScript errors</td><td>Page load > 3s, JS error rate > 0.1%</td></tr>
 <tr><td><strong>SIP (OpenSIPS)</strong></td><td>OpenSIPS MI + Prometheus exporter</td><td>Active dialogs, registrations, failed transactions, reply codes, load average</td><td>Failed transactions > 5%, memory > 80%, load > 0.8</td></tr>
 <tr><td><strong>Media (RTPEngine)</strong></td><td>RTPEngine stats endpoint</td><td>Active media sessions, transcoding count, packet loss, jitter</td><td>Packet loss > 2%, active sessions > 90% capacity</td></tr>
@@ -1444,9 +1444,9 @@ Phase 4-5 failure (after failover):
   Response time: 15 minutes
   Actions:
     1. Check Docker container health: docker compose ps
-    2. Check PostgreSQL: hypertel-setup health components postgresql
-    3. Check Redis: hypertel-setup health components redis
-    4. Check OpenSIPS: hypertel-setup health components opensips
+    2. Check PostgreSQL: hipertel-setup health components postgresql
+    3. Check Redis: hipertel-setup health components redis
+    4. Check OpenSIPS: hipertel-setup health components opensips
     5. If HA: verify Patroni leader election, trigger manual failover if needed
     6. Last resort: restore from latest backup
 
@@ -1464,7 +1464,7 @@ Phase 4-5 failure (after failover):
   Definition: Specific feature not working (e.g., reports, recording, AI chat)
   Response time: 2 hours
   Actions:
-    1. Check specific service logs: docker compose logs hypertel-engine
+    1. Check specific service logs: docker compose logs hipertel-engine
     2. Verify feature is licensed and enabled
     3. Check external dependencies (Claude API, SMTP, SFTP)
     4. Apply workaround if available, escalate to engineering

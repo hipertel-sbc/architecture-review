@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Deployment Scenarios & IAM Architecture</title>
-<meta name="claude:search" content="HyperTel SBC deployment scenarios: on-premises (Vateen example with 3 sites, HA configuration, independent vs multi-site management) and SaaS multi-tenant cloud. Zitadel IAM mapping for both models. License architecture with Nexus billing integration. RBAC matrix for platform owner, product owner, support manager, support L1/L2, tenant admin, operator. Vendor access control for on-premises customers. HA configuration with OpenSIPS keepalived, Patroni PostgreSQL, Redis sentinel. Project grants, machine users for trunk API keys, admin impersonation.">
+<title>HiperTel SBC — Deployment Scenarios & IAM Architecture</title>
+<meta name="claude:search" content="HiperTel SBC deployment scenarios: on-premises (Vateen example with 3 sites, HA configuration, independent vs multi-site management) and SaaS multi-tenant cloud. Zitadel IAM mapping for both models. License architecture with Nexus billing integration. RBAC matrix for platform owner, product owner, support manager, support L1/L2, tenant admin, operator. Vendor access control for on-premises customers. HA configuration with OpenSIPS keepalived, Patroni PostgreSQL, Redis sentinel. Project grants, machine users for trunk API keys, admin impersonation.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -73,7 +73,7 @@ tr:nth-child(even){background:var(--s)}
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Deployment Scenarios & IAM Architecture</h1>
+<h1>HiperTel SBC — Deployment Scenarios & IAM Architecture</h1>
 <p class="sub">Complete architecture for on-premises and SaaS deployment models. Covers Zitadel IAM mapping, Nexus license integration, HA configuration, vendor access control, RBAC matrix, and tenant onboarding flows — illustrated with the Vateen customer scenario.</p>
 
 <div class="toc">
@@ -85,7 +85,7 @@ tr:nth-child(even){background:var(--s)}
 <li><a href="#s4">4. On-Prem With Multi-Site Module</a></li>
 <li><a href="#s5">5. Licensing Architecture — Nexus Integration</a></li>
 <li><a href="#s6">6. Scenario 2: SaaS Multi-Tenant Cloud</a></li>
-<li><a href="#s7">7. HyperTel Internal Team RBAC</a></li>
+<li><a href="#s7">7. HiperTel Internal Team RBAC</a></li>
 <li><a href="#s8">8. Support Access Model — On-Prem vs SaaS</a></li>
 <li><a href="#s9">9. Comparison: On-Prem vs SaaS</a></li>
 <li><a href="#s10">10. Tenant Onboarding Flows</a></li>
@@ -99,7 +99,7 @@ tr:nth-child(even){background:var(--s)}
 <!-- ═══════════════════════════════════════════════════════════════════ -->
 <h2 id="s1">1. Executive Summary — Two Deployment Models</h2>
 
-<p>HyperTel SBC supports two fundamentally different deployment models. Each model has distinct architecture for identity management, licensing, support access, and high availability.</p>
+<p>HiperTel SBC supports two fundamentally different deployment models. Each model has distinct architecture for identity management, licensing, support access, and high availability.</p>
 
 <pre class="d">
 <span class="h">TWO DEPLOYMENT MODELS</span>
@@ -108,18 +108,18 @@ tr:nth-child(even){background:var(--s)}
 <span class="a">MODEL 1: ON-PREMISES</span>                          <span class="p">MODEL 2: SaaS (CLOUD)</span>
 Customer buys SBC software license              Customer subscribes to SBC-as-a-Service
 ─────────────────────────────────               ──────────────────────────────────────
-• Customer owns infrastructure                  • HyperTel owns infrastructure
-• Customer owns Zitadel instance                • HyperTel owns Zitadel instance
-• Customer controls ALL access                  • HyperTel manages platform; tenants
+• Customer owns infrastructure                  • HiperTel owns infrastructure
+• Customer owns Zitadel instance                • HiperTel owns Zitadel instance
+• Customer controls ALL access                  • HiperTel manages platform; tenants
 • File-based license from Nexus                   manage their own org
 • Customer manages HA, updates                  • Subscription-based entitlements
-• Vendor access = customer grants               • HyperTel manages HA, updates
+• Vendor access = customer grants               • HiperTel manages HA, updates
                                                 • Vendor access = built into platform
 
 <span class="w">KEY DIFFERENCE: WHO CONTROLS THE IAM INSTANCE</span>
 
 On-Prem:  Customer is IAM_OWNER → they decide who can log in
-SaaS:    HyperTel is IAM_OWNER → tenants manage their org, but HyperTel controls the platform
+SaaS:    HiperTel is IAM_OWNER → tenants manage their org, but HiperTel controls the platform
 </pre>
 
 <div class="g">
@@ -217,7 +217,7 @@ Zitadel               → Authentication (follows PostgreSQL — same DB)
 
 <h3>2.3 Zitadel IAM Mapping for On-Premises</h3>
 
-<div class="note"><strong>Key principle:</strong> On-premises customers own their Zitadel instance. They are the IAM_OWNER. They control everything — including whether HyperTel support engineers can access the system.</div>
+<div class="note"><strong>Key principle:</strong> On-premises customers own their Zitadel instance. They are the IAM_OWNER. They control everything — including whether HiperTel support engineers can access the system.</div>
 
 <pre class="d">
 <span class="h">VATEEN'S ON-PREMISES ZITADEL INSTANCE</span>
@@ -251,7 +251,7 @@ Domain: <span class="a">login.vateen-sbc.local</span>
 │   │   │   ├── Check Role Assignment: ON  (must have a role to log in)
 │   │   │   └── Check Project on Auth: ON  (org must have a grant)
 │   │   │
-│   │   └── <span class="w">Grant → "HyperTel Support" org</span>
+│   │   └── <span class="w">Grant → "HiperTel Support" org</span>
 │   │       Roles granted: <span class="w">support-operator, support-viewer ONLY</span>
 │   │       NOT granted: tenant-admin, operator, api-user (Vateen keeps these)
 │   │
@@ -259,19 +259,19 @@ Domain: <span class="a">login.vateen-sbc.local</span>
 │   ├── <span class="a">IdP:</span> Vateen's Active Directory (SAML/LDAP)
 │   └── <span class="a">Policy:</span> 2FA mandatory (TOTP + WebAuthn), 8-hour sessions, 5 failed lockout
 │
-└── <span class="p">Org: "HyperTel Support"</span> (vendor access — <span class="e">controlled by Vateen</span>)
+└── <span class="p">Org: "HiperTel Support"</span> (vendor access — <span class="e">controlled by Vateen</span>)
     │
     ├── <span class="p">Users (created and managed by Vateen's tenant-admin):</span>
-    │   ├── support-eng-1@hypertel.com → <span class="w">support-operator</span>
-    │   └── support-eng-2@hypertel.com → <span class="w">support-viewer</span>
+    │   ├── support-eng-1@hipertel.com → <span class="w">support-operator</span>
+    │   └── support-eng-2@hipertel.com → <span class="w">support-viewer</span>
     │
     ├── <span class="p">Granted Project: "SBC Portal"</span>
     │   Available roles (subset only):
     │   ├── support-operator  (view configs, run diagnostics, read CDRs)
     │   └── support-viewer    (read-only monitoring dashboards)
     │
-    └── <span class="e">What Vateen controls about HyperTel's access:</span>
-        ├── Create / disable / delete HyperTel support accounts
+    └── <span class="e">What Vateen controls about HiperTel's access:</span>
+        ├── Create / disable / delete HiperTel support accounts
         ├── Set session time limits (e.g., 4-hour max sessions)
         ├── Require 2FA for all support accounts
         ├── Audit every action by support engineers
@@ -280,7 +280,7 @@ Domain: <span class="a">login.vateen-sbc.local</span>
         └── Receive notifications when support engineers log in
 </pre>
 
-<div class="warn"><strong>Vendor access is a privilege, not a right.</strong> In the on-premises model, Vateen's tenant-admin creates HyperTel support accounts manually. If Vateen wants to cut off all HyperTel access, they delete the "HyperTel Support" org or revoke the project grant — immediately and completely.</div>
+<div class="warn"><strong>Vendor access is a privilege, not a right.</strong> In the on-premises model, Vateen's tenant-admin creates HiperTel support accounts manually. If Vateen wants to cut off all HiperTel access, they delete the "HiperTel Support" org or revoke the project grant — immediately and completely.</div>
 
 <h3>2.4 Vateen's Team RBAC (On-Premises)</h3>
 
@@ -291,8 +291,8 @@ Domain: <span class="a">login.vateen-sbc.local</span>
 <tr><td><strong>Sara (Operator)</strong></td><td>operator</td><td><span class="badge b-g">All</span></td><td><span class="badge b-g">Trunks, Routes, DIDs</span></td><td><span class="badge b-g">All</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
 <tr><td><strong>Mike (NOC)</strong></td><td>noc-operator</td><td><span class="badge b-g">Monitoring</span></td><td><span class="badge b-a">Alarms only</span></td><td><span class="badge b-g">Real-time</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
 <tr><td><strong>Billing</strong></td><td>billing-viewer</td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-g">Financial only</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
-<tr><td><strong>HyperTel Support</strong></td><td>support-operator</td><td><span class="badge b-a">Read-only</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-a">Diagnostic</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
-<tr><td><strong>HyperTel Viewer</strong></td><td>support-viewer</td><td><span class="badge b-a">Monitoring</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
+<tr><td><strong>HiperTel Support</strong></td><td>support-operator</td><td><span class="badge b-a">Read-only</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-a">Diagnostic</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
+<tr><td><strong>HiperTel Viewer</strong></td><td>support-viewer</td><td><span class="badge b-a">Monitoring</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td><td><span class="badge b-r">No</span></td></tr>
 </tbody>
 </table>
 
@@ -346,7 +346,7 @@ Each site is a self-contained, independent SBC deployment
 <tr><td><strong>Rate decks</strong></td><td>Uploaded per-site — must upload to each site separately</td></tr>
 <tr><td><strong>License</strong></td><td>3 separate license files — one per site, each from Nexus</td></tr>
 <tr><td><strong>Updates</strong></td><td>Applied per-site — Vateen updates each site independently</td></tr>
-<tr><td><strong>HyperTel support</strong></td><td>Must be granted access on each site separately</td></tr>
+<tr><td><strong>HiperTel support</strong></td><td>Must be granted access on each site separately</td></tr>
 </tbody>
 </table>
 
@@ -443,14 +443,14 @@ Instance
 │   │   └── mike@vateen.com     → <span class="c">noc-operator</span>      site-scope: ALL
 │   │
 │   │   <span class="w">Site scope is stored as user metadata in Zitadel:</span>
-│   │   <span class="w">key: "hypertel:site_scope"  value: "all" | "site-a" | "site-b,site-c"</span>
+│   │   <span class="w">key: "hipertel:site_scope"  value: "all" | "site-a" | "site-b,site-c"</span>
 │   │   <span class="w">Injected into JWT via Zitadel Action → Go middleware enforces it</span>
 │   │
 │   ├── Project: "SBC Portal"
 │   │   ├── Roles (same as without multi-site, plus):
 │   │   │   └── site-admin  (manage one specific site)
 │   │   │
-│   │   └── Grant → "HyperTel Support" org
+│   │   └── Grant → "HiperTel Support" org
 │   │       with roles: support-operator, support-viewer
 │   │
 │   └── Machine Users:
@@ -458,7 +458,7 @@ Instance
 │       ├── site-agent-b → api-user  (Site Agent for Site B)
 │       └── site-agent-c → api-user  (Site Agent for Site C)
 │
-└── <span class="p">Org: "HyperTel Support"</span> (same as Scenario A)
+└── <span class="p">Org: "HiperTel Support"</span> (same as Scenario A)
 </pre>
 
 <h3>4.2 Zitadel Action for Site-Scope Injection</h3>
@@ -476,7 +476,7 @@ function injectSiteScope(ctx, api) {
 
   if (metadata &amp;&amp; metadata.length > 0) {
     for (var i = 0; i &lt; metadata.length; i++) {
-      if (metadata[i].key === 'hypertel:site_scope') {
+      if (metadata[i].key === 'hipertel:site_scope') {
         siteScope = metadata[i].value;
         break;
       }
@@ -484,7 +484,7 @@ function injectSiteScope(ctx, api) {
   }
 
   <span class="c">// Inject as custom claim</span>
-  api.v1.claims.setClaim('<span class="a">hypertel:site_scope</span>', siteScope);
+  api.v1.claims.setClaim('<span class="a">hipertel:site_scope</span>', siteScope);
 
   <span class="c">// Also flatten roles for easier Go parsing</span>
   var roles = [];
@@ -495,7 +495,7 @@ function injectSiteScope(ctx, api) {
       });
     });
   }
-  api.v1.claims.setClaim('<span class="a">hypertel:roles</span>', roles);
+  api.v1.claims.setClaim('<span class="a">hipertel:roles</span>', roles);
 }
 
 <span class="h">RESULTING JWT CLAIMS</span>
@@ -506,13 +506,13 @@ function injectSiteScope(ctx, api) {
   "urn:zitadel:iam:org:project:roles": {
     "tenant-admin": { "vateen-org-id": "vateen.com" }
   },
-  <span class="a">"hypertel:site_scope": "all"</span>,
-  <span class="a">"hypertel:roles": ["tenant-admin"]</span>
+  <span class="a">"hipertel:site_scope": "all"</span>,
+  <span class="a">"hipertel:roles": ["tenant-admin"]</span>
 }
 
 <span class="h">GO MIDDLEWARE ENFORCEMENT</span>
 ────────────────────────
-1. Extract hypertel:site_scope from JWT
+1. Extract hipertel:site_scope from JWT
 2. If "all" → user can access all sites
 3. If "site-a" → user can ONLY see/modify Site A data
 4. If "site-a,site-c" → user can access Sites A and C
@@ -548,7 +548,7 @@ function injectSiteScope(ctx, api) {
 <span class="h">LICENSE GENERATION & VALIDATION</span>
 ════════════════════════════════
 
-<span class="a">HyperTel Nexus (Billing System)</span>
+<span class="a">HiperTel Nexus (Billing System)</span>
 │
 │  Sales creates order for Vateen:
 │  • Edition: Enterprise
@@ -650,8 +650,8 @@ function injectSiteScope(ctx, api) {
 <span class="h">── On-Premises License Validation ──</span>
 
 1. <span class="a">Startup:</span>
-   • Read license file from /etc/hypertel/license.lic
-   • Verify RSA-SHA256 signature against HyperTel's public key
+   • Read license file from /etc/hipertel/license.lic
+   • Verify RSA-SHA256 signature against HiperTel's public key
      (public key embedded in Go binary at build time)
    • Check valid_from ≤ now ≤ valid_until
    • Parse modules, features, limits
@@ -700,8 +700,8 @@ function injectSiteScope(ctx, api) {
 <div class="card">
 <h4>Vateen Decides to Purchase Multi-Site Module</h4>
 <ol>
-<li>Vateen contacts HyperTel sales → purchases M6 add-on</li>
-<li>HyperTel generates new license file in Nexus with <code>M6_MULTISITE: true</code></li>
+<li>Vateen contacts HiperTel sales → purchases M6 add-on</li>
+<li>HiperTel generates new license file in Nexus with <code>M6_MULTISITE: true</code></li>
 <li>Vateen uploads new license to Site A (designated as central hub)</li>
 <li>Go Engine detects M6 enabled → unlocks multi-site management UI</li>
 <li>Vateen's admin configures Site A as central management hub</li>
@@ -725,13 +725,13 @@ function injectSiteScope(ctx, api) {
 ══════════════════════════════════
 Single Zitadel instance, single platform, multiple tenants
 
-<span class="a">HyperTel Cloud Infrastructure</span>
+<span class="a">HiperTel Cloud Infrastructure</span>
 ┌─────────────────────────────────────────────────────────────────┐
 │                                                                 │
-│  <span class="a">Zitadel Instance: login.hypertel.com</span>                           │
+│  <span class="a">Zitadel Instance: login.hipertel.com</span>                           │
 │  ┌───────────────────────────────────────────────────────────┐  │
 │  │                                                           │  │
-│  │  Org: "HyperTel"           Org: "Vateen"                 │  │
+│  │  Org: "HiperTel"           Org: "Vateen"                 │  │
 │  │  (platform provider)       (customer)                     │  │
 │  │  ├─ Platform Owner         ├─ ahmed → tenant-admin        │  │
 │  │  ├─ Product Owner          ├─ sara → operator             │  │
@@ -774,12 +774,12 @@ Single Zitadel instance, single platform, multiple tenants
 <h3>6.2 Zitadel Mapping for SaaS</h3>
 
 <pre class="d">
-<span class="h">SaaS ZITADEL INSTANCE: login.hypertel.com</span>
+<span class="h">SaaS ZITADEL INSTANCE: login.hipertel.com</span>
 ══════════════════════════════════════════
 
-Instance (HyperTel is IAM_OWNER)
+Instance (HiperTel is IAM_OWNER)
 │
-├── <span class="a">Org: "HyperTel"</span> (platform provider)
+├── <span class="a">Org: "HiperTel"</span> (platform provider)
 │   │
 │   ├── <span class="a">Platform Team (Instance-Level Roles):</span>
 │   │   │
@@ -815,7 +815,7 @@ Instance (HyperTel is IAM_OWNER)
 │   │   │
 │   │   ├── Roles (11 total):
 │   │   │   │
-│   │   │   │ <span class="g">── Platform Roles (HyperTel only, never granted to customers) ──</span>
+│   │   │   │ <span class="g">── Platform Roles (HiperTel only, never granted to customers) ──</span>
 │   │   │   ├── <span class="g">platform-admin</span>      Full platform control
 │   │   │   ├── <span class="g">support-manager</span>     Manage support team, impersonate
 │   │   │   ├── <span class="g">support-operator</span>    Diagnostic access, read configs
@@ -922,7 +922,7 @@ SBC Database (instances table):
 
 
 <!-- ═══════════════════════════════════════════════════════════════════ -->
-<h2 id="s7">7. HyperTel Internal Team RBAC</h2>
+<h2 id="s7">7. HiperTel Internal Team RBAC</h2>
 
 <h3>7.1 Complete RBAC Matrix (SaaS Model)</h3>
 
@@ -1073,14 +1073,14 @@ SBC Database (instances table):
 Support Manager assigns tenants to support engineers using
 <span class="a">user metadata</span> in Zitadel:
 
-  User: support-l2-alice@hypertel.com
+  User: support-l2-alice@hipertel.com
   Metadata: {
-    "hypertel:assigned_tenants": "vateen,megatel"
+    "hipertel:assigned_tenants": "vateen,megatel"
   }
 
-  User: support-l1-bob@hypertel.com
+  User: support-l1-bob@hipertel.com
   Metadata: {
-    "hypertel:assigned_tenants": "smallco"
+    "hipertel:assigned_tenants": "smallco"
   }
 
 <span class="w">Zitadel Action injects this into JWT:</span>
@@ -1088,9 +1088,9 @@ Support Manager assigns tenants to support engineers using
   function injectAssignedTenants(ctx, api) {
     var metadata = ctx.v1.user.getMetadata();
     for (var i = 0; i &lt; metadata.length; i++) {
-      if (metadata[i].key === 'hypertel:assigned_tenants') {
+      if (metadata[i].key === 'hipertel:assigned_tenants') {
         api.v1.claims.setClaim(
-          'hypertel:assigned_tenants',
+          'hipertel:assigned_tenants',
           metadata[i].value.split(',')
         );
       }
@@ -1100,12 +1100,12 @@ Support Manager assigns tenants to support engineers using
 <span class="w">JWT for Alice:</span>
   {
     "sub": "alice-id",
-    "hypertel:roles": ["support-operator"],
-    "hypertel:assigned_tenants": ["vateen", "megatel"]
+    "hipertel:roles": ["support-operator"],
+    "hipertel:assigned_tenants": ["vateen", "megatel"]
   }
 
 <span class="w">Go Middleware enforcement:</span>
-  1. Extract hypertel:assigned_tenants from JWT
+  1. Extract hipertel:assigned_tenants from JWT
   2. If role is support-* AND request targets tenant X
   3. Check X ∈ assigned_tenants
   4. If not → 403 Forbidden: "Not assigned to this tenant"
@@ -1119,16 +1119,16 @@ Support Manager assigns tenants to support engineers using
 <span class="h">SUPPORT ACCESS: ON-PREM vs SaaS — SIDE BY SIDE</span>
 ════════════════════════════════════════════════
 
-<span class="a">ON-PREMISES (Vateen controls)</span>              <span class="p">SaaS (HyperTel controls)</span>
+<span class="a">ON-PREMISES (Vateen controls)</span>              <span class="p">SaaS (HiperTel controls)</span>
 ─────────────────────────────              ───────────────────────────
 
 <span class="a">Who creates support accounts?</span>              <span class="p">Who creates support accounts?</span>
-Vateen's tenant-admin creates               HyperTel's Platform Owner / Support
-HyperTel accounts manually                 Manager creates support accounts
+Vateen's tenant-admin creates               HiperTel's Platform Owner / Support
+HiperTel accounts manually                 Manager creates support accounts
 
 <span class="a">Where do support users live?</span>               <span class="p">Where do support users live?</span>
-In "HyperTel Support" org inside            In "HyperTel" org (the provider org)
-Vateen's Zitadel instance                   in HyperTel's Zitadel instance
+In "HiperTel Support" org inside            In "HiperTel" org (the provider org)
+Vateen's Zitadel instance                   in HiperTel's Zitadel instance
 
 <span class="a">What roles can support get?</span>                <span class="p">What roles can support get?</span>
 Only what Vateen grants:                    Platform-level roles:
@@ -1141,16 +1141,16 @@ impersonation in instance settings          Support L2: yes (assigned tenants)
 AND grants impersonation roles              Support L1: no
 
 <span class="a">Can Vateen revoke access?</span>                  <span class="p">Can tenant revoke support access?</span>
-YES — instantly. Delete the org,            NO — HyperTel always has platform
+YES — instantly. Delete the org,            NO — HiperTel always has platform
 revoke the grant, or disable users.         access. Tenants cannot block it.
 Vateen has total control.                   (This is a SaaS trade-off.)
 
 <span class="a">Session limits?</span>                            <span class="p">Session limits?</span>
-Vateen sets session duration for            HyperTel sets session policies
+Vateen sets session duration for            HiperTel sets session policies
 support accounts (e.g., 4 hours max)        for their own support team
 
 <span class="a">Audit trail?</span>                               <span class="p">Audit trail?</span>
-Vateen's Zitadel logs all events.           HyperTel's Zitadel logs all events.
+Vateen's Zitadel logs all events.           HiperTel's Zitadel logs all events.
 Vateen has full audit access.               Tenants see their own audit log
                                             (actions in their tenant scope)
 
@@ -1172,17 +1172,17 @@ Vateen has full audit access.               Tenants see their own audit log
 <span class="w">Step 1:</span> Vateen raises support ticket (email, portal, or phone)
    │
    ▼
-<span class="w">Step 2:</span> HyperTel assigns engineer (e.g., support-eng-1@hypertel.com)
+<span class="w">Step 2:</span> HiperTel assigns engineer (e.g., support-eng-1@hipertel.com)
    │
    ▼
 <span class="w">Step 3:</span> Vateen's tenant-admin:
-   │    a. Creates user: support-eng-1@hypertel.com in "HyperTel Support" org
+   │    a. Creates user: support-eng-1@hipertel.com in "HiperTel Support" org
    │    b. Assigns role: support-operator
    │    c. Sets session limit: 4 hours
    │    d. Sends temporary password via secure channel
    │
    ▼
-<span class="w">Step 4:</span> HyperTel engineer logs in:
+<span class="w">Step 4:</span> HiperTel engineer logs in:
    │    → Sees Vateen-branded login page
    │    → Completes 2FA (Vateen's policy)
    │    → Gets read-only config access + diagnostic tools
@@ -1195,7 +1195,7 @@ Vateen has full audit access.               Tenants see their own audit log
 <span class="w">Step 6:</span> Vateen's tenant-admin:
         → Disables the support account
         → OR sets account expiry to "now"
-        → HyperTel cannot log in again until re-enabled
+        → HiperTel cannot log in again until re-enabled
 
 <span class="e">Vateen can revoke access at any time, for any reason, instantly.</span>
 </pre>
@@ -1207,18 +1207,18 @@ Vateen has full audit access.               Tenants see their own audit log
 <table class="m">
 <thead><tr><th>Aspect</th><th>On-Premises (Vateen)</th><th>SaaS (Cloud)</th></tr></thead>
 <tbody>
-<tr><td><strong>Zitadel Instance</strong></td><td>Customer owns their own instance</td><td>HyperTel runs shared instance</td></tr>
-<tr><td><strong>IAM_OWNER</strong></td><td>Customer (Vateen)</td><td>HyperTel</td></tr>
-<tr><td><strong>User management</strong></td><td>Customer has total control</td><td>Customer manages their org; HyperTel manages platform</td></tr>
-<tr><td><strong>HyperTel access</strong></td><td>Customer explicitly grants, can revoke</td><td>HyperTel has platform-level access always</td></tr>
+<tr><td><strong>Zitadel Instance</strong></td><td>Customer owns their own instance</td><td>HiperTel runs shared instance</td></tr>
+<tr><td><strong>IAM_OWNER</strong></td><td>Customer (Vateen)</td><td>HiperTel</td></tr>
+<tr><td><strong>User management</strong></td><td>Customer has total control</td><td>Customer manages their org; HiperTel manages platform</td></tr>
+<tr><td><strong>HiperTel access</strong></td><td>Customer explicitly grants, can revoke</td><td>HiperTel has platform-level access always</td></tr>
 <tr><td><strong>SSO/IdP</strong></td><td>Customer configures directly in their instance</td><td>Customer configures in their org</td></tr>
 <tr><td><strong>Branding</strong></td><td>Entire login page is customer's</td><td>Per-org branding (login switches on user identification)</td></tr>
 <tr><td><strong>License</strong></td><td>File-based, RSA-signed, generated from Nexus</td><td>Real-time API entitlement checks from Nexus</td></tr>
 <tr><td><strong>License delivery</strong></td><td>File download/email</td><td>Automatic (subscription-based)</td></tr>
 <tr><td><strong>Data sovereignty</strong></td><td>All data on customer's infrastructure</td><td>Shared infrastructure, RLS isolation</td></tr>
-<tr><td><strong>HA management</strong></td><td>Customer manages HA (Patroni, Keepalived)</td><td>HyperTel manages HA for all tenants</td></tr>
-<tr><td><strong>Updates</strong></td><td>Customer controls update schedule</td><td>HyperTel pushes updates to all</td></tr>
-<tr><td><strong>Backup/DR</strong></td><td>Customer responsible</td><td>HyperTel responsible</td></tr>
+<tr><td><strong>HA management</strong></td><td>Customer manages HA (Patroni, Keepalived)</td><td>HiperTel manages HA for all tenants</td></tr>
+<tr><td><strong>Updates</strong></td><td>Customer controls update schedule</td><td>HiperTel pushes updates to all</td></tr>
+<tr><td><strong>Backup/DR</strong></td><td>Customer responsible</td><td>HiperTel responsible</td></tr>
 <tr><td><strong>Support access</strong></td><td>Controlled by customer (create/disable accounts)</td><td>Built into platform roles (tenant assignment)</td></tr>
 <tr><td><strong>Impersonation</strong></td><td>Requires customer to enable in instance settings</td><td>Available to Support Manager/L2 by default</td></tr>
 <tr><td><strong>Multi-instance</strong></td><td>Separate deployments (optional multi-site module)</td><td>Multiple instances in SBC DB, one Zitadel org</td></tr>
@@ -1248,7 +1248,7 @@ Vateen has full audit access.               Tenants see their own audit log
 <span class="w">Phase 2: Infrastructure Setup (by Vateen's IT team)</span>
 ─────────────────────────────────────────────────
 4. Vateen provisions 6 servers (2 per site)
-5. Vateen installs HyperTel SBC package:
+5. Vateen installs HiperTel SBC package:
    • OpenSIPS, RTPEngine, Go Engine, PostgreSQL, Redis, Zitadel
    • Via: APT/YUM repo, Docker Compose, or Kubernetes Helm chart
 6. Configure HA:
@@ -1277,7 +1277,7 @@ Vateen has full audit access.               Tenants see their own audit log
 17. Create operator accounts
 18. Assign roles
 19. Create machine users (trunk API keys)
-20. <span class="w">Optional:</span> Create "HyperTel Support" org with limited grant
+20. <span class="w">Optional:</span> Create "HiperTel Support" org with limited grant
 21. Test login flow
 
 <span class="w">Phase 5: SBC Configuration (by Vateen's operator)</span>
@@ -1303,7 +1303,7 @@ Vateen has full audit access.               Tenants see their own audit log
    • Edition: Essentials / Professional / Enterprise
    • Instances: 1-N SBC instances
    • Add-ons: Recording, Interconnect, etc.
-3. HyperTel's provisioning system (or Product Owner) triggers:
+3. HiperTel's provisioning system (or Product Owner) triggers:
 
 <span class="w">Phase 2: Automated Zitadel Setup</span>
 ────────────────────────────────
@@ -1330,7 +1330,7 @@ Vateen has full audit access.               Tenants see their own audit log
 <span class="w">Phase 4: Customer First Login</span>
 ─────────────────────────────
 6. Customer receives welcome email:
-   "Your HyperTel SBC is ready. Log in at sbc.hypertel.com"
+   "Your HiperTel SBC is ready. Log in at sbc.hipertel.com"
 7. Customer logs in → Zitadel shows password setup + 2FA enrollment
 8. Customer sees SBC dashboard with their instance(s)
 9. Customer configures trunks, carriers, routes
@@ -1413,7 +1413,7 @@ Vateen has full audit access.               Tenants see their own audit log
   Each site's Go engine caches the JWKS and maintains a local token store.
   When refresh fails because Zitadel is unreachable:
   1. Go engine issues a <span class="g">local continuation token</span> (signed with site's own key)
-  2. Local token is marked with claim: <span class="w">"hypertel:degraded_auth": true</span>
+  2. Local token is marked with claim: <span class="w">"hipertel:degraded_auth": true</span>
   3. Local token has REDUCED permissions — read-only operations allowed,
      config changes BLOCKED (no Zitadel = no audit trail guarantee)
   4. Local token TTL: 4 hours (configurable per deployment)
@@ -1631,8 +1631,8 @@ The Go API layer acts as a <span class="a">policy enforcement point</span>.
 ═══════════════════════════════════════════
 
 <span class="a">What the user sees:</span>
-  Browser URL: <span class="g">https://portal.hypertel.com/login</span>
-  Login page shows: HyperTel logo, HyperTel colors, "Sign in to HyperTel SBC"
+  Browser URL: <span class="g">https://portal.hipertel.com/login</span>
+  Login page shows: HiperTel logo, HiperTel colors, "Sign in to HiperTel SBC"
   No mention of Zitadel anywhere.
 
 <span class="a">What actually happens behind the scenes:</span>
@@ -1640,11 +1640,11 @@ The Go API layer acts as a <span class="a">policy enforcement point</span>.
   ┌──────────────────────────────────────────────────────────────┐
   │                      REVERSE PROXY (Nginx/Caddy)             │
   │                                                              │
-  │  portal.hypertel.com/* ──────► React SBC Portal (port 3000)  │
-  │  portal.hypertel.com/auth/* ──► Zitadel Login UI (port 8080) │
-  │  portal.hypertel.com/oauth/* ─► Zitadel OIDC (port 8080)    │
-  │  portal.hypertel.com/saml/* ──► Zitadel SAML (port 8080)    │
-  │  api.hypertel.com/* ──────────► Go Engine API (port 9000)    │
+  │  portal.hipertel.com/* ──────► React SBC Portal (port 3000)  │
+  │  portal.hipertel.com/auth/* ──► Zitadel Login UI (port 8080) │
+  │  portal.hipertel.com/oauth/* ─► Zitadel OIDC (port 8080)    │
+  │  portal.hipertel.com/saml/* ──► Zitadel SAML (port 8080)    │
+  │  api.hipertel.com/* ──────────► Go Engine API (port 9000)    │
   │                                                              │
   │  <span class="r">BLOCKED: /ui/console/* (Zitadel admin console — not exposed)</span>  │
   │  <span class="r">BLOCKED: /admin/* (Zitadel admin API — not exposed)</span>           │
@@ -1652,7 +1652,7 @@ The Go API layer acts as a <span class="a">policy enforcement point</span>.
   └──────────────────────────────────────────────────────────────┘
 
   The user NEVER sees a Zitadel URL.
-  The browser address bar always shows <span class="g">portal.hypertel.com</span>
+  The browser address bar always shows <span class="g">portal.hipertel.com</span>
 </pre>
 
 <h3>13.2 Five Layers of Zitadel Concealment</h3>
@@ -1661,15 +1661,15 @@ The Go API layer acts as a <span class="a">policy enforcement point</span>.
 <pre class="d">
 Zitadel is configured with a <span class="a">custom domain</span> that matches the platform:
 
-  SaaS: Zitadel runs as <span class="g">auth.hypertel.com</span> (not zitadel.hypertel.com)
+  SaaS: Zitadel runs as <span class="g">auth.hipertel.com</span> (not zitadel.hipertel.com)
   On-prem (Vateen): Zitadel runs as <span class="g">login.vateen-sbc.local</span>
 
   Zitadel configuration:
-  ExternalDomain: "auth.hypertel.com"      # What users see
+  ExternalDomain: "auth.hipertel.com"      # What users see
   ExternalPort: 443
   ExternalSecure: true
 
-  OIDC issuer becomes: <span class="g">https://auth.hypertel.com</span>
+  OIDC issuer becomes: <span class="g">https://auth.hipertel.com</span>
   No "zitadel" in any URL the user ever sees.
 </pre>
 
@@ -1682,20 +1682,20 @@ All Zitadel endpoints are served under the SBC portal's domain:
   │  # Auth login UI — Zitadel's Next.js login app            │
   │  location /auth/ {                                         │
   │      proxy_pass http://zitadel:8080/;                     │
-  │      proxy_set_header Host auth.hypertel.com;              │
+  │      proxy_set_header Host auth.hipertel.com;              │
   │      proxy_set_header X-Forwarded-Proto https;             │
   │  }                                                         │
   │                                                            │
   │  # OIDC endpoints                                          │
   │  location /oauth/ {                                        │
   │      proxy_pass http://zitadel:8080/oauth/;               │
-  │      proxy_set_header Host auth.hypertel.com;              │
+  │      proxy_set_header Host auth.hipertel.com;              │
   │  }                                                         │
   │                                                            │
   │  # OIDC discovery                                          │
   │  location /.well-known/ {                                  │
   │      proxy_pass http://zitadel:8080/.well-known/;         │
-  │      proxy_set_header Host auth.hypertel.com;              │
+  │      proxy_set_header Host auth.hipertel.com;              │
   │  }                                                         │
   │                                                            │
   │  # BLOCK Zitadel admin console and APIs                    │
@@ -1706,22 +1706,22 @@ All Zitadel endpoints are served under the SBC portal's domain:
   └────────────────────────────────────────────────────────────┘
 
   Zitadel's admin console is accessible ONLY via internal network
-  for HyperTel DevOps team (or Vateen's admin for on-prem).
+  for HiperTel DevOps team (or Vateen's admin for on-prem).
 </pre>
 
 <h4>Layer 3: Custom Login UI Branding</h4>
 <pre class="d">
 Zitadel v4 uses a <span class="a">Next.js login UI</span> that is fully customizable:
 
-<span class="a">Instance-level branding (HyperTel SaaS):</span>
-  • Logo: HyperTel logo
-  • Colors: HyperTel brand palette
-  • Favicon: HyperTel favicon
-  • Page title: "Sign in to HyperTel SBC"
-  • Footer: "© 2026 HyperTel" (no Zitadel mention)
-  • Help link: points to HyperTel support, not Zitadel docs
-  • Terms of Service: HyperTel ToS
-  • Privacy Policy: HyperTel Privacy Policy
+<span class="a">Instance-level branding (HiperTel SaaS):</span>
+  • Logo: HiperTel logo
+  • Colors: HiperTel brand palette
+  • Favicon: HiperTel favicon
+  • Page title: "Sign in to HiperTel SBC"
+  • Footer: "© 2026 HiperTel" (no Zitadel mention)
+  • Help link: points to HiperTel support, not Zitadel docs
+  • Terms of Service: HiperTel ToS
+  • Privacy Policy: HiperTel Privacy Policy
 
 <span class="a">Per-org branding override (customer white-label):</span>
   When Acme Telecom user enters john@acme.com:
@@ -1799,9 +1799,9 @@ Instead, the Go API provides a <span class="g">/api/me</span> endpoint:
 <table class="m">
 <thead><tr><th>Aspect</th><th>User-Facing (Hidden)</th><th>Internal Only (Visible to DevOps)</th></tr></thead>
 <tbody>
-<tr><td><strong>Login URL</strong></td><td class="g">portal.hypertel.com/login</td><td>Proxied to Zitadel at :8080</td></tr>
-<tr><td><strong>OIDC issuer</strong></td><td class="g">auth.hypertel.com</td><td>Zitadel configured with this domain</td></tr>
-<tr><td><strong>Login page</strong></td><td class="g">HyperTel/customer branded</td><td>Zitadel Next.js login UI with custom theme</td></tr>
+<tr><td><strong>Login URL</strong></td><td class="g">portal.hipertel.com/login</td><td>Proxied to Zitadel at :8080</td></tr>
+<tr><td><strong>OIDC issuer</strong></td><td class="g">auth.hipertel.com</td><td>Zitadel configured with this domain</td></tr>
+<tr><td><strong>Login page</strong></td><td class="g">HiperTel/customer branded</td><td>Zitadel Next.js login UI with custom theme</td></tr>
 <tr><td><strong>User management UI</strong></td><td class="g">SBC Portal → Users page</td><td>Go API proxies to Zitadel v2 API</td></tr>
 <tr><td><strong>SSO configuration</strong></td><td class="g">SBC Portal → Security → SSO</td><td>Go API proxies to Zitadel IdP API</td></tr>
 <tr><td><strong>2FA settings</strong></td><td class="g">SBC Portal → Security → 2FA</td><td>Go API proxies to Zitadel login policy</td></tr>
@@ -1809,7 +1809,7 @@ Instead, the Go API provides a <span class="g">/api/me</span> endpoint:
 <tr><td><strong>Error messages</strong></td><td class="g">"Invalid credentials" (generic)</td><td>Zitadel error codes logged internally</td></tr>
 <tr><td><strong>Admin console</strong></td><td class="r">Not accessible (404)</td><td>Available on internal network only</td></tr>
 <tr><td><strong>Zitadel APIs</strong></td><td class="r">Not accessible (404)</td><td>Go engine connects internally</td></tr>
-<tr><td><strong>Documentation</strong></td><td class="g">HyperTel SBC docs only</td><td>Zitadel docs for DevOps team only</td></tr>
+<tr><td><strong>Documentation</strong></td><td class="g">HiperTel SBC docs only</td><td>Zitadel docs for DevOps team only</td></tr>
 </tbody>
 </table>
 
@@ -1831,13 +1831,13 @@ Instead, the Go API provides a <span class="g">/api/me</span> endpoint:
   Accessible only from Vateen's management VLAN
   Firewall rule: allow only from admin workstation IPs
 
-<span class="a">HyperTel documentation refers to it as:</span>
+<span class="a">HiperTel documentation refers to it as:</span>
   "Platform Identity Manager" or "Authentication Service"
   Never "Zitadel" in customer-facing docs
 
 <span class="a">Support team references:</span>
-  Internal HyperTel docs: "Zitadel" (accurate technical name)
-  Customer-facing docs: "HyperTel Authentication Engine"
+  Internal HiperTel docs: "Zitadel" (accurate technical name)
+  Customer-facing docs: "HiperTel Authentication Engine"
   Customer tickets: "Authentication service" or "Identity service"
 </pre>
 

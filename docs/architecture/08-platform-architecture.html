@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Go Routing Engine & Platform Architecture</title>
-<meta name="claude:search" content="Complete HyperTel SBC platform architecture covering Go routing engine multi-service design inspired by CGRateS, hot reload and zero-downtime deployment for routing changes, PostgreSQL high availability with Patroni and disaster recovery, JWT authentication with admin impersonation, multi-site SBC management from single portal, and Class 5 tenant/brand segregation architecture.">
+<title>HiperTel SBC — Go Routing Engine & Platform Architecture</title>
+<meta name="claude:search" content="Complete HiperTel SBC platform architecture covering Go routing engine multi-service design inspired by CGRateS, hot reload and zero-downtime deployment for routing changes, PostgreSQL high availability with Patroni and disaster recovery, JWT authentication with admin impersonation, multi-site SBC management from single portal, and Class 5 tenant/brand segregation architecture.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -61,7 +61,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Go Routing Engine & Platform Architecture</h1>
+<h1>HiperTel SBC — Go Routing Engine & Platform Architecture</h1>
 <p class="sub">Companion to the Data Architecture document. Covers the Go routing engine multi-service design (CGRateS-inspired), hot reload and zero-downtime deployment, PostgreSQL HA/DR with Patroni, authentication with admin impersonation, multi-site management, and tenant/brand segregation. All decisions finalized before development begins.</p>
 
 <div class="toc">
@@ -82,12 +82,12 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h2 id="s1">1. Go Routing Engine — Multi-Service Architecture</h2>
 
 <div class="co co-g">
-<strong>Design principle:</strong> The Go routing engine runs as a single binary (<code>hypertel-engine</code>) with multiple internal services communicating via in-process Go interfaces. For high-scale deployments, services can be split into separate binaries communicating via gRPC. This mirrors CGRateS's architecture where all subsystems run within <code>cgr-engine</code> but can be distributed across multiple hosts via RPC.
+<strong>Design principle:</strong> The Go routing engine runs as a single binary (<code>hipertel-engine</code>) with multiple internal services communicating via in-process Go interfaces. For high-scale deployments, services can be split into separate binaries communicating via gRPC. This mirrors CGRateS's architecture where all subsystems run within <code>cgr-engine</code> but can be distributed across multiple hosts via RPC.
 </div>
 
 <h3>1.1 Service Decomposition</h3>
 
-<p>The HyperTel Engine is decomposed into 9 internal services, each with a clear responsibility boundary. In single-binary mode, services communicate via Go interface calls (zero serialization overhead). In distributed mode, the same interfaces are backed by gRPC clients.</p>
+<p>The HiperTel Engine is decomposed into 9 internal services, each with a clear responsibility boundary. In single-binary mode, services communicate via Go interface calls (zero serialization overhead). In distributed mode, the same interfaces are backed by gRPC clients.</p>
 
 <pre class="d">
 <span class="h">HYPERTEL ENGINE — MULTI-SERVICE ARCHITECTURE</span>
@@ -95,7 +95,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
 <span class="g">Single Binary Mode (default — up to ~5,000 concurrent sessions)</span>
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  <span class="h">hypertel-engine</span> (single process)                                         │
+│  <span class="h">hipertel-engine</span> (single process)                                         │
 │                                                                             │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
 │  │ <span class="g">RoutingSvc</span>    │  │ <span class="a">CDRSvc</span>       │  │ <span class="c">ConfigSvc</span>    │  │ <span class="p">QoESvc</span>       │    │
@@ -293,7 +293,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h3>2.1 CGRateS Architecture Mapping</h3>
 
 <table class="m">
-<tr><th>CGRateS Component</th><th>Communication</th><th>HyperTel Equivalent</th><th>What We Adopted</th><th>What We Changed</th></tr>
+<tr><th>CGRateS Component</th><th>Communication</th><th>HiperTel Equivalent</th><th>What We Adopted</th><th>What We Changed</th></tr>
 <tr><td><strong>SessionS</strong></td><td>BiRPC (bidirectional RPC) with Agents</td><td>RoutingSvc</td><td>Stateless routing decisions, session authorization</td><td>No BiRPC — OpenSIPS calls us via REST, we don't call back</td></tr>
 <tr><td><strong>RALs</strong></td><td>Internal RPC from SessionS</td><td>CDRSvc.Rate()</td><td>Rating and accounting separation from session management</td><td>Rating is async (post-call CDR), not real-time debit</td></tr>
 <tr><td><strong>ChargerS</strong></td><td>Internal RPC, event forking</td><td>CDRSvc event pipeline</td><td>CDR enrichment and derived charging concept</td><td>Simplified — single CDR pipeline, no event forking</td></tr>
@@ -309,7 +309,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <div class="card-grid">
 <div class="card">
 <h4>Unified Binary with Service Toggle <span class="badge b-g">adopted</span></h4>
-<p>CGRateS runs all subsystems within <code>cgr-engine</code> and enables/disables each via config. We do the same: <code>hypertel-engine</code> starts all services by default, any can be disabled or run as a separate process.</p>
+<p>CGRateS runs all subsystems within <code>cgr-engine</code> and enables/disables each via config. We do the same: <code>hipertel-engine</code> starts all services by default, any can be disabled or run as a separate process.</p>
 </div>
 <div class="card">
 <h4>Interface-Based Service Boundaries <span class="badge b-g">adopted</span></h4>
@@ -764,7 +764,7 @@ route[ROUTE_LOOKUP] {
      $ patronictl stop
 
   3. Restore from pgBackRest to point before corruption
-     $ pgbackrest restore --stanza=hypertel-sbc \
+     $ pgbackrest restore --stanza=hipertel-sbc \
          --type=time \
          --target="2026-12-27 14:30:00+00" \
          --target-action=promote \
@@ -780,7 +780,7 @@ route[ROUTE_LOOKUP] {
      $ patronictl resume
 
   7. Rebuild replicas from restored primary
-     $ patronictl reinit hypertel-cluster replica1
+     $ patronictl reinit hipertel-cluster replica1
 </pre>
 
 <h3>4.5 CDR Table Partitioning</h3>
@@ -914,7 +914,7 @@ route[ROUTE_LOOKUP] {
               "routes.write",
               "cdrs.read",
               "reports.read"],
-    "iss":   "hypertel-sbc",
+    "iss":   "hipertel-sbc",
     "iat":   1735300000,
     "exp":   1735300900,                 <span class="a">← 15 minutes</span>
     "jti":   "token-unique-id"           <span class="a">← for revocation</span>
@@ -1051,7 +1051,7 @@ route[ROUTE_LOOKUP] {
 <h2 id="s6">6. Multi-Site Management Architecture</h2>
 
 <div class="co co-c">
-<strong>Multi-site model:</strong> A single HyperTel Portal manages multiple SBC sites. Each site runs its own OpenSIPS + RTPEngine + Go Engine stack. The central portal pushes configuration to each site, monitors health, and aggregates CDRs. Sites can operate independently during central portal outages.
+<strong>Multi-site model:</strong> A single HiperTel Portal manages multiple SBC sites. Each site runs its own OpenSIPS + RTPEngine + Go Engine stack. The central portal pushes configuration to each site, monitors health, and aggregates CDRs. Sites can operate independently during central portal outages.
 </div>
 
 <h3>6.1 Multi-Site Topology</h3>
@@ -1266,7 +1266,7 @@ route[ROUTE_LOOKUP] {
 <h2 id="s7">7. Class 5 Tenant & Brand Segregation</h2>
 
 <div class="co co-pk">
-<strong>Context:</strong> HyperTel Class 5 (softswitch) uses compiler-based configuration — each tenant's FreeSWITCH instance gets a compiled config bundle generated per-tenant. The SBC takes a different approach: OpenSIPS handles ALL tenants in a single instance using runtime isolation, not compiled segregation. The Go routing engine enforces tenant boundaries through data isolation, not process isolation.
+<strong>Context:</strong> HiperTel Class 5 (softswitch) uses compiler-based configuration — each tenant's FreeSWITCH instance gets a compiled config bundle generated per-tenant. The SBC takes a different approach: OpenSIPS handles ALL tenants in a single instance using runtime isolation, not compiled segregation. The Go routing engine enforces tenant boundaries through data isolation, not process isolation.
 </div>
 
 <h3>7.1 Class 5 vs SBC Tenant Architecture Comparison</h3>
@@ -1358,7 +1358,7 @@ route[ROUTE_LOOKUP] {
 │  ├─ Logo (uploaded, stored in object storage)                       │
 │  ├─ Color scheme (primary, secondary, accent colors)                │
 │  ├─ Portal title / company name                                     │
-│  ├─ Custom domain (tenant.hypertel-sbc.com or their own domain)     │
+│  ├─ Custom domain (tenant.hipertel-sbc.com or their own domain)     │
 │  ├─ Email templates (branded notifications)                         │
 │  └─ Login page branding                                             │
 │                                                                     │
@@ -1517,7 +1517,7 @@ route[ROUTE_LOOKUP] {
 </div>
 </div>
 
-<p style="color:var(--t3);font-size:.75rem;margin-top:3rem;text-align:center">HyperTel SBC — Go Routing Engine & Platform Architecture v1.0 — Companion to Data Architecture Document</p>
+<p style="color:var(--t3);font-size:.75rem;margin-top:3rem;text-align:center">HiperTel SBC — Go Routing Engine & Platform Architecture v1.0 — Companion to Data Architecture Document</p>
 
 </div>
 </body>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — DevOps, Infrastructure & Deployment Architecture</title>
-<meta name="claude:search" content="HyperTel SBC DevOps infrastructure: CI/CD pipeline design (GitHub Actions, 12-stage build), Docker architecture (18 containers with full specs), Docker Compose for dev/staging/production, provisioning engine (Ansible + SaaS API), HA for every component (OpenSIPS, PostgreSQL Patroni, Redis Sentinel, Zitadel, Nginx keepalived), multi-site deployment, monitoring (Prometheus/Grafana/Loki/Homer), database operations (goose migrations, pgBackRest), security hardening (mTLS, secrets management, container security), scaling strategy (CPS calculator), disaster recovery (RTO/RPO targets).">
+<title>HiperTel SBC — DevOps, Infrastructure & Deployment Architecture</title>
+<meta name="claude:search" content="HiperTel SBC DevOps infrastructure: CI/CD pipeline design (GitHub Actions, 12-stage build), Docker architecture (18 containers with full specs), Docker Compose for dev/staging/production, provisioning engine (Ansible + SaaS API), HA for every component (OpenSIPS, PostgreSQL Patroni, Redis Sentinel, Zitadel, Nginx keepalived), multi-site deployment, monitoring (Prometheus/Grafana/Loki/Homer), database operations (goose migrations, pgBackRest), security hardening (mTLS, secrets management, container security), scaling strategy (CPS calculator), disaster recovery (RTO/RPO targets).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +74,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — DevOps, Infrastructure & Deployment Architecture</h1>
+<h1>HiperTel SBC — DevOps, Infrastructure & Deployment Architecture</h1>
 <p class="sub">Complete infrastructure specification: CI/CD pipeline design, Docker architecture (18 containers), Docker Compose for dev/production/SaaS, provisioning engine, HA design for every component, multi-site deployment, monitoring stack, database operations, security hardening, scaling strategy, and disaster recovery. This document provides everything needed to allocate resources and begin development.</p>
 
 <div class="toc">
@@ -123,17 +123,17 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>Dashboards</strong></td><td>Visualization</td><td>Grafana 11+</td><td>Latest OSS</td><td>AGPL v3</td></tr>
 <tr><td><strong>Logs</strong></td><td>Log aggregation</td><td>Loki 3+ / Vector</td><td>Latest stable</td><td>AGPL v3 / MPL 2.0</td></tr>
 <tr><td><strong>SIP Capture</strong></td><td>SIP trace &amp; analysis</td><td>Homer 10 / heplify</td><td>Latest stable</td><td>AGPL v3</td></tr>
-<tr><td><strong>Licensing</strong></td><td>External license server</td><td>Nexus (HyperTel BSS)</td><td>Internal</td><td>Proprietary</td></tr>
+<tr><td><strong>Licensing</strong></td><td>External license server</td><td>Nexus (HiperTel BSS)</td><td>Internal</td><td>Proprietary</td></tr>
 </tbody>
 </table>
 
 <h3>1.2 Repository Structure</h3>
 
 <pre class="d">
-<span class="h">MONOREPO STRUCTURE — hypertel-sbc/</span>
+<span class="h">MONOREPO STRUCTURE — hipertel-sbc/</span>
 ══════════════════════════════════
 
-hypertel-sbc/
+hipertel-sbc/
 ├── <span class="g">.github/</span>
 │   └── workflows/
 │       ├── ci.yml                    # Main CI pipeline
@@ -142,7 +142,7 @@ hypertel-sbc/
 │       └── nightly.yml               # Nightly perf tests
 │
 ├── <span class="g">cmd/</span>
-│   └── hypertel-engine/
+│   └── hipertel-engine/
 │       └── main.go                   # Single binary entrypoint
 │
 ├── <span class="g">internal/</span>                          # Go internal packages
@@ -280,7 +280,7 @@ hypertel-sbc/
 <table class="m">
 <thead><tr><th>Component</th><th>Version Format</th><th>Example</th><th>Trigger</th></tr></thead>
 <tbody>
-<tr><td><strong>hypertel-engine</strong></td><td>SemVer MAJOR.MINOR.PATCH</td><td>2.3.1</td><td>Release branch cut / hotfix</td></tr>
+<tr><td><strong>hipertel-engine</strong></td><td>SemVer MAJOR.MINOR.PATCH</td><td>2.3.1</td><td>Release branch cut / hotfix</td></tr>
 <tr><td><strong>portal</strong></td><td>Matches engine version</td><td>2.3.1</td><td>Bundled with engine release</td></tr>
 <tr><td><strong>Docker images</strong></td><td>version + git SHA</td><td>2.3.1-abc1234</td><td>Every CI build</td></tr>
 <tr><td><strong>DB migrations</strong></td><td>Sequential integer</td><td>00047</td><td>Every schema change</td></tr>
@@ -336,7 +336,7 @@ hypertel-sbc/
 ├── <span class="g">Go binary:</span>
 │   CGO_ENABLED=0 GOOS=linux GOARCH={amd64,arm64}
 │   go build -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${SHA}"
-│   -o hypertel-engine ./cmd/hypertel-engine/
+│   -o hipertel-engine ./cmd/hipertel-engine/
 ├── <span class="g">Frontend:</span>
 │   cd portal && npm ci && npm run build
 │   Output: dist/ (static files)
@@ -345,12 +345,12 @@ hypertel-sbc/
 └── <span class="g">Proto:</span> buf generate (gRPC stubs)
 
 <span class="w">Stage 7: Build Docker Images</span> (~3min, parallel)
-├── hypertel-engine:${VERSION}-${SHA}  (multi-arch: amd64 + arm64)
-├── hypertel-portal:${VERSION}-${SHA}
-├── hypertel-opensips:${VERSION}-${SHA}
-├── hypertel-rtpengine:${VERSION}-${SHA}
-├── hypertel-nginx:${VERSION}-${SHA}
-└── Push to: ghcr.io/hypertel/sbc/
+├── hipertel-engine:${VERSION}-${SHA}  (multi-arch: amd64 + arm64)
+├── hipertel-portal:${VERSION}-${SHA}
+├── hipertel-opensips:${VERSION}-${SHA}
+├── hipertel-rtpengine:${VERSION}-${SHA}
+├── hipertel-nginx:${VERSION}-${SHA}
+└── Push to: ghcr.io/hipertel/sbc/
 
 <span class="w">Stage 8: E2E Tests — SIP</span> (~5min, needs: Stage 7)
 ├── docker compose -f docker-compose.e2e.yml up -d
@@ -427,7 +427,7 @@ hypertel-sbc/
 
 <span class="w">On-Prem Update Distribution</span>
   Customer portal: download new images + migration scripts
-  Ansible playbook: hypertel-upgrade.yml
+  Ansible playbook: hipertel-upgrade.yml
   Zero-downtime: rolling restart (Go engine), graceful drain (OpenSIPS)
   Database: goose up (forward-only migrations in production)
 </pre>
@@ -442,7 +442,7 @@ hypertel-sbc/
 <thead><tr><th>Container</th><th>Base Image</th><th>Ports</th><th>CPU / RAM</th><th>Health Check</th><th>Restart</th></tr></thead>
 <tbody>
 <tr>
-  <td><strong>hypertel-engine</strong></td>
+  <td><strong>hipertel-engine</strong></td>
   <td>gcr.io/distroless/static:nonroot</td>
   <td>9000 (HTTP), 9001 (gRPC), 9090 (metrics)</td>
   <td>1-4 CPU / 512MB-2GB</td>
@@ -470,7 +470,7 @@ hypertel-sbc/
   <td>postgres:17-bookworm</td>
   <td>5432</td>
   <td>2-8 CPU / 2-16GB</td>
-  <td>pg_isready -U hypertel</td>
+  <td>pg_isready -U hipertel</td>
   <td>unless-stopped</td>
 </tr>
 <tr>
@@ -478,7 +478,7 @@ hypertel-sbc/
   <td>postgres:17-bookworm</td>
   <td>5432</td>
   <td>2-4 CPU / 2-8GB</td>
-  <td>pg_isready -U hypertel</td>
+  <td>pg_isready -U hipertel</td>
   <td>unless-stopped</td>
 </tr>
 <tr>
@@ -593,7 +593,7 @@ hypertel-sbc/
 <table class="m">
 <thead><tr><th>Container</th><th>Volume</th><th>Mount Path</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td><strong>hypertel-engine</strong></td><td>engine-config</td><td>/etc/hypertel/</td><td>Configuration files, license file</td></tr>
+<tr><td><strong>hipertel-engine</strong></td><td>engine-config</td><td>/etc/hipertel/</td><td>Configuration files, license file</td></tr>
 <tr><td><strong>opensips</strong></td><td>opensips-config</td><td>/etc/opensips/</td><td>opensips.cfg + TLS certs</td></tr>
 <tr><td><strong>opensips</strong></td><td>opensips-tls</td><td>/etc/opensips/tls/</td><td>SIP TLS certificates</td></tr>
 <tr><td><strong>rtpengine</strong></td><td>recordings</td><td>/var/spool/rtpengine/</td><td>Call recordings (shared/NFS)</td></tr>
@@ -606,7 +606,7 @@ hypertel-sbc/
 <tr><td><strong>grafana</strong></td><td>grafana-data</td><td>/var/lib/grafana</td><td>Dashboards, data sources</td></tr>
 <tr><td><strong>loki</strong></td><td>loki-data</td><td>/loki</td><td>Log chunks + index</td></tr>
 <tr><td><strong>nginx</strong></td><td>nginx-conf</td><td>/etc/nginx/</td><td>Nginx configs + TLS certs</td></tr>
-<tr><td><strong>nginx</strong></td><td>tls-certs</td><td>/etc/ssl/hypertel/</td><td>HTTPS certificates</td></tr>
+<tr><td><strong>nginx</strong></td><td>tls-certs</td><td>/etc/ssl/hipertel/</td><td>HTTPS certificates</td></tr>
 </tbody>
 </table>
 
@@ -619,12 +619,12 @@ hypertel-sbc/
 <span class="w">sip-net</span> (bridge, external access)
   ├── opensips         ← SIP traffic (5060/5061)
   ├── rtpengine        ← RTP media (10000-60000/udp)
-  └── hypertel-engine  ← OpenSIPS calls Go REST API
+  └── hipertel-engine  ← OpenSIPS calls Go REST API
 
 <span class="w">web-net</span> (bridge, external access via nginx only)
   ├── nginx            ← HTTPS (443) — the ONLY public-facing container
   ├── portal           ← React SPA (internal only)
-  ├── hypertel-engine  ← API (internal only)
+  ├── hipertel-engine  ← API (internal only)
   └── zitadel          ← Auth (internal only, proxied by nginx)
 
 <span class="w">data-net</span> (bridge, internal only)
@@ -636,7 +636,7 @@ hypertel-sbc/
   ├── redis-primary
   ├── redis-sentinel
   ├── zitadel-db
-  └── hypertel-engine  ← Connects to all data stores
+  └── hipertel-engine  ← Connects to all data stores
 
 <span class="w">monitoring-net</span> (bridge, internal only)
   ├── prometheus
@@ -676,12 +676,12 @@ services:
     environment:
       OPENSIPS_MI_IP: "0.0.0.0"
       OPENSIPS_MI_PORT: "8888"
-      ENGINE_API_URL: "http://hypertel-engine:9000"
-      DB_URL: "postgres://opensips:opensips@pgbouncer:6432/hypertel"
+      ENGINE_API_URL: "http://hipertel-engine:9000"
+      DB_URL: "postgres://opensips:opensips@pgbouncer:6432/hipertel"
     depends_on:
       pgbouncer:
         condition: service_healthy
-      hypertel-engine:
+      hipertel-engine:
         condition: service_healthy
     networks: [sip-net, data-net]
     healthcheck:
@@ -714,7 +714,7 @@ services:
 
   <span class="w"># ─── APPLICATION LAYER ───────────────────────────────────────</span>
 
-  hypertel-engine:
+  hipertel-engine:
     build:
       context: ../..
       dockerfile: deploy/docker/Dockerfile.engine
@@ -726,18 +726,18 @@ services:
       - "2345:2345"     # Delve debugger
     volumes:
       - ../../:/app                        # Source code mount for hot-reload
-      - engine-config:/etc/hypertel
+      - engine-config:/etc/hipertel
       - go-cache:/root/.cache/go-build
     environment:
       HYPERTEL_ENV: "development"
       HYPERTEL_LOG_LEVEL: "debug"
-      HYPERTEL_DB_URL: "postgres://hypertel:hypertel@pgbouncer:6432/hypertel?sslmode=disable"
+      HYPERTEL_DB_URL: "postgres://hipertel:hipertel@pgbouncer:6432/hipertel?sslmode=disable"
       HYPERTEL_REDIS_URL: "redis://redis:6379/0"
       HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
       HYPERTEL_ZITADEL_JWT_ISSUER: "http://localhost:8080"
       HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
       HYPERTEL_LICENSE_MODE: "development"
-      HYPERTEL_CASBIN_MODEL: "/etc/hypertel/model.conf"
+      HYPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -768,7 +768,7 @@ services:
       VITE_AUTH_URL: "http://localhost:8080"
       VITE_WS_URL: "ws://localhost:9000/ws"
     depends_on:
-      hypertel-engine:
+      hipertel-engine:
         condition: service_healthy
     networks: [web-net]
     healthcheck:
@@ -787,9 +787,9 @@ services:
       - pg-data:/var/lib/postgresql/data
       - ../../migrations:/docker-entrypoint-initdb.d
     environment:
-      POSTGRES_DB: hypertel
-      POSTGRES_USER: hypertel
-      POSTGRES_PASSWORD: hypertel_dev
+      POSTGRES_DB: hipertel
+      POSTGRES_USER: hipertel
+      POSTGRES_PASSWORD: hipertel_dev
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
     command: >
       postgres
@@ -799,7 +799,7 @@ services:
         -c max_connections=100
     networks: [data-net]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hypertel"]
+      test: ["CMD-SHELL", "pg_isready -U hipertel"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -809,7 +809,7 @@ services:
     ports:
       - "6432:6432"
     environment:
-      DATABASE_URL: "postgres://hypertel:hypertel_dev@postgresql:5432/hypertel"
+      DATABASE_URL: "postgres://hipertel:hipertel_dev@postgresql:5432/hipertel"
       POOL_MODE: transaction
       MAX_CLIENT_CONN: "200"
       DEFAULT_POOL_SIZE: "20"
@@ -872,8 +872,8 @@ services:
       ZITADEL_EXTERNALDOMAIN: localhost
       ZITADEL_EXTERNALPORT: "8080"
       ZITADEL_EXTERNALSECURE: "false"
-      ZITADEL_FIRSTINSTANCE_ORG_NAME: "HyperTel"
-      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: "admin@hypertel.local"
+      ZITADEL_FIRSTINSTANCE_ORG_NAME: "HiperTel"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: "admin@hipertel.local"
       ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Admin123!"
     command: start-from-init --masterkeyFromEnv --tlsMode disabled
     depends_on:
@@ -954,19 +954,19 @@ services:
   <span class="w"># ─── SIP LAYER (Active on Server A, Standby on Server B) ────</span>
 
   opensips:
-    image: ghcr.io/hypertel/sbc/opensips:${VERSION}
+    image: ghcr.io/hipertel/sbc/opensips:${VERSION}
     ports:
       - "${SIP_IP}:5060:5060/udp"
       - "${SIP_IP}:5060:5060/tcp"
       - "${SIP_IP}:5061:5061/tcp"
     volumes:
-      - /etc/hypertel/opensips/:/etc/opensips/:ro
-      - /etc/hypertel/tls/sip/:/etc/opensips/tls/:ro
+      - /etc/hipertel/opensips/:/etc/opensips/:ro
+      - /etc/hipertel/tls/sip/:/etc/opensips/tls/:ro
     environment:
       OPENSIPS_MI_IP: "0.0.0.0"
       OPENSIPS_MI_PORT: "8888"
-      ENGINE_API_URL: "http://hypertel-engine:9000"
-      DB_URL: "postgres://opensips:${DB_OPENSIPS_PASS}@pgbouncer:6432/hypertel"
+      ENGINE_API_URL: "http://hipertel-engine:9000"
+      DB_URL: "postgres://opensips:${DB_OPENSIPS_PASS}@pgbouncer:6432/hipertel"
       LISTEN_ADVERTISE: "${SIP_PUBLIC_IP}"
     depends_on:
       pgbouncer:
@@ -991,12 +991,12 @@ services:
         max-file: "5"
 
   rtpengine:
-    image: ghcr.io/hypertel/sbc/rtpengine:${VERSION}
+    image: ghcr.io/hipertel/sbc/rtpengine:${VERSION}
     ports:
       - "${MEDIA_IP}:2223:2223/udp"
       - "${MEDIA_IP}:10000-60000:10000-60000/udp"
     volumes:
-      - /var/spool/hypertel/recordings/:/var/spool/rtpengine/
+      - /var/spool/hipertel/recordings/:/var/spool/rtpengine/
     environment:
       TABLE: "0"
       INTERFACES: "internal/${MEDIA_INTERNAL_IP};external/${MEDIA_IP}"
@@ -1021,7 +1021,7 @@ services:
       - NET_BROADCAST
     network_mode: host
     volumes:
-      - /etc/hypertel/keepalived/:/container/service/keepalived/assets/:ro
+      - /etc/hipertel/keepalived/:/container/service/keepalived/assets/:ro
     environment:
       KEEPALIVED_VIRTUAL_IPS: "${VIP_SIP}"
       KEEPALIVED_INTERFACE: "${SIP_INTERFACE}"
@@ -1031,28 +1031,28 @@ services:
 
   <span class="w"># ─── APPLICATION LAYER (Active-Active on both servers) ───────</span>
 
-  hypertel-engine:
-    image: ghcr.io/hypertel/sbc/engine:${VERSION}
+  hipertel-engine:
+    image: ghcr.io/hipertel/sbc/engine:${VERSION}
     ports:
       - "${MGMT_IP}:9000:9000"
       - "${MGMT_IP}:9001:9001"
       - "9090:9090"
     volumes:
-      - /etc/hypertel/engine/:/etc/hypertel/:ro
-      - /etc/hypertel/tls/internal/:/etc/hypertel/tls/:ro
+      - /etc/hipertel/engine/:/etc/hipertel/:ro
+      - /etc/hipertel/tls/internal/:/etc/hipertel/tls/:ro
     environment:
       HYPERTEL_ENV: "production"
       HYPERTEL_LOG_LEVEL: "info"
       HYPERTEL_LOG_FORMAT: "json"
-      HYPERTEL_DB_URL: "postgres://hypertel:${DB_PASS}@pgbouncer:6432/hypertel?sslmode=verify-full"
+      HYPERTEL_DB_URL: "postgres://hipertel:${DB_PASS}@pgbouncer:6432/hipertel?sslmode=verify-full"
       HYPERTEL_REDIS_URL: "redis://:${REDIS_PASS}@redis-primary:6379/0"
       HYPERTEL_REDIS_SENTINEL_ADDRS: "redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379"
-      HYPERTEL_REDIS_SENTINEL_MASTER: "hypertel-master"
+      HYPERTEL_REDIS_SENTINEL_MASTER: "hipertel-master"
       HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
       HYPERTEL_ZITADEL_JWT_ISSUER: "https://${AUTH_DOMAIN}"
       HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
-      HYPERTEL_LICENSE_FILE: "/etc/hypertel/license.key"
-      HYPERTEL_CASBIN_MODEL: "/etc/hypertel/model.conf"
+      HYPERTEL_LICENSE_FILE: "/etc/hipertel/license.key"
+      HYPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
       HYPERTEL_SITE_ID: "${SITE_ID}"
       HYPERTEL_CLUSTER_MODE: "ha"
     depends_on:
@@ -1070,7 +1070,7 @@ services:
     restart: unless-stopped
 
   portal:
-    image: ghcr.io/hypertel/sbc/portal:${VERSION}
+    image: ghcr.io/hipertel/sbc/portal:${VERSION}
     networks: [web-net]
     deploy:
       resources:
@@ -1080,14 +1080,14 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: ghcr.io/hypertel/sbc/nginx:${VERSION}
+    image: ghcr.io/hipertel/sbc/nginx:${VERSION}
     ports:
       - "${MGMT_IP}:443:443"
       - "${MGMT_IP}:80:80"
     volumes:
-      - /etc/hypertel/tls/web/:/etc/ssl/hypertel/:ro
-      - /etc/hypertel/nginx/:/etc/nginx/conf.d/:ro
-    depends_on: [portal, hypertel-engine, zitadel]
+      - /etc/hipertel/tls/web/:/etc/ssl/hipertel/:ro
+      - /etc/hipertel/nginx/:/etc/nginx/conf.d/:ro
+    depends_on: [portal, hipertel-engine, zitadel]
     networks: [web-net]
     deploy:
       resources:
@@ -1099,17 +1099,17 @@ services:
   <span class="w"># ─── DATA LAYER (Patroni-managed PostgreSQL) ─────────────────</span>
 
   patroni:
-    image: ghcr.io/hypertel/sbc/patroni:${VERSION}
+    image: ghcr.io/hipertel/sbc/patroni:${VERSION}
     ports:
       - "8008:8008"
       - "${DATA_IP}:5432:5432"
     volumes:
-      - /var/lib/hypertel/postgresql/:/var/lib/postgresql/data/
-      - /etc/hypertel/patroni/:/etc/patroni/:ro
-      - /var/lib/hypertel/wal-archive/:/var/lib/wal-archive/
+      - /var/lib/hipertel/postgresql/:/var/lib/postgresql/data/
+      - /etc/hipertel/patroni/:/etc/patroni/:ro
+      - /var/lib/hipertel/wal-archive/:/var/lib/wal-archive/
     environment:
       PATRONI_NAME: "${HOSTNAME}"
-      PATRONI_SCOPE: "hypertel-${SITE_ID}"
+      PATRONI_SCOPE: "hipertel-${SITE_ID}"
       PATRONI_ETCD3_HOSTS: "${ETCD_HOSTS}"
       PATRONI_POSTGRESQL_DATA_DIR: "/var/lib/postgresql/data"
       PATRONI_POSTGRESQL_LISTEN: "0.0.0.0:5432"
@@ -1137,7 +1137,7 @@ services:
       - "${DATA_IP}:2379:2379"
       - "${DATA_IP}:2380:2380"
     volumes:
-      - /var/lib/hypertel/etcd/:/etcd-data/
+      - /var/lib/hipertel/etcd/:/etcd-data/
     environment:
       ETCD_NAME: "${HOSTNAME}"
       ETCD_DATA_DIR: "/etcd-data"
@@ -1158,9 +1158,9 @@ services:
   pgbouncer:
     image: edoburu/pgbouncer:1.23.1
     volumes:
-      - /etc/hypertel/pgbouncer/:/etc/pgbouncer/:ro
+      - /etc/hipertel/pgbouncer/:/etc/pgbouncer/:ro
     environment:
-      DATABASE_URL: "postgres://hypertel:${DB_PASS}@patroni:5432/hypertel"
+      DATABASE_URL: "postgres://hipertel:${DB_PASS}@patroni:5432/hipertel"
       POOL_MODE: transaction
       MAX_CLIENT_CONN: "1000"
       DEFAULT_POOL_SIZE: "50"
@@ -1178,8 +1178,8 @@ services:
   redis-primary:
     image: redis:7.4-bookworm
     volumes:
-      - /var/lib/hypertel/redis/:/data/
-      - /etc/hypertel/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - /var/lib/hipertel/redis/:/data/
+      - /etc/hipertel/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     command: redis-server /usr/local/etc/redis/redis.conf
     networks: [data-net]
     deploy:
@@ -1194,7 +1194,7 @@ services:
     ports:
       - "${DATA_IP}:26379:26379"
     volumes:
-      - /etc/hypertel/redis/sentinel.conf:/usr/local/etc/redis/sentinel.conf
+      - /etc/hipertel/redis/sentinel.conf:/usr/local/etc/redis/sentinel.conf
     command: redis-sentinel /usr/local/etc/redis/sentinel.conf
     networks: [data-net]
     deploy:
@@ -1209,7 +1209,7 @@ services:
   zitadel-db:
     image: postgres:17-bookworm
     volumes:
-      - /var/lib/hypertel/zitadel-pg/:/var/lib/postgresql/data/
+      - /var/lib/hipertel/zitadel-pg/:/var/lib/postgresql/data/
     environment:
       POSTGRES_DB: zitadel
       POSTGRES_USER: zitadel
@@ -1225,7 +1225,7 @@ services:
   zitadel:
     image: ghcr.io/zitadel/zitadel:v2.65-amd64
     volumes:
-      - /etc/hypertel/zitadel/:/etc/zitadel/:ro
+      - /etc/hipertel/zitadel/:/etc/zitadel/:ro
     environment:
       ZITADEL_DATABASE_POSTGRES_HOST: zitadel-db
       ZITADEL_DATABASE_POSTGRES_PORT: "5432"
@@ -1253,8 +1253,8 @@ services:
   prometheus:
     image: prom/prometheus:v2.55.1
     volumes:
-      - /etc/hypertel/prometheus/:/etc/prometheus/:ro
-      - /var/lib/hypertel/prometheus/:/prometheus/
+      - /etc/hipertel/prometheus/:/etc/prometheus/:ro
+      - /var/lib/hipertel/prometheus/:/prometheus/
     command: >
       --config.file=/etc/prometheus/prometheus.yml
       --storage.tsdb.retention.time=30d
@@ -1270,8 +1270,8 @@ services:
   grafana:
     image: grafana/grafana-oss:11.4.0
     volumes:
-      - /var/lib/hypertel/grafana/:/var/lib/grafana/
-      - /etc/hypertel/grafana/:/etc/grafana/provisioning/:ro
+      - /var/lib/hipertel/grafana/:/var/lib/grafana/
+      - /etc/hipertel/grafana/:/etc/grafana/provisioning/:ro
     environment:
       GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASS}"
       GF_SERVER_ROOT_URL: "https://${MGMT_DOMAIN}/grafana/"
@@ -1287,8 +1287,8 @@ services:
   loki:
     image: grafana/loki:3.3.2
     volumes:
-      - /etc/hypertel/loki/:/etc/loki/:ro
-      - /var/lib/hypertel/loki/:/loki/
+      - /etc/hipertel/loki/:/etc/loki/:ro
+      - /var/lib/hipertel/loki/:/loki/
     command: -config.file=/etc/loki/loki.yml
     networks: [monitoring-net]
     deploy:
@@ -1301,7 +1301,7 @@ services:
   vector:
     image: timberio/vector:0.42-alpine
     volumes:
-      - /etc/hypertel/vector/:/etc/vector/:ro
+      - /etc/hipertel/vector/:/etc/vector/:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     command: --config /etc/vector/vector.yml
     networks: [monitoring-net]
@@ -1338,8 +1338,8 @@ networks:
 <span class="h">SAAS DEPLOYMENT ARCHITECTURE (Kubernetes)</span>
 ══════════════════════════════════════════
 
-<span class="w">Namespace: hypertel-platform</span>
-  ├── Deployment: hypertel-engine (3 replicas, HPA: 3-20 based on CPU/CPS)
+<span class="w">Namespace: hipertel-platform</span>
+  ├── Deployment: hipertel-engine (3 replicas, HPA: 3-20 based on CPU/CPS)
   ├── Deployment: portal (2 replicas)
   ├── Deployment: nginx-ingress (2 replicas, DaemonSet)
   ├── StatefulSet: opensips (1 per tenant-group, sticky sessions)
@@ -1353,17 +1353,17 @@ networks:
   ├── StatefulSet: loki (3 nodes)
   └── DaemonSet: vector (1 per node)
 
-<span class="w">Namespace: hypertel-tenants</span>
+<span class="w">Namespace: hipertel-tenants</span>
   ├── ConfigMap per tenant (overrides, branding)
   ├── Secret per tenant (DB credentials, API keys)
   └── NetworkPolicy (tenant traffic isolation)
 
 <span class="w">Ingress:</span>
-  *.hypertel.cloud → nginx-ingress → hypertel-engine
+  *.hipertel.cloud → nginx-ingress → hipertel-engine
   Wildcard TLS via cert-manager + Let's Encrypt
 
 <span class="w">Auto-scaling:</span>
-  hypertel-engine: HPA on custom metric (active_sessions_per_pod)
+  hipertel-engine: HPA on custom metric (active_sessions_per_pod)
     min: 3, max: 20, target: 500 sessions/pod
   postgresql read replicas: manual scaling (2-5 based on query load)
   redis: manual scaling (data sharding for 1000+ tenants)
@@ -1440,7 +1440,7 @@ deploy/ansible/
 <span class="h">site.yml — INSTALLATION ORDER</span>
 ═════════════════════════════
 
-- name: HyperTel SBC — Full Installation
+- name: HiperTel SBC — Full Installation
   hosts: sbc_servers
 
   pre_tasks:
@@ -1471,7 +1471,7 @@ deploy/ansible/
   post_tasks:
     - name: Start all services
       community.docker.docker_compose_v2:
-        project_src: /opt/hypertel/
+        project_src: /opt/hipertel/
         files: docker-compose.prod.yml
         state: present
 
@@ -1488,7 +1488,7 @@ deploy/ansible/
       debug:
         msg: |
           ═══════════════════════════════════════
-          HyperTel SBC Installation Complete!
+          HiperTel SBC Installation Complete!
           ═══════════════════════════════════════
           Portal: https://{{ management_domain }}
           Admin user: admin@{{ customer_domain }}
@@ -1515,7 +1515,7 @@ deploy/ansible/
 
 <span class="g">Step 1: Create Zitadel Organization</span> (~2s)
   → POST /management/v1/orgs
-  → Create project "HyperTel SBC" in org
+  → Create project "HiperTel SBC" in org
   → Create application (OIDC client)
   → Set branding (logo, colors from tenant config)
   → Create admin user (send invitation email)
@@ -1541,7 +1541,7 @@ deploy/ansible/
   → Cache license in Redis
 
 <span class="g">Step 6: DNS + TLS</span> (~30s)
-  → Create DNS record: {tenant}.hypertel.cloud → ingress
+  → Create DNS record: {tenant}.hipertel.cloud → ingress
   → Request TLS certificate via cert-manager / Let's Encrypt
   → Wait for certificate issuance
 
@@ -1747,9 +1747,9 @@ deploy/ansible/
 <thead><tr><th>Service</th><th>Endpoint</th><th>Key Metrics</th></tr></thead>
 <tbody>
 <tr>
-  <td><strong>hypertel-engine</strong></td>
+  <td><strong>hipertel-engine</strong></td>
   <td>:9090/metrics</td>
-  <td>hypertel_api_requests_total, hypertel_api_latency_seconds, hypertel_active_sessions, hypertel_cps_current, hypertel_cdr_queue_depth, hypertel_casbin_evaluations_total, hypertel_casbin_latency_seconds, hypertel_license_check_total, hypertel_redis_operations_total, hypertel_db_query_duration_seconds, hypertel_opensips_reload_total</td>
+  <td>hipertel_api_requests_total, hipertel_api_latency_seconds, hipertel_active_sessions, hipertel_cps_current, hipertel_cdr_queue_depth, hipertel_casbin_evaluations_total, hipertel_casbin_latency_seconds, hipertel_license_check_total, hipertel_redis_operations_total, hipertel_db_query_duration_seconds, hipertel_opensips_reload_total</td>
 </tr>
 <tr>
   <td><strong>OpenSIPS</strong></td>
@@ -1820,7 +1820,7 @@ deploy/ansible/
 <thead><tr><th>Alert</th><th>Condition</th><th>Severity</th><th>Notify</th></tr></thead>
 <tbody>
 <tr><td>SBC Down</td><td>opensips_up == 0 for 30s</td><td class="r">Critical</td><td>PagerDuty + Slack</td></tr>
-<tr><td>High CPS</td><td>hypertel_cps_current &gt; 90% capacity for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>High CPS</td><td>hipertel_cps_current &gt; 90% capacity for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
 <tr><td>Low ASR</td><td>ASR &lt; 40% for 10m</td><td class="am">Warning</td><td>Slack + Email</td></tr>
 <tr><td>DB Replication Lag</td><td>pg_replication_lag_seconds &gt; 5</td><td class="am">Warning</td><td>Slack</td></tr>
 <tr><td>DB Replication Lag Critical</td><td>pg_replication_lag_seconds &gt; 30</td><td class="r">Critical</td><td>PagerDuty</td></tr>
@@ -1828,7 +1828,7 @@ deploy/ansible/
 <tr><td>Patroni Failover</td><td>patroni_master changed</td><td class="am">Warning</td><td>Slack + Email</td></tr>
 <tr><td>Redis Down</td><td>redis_up == 0 for 30s</td><td class="r">Critical</td><td>PagerDuty</td></tr>
 <tr><td>Redis Memory High</td><td>redis_used_memory &gt; 80% maxmemory</td><td class="am">Warning</td><td>Slack</td></tr>
-<tr><td>CDR Queue Backlog</td><td>hypertel_cdr_queue_depth &gt; 10000 for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>CDR Queue Backlog</td><td>hipertel_cdr_queue_depth &gt; 10000 for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
 <tr><td>API Latency</td><td>p99 &gt; 500ms for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
 <tr><td>Certificate Expiry</td><td>TLS cert expires in &lt; 14 days</td><td class="am">Warning</td><td>Email</td></tr>
 <tr><td>Disk Space</td><td>&gt; 85% utilization</td><td class="am">Warning</td><td>Slack</td></tr>
@@ -1871,7 +1871,7 @@ deploy/ansible/
 ════════════════════════════════
 
 <span class="g">Why goose over golang-migrate:</span>
-  • Go-native (embedded in hypertel-engine binary)
+  • Go-native (embedded in hipertel-engine binary)
   • SQL migrations (not Go code migrations) — auditable
   • Transaction-safe by default
   • No external binary required
@@ -1892,10 +1892,10 @@ deploy/ansible/
 
 <span class="g">Migration execution:</span>
   # Embedded in Go engine startup
-  hypertel-engine --migrate up        # Apply all pending
-  hypertel-engine --migrate up-by-one  # Apply one migration
-  hypertel-engine --migrate status     # Show migration status
-  hypertel-engine --migrate down       # Rollback last (dev only)
+  hipertel-engine --migrate up        # Apply all pending
+  hipertel-engine --migrate up-by-one  # Apply one migration
+  hipertel-engine --migrate status     # Show migration status
+  hipertel-engine --migrate down       # Rollback last (dev only)
 
 <span class="g">Production rules:</span>
   • Migrations are <span class="w">forward-only</span> in production
@@ -1915,7 +1915,7 @@ deploy/ansible/
 <span class="w">pgBackRest Configuration:</span>
   [global]
   repo1-type=posix
-  repo1-path=/var/lib/hypertel/backup
+  repo1-path=/var/lib/hipertel/backup
   repo1-retention-full=4           # Keep 4 full backups
   repo1-retention-diff=14          # Keep 14 differential
   archive-async=y
@@ -1923,8 +1923,8 @@ deploy/ansible/
   compress-level=3
   process-max=4
 
-  [hypertel]
-  pg1-path=/var/lib/hypertel/postgresql/data
+  [hipertel]
+  pg1-path=/var/lib/hipertel/postgresql/data
 
 <span class="w">Backup Schedule:</span>
   ┌───────────────────────────────────────────┐
@@ -1941,7 +1941,7 @@ deploy/ansible/
   pgbackrest restore --type=time \
     --target="2026-12-28 10:30:00+00" \
     --target-action=promote \
-    --stanza=hypertel
+    --stanza=hipertel
 
 <span class="w">Backup Verification:</span>
   • Weekly: automated restore test to standby server
@@ -2057,7 +2057,7 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
   Allowed inbound:
     HTTPS: 443/tcp                       (from customer IP ranges)
   Allowed outbound:
-    Nexus: 443/tcp                       (to license.hypertel.com)
+    Nexus: 443/tcp                       (to license.hipertel.com)
     NTP:   123/udp                       (time sync)
 
 <span class="w">Zone 3: Data (Internal only)</span>
@@ -2137,7 +2137,7 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
   Exception: keepalived (requires NET_ADMIN), rtpengine kernel module
 
 <span class="g">✓ Read-only filesystem:</span>
-  read_only: true for: hypertel-engine, portal, nginx, pgbouncer
+  read_only: true for: hipertel-engine, portal, nginx, pgbouncer
   Exception: containers that write data (PostgreSQL, Redis, Prometheus)
 
 <span class="g">✓ No new privileges:</span>
@@ -2250,9 +2250,9 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
 
 <span class="g">Step 3: Restore database (30-60 minutes)</span>
   □ Identify latest backup:
-    pgbackrest info --stanza=hypertel
+    pgbackrest info --stanza=hipertel
   □ Restore from backup:
-    pgbackrest restore --stanza=hypertel --type=time \
+    pgbackrest restore --stanza=hipertel --type=time \
       --target="LATEST AVAILABLE" --target-action=promote
   □ Verify data integrity:
     psql -c "SELECT count(*) FROM tenants"
@@ -2261,7 +2261,7 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
 <span class="g">Step 4: Restore Redis (5 minutes)</span>
   □ Redis recovers from AOF/RDB file (if available)
   □ Or: Go engine repopulates cache on startup from PostgreSQL
-  □ Warm up route cache: hypertel-engine --warm-cache
+  □ Warm up route cache: hipertel-engine --warm-cache
 
 <span class="g">Step 5: Start services (10-15 minutes)</span>
   □ docker compose -f docker-compose.prod.yml up -d
@@ -2280,7 +2280,7 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
   □ Verify portal access and login
   □ Check CDR recording
   □ Check monitoring dashboards
-  □ Run: hypertel-engine --healthcheck-full
+  □ Run: hipertel-engine --healthcheck-full
 
 <span class="g">Step 8: Post-incident (1-2 hours)</span>
   □ Setup HA pair (Server B) for new primary
@@ -2331,7 +2331,7 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
   ansible-playbook upgrade.yml --tags preflight
   • Verify current version and health
   • Download new images to both servers
-  • Run migration dry-run: hypertel-engine --migrate status
+  • Run migration dry-run: hipertel-engine --migrate status
   • Verify disk space for rollback
 
 <span class="w">Phase 2: Database migration (1-5 minutes)</span>

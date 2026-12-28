@@ -8,4 +8,4 @@ This folder will contain infrastructure-as-code references extracted from the ar
 - Patroni configuration
 - Redis Sentinel configuration
 
-These are REFERENCE configurations. Actual IaC lives in the `hypertel-infra` repository.
+These are REFERENCE configurations. Actual IaC lives in the `hipertel-infra` repository.

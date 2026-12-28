@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Backend Services Architecture</title>
-<meta name="claude:search" content="HyperTel SBC backend services architecture. Complete catalog of 17 Go internal services with gRPC interfaces, database ownership, Redis keys, health checks, Prometheus metrics. OpenSIPS integration layer, external system integration (Nexus licensing, SMTP, SNMP, Syslog, webhooks). Service lifecycle (startup sequence, graceful shutdown, hot-reload, rolling restart). Data flow diagrams for call routing, CDR processing, trunk provisioning, monitoring, license validation, multi-site sync. Single-instance vs HA-pair vs multi-node cluster deployment. Docker Compose configurations for dev, production HA, SaaS. API gateway with rate limiting, WebSocket, CORS. Background jobs and scheduling. CI/CD pipeline architecture.">
+<title>HiperTel SBC — Backend Services Architecture</title>
+<meta name="claude:search" content="HiperTel SBC backend services architecture. Complete catalog of 17 Go internal services with gRPC interfaces, database ownership, Redis keys, health checks, Prometheus metrics. OpenSIPS integration layer, external system integration (Nexus licensing, SMTP, SNMP, Syslog, webhooks). Service lifecycle (startup sequence, graceful shutdown, hot-reload, rolling restart). Data flow diagrams for call routing, CDR processing, trunk provisioning, monitoring, license validation, multi-site sync. Single-instance vs HA-pair vs multi-node cluster deployment. Docker Compose configurations for dev, production HA, SaaS. API gateway with rate limiting, WebSocket, CORS. Background jobs and scheduling. CI/CD pipeline architecture.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -65,7 +65,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Backend Services Architecture</h1>
+<h1>HiperTel SBC — Backend Services Architecture</h1>
 <p class="sub">Complete blueprint for every backend service, infrastructure component, and deployment configuration. Covers all 17 Go internal services with gRPC interfaces, database ownership, Redis usage, health checks, and Prometheus metrics. Includes OpenSIPS integration, external systems, service lifecycle, data flows, deployment topologies (single-VM through multi-node cluster), Docker Compose configurations, CI/CD pipelines, API gateway design, and background job scheduling. This is the definitive development reference — all decisions are final.</p>
 
 <div class="toc">
@@ -91,7 +91,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h2 id="s1">1. System Overview &amp; Service Catalog</h2>
 
 <div class="co co-g">
-<strong>Architecture principle:</strong> Single Go binary (<code>hypertel-engine</code>) containing all services. Services communicate internally via Go interfaces (in-process). gRPC is used only for HA node synchronization and multi-site agent communication. External APIs are REST/JSON over HTTP. OpenSIPS integration via MI (Management Interface) REST endpoint. All state in PostgreSQL + Redis.
+<strong>Architecture principle:</strong> Single Go binary (<code>hipertel-engine</code>) containing all services. Services communicate internally via Go interfaces (in-process). gRPC is used only for HA node synchronization and multi-site agent communication. External APIs are REST/JSON over HTTP. OpenSIPS integration via MI (Management Interface) REST endpoint. All state in PostgreSQL + Redis.
 </div>
 
 <h3>1.1 Complete Component Inventory</h3>
@@ -100,11 +100,11 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <span class="h">HYPERTEL SBC — COMPLETE SYSTEM COMPONENTS</span>
 ═══════════════════════════════════════════
 
-<span class="w">CUSTOM-BUILT (HyperTel proprietary)</span>
-├── <span class="pk">hypertel-engine</span>        Go binary — 17 internal services, REST API, background workers
-├── <span class="pk">hypertel-portal</span>        React/TypeScript SPA — 93 screens, micro-frontend architecture
-├── <span class="pk">hypertel-site-agent</span>    Go binary — multi-site management agent (deployed at remote sites)
-└── <span class="pk">hypertel-setup</span>         Go CLI — provisioning, initial setup, health check tool
+<span class="w">CUSTOM-BUILT (HiperTel proprietary)</span>
+├── <span class="pk">hipertel-engine</span>        Go binary — 17 internal services, REST API, background workers
+├── <span class="pk">hipertel-portal</span>        React/TypeScript SPA — 93 screens, micro-frontend architecture
+├── <span class="pk">hipertel-site-agent</span>    Go binary — multi-site management agent (deployed at remote sites)
+└── <span class="pk">hipertel-setup</span>         Go CLI — provisioning, initial setup, health check tool
 
 <span class="w">OPEN-SOURCE INFRASTRUCTURE</span>
 ├── <span class="g">OpenSIPS 3.5+</span>          SIP signaling engine (B2BUA + stateful proxy)      GPLv2
@@ -123,7 +123,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 └── <span class="g">Grafana</span>                Metrics dashboards and alerting                     AGPL-3.0
 
 <span class="w">EXTERNAL SERVICES</span>
-├── <span class="a">Nexus (HyperTel BSS)</span>   License generation, subscription billing             Proprietary
+├── <span class="a">Nexus (HiperTel BSS)</span>   License generation, subscription billing             Proprietary
 ├── <span class="a">SMTP Provider</span>          Email notifications, alerts                         External
 └── <span class="a">Claude API</span>             AI Operations (M8 module)                           External API
 </pre>
@@ -146,7 +146,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
                                      │                  │
                                      ▼                  ▼
                         ┌────────────────────────────────────────────────┐
-                        │              <span class="pk">HyperTel Engine</span>                   │
+                        │              <span class="pk">HiperTel Engine</span>                   │
                         │                                                │
                         │  ┌──────────┐ ┌──────────┐ ┌───────────────┐  │
                         │  │ <span class="a">AuthSvc</span>  │ │ <span class="g">RouteSvc</span>│ │ <span class="c">SessionSvc</span>   │  │
@@ -290,11 +290,11 @@ type Destination struct {
 
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hypertel_route_lookups_total{tenant,result}
-hypertel_route_lookup_duration_seconds{tenant}
-hypertel_route_cache_hit_ratio{tenant}
-hypertel_route_carriers_tried{tenant}
-hypertel_route_no_route_total{tenant}
+hipertel_route_lookups_total{tenant,result}
+hipertel_route_lookup_duration_seconds{tenant}
+hipertel_route_cache_hit_ratio{tenant}
+hipertel_route_carriers_tried{tenant}
+hipertel_route_no_route_total{tenant}
 </pre>
 </div>
 </div>
@@ -344,10 +344,10 @@ type SessionService interface {
 <div>
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hypertel_active_sessions{tenant,trunk}
-hypertel_cps_current{tenant}
-hypertel_session_duration_seconds{tenant}
-hypertel_session_terminated_total{tenant,reason}
+hipertel_active_sessions{tenant,trunk}
+hipertel_cps_current{tenant}
+hipertel_session_duration_seconds{tenant}
+hipertel_session_terminated_total{tenant,reason}
 </pre>
 
 <h4>How It Gets Data</h4>
@@ -403,11 +403,11 @@ type RatedCDR struct {
 
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hypertel_cdr_rated_total{tenant,carrier}
-hypertel_rating_duration_ms{tenant}
-hypertel_rating_cache_hit_ratio
-hypertel_revenue_total{tenant,carrier}
-hypertel_cost_total{tenant,carrier}
+hipertel_cdr_rated_total{tenant,carrier}
+hipertel_rating_duration_ms{tenant}
+hipertel_rating_cache_hit_ratio
+hipertel_revenue_total{tenant,carrier}
+hipertel_cost_total{tenant,carrier}
 </pre>
 </div>
 </div>
@@ -474,9 +474,9 @@ Throughput: 1,000+ CDRs/sec per instance
 
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hypertel_cdr_processed_total{tenant,status}      hypertel_cdr_queue_depth
-hypertel_cdr_processing_duration_ms{tenant}      hypertel_cdr_failed_total{tenant,reason}
-hypertel_cdr_batch_size                          hypertel_cdr_clickhouse_insert_total
+hipertel_cdr_processed_total{tenant,status}      hipertel_cdr_queue_depth
+hipertel_cdr_processing_duration_ms{tenant}      hipertel_cdr_failed_total{tenant,reason}
+hipertel_cdr_batch_size                          hipertel_cdr_clickhouse_insert_total
 </pre>
 </div>
 
@@ -778,11 +778,11 @@ type AuthContext struct {
 
 <h4>Prometheus Metrics</h4>
 <pre class="d">
-hypertel_auth_validations_total{type,result}
-hypertel_auth_validation_duration_ms
-hypertel_authz_evaluations_total{result}
-hypertel_authz_casbin_duration_ms
-hypertel_impersonation_sessions_active
+hipertel_auth_validations_total{type,result}
+hipertel_auth_validation_duration_ms
+hipertel_authz_evaluations_total{result}
+hipertel_authz_casbin_duration_ms
+hipertel_impersonation_sessions_active
 </pre>
 </div>
 </div>
@@ -1104,7 +1104,7 @@ type RecordingService interface {
 </pre>
 
 <h4>Storage</h4>
-<p>Recording files stored on local disk or NFS mount. Path: <code>/var/lib/hypertel/recordings/{tenant}/{yyyy}/{mm}/{dd}/{callid}.wav</code>. File metadata (path, duration, size, format) stored in PostgreSQL. Access URLs are time-limited signed tokens generated by the Go engine.</p>
+<p>Recording files stored on local disk or NFS mount. Path: <code>/var/lib/hipertel/recordings/{tenant}/{yyyy}/{mm}/{dd}/{callid}.wav</code>. File metadata (path, duration, size, format) stored in PostgreSQL. Access URLs are time-limited signed tokens generated by the Go engine.</p>
 </div>
 </div>
 </div>
@@ -1337,7 +1337,7 @@ OpenSIPS dialog module with db_mode=2 (real-time write-through):
     },
     "issued_at": "2026-12-01T00:00:00Z",
     "expires_at": "2027-12-01T00:00:00Z",
-    "issued_by": "nexus.hypertel.com",
+    "issued_by": "nexus.hipertel.com",
     "hardware_fingerprint": "sha256:abc..."  // optional hardware lock
   }
   <span class="g">--- RSA-2048 SIGNATURE ---</span>
@@ -1351,7 +1351,7 @@ OpenSIPS dialog module with db_mode=2 (real-time write-through):
 
 <span class="w">SaaS: Real-time Nexus Entitlement API</span>
 
-  GET https://nexus.hypertel.com/api/v1/licenses/{tenantId}
+  GET https://nexus.hipertel.com/api/v1/licenses/{tenantId}
   Authorization: Bearer {service-api-key}
   Response: Same JSON structure as license file (without signature)
 
@@ -1390,15 +1390,15 @@ Protocol: SNMPv2c / SNMPv3
 MIB: HYPERTEL-SBC-MIB (custom MIB provided to customers)
 
 Traps emitted:
-  hypertelSbcTrunkDown       — Trunk health check failed
-  hypertelSbcTrunkUp         — Trunk recovered
-  hypertelSbcHighCPS         — CPS threshold breached
-  hypertelSbcHighSessions    — Concurrent session threshold
-  hypertelSbcLowASR          — ASR below threshold for carrier
-  hypertelSbcLicenseExpiring — License expiry warning
-  hypertelSbcCertExpiring    — Certificate expiry warning
-  hypertelSbcHAFailover      — HA failover occurred
-  hypertelSbcDiskHigh        — Disk usage above threshold
+  hipertelSbcTrunkDown       — Trunk health check failed
+  hipertelSbcTrunkUp         — Trunk recovered
+  hipertelSbcHighCPS         — CPS threshold breached
+  hipertelSbcHighSessions    — Concurrent session threshold
+  hipertelSbcLowASR          — ASR below threshold for carrier
+  hipertelSbcLicenseExpiring — License expiry warning
+  hipertelSbcCertExpiring    — Certificate expiry warning
+  hipertelSbcHAFailover      — HA failover occurred
+  hipertelSbcDiskHigh        — Disk usage above threshold
 
 Walk OIDs:
   .1.3.6.1.4.1.{PEN}.1.1    — Active sessions
@@ -1551,9 +1551,9 @@ Events:
 
 <span class="w">Step 1: Upgrade Node B (standby)</span>
   $ ssh node-b
-  $ systemctl stop hypertel-engine
-  $ dpkg -i hypertel-engine-2.1.0.deb   # or docker pull
-  $ systemctl start hypertel-engine
+  $ systemctl stop hipertel-engine
+  $ dpkg -i hipertel-engine-2.1.0.deb   # or docker pull
+  $ systemctl start hipertel-engine
   $ curl http://localhost:8080/health     # verify healthy
   → Node B now running new version, serving API traffic
 
@@ -1565,9 +1565,9 @@ Events:
   → Wait 30s for in-flight requests to complete
 
 <span class="w">Step 3: Upgrade Node A</span>
-  $ systemctl stop hypertel-engine
-  $ dpkg -i hypertel-engine-2.1.0.deb
-  $ systemctl start hypertel-engine
+  $ systemctl stop hipertel-engine
+  $ dpkg -i hipertel-engine-2.1.0.deb
+  $ systemctl start hipertel-engine
   $ curl http://localhost:8080/health     # verify healthy
   → Node A now running new version
 
@@ -1712,7 +1712,7 @@ Events:
                                               ──► UI refreshes (new features appear)
 
 <span class="w">SaaS:</span>
-  Every 60 seconds ──► Go Engine ──► HTTPS GET nexus.hypertel.com/licenses/{tenant}
+  Every 60 seconds ──► Go Engine ──► HTTPS GET nexus.hipertel.com/licenses/{tenant}
                                    ──► Parse response
                                    ──► Compare with cached version
                                    ──► If changed: update Redis, publish lic:changed
@@ -1784,7 +1784,7 @@ One server runs everything:
   │                    Single VM (8 CPU, 16GB RAM, 200GB SSD) │
   │                                                          │
   │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-  │  │ OpenSIPS │  │ RTPEngine│  │ HyperTel │  │ Nginx  │  │
+  │  │ OpenSIPS │  │ RTPEngine│  │ HiperTel │  │ Nginx  │  │
   │  │ :5060    │  │ :2223    │  │ Engine   │  │ :443   │  │
   │  │ :5061    │  │ 20000-   │  │ :8080    │  │ :8443  │  │
   │  │ :8888(MI)│  │ 60000    │  │ :9090    │  │        │  │
@@ -1799,7 +1799,7 @@ One server runs everything:
 Resources per component:
   OpenSIPS:   2 CPU, 2GB RAM
   RTPEngine:  2 CPU, 2GB RAM (kernel-mode uses minimal CPU)
-  HyperTel:   1 CPU, 1GB RAM
+  HiperTel:   1 CPU, 1GB RAM
   PostgreSQL: 1 CPU, 4GB RAM
   Redis:      0.5 CPU, 1GB RAM
   Zitadel:    0.5 CPU, 512MB RAM
@@ -1818,7 +1818,7 @@ Resources per component:
   │                               │     │                               │
   │  OpenSIPS (ACTIVE)            │     │  OpenSIPS (STANDBY)           │
   │  RTPEngine                    │     │  RTPEngine                    │
-  │  HyperTel Engine (ACTIVE API) │     │  HyperTel Engine (ACTIVE API) │
+  │  HiperTel Engine (ACTIVE API) │     │  HiperTel Engine (ACTIVE API) │
   │  Nginx                        │     │  Nginx                        │
   │  Portal (static)              │     │  Portal (static)              │
   │                               │     │                               │
@@ -1862,8 +1862,8 @@ Resources per component:
   └──────────────────────────────────────────────────────────┘
 
   ┌─────────────────── API Layer (2 nodes) ──────────────────┐
-  │  Node 3: HyperTel Engine + Nginx + Portal                │
-  │  Node 4: HyperTel Engine + Nginx + Portal                │
+  │  Node 3: HiperTel Engine + Nginx + Portal                │
+  │  Node 4: HiperTel Engine + Nginx + Portal                │
   │  → Active/Active behind load balancer                     │
   │  → Stateless — horizontally scalable                      │
   └──────────────────────────────────────────────────────────┘
@@ -1897,7 +1897,7 @@ Resources per component:
 
 services:
   <span class="g">opensips:</span>
-    image: hypertel/opensips:3.5
+    image: hipertel/opensips:3.5
     ports:
       - "5060:5060/udp"
       - "5060:5060/tcp"
@@ -1919,7 +1919,7 @@ services:
       retries: 3
 
   <span class="g">rtpengine:</span>
-    image: hypertel/rtpengine:latest
+    image: hipertel/rtpengine:latest
     ports:
       - "2223:2223/udp"
       - "20000-20100:20000-20100/udp"  <span class="a"># RTP range (dev = small)</span>
@@ -1932,7 +1932,7 @@ services:
         limits: { cpus: "2.0", memory: 2G }
 
   <span class="pk">engine:</span>
-    image: hypertel/engine:dev
+    image: hipertel/engine:dev
     build:
       context: .
       dockerfile: Dockerfile
@@ -1944,8 +1944,8 @@ services:
     environment:
       - HT_DB_HOST=postgres
       - HT_DB_PORT=5432
-      - HT_DB_NAME=hypertel
-      - HT_DB_USER=hypertel
+      - HT_DB_NAME=hipertel
+      - HT_DB_USER=hipertel
       - HT_DB_PASSWORD=dev-password
       - HT_REDIS_HOST=redis
       - HT_REDIS_PORT=6379
@@ -1954,8 +1954,8 @@ services:
       - HT_MODE=development
       - HT_LOG_LEVEL=debug
     volumes:
-      - ./config:/etc/hypertel
-      - recordings:/var/lib/hypertel/recordings
+      - ./config:/etc/hipertel
+      - recordings:/var/lib/hipertel/recordings
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -1971,7 +1971,7 @@ services:
       retries: 5
 
   <span class="pk">portal:</span>
-    image: hypertel/portal:dev
+    image: hipertel/portal:dev
     build:
       context: ./portal
       target: dev
@@ -1987,8 +1987,8 @@ services:
     ports:
       - "5432:5432"
     environment:
-      - POSTGRES_DB=hypertel
-      - POSTGRES_USER=hypertel
+      - POSTGRES_DB=hipertel
+      - POSTGRES_USER=hipertel
       - POSTGRES_PASSWORD=dev-password
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -1998,7 +1998,7 @@ services:
       resources:
         limits: { cpus: "1.0", memory: 4G }
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hypertel"]
+      test: ["CMD-SHELL", "pg_isready -U hipertel"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -2071,15 +2071,15 @@ networks:
 
 services:
   <span class="g">opensips:</span>
-    image: hypertel/opensips:3.5
+    image: hipertel/opensips:3.5
     ports:
       - "5060:5060/udp"
       - "5060:5060/tcp"
       - "5061:5061/tcp"
       - "8888:8888"
     volumes:
-      - /etc/hypertel/opensips.cfg:/etc/opensips/opensips.cfg:ro
-      - /etc/hypertel/tls:/etc/opensips/tls:ro
+      - /etc/hipertel/opensips.cfg:/etc/opensips/opensips.cfg:ro
+      - /etc/hipertel/tls:/etc/opensips/tls:ro
     depends_on:
       redis: { condition: service_healthy }
     networks: [sbc]
@@ -2090,13 +2090,13 @@ services:
         reservations: { cpus: "2.0", memory: 2G }
 
   <span class="g">rtpengine:</span>
-    image: hypertel/rtpengine:latest
+    image: hipertel/rtpengine:latest
     ports:
       - "2223:2223/udp"
       - "20000-60000:20000-60000/udp"
     cap_add: [NET_ADMIN, SYS_ADMIN]
     volumes:
-      - /var/lib/hypertel/recordings:/var/lib/rtpengine/recordings
+      - /var/lib/hipertel/recordings:/var/lib/rtpengine/recordings
     networks: [sbc]
     restart: unless-stopped
     deploy:
@@ -2105,16 +2105,16 @@ services:
         reservations: { cpus: "2.0", memory: 2G }
 
   <span class="pk">engine:</span>
-    image: hypertel/engine:${VERSION:-latest}
+    image: hipertel/engine:${VERSION:-latest}
     ports:
       - "8080:8080"
       - "9090:9090"
       - "9100:9100"
-    env_file: /etc/hypertel/engine.env
+    env_file: /etc/hipertel/engine.env
     volumes:
-      - /etc/hypertel:/etc/hypertel:ro
-      - /var/lib/hypertel/recordings:/var/lib/hypertel/recordings
-      - /var/lib/hypertel/backups:/var/lib/hypertel/backups
+      - /etc/hipertel:/etc/hipertel:ro
+      - /var/lib/hipertel/recordings:/var/lib/hipertel/recordings
+      - /var/lib/hipertel/backups:/var/lib/hipertel/backups
     depends_on:
       pgbouncer: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -2126,12 +2126,12 @@ services:
         reservations: { cpus: "1.0", memory: 1G }
 
   <span class="p">patroni:</span>
-    image: hypertel/patroni:16
+    image: hipertel/patroni:16
     ports:
       - "5432:5432"
       - "8008:8008"           <span class="a"># Patroni REST API</span>
     environment:
-      - PATRONI_SCOPE=hypertel
+      - PATRONI_SCOPE=hipertel
       - PATRONI_NAME=${HOSTNAME}
       - PATRONI_ETCD_HOSTS=etcd1:2379,etcd2:2379,etcd3:2379
       - PATRONI_REPLICATION_USERNAME=replicator
@@ -2141,7 +2141,7 @@ services:
       - PATRONI_SYNCHRONOUS_MODE=true
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - /var/lib/hypertel/pg-backups:/var/lib/pgbackrest
+      - /var/lib/hipertel/pg-backups:/var/lib/pgbackrest
     networks: [sbc]
     restart: unless-stopped
     deploy:
@@ -2154,7 +2154,7 @@ services:
     ports:
       - "6432:6432"
     environment:
-      - DATABASE_URL=postgres://hypertel:${DB_PASSWORD}@patroni:5432/hypertel
+      - DATABASE_URL=postgres://hipertel:${DB_PASSWORD}@patroni:5432/hipertel
       - POOL_MODE=transaction
       - DEFAULT_POOL_SIZE=50
       - MAX_CLIENT_CONN=1000
@@ -2173,8 +2173,8 @@ services:
       - "26379:26379"        <span class="a"># Sentinel</span>
     volumes:
       - redisdata:/data
-      - /etc/hypertel/redis.conf:/etc/redis/redis.conf:ro
-      - /etc/hypertel/sentinel.conf:/etc/redis/sentinel.conf:ro
+      - /etc/hipertel/redis.conf:/etc/redis/redis.conf:ro
+      - /etc/hipertel/sentinel.conf:/etc/redis/sentinel.conf:ro
     command: >
       sh -c "redis-server /etc/redis/redis.conf &
              redis-sentinel /etc/redis/sentinel.conf"
@@ -2202,7 +2202,7 @@ services:
   <span class="a">zitadel:</span>
     image: ghcr.io/zitadel/zitadel:latest
     expose: ["8080"]
-    env_file: /etc/hypertel/zitadel.env
+    env_file: /etc/hipertel/zitadel.env
     depends_on:
       patroni: { condition: service_healthy }
     networks:
@@ -2216,14 +2216,14 @@ services:
       - "443:443"
       - "8443:8443"
     volumes:
-      - /etc/hypertel/nginx:/etc/nginx/conf.d:ro
-      - /etc/hypertel/tls:/etc/nginx/certs:ro
+      - /etc/hipertel/nginx:/etc/nginx/conf.d:ro
+      - /etc/hipertel/tls:/etc/nginx/certs:ro
     depends_on: [engine, zitadel]
     networks: [sbc]
     restart: unless-stopped
 
   <span class="pk">portal:</span>
-    image: hypertel/portal:${VERSION:-latest}
+    image: hipertel/portal:${VERSION:-latest}
     expose: ["3000"]
     networks: [sbc]
     restart: unless-stopped
@@ -2237,7 +2237,7 @@ services:
       - KEEPALIVED_INTERFACE=${NET_INTERFACE}
       - KEEPALIVED_PRIORITY=${NODE_PRIORITY}  <span class="a"># 100 on node-a, 50 on node-b</span>
     volumes:
-      - /etc/hypertel/keepalived:/etc/keepalived:ro
+      - /etc/hipertel/keepalived:/etc/keepalived:ro
 
 volumes:
   pgdata:
@@ -2261,7 +2261,7 @@ networks:
 <span class="h">API VERSIONING &amp; STRUCTURE</span>
 ══════════════════════════
 
-Base URL: https://portal.hypertel.com/api/v1
+Base URL: https://portal.hipertel.com/api/v1
 
 <span class="w">Public API (authenticated via JWT or API key):</span>
   /api/v1/trunks                 → GatewayService
@@ -2341,7 +2341,7 @@ Three tiers of rate limiting, all enforced in Go middleware:
 <span class="h">WEBSOCKET EVENT STREAM</span>
 ══════════════════════
 
-Connection: wss://portal.hypertel.com/ws
+Connection: wss://portal.hipertel.com/ws
 Auth: JWT token in query param or first message
 
 Client subscribes to channels:
@@ -2429,11 +2429,11 @@ For jobs that must run on exactly ONE node in the cluster:
 <span class="h">MONOREPO STRUCTURE</span>
 ═══════════════════
 
-hypertel-sbc/
+hipertel-sbc/
 ├── <span class="g">cmd/</span>
-│   ├── hypertel-engine/     <span class="a">main.go — single binary entry point</span>
-│   ├── hypertel-site-agent/ <span class="a">multi-site agent binary</span>
-│   └── hypertel-setup/      <span class="a">provisioning CLI</span>
+│   ├── hipertel-engine/     <span class="a">main.go — single binary entry point</span>
+│   ├── hipertel-site-agent/ <span class="a">multi-site agent binary</span>
+│   └── hipertel-setup/      <span class="a">provisioning CLI</span>
 ├── <span class="g">internal/</span>
 │   ├── api/                 <span class="a">HTTP handlers (chi router)</span>
 │   ├── service/             <span class="a">Business logic (17 services)</span>
@@ -2526,7 +2526,7 @@ hypertel-sbc/
 
 <span class="w">On Release Tag (v*):</span>
   All above + publish release artifacts:
-  - Docker images (hypertel/engine, hypertel/portal, hypertel/opensips)
+  - Docker images (hipertel/engine, hipertel/portal, hipertel/opensips)
   - .deb and .rpm packages for on-prem
   - Helm chart publish
   - Release notes generation
@@ -2579,7 +2579,7 @@ hypertel-sbc/
 <tr><td><strong>SIP Testing</strong></td><td>SIPp</td><td>Latest</td><td>GPLv2</td><td>SIP call flow testing, load testing</td></tr>
 <tr><td><strong>CI/CD</strong></td><td>GitHub Actions</td><td>—</td><td>—</td><td>Build, test, deploy pipeline</td></tr>
 <tr><td><strong>Container Runtime</strong></td><td>Docker + Docker Compose</td><td>Latest</td><td>Apache 2.0</td><td>Service containerization</td></tr>
-<tr><td><strong>Licensing</strong></td><td>Nexus (HyperTel BSS)</td><td>—</td><td>Proprietary</td><td>License generation, subscription billing</td></tr>
+<tr><td><strong>Licensing</strong></td><td>Nexus (HiperTel BSS)</td><td>—</td><td>Proprietary</td><td>License generation, subscription billing</td></tr>
 <tr><td><strong>AI</strong></td><td>Claude API (Anthropic)</td><td>—</td><td>External API</td><td>AI Operations module (M8)</td></tr>
 </tbody>
 </table>

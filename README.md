@@ -1,13 +1,13 @@
-# HyperTel SBC — Architecture & Implementation Repository
+# HiperTel SBC — Architecture & Implementation Repository
 
-This is the **single source of truth** for the HyperTel Session Border Controller product architecture, specifications, and implementation plans. All design decisions, screen inventories, service definitions, and deployment configurations live here.
+This is the **single source of truth** for the HiperTel Session Border Controller product architecture, specifications, and implementation plans. All design decisions, screen inventories, service definitions, and deployment configurations live here.
 
 **No code lives in this repository.** This is the architecture reference that drives development. Code repositories are created separately per component.
 
 ## Repository Structure
 
 ```
-hypertel-sbc-architecture/
+hipertel-sbc-architecture/
 ├── README.md                          ← You are here
 ├── DECISIONS.md                       ← Architecture Decision Records (ADRs)
 ├── CHANGELOG.md                       ← Track all document changes
@@ -68,7 +68,7 @@ hypertel-sbc-architecture/
 | Authorization | Casbin v3 + Go middleware | ADR-005 |
 | Frontend Framework | React 18 + TypeScript | ADR-006 |
 | Micro-Frontend | Webpack 5 Module Federation | ADR-006 |
-| UI Component System | HyperTel UI Kit (Radix + Tailwind + Tremor) | ADR-007 |
+| UI Component System | HiperTel UI Kit (Radix + Tailwind + Tremor) | ADR-007 |
 | State Management | Zustand + TanStack Query | ADR-006 |
 | CI/CD | GitHub Actions | ADR-008 |
 | Containers | Docker + Compose | ADR-008 |

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Testing Strategy & Team Resource Plan</title>
-<meta name="claude:search" content="HyperTel SBC comprehensive testing strategy covering test pyramid, module-by-module test matrices for all 8 modules (210 features), RBAC testing for 11 roles across 93 screens, license gating tests, SIP/telecom testing with SIPp, database testing (PostgreSQL RLS, Patroni failover, partitioning), API testing, frontend testing (micro-frontend, dynamic menus), 50 E2E test scenarios, performance benchmarks. Team resource plan with development team structure (20+ roles), 4-phase development timeline, sprint structure, CI/CD pipeline, development environment setup, delivery milestones from MVP to GA.">
+<title>HiperTel SBC — Testing Strategy & Team Resource Plan</title>
+<meta name="claude:search" content="HiperTel SBC comprehensive testing strategy covering test pyramid, module-by-module test matrices for all 8 modules (210 features), RBAC testing for 11 roles across 93 screens, license gating tests, SIP/telecom testing with SIPp, database testing (PostgreSQL RLS, Patroni failover, partitioning), API testing, frontend testing (micro-frontend, dynamic menus), 50 E2E test scenarios, performance benchmarks. Team resource plan with development team structure (20+ roles), 4-phase development timeline, sprint structure, CI/CD pipeline, development environment setup, delivery milestones from MVP to GA.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -81,7 +81,7 @@ td.p{color:var(--p);font-weight:600}
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Testing Strategy & Team Resource Plan</h1>
+<h1>HiperTel SBC — Testing Strategy & Team Resource Plan</h1>
 <p class="sub">Exhaustive testing strategy covering 210 features across 8 modules, 93 screens, 11 RBAC roles, 3 license editions, 8 add-ons, SIP/telecom compliance, and performance benchmarks. Paired with a complete team resource plan: roles, phases, timeline, CI/CD, and delivery milestones from MVP to GA.</p>
 
 <div class="stat-row">
@@ -126,7 +126,7 @@ td.p{color:var(--p);font-weight:600}
 <h2 id="s1">1. Test Pyramid & Coverage Requirements</h2>
 
 <pre class="d">
-<span class="h">TEST PYRAMID — HyperTel SBC</span>
+<span class="h">TEST PYRAMID — HiperTel SBC</span>
 ═══════════════════════════════
 
                     /\
@@ -625,7 +625,7 @@ td.p{color:var(--p);font-weight:600}
 <tr><td>E2E-26</td><td><strong>AI Chat: Read Operation</strong></td><td>User asks AI "Show me trunk status" → AI queries API → returns formatted response</td><td>Response accurate, matches actual trunk state, no approval needed</td><td class="p2">P2</td></tr>
 <tr><td>E2E-27</td><td><strong>AI Chat: Write Operation</strong></td><td>User asks AI "Disable carrier X" → AI proposes change → user approves → executed</td><td>Approval gate shown, change applied only after approval, audit logged</td><td class="p1">P1</td></tr>
 <tr><td>E2E-28</td><td><strong>Vendor Access Control (On-Prem)</strong></td><td>Customer admin grants vendor access → vendor logs in → works within allowed hours → access expires</td><td>Vendor can access during allowed hours, locked out after expiry</td><td class="p1">P1</td></tr>
-<tr><td>E2E-29</td><td><strong>White-Label Branding</strong></td><td>Configure custom logo + colors + domain → user logs in → sees branded portal</td><td>No HyperTel branding visible, custom domain works with TLS</td><td class="p2">P2</td></tr>
+<tr><td>E2E-29</td><td><strong>White-Label Branding</strong></td><td>Configure custom logo + colors + domain → user logs in → sees branded portal</td><td>No HiperTel branding visible, custom domain works with TLS</td><td class="p2">P2</td></tr>
 <tr><td>E2E-30</td><td><strong>Role Change Mid-Session</strong></td><td>Admin changes user role operator→viewer → user's next API call reflects new permissions</td><td>Casbin policy reloaded, new role enforced within 60 seconds</td><td class="p1">P1</td></tr>
 <tr><td>E2E-31</td><td><strong>Go Engine Hot Reload</strong></td><td>Update routing config → SIGHUP → new config active → active calls unaffected</td><td>New calls use new config, existing calls on old config</td><td class="p0">P0</td></tr>
 <tr><td>E2E-32</td><td><strong>Go Engine Rolling Restart</strong></td><td>Deploy new binary → graceful drain (30s) → new instance starts → zero dropped calls</td><td>No calls dropped during restart, all CDRs complete</td><td class="p0">P0</td></tr>

@@ -1,4 +1,4 @@
-# HyperTel UI Kit — Frame-Based Component Architecture
+# HiperTel UI Kit — Frame-Based Component Architecture
 
 ## Philosophy: Screens Are Data, Not Code
 
@@ -285,7 +285,7 @@ Customers change CSS variables — the entire UI updates:
 ```css
 /* Vateen's custom theme */
 :root {
-  --ht-primary: #E11D48;        /* Vateen red instead of HyperTel blue */
+  --ht-primary: #E11D48;        /* Vateen red instead of HiperTel blue */
   --ht-bg: #0A0A0F;
   --ht-logo-url: url('/branding/vateen-logo.svg');
   --ht-product-name: 'Vateen SBC';

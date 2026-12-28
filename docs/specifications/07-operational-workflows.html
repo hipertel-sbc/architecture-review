@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Operational Workflow Guide</title>
-<meta name="claude:search" content="Complete operational workflow guide for HyperTel SBC + C4 Console. Maps every user journey from initial setup to daily operations. Covers 8 operational phases, 15 workflow scenarios, step-by-step Ribbon SBC comparison, multi-site C4 peering architecture, and shows which of 47 screens activates at each stage. Designed for demo preparation against Ribbon SBC evaluation.">
+<title>HiperTel SBC — Operational Workflow Guide</title>
+<meta name="claude:search" content="Complete operational workflow guide for HiperTel SBC + C4 Console. Maps every user journey from initial setup to daily operations. Covers 8 operational phases, 15 workflow scenarios, step-by-step Ribbon SBC comparison, multi-site C4 peering architecture, and shows which of 47 screens activates at each stage. Designed for demo preparation against Ribbon SBC evaluation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ tbody tr:hover{background:var(--sur2)}
 <body>
 <div class="page">
 
-<h1>HyperTel SBC + C4 — Operational Workflow Guide</h1>
+<h1>HiperTel SBC + C4 — Operational Workflow Guide</h1>
 <p class="subtitle">Step-by-step user journeys · Ribbon SBC comparison · Screen activation map · Multi-site C4 architecture · Daily / periodic / occasional operations</p>
 
 <!-- ═══ PERSONAS ═══ -->
@@ -210,7 +210,7 @@ tbody tr:hover{background:var(--sur2)}
     <p style="margin-top:10px;font-size:12px;color:var(--red-dk)"><strong>Total objects to create manually: 15-20+ objects across 10 screens</strong></p>
   </div>
   <div class="vs-col us">
-    <h4>🟢 HyperTel SBC — 4 Steps, Guided Setup</h4>
+    <h4>🟢 HiperTel SBC — 4 Steps, Guided Setup</h4>
     <ol>
       <li><strong>Setup Wizard launches on first login</strong><br>
         <span class="scr">→ Wizard auto-detects network interfaces</span><br>
@@ -261,7 +261,7 @@ tbody tr:hover{background:var(--sur2)}
 <h2 id="wf2">WF-2: Add a New Carrier (Vendor Interconnect)</h2>
 
 <div class="callout c-amb">
-  <strong>Persona:</strong> Carrier Manager / NOC Engineer · <strong>Frequency:</strong> Monthly · <strong>Duration:</strong> 5 min (HyperTel) vs. 30-45 min (Ribbon) · <strong>This is the #1 demo workflow that wins the bid.</strong>
+  <strong>Persona:</strong> Carrier Manager / NOC Engineer · <strong>Frequency:</strong> Monthly · <strong>Duration:</strong> 5 min (HiperTel) vs. 30-45 min (Ribbon) · <strong>This is the #1 demo workflow that wins the bid.</strong>
 </div>
 
 <div class="vs">
@@ -279,7 +279,7 @@ tbody tr:hover{background:var(--sur2)}
     <p style="margin-top:10px;font-size:12px;color:var(--red-dk)"><strong>5 separate objects, 7 screens, 100+ total fields. One wrong reference = silent failure.</strong></p>
   </div>
   <div class="vs-col us">
-    <h4>🟢 HyperTel — 1 Wizard, 4 Steps</h4>
+    <h4>🟢 HiperTel — 1 Wizard, 4 Steps</h4>
     <ol>
       <li><strong>Click "Create Interconnect"</strong> from S-09 Carriers List<br>
         <span class="scr">→ S-11 Create Interconnect Wizard opens</span><br><br>
@@ -554,8 +554,8 @@ tbody tr:hover{background:var(--sur2)}
   <table>
     <thead><tr><th>Peer Name</th><th>SIP Address</th><th>Transport</th><th>Auth</th><th>Trust Tier</th></tr></thead>
     <tbody>
-      <tr><td>LON-SBC-01</td><td>lon-sbc.hypertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
-      <tr><td>SG-SBC-01</td><td>sg-sbc.hypertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
+      <tr><td>LON-SBC-01</td><td>lon-sbc.hipertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
+      <tr><td>SG-SBC-01</td><td>sg-sbc.hipertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
     </tbody>
   </table>
   <p style="font-size:12px;color:var(--t3);margin-top:8px">Each node does this reciprocally. 3 nodes = 3 peer connections each (full mesh). Wizard auto-configures TLS mutual auth using the same CA.</p>
@@ -591,13 +591,13 @@ tbody tr:hover{background:var(--sur2)}
 <div class="card"><div class="ch">Step 4: Synchronize Configuration (Optional)</div><div class="cb">
   <p><strong>Screen:</strong> <span class="tag t-scr">S-42 Backup & Restore</span> + REST API</p>
   <p><strong>How Ribbon does multi-site:</strong> Each SBC is completely independent. RAMP (Ribbon Application Management Platform) can push config to multiple nodes, but it's a separate licensed product ($$$). Most customers manually configure each box.</p>
-  <p><strong>How HyperTel does it:</strong> API-first architecture means config sync via REST API automation. Options:</p>
+  <p><strong>How HiperTel does it:</strong> API-first architecture means config sync via REST API automation. Options:</p>
   <ul style="font-size:13px;padding-left:20px;margin-top:8px">
     <li><strong>Manual:</strong> Export config from primary (S-42), import on secondaries</li>
     <li><strong>Automated:</strong> CI/CD pipeline pushes routing table updates to all nodes via REST API</li>
     <li><strong>Shared rate decks:</strong> Same CSV import applied to all nodes (S-19 Number Plans)</li>
   </ul>
-  <p style="font-size:12px;color:var(--grn-dk);margin-top:8px"><strong>HyperTel advantage:</strong> Every configuration action has a REST API. Terraform/Ansible can manage multi-site as code. Ribbon's API is afterthought — most operations require the GUI.</p>
+  <p style="font-size:12px;color:var(--grn-dk);margin-top:8px"><strong>HiperTel advantage:</strong> Every configuration action has a REST API. Terraform/Ansible can manage multi-site as code. Ribbon's API is afterthought — most operations require the GUI.</p>
 </div></div>
 
 
@@ -636,7 +636,7 @@ tbody tr:hover{background:var(--sur2)}
 <h3>Common SIP Manipulation Scenarios</h3>
 <div class="card"><div class="cb">
 <table>
-  <thead><tr><th>Scenario</th><th>What Changes</th><th>HyperTel Screen</th><th>Ribbon Equivalent</th></tr></thead>
+  <thead><tr><th>Scenario</th><th>What Changes</th><th>HiperTel Screen</th><th>Ribbon Equivalent</th></tr></thead>
   <tbody>
     <tr><td>Strip +1 prefix for domestic carrier</td><td>Called number: +12125551234 → 2125551234</td><td><span class="tag t-scr">S-37 Number Transform</span></td><td>Transformation Table (regex)</td></tr>
     <tr><td>Add tech prefix for vendor</td><td>Called number: 442071234 → 7777#442071234</td><td><span class="tag t-scr">S-37 Number Transform</span></td><td>Transformation Table (regex)</td></tr>
@@ -714,7 +714,7 @@ tbody tr:hover{background:var(--sur2)}
   <div class="fstep"><div class="sn">6</div><div class="st">S-10 Carrier Detail</div><div class="sd">Check carrier health, session count, last OPTIONS response</div></div>
 </div>
 
-<p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon equivalent:</strong> No CDR search UI on SBC Edge. Must SSH into box, grep CDR files, manually find Call-ID, then enable SIP debug trace (which degrades performance). The engineer may need to reproduce the call to capture the trace. HyperTel: everything is 2-3 clicks from the CDR.</p>
+<p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon equivalent:</strong> No CDR search UI on SBC Edge. Must SSH into box, grep CDR files, manually find Call-ID, then enable SIP debug trace (which degrades performance). The engineer may need to reproduce the call to capture the trace. HiperTel: everything is 2-3 clicks from the CDR.</p>
 
 
 <!-- ═══════════════════════════════════════════════
@@ -890,11 +890,11 @@ tbody tr:hover{background:var(--sur2)}
 
 
 <!-- ═══ OPTIMIZATION SUMMARY ═══ -->
-<h2>How HyperTel Optimizes Each Workflow vs. Ribbon</h2>
+<h2>How HiperTel Optimizes Each Workflow vs. Ribbon</h2>
 
 <div class="card"><div class="cb">
 <table>
-  <thead><tr><th>Workflow</th><th>Ribbon Steps</th><th>HyperTel Steps</th><th>Time Saved</th><th>How</th></tr></thead>
+  <thead><tr><th>Workflow</th><th>Ribbon Steps</th><th>HiperTel Steps</th><th>Time Saved</th><th>How</th></tr></thead>
   <tbody>
     <tr><td><strong>Initial Setup</strong></td><td>10 manual steps</td><td>2 (wizard + activate)</td><td>80%</td><td>Setup wizard auto-creates 10+ objects</td></tr>
     <tr><td><strong>Add Carrier</strong></td><td>7 steps, 5 objects</td><td>1 wizard, 4 substeps</td><td>85%</td><td>Wizard auto-creates all linked objects</td></tr>
@@ -911,7 +911,7 @@ tbody tr:hover{background:var(--sur2)}
 </div></div>
 
 <div class="callout c-grn">
-  <strong>Summary:</strong> Across all 15 workflows, HyperTel reduces total configuration time by 60-80% vs. Ribbon SBC. The key advantages: (1) Wizard-driven onboarding eliminates multi-object assembly, (2) Linked navigation (CDR → trace → carrier) eliminates context-switching, (3) REST API-first enables automation that Ribbon cannot match, (4) AI-powered dashboard replaces manual data interpretation.
+  <strong>Summary:</strong> Across all 15 workflows, HiperTel reduces total configuration time by 60-80% vs. Ribbon SBC. The key advantages: (1) Wizard-driven onboarding eliminates multi-object assembly, (2) Linked navigation (CDR → trace → carrier) eliminates context-switching, (3) REST API-first enables automation that Ribbon cannot match, (4) AI-powered dashboard replaces manual data interpretation.
 </div>
 
 </div>

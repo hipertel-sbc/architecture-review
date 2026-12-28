@@ -4,7 +4,7 @@
 - **Session ID:** f57f7259-dd39-48e6-ba6f-009e917fef46
 - **Session URL:** https://claude.ai/code/session_01UbU8AcaWj3hw4MNV2a3FRN
 - **Dates:** 2026-12-26 through 2026-12-28
-- **Purpose:** Architecture planning, design, and documentation for HyperTel SBC product
+- **Purpose:** Architecture planning, design, and documentation for HiperTel SBC product
 
 ## Topics Covered (Chronological)
 
@@ -34,11 +34,11 @@
   - Frontend architecture (micro-frontend, 93 screens)
   - DevOps infrastructure (CI/CD, Docker, HA)
   - Testing & team plan (matrices, timeline)
-- UI framework correction: Ant Design → Custom HyperTel Design System
+- UI framework correction: Ant Design → Custom HiperTel Design System
 - Built-in monitoring (NOT Grafana for customers)
 - Custom AlertService for SBC-specific alerts
 - Emergency break-glass access (3-layer recovery)
-- CLI tool (`hypertel`) with API mode + Local mode
+- CLI tool (`hipertel`) with API mode + Local mode
 - Backup/restore system (.htbak format, on-change snapshots)
 - UI Kit frame-based architecture (8 frame types, schema-driven screens)
 - Actionable development plan (35 weeks, 4 phases)

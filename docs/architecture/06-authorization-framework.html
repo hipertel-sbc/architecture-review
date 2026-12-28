@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC Authorization Framework</title>
-<meta name="claude:search" content="Authorization framework evaluation for HyperTel SBC telecom platform. Compares Casbin, OPA, SpiceDB, OpenFGA, Cerbos, Ory Keto, and build-from-scratch approaches for Go-based multi-tenant RBAC authorization with sub-millisecond performance requirements.">
+<title>HiperTel SBC Authorization Framework</title>
+<meta name="claude:search" content="Authorization framework evaluation for HiperTel SBC telecom platform. Compares Casbin, OPA, SpiceDB, OpenFGA, Cerbos, Ory Keto, and build-from-scratch approaches for Go-based multi-tenant RBAC authorization with sub-millisecond performance requirements.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Authorization Framework Evaluation — HyperTel SBC
+/* Authorization Framework Evaluation — HiperTel SBC
    Palette: deep navy + warm white + signal accents
    Display: Inter 600-700, Body: Inter 400-500, Code: JetBrains Mono
    Layout: centered column with comparison tables and architecture diagrams */
@@ -316,7 +316,7 @@ tr:last-child td { border-bottom: none; }
 <body>
 <div class="container">
 
-<h1>HyperTel SBC — Authorization Framework Evaluation</h1>
+<h1>HiperTel SBC — Authorization Framework Evaluation</h1>
 <p class="subtitle">Architecture Decision Record: How authorization is managed in the Go routing engine and SBC Portal</p>
 <p class="doc-version">Document Version 1.0 — December 2026</p>
 
@@ -346,7 +346,7 @@ tr:last-child td { border-bottom: none; }
 <!-- Section 1 -->
 <h2 id="s1">1. Authorization Requirements</h2>
 
-<p>The HyperTel SBC platform needs an authorization framework that handles every API request with sub-millisecond overhead. Identity and authentication are handled by Zitadel; this document covers what happens <em>after</em> the JWT is validated — determining whether the authenticated user is allowed to perform the requested action on the requested resource.</p>
+<p>The HiperTel SBC platform needs an authorization framework that handles every API request with sub-millisecond overhead. Identity and authentication are handled by Zitadel; this document covers what happens <em>after</em> the JWT is validated — determining whether the authenticated user is allowed to perform the requested action on the requested resource.</p>
 
 <h3>Functional Requirements</h3>
 <ul>
@@ -771,7 +771,7 @@ tr:last-child td { border-bottom: none; }
 
 <h3>Why this hybrid approach</h3>
 
-<p>No single framework handles all of HyperTel's authorization needs. The problem decomposes cleanly into two layers:</p>
+<p>No single framework handles all of HiperTel's authorization needs. The problem decomposes cleanly into two layers:</p>
 
 <div class="grid-2">
 <div class="card">
@@ -871,7 +871,7 @@ tr:last-child td { border-bottom: none; }
 
 <p>Casbin uses a PERM (Policy, Effect, Request, Matchers) metamodel. The model definition describes the authorization logic; the policies are the data.</p>
 
-<pre><code># model.conf — HyperTel SBC Authorization Model
+<pre><code># model.conf — HiperTel SBC Authorization Model
 
 [request_definition]
 r = sub, dom, obj, act
@@ -969,7 +969,7 @@ A tenant-admin can do everything a viewer can do, plus more.</div>
 
 <h3>AuthorizationService — Core Structure</h3>
 
-<pre><code>// Package authz provides the authorization pipeline for the HyperTel SBC.
+<pre><code>// Package authz provides the authorization pipeline for the HiperTel SBC.
 package authz
 
 import (
@@ -1264,7 +1264,7 @@ Go API: POST /api/v1/tenants/vateen/users/u-105/roles
 
 <h3>Platform Admin Cross-Tenant Access</h3>
 
-<p>Platform admins (HyperTel's own team in SaaS mode) need cross-tenant access. This is handled by the Casbin matcher's <code>g2(r.sub, "platform-admin")</code> clause, which bypasses domain matching. However:</p>
+<p>Platform admins (HiperTel's own team in SaaS mode) need cross-tenant access. This is handled by the Casbin matcher's <code>g2(r.sub, "platform-admin")</code> clause, which bypasses domain matching. However:</p>
 
 <ul>
   <li>Platform admin access is <strong>always logged</strong> with elevated audit level</li>
@@ -1435,9 +1435,9 @@ func (s *AuthzService) onPolicyChange(tenantID string) {
   <h4>SaaS (Multi-Tenant Cloud)</h4>
   <ul>
     <li>Multi-tenant — filtered policy loading</li>
-    <li>HyperTel owns Zitadel instance</li>
+    <li>HiperTel owns Zitadel instance</li>
     <li>Tenant admins manage own users; platform team manages tenants</li>
-    <li>Platform-admin role for HyperTel team</li>
+    <li>Platform-admin role for HiperTel team</li>
     <li>Support team access via platform RBAC roles</li>
     <li>License validated against Nexus billing API</li>
     <li>Casbin policies in shared PostgreSQL with tenant_id</li>
@@ -1468,12 +1468,12 @@ authorization:
 
 <h3>Why not OPA?</h3>
 <div class="callout callout-warn">
-<p>OPA is a powerful general-purpose policy engine, but it's the wrong tool for this job. HyperTel's authorization model is hierarchical RBAC with multi-tenant domains — a well-defined problem that Casbin solves natively. OPA would require implementing RBAC-with-domains from scratch in Rego, a DSL that most Go developers don't know. The added flexibility doesn't justify the learning curve, debugging complexity, and maintenance burden. If the authorization model evolves toward complex attribute-based conditions, OPA can be introduced as an adjunct for specific endpoints — but it shouldn't be the foundation.</p>
+<p>OPA is a powerful general-purpose policy engine, but it's the wrong tool for this job. HiperTel's authorization model is hierarchical RBAC with multi-tenant domains — a well-defined problem that Casbin solves natively. OPA would require implementing RBAC-with-domains from scratch in Rego, a DSL that most Go developers don't know. The added flexibility doesn't justify the learning curve, debugging complexity, and maintenance burden. If the authorization model evolves toward complex attribute-based conditions, OPA can be introduced as an adjunct for specific endpoints — but it shouldn't be the foundation.</p>
 </div>
 
 <h3>Why not SpiceDB / OpenFGA / Ory Keto (Zanzibar tools)?</h3>
 <div class="callout callout-warn">
-<p>Google built Zanzibar for a specific problem: permission checking in systems with social-graph-like sharing models (Google Docs, Drive, Calendar). The relationship-based model excels at "Alice shared folder X with Bob, who inherited access to file Y inside it." HyperTel SBC has none of these patterns. Its model is a strict role hierarchy within tenant boundaries — no sharing, no dynamic relationships, no graph traversal. Using Zanzibar for this would be like using a graph database for a lookup table. Additionally, all three require a separate server process, adding network latency and infrastructure complexity that violates the sub-millisecond and zero-infrastructure requirements.</p>
+<p>Google built Zanzibar for a specific problem: permission checking in systems with social-graph-like sharing models (Google Docs, Drive, Calendar). The relationship-based model excels at "Alice shared folder X with Bob, who inherited access to file Y inside it." HiperTel SBC has none of these patterns. Its model is a strict role hierarchy within tenant boundaries — no sharing, no dynamic relationships, no graph traversal. Using Zanzibar for this would be like using a graph database for a lookup table. Additionally, all three require a separate server process, adding network latency and infrastructure complexity that violates the sub-millisecond and zero-infrastructure requirements.</p>
 </div>
 
 <h3>Why not Cerbos?</h3>
@@ -1483,7 +1483,7 @@ authorization:
 
 <h3>Why not build from scratch?</h3>
 <div class="callout callout-warn">
-<p>Building from scratch offers maximum performance and zero dependency risk. However, the development cost (4-6 weeks for a production-quality implementation with filtered loading, caching, concurrent safety, hot-reload, and testing) doesn't justify the marginal performance gain over Casbin's ~0.05ms. Casbin has been battle-tested for 8+ years across thousands of deployments, and its bugs are other people's bugs. A custom implementation would need to reach the same maturity through our own testing. The domain-specific layers (license gates, impersonation, site-scoping) are built custom regardless — Casbin handles the well-understood RBAC problem so we can focus our custom code on what's unique to HyperTel.</p>
+<p>Building from scratch offers maximum performance and zero dependency risk. However, the development cost (4-6 weeks for a production-quality implementation with filtered loading, caching, concurrent safety, hot-reload, and testing) doesn't justify the marginal performance gain over Casbin's ~0.05ms. Casbin has been battle-tested for 8+ years across thousands of deployments, and its bugs are other people's bugs. A custom implementation would need to reach the same maturity through our own testing. The domain-specific layers (license gates, impersonation, site-scoping) are built custom regardless — Casbin handles the well-understood RBAC problem so we can focus our custom code on what's unique to HiperTel.</p>
 </div>
 
 <!-- Section 17 -->
@@ -1517,7 +1517,7 @@ type Authorizer interface {
 
 <div class="callout callout-good">
 <div class="callout-label">Summary</div>
-<p><strong>Apache Casbin v3 + Custom Go Middleware</strong> is the recommended authorization framework. Casbin handles the core RBAC evaluation (sub-millisecond, in-process, multi-tenant via domains, Apache 2.0 licensed). Custom Go middleware handles the HyperTel-specific concerns: Zitadel JWT integration, license feature gates, impersonation controls, site-scoping, and audit logging. This hybrid gives us a battle-tested evaluation engine where it matters, custom code where it's needed, and a clean interface for future evolution.</p>
+<p><strong>Apache Casbin v3 + Custom Go Middleware</strong> is the recommended authorization framework. Casbin handles the core RBAC evaluation (sub-millisecond, in-process, multi-tenant via domains, Apache 2.0 licensed). Custom Go middleware handles the HiperTel-specific concerns: Zitadel JWT integration, license feature gates, impersonation controls, site-scoping, and audit logging. This hybrid gives us a battle-tested evaluation engine where it matters, custom code where it's needed, and a clean interface for future evolution.</p>
 </div>
 
 </div>

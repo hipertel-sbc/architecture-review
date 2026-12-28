@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Actionable Development Plan</title>
-<meta name="claude:search" content="Actionable development plan for HyperTel SBC telecom product. Week-by-week tasks across 35 weeks in 4 phases. Role-to-document mapping for 18 team members. Sprint-by-sprint backend Go, frontend React, SIP OpenSIPS, DevOps, and QA tasks with owner assignments and reference documents. Success criteria checklists for Alpha, Beta, RC, and GA milestones.">
+<title>HiperTel SBC — Actionable Development Plan</title>
+<meta name="claude:search" content="Actionable development plan for HiperTel SBC telecom product. Week-by-week tasks across 35 weeks in 4 phases. Role-to-document mapping for 18 team members. Sprint-by-sprint backend Go, frontend React, SIP OpenSIPS, DevOps, and QA tasks with owner assignments and reference documents. Success criteria checklists for Alpha, Beta, RC, and GA milestones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -395,7 +395,7 @@ p code, li code {
 
 <!-- Header -->
 <div class="page-header">
-  <h1>HyperTel SBC &mdash; Actionable Development Plan</h1>
+  <h1>HiperTel SBC &mdash; Actionable Development Plan</h1>
   <p class="subtitle">35-Week Development Roadmap &middot; 4 Phases &middot; 18 Team Members &middot; 210 Features</p>
   <div style="margin-top: 0.8rem;">
     <span class="badge badge-blue">Pre-Dev: Weeks 1&ndash;3</span>
@@ -464,7 +464,7 @@ p code, li code {
 <table>
 <thead><tr><th>Day</th><th>Task</th><th>Owner</th><th>Deliverable</th></tr></thead>
 <tbody>
-<tr><td><strong>D1</strong></td><td>Create GitHub organization <code>hypertel-sbc</code></td><td>Tech Lead</td><td>GitHub org created</td></tr>
+<tr><td><strong>D1</strong></td><td>Create GitHub organization <code>hipertel-sbc</code></td><td>Tech Lead</td><td>GitHub org created</td></tr>
 <tr><td><strong>D1</strong></td><td>Create repositories (see below)</td><td>Tech Lead</td><td>6 repos initialized</td></tr>
 <tr><td><strong>D1</strong></td><td>Set up branch protection rules (main, develop)</td><td>Tech Lead</td><td>No direct push to main</td></tr>
 <tr><td><strong>D1</strong></td><td>Set up GitHub Actions runners</td><td>DevOps</td><td>CI pipeline skeleton</td></tr>
@@ -475,7 +475,7 @@ p code, li code {
 <tr><td><strong>D3</strong></td><td>Install and configure Zitadel (dev instance)</td><td>Backend Lead</td><td>Zitadel running, admin account</td></tr>
 <tr><td><strong>D3</strong></td><td>Install OpenSIPS (dev instance)</td><td>SIP Engineer</td><td>OpenSIPS running, basic config</td></tr>
 <tr><td><strong>D3</strong></td><td>Install RTPEngine (dev instance)</td><td>SIP Engineer</td><td>RTPEngine running</td></tr>
-<tr><td><strong>D4</strong></td><td>Go project scaffolding (cobra CLI, service framework)</td><td>Backend Lead</td><td><code>hypertel</code> binary compiles</td></tr>
+<tr><td><strong>D4</strong></td><td>Go project scaffolding (cobra CLI, service framework)</td><td>Backend Lead</td><td><code>hipertel</code> binary compiles</td></tr>
 <tr><td><strong>D4</strong></td><td>React project scaffolding (Vite/Webpack, TypeScript)</td><td>Frontend Lead</td><td>Portal builds and runs</td></tr>
 <tr><td><strong>D4</strong></td><td>Set up Tailwind CSS + design tokens</td><td>Frontend Lead</td><td>Theme variables defined</td></tr>
 <tr><td><strong>D5</strong></td><td>Integration test: Go &harr; PostgreSQL &harr; Redis &harr; Zitadel</td><td>Backend Lead</td><td>Health check passes</td></tr>
@@ -486,13 +486,13 @@ p code, li code {
 </div>
 
 <h4>Repositories to Create</h4>
-<pre>hypertel-sbc/
-&#9500;&#9472;&#9472; hypertel-engine        &larr; Go binary (API server, routing engine, CLI)
-&#9500;&#9472;&#9472; hypertel-portal        &larr; React micro-frontend shell + modules
-&#9500;&#9472;&#9472; hypertel-ui-kit        &larr; Shared component library (npm package)
-&#9500;&#9472;&#9472; hypertel-opensips      &larr; OpenSIPS configuration templates + scripts
-&#9500;&#9472;&#9472; hypertel-infra         &larr; Docker Compose, Ansible, CI/CD configs
-&#9492;&#9472;&#9472; hypertel-sbc-architecture  &larr; THIS REPO (docs, specs, plans)</pre>
+<pre>hipertel-sbc/
+&#9500;&#9472;&#9472; hipertel-engine        &larr; Go binary (API server, routing engine, CLI)
+&#9500;&#9472;&#9472; hipertel-portal        &larr; React micro-frontend shell + modules
+&#9500;&#9472;&#9472; hipertel-ui-kit        &larr; Shared component library (npm package)
+&#9500;&#9472;&#9472; hipertel-opensips      &larr; OpenSIPS configuration templates + scripts
+&#9500;&#9472;&#9472; hipertel-infra         &larr; Docker Compose, Ansible, CI/CD configs
+&#9492;&#9472;&#9472; hipertel-sbc-architecture  &larr; THIS REPO (docs, specs, plans)</pre>
 
 <!-- Week 2 -->
 <h3 id="week2">Week 2: Foundation Code</h3>
@@ -763,7 +763,7 @@ p code, li code {
   <li><input type="checkbox"><span>License gating hides unlicensed modules</span></li>
   <li><input type="checkbox"><span>Admin can create/edit/delete trunks and carriers</span></li>
   <li><input type="checkbox"><span>Trunk registers with SIP provider</span></li>
-  <li><input type="checkbox"><span>CLI: <code>hypertel login</code>, <code>hypertel trunk list</code>, <code>hypertel status</code> work</span></li>
+  <li><input type="checkbox"><span>CLI: <code>hipertel login</code>, <code>hipertel trunk list</code>, <code>hipertel status</code> work</span></li>
   <li><input type="checkbox"><span>Config backup creates <code>.htbak</code> file</span></li>
   <li><input type="checkbox"><span>All screens render via UI Kit frames (zero hardcoded screens)</span></li>
   <li><input type="checkbox"><span>Dynamic menu loads from API based on role + license</span></li>
@@ -777,7 +777,7 @@ p code, li code {
   <li><input type="checkbox"><span>Real-time dashboard (CPS, sessions, ASR &mdash; no Grafana)</span></li>
   <li><input type="checkbox"><span>Alert engine: trunk-down alert fires, email sent</span></li>
   <li><input type="checkbox"><span>Number translation works end-to-end</span></li>
-  <li><input type="checkbox"><span>CLI: <code>hypertel monitor dashboard</code> renders live TUI</span></li>
+  <li><input type="checkbox"><span>CLI: <code>hipertel monitor dashboard</code> renders live TUI</span></li>
   <li><input type="checkbox"><span>100 CPS sustained for 1 hour (SIPp test)</span></li>
 </ul>
 
@@ -798,7 +798,7 @@ p code, li code {
   <li><input type="checkbox"><span>All 210 features implemented and tested</span></li>
   <li><input type="checkbox"><span>All 93 screens implemented via schema</span></li>
   <li><input type="checkbox"><span>500 CPS sustained (Enterprise edition target)</span></li>
-  <li><input type="checkbox"><span>Provisioning engine: <code>hypertel setup --init</code> works</span></li>
+  <li><input type="checkbox"><span>Provisioning engine: <code>hipertel setup --init</code> works</span></li>
   <li><input type="checkbox"><span>On-prem installer: Ansible playbook deploys full HA cluster</span></li>
   <li><input type="checkbox"><span>SaaS: Tenant provisioning API creates tenant in &lt;60 seconds</span></li>
   <li><input type="checkbox"><span>Load test: 10,000 concurrent sessions sustained</span></li>

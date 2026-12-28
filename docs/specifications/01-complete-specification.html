@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Complete Product Specification</title>
-<meta name="claude:search" content="HyperTel SBC complete product specification with all 210 features, 93 screens, field definitions, actions, operations, relationships, interconnections, and menu structure. Comprehensive telecom Session Border Controller reference document covering 8 modules: Core SBC, C4 Routing Engine, Interconnect Management, Financial Analytics, Recording and Compliance, Multi-Site Federation, Platform & Tenant Management, AI Operations.">
+<title>HiperTel SBC — Complete Product Specification</title>
+<meta name="claude:search" content="HiperTel SBC complete product specification with all 210 features, 93 screens, field definitions, actions, operations, relationships, interconnections, and menu structure. Comprehensive telecom Session Border Controller reference document covering 8 modules: Core SBC, C4 Routing Engine, Interconnect Management, Financial Analytics, Recording and Compliance, Multi-Site Federation, Platform & Tenant Management, AI Operations.">
 <style>
 :root {
   --bg: #ffffff; --surface: #f8f9fa; --border: #dee2e6; --text: #212529;
@@ -70,7 +70,7 @@ details summary:hover { color: var(--primary); }
 <body>
 <div class="container">
 
-<h1>HyperTel SBC — Complete Product Specification</h1>
+<h1>HiperTel SBC — Complete Product Specification</h1>
 <p class="subtitle">Comprehensive reference: every feature, screen, field, action, relationship, and interconnection<br>
 Version 2.0 — December 2026</p>
 
@@ -588,7 +588,7 @@ Version 2.0 — December 2026</p>
 <table>
 <thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td>157</td><td>m6.peer.discovery</td><td>Peer Node Discovery</td><td><span class="toggle-onoff">On/Off</span></td><td>—</td><td>S-F1</td><td>Discover and manage peer HyperTel nodes, heartbeat, latency monitoring</td></tr>
+<tr><td>157</td><td>m6.peer.discovery</td><td>Peer Node Discovery</td><td><span class="toggle-onoff">On/Off</span></td><td>—</td><td>S-F1</td><td>Discover and manage peer HiperTel nodes, heartbeat, latency monitoring</td></tr>
 <tr><td>158</td><td>m6.peer.mtls</td><td>Peer mTLS Authentication</td><td><span class="toggle-onoff">On/Off</span></td><td>#157, #29</td><td>S-F1</td><td>Mutual TLS verification between peer nodes</td></tr>
 <tr><td>159</td><td>m6.routing.cross_site</td><td>Cross-Site Routing</td><td><span class="toggle-onoff">On/Off</span></td><td>#157</td><td>S-F2</td><td>Route to remote peer carriers, local-first/cost-first/quality-first preference</td></tr>
 <tr><td>160</td><td>m6.routing.failover</td><td>Cross-Site Failover</td><td><span class="toggle-onoff">On/Off</span></td><td>#159</td><td>S-F2</td><td>Auto/manual failover to peer node carriers when local carriers fail</td></tr>
@@ -3069,7 +3069,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">SIP Processing</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Listening socket management with zero-downtime IP changes (HyperTel unique). Add/remove SIP interfaces without restart. Multi-protocol support, VLAN binding, IPv4/IPv6 dual-stack.</div>
+<div class="screen-desc">Listening socket management with zero-downtime IP changes (HiperTel unique). Add/remove SIP interfaces without restart. Multi-protocol support, VLAN binding, IPv4/IPv6 dual-stack.</div>
 
 <div class="section-label">Features</div>
 <div class="link-list">
@@ -3665,7 +3665,7 @@ Version 2.0 — December 2026</p>
 <thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
 <tbody>
 <tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Current Versions</td></tr>
-<tr><td>Platform Version</td><td>computed</td><td>HyperTel SBC overall version (e.g. 1.5.2)</td><td>—</td><td>—</td></tr>
+<tr><td>Platform Version</td><td>computed</td><td>HiperTel SBC overall version (e.g. 1.5.2)</td><td>—</td><td>—</td></tr>
 <tr><td>OpenSIPS Version</td><td>computed</td><td>Underlying OpenSIPS version</td><td>—</td><td>—</td></tr>
 <tr><td>RTPEngine Version</td><td>computed</td><td>Media engine version</td><td>—</td><td>—</td></tr>
 <tr><td>Go Engine Version</td><td>computed</td><td>Routing engine version</td><td>—</td><td>—</td></tr>
@@ -5748,7 +5748,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">Multi-Site</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Manage the mesh of HyperTel SBC peer nodes across multiple sites. Register peers, establish mutual TLS tunnels, monitor mesh health and latency. Automatic SIP trunk provisioning between peers for cross-site routing. Requires Multi-Site Federation add-on ($1,000/node/mo).</div>
+<div class="screen-desc">Manage the mesh of HiperTel SBC peer nodes across multiple sites. Register peers, establish mutual TLS tunnels, monitor mesh health and latency. Automatic SIP trunk provisioning between peers for cross-site routing. Requires Multi-Site Federation add-on ($1,000/node/mo).</div>
 
 <div class="section-label">Features</div>
 <div class="link-list">
@@ -5769,7 +5769,7 @@ Version 2.0 — December 2026</p>
 <tr><td>Latency</td><td>number (ms, live)</td><td>Round-trip latency to peer</td><td>—</td><td>—</td></tr>
 <tr><td>Uptime</td><td>text (computed)</td><td>Time since last restart</td><td>—</td><td>—</td></tr>
 <tr><td>Active Sessions</td><td>number (live)</td><td>Current sessions on this peer</td><td>—</td><td>—</td></tr>
-<tr><td>Version</td><td>text (computed)</td><td>HyperTel software version on peer</td><td>—</td><td>—</td></tr>
+<tr><td>Version</td><td>text (computed)</td><td>HiperTel software version on peer</td><td>—</td><td>—</td></tr>
 <tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">mTLS Certificates</td></tr>
 <tr><td>Certificate Subject</td><td>text (computed)</td><td>Peer's TLS certificate CN</td><td>—</td><td>Ref → <span class="fk">S-29</span></td></tr>
 <tr><td>Certificate Expiry</td><td>datetime (computed)</td><td>When peer certificate expires</td><td>—</td><td>—</td></tr>
@@ -5956,7 +5956,7 @@ Version 2.0 — December 2026</p>
 <span class="nav-group">Platform</span>
 </div>
 <div class="screen-body">
-<div class="screen-desc">Single-pane business owner view across all tenants, deployments, subscriptions, and licenses. KPI summary, revenue trend, tenant growth, session distribution, and license utilization — the control plane for the company operating the HyperTel platform.</div>
+<div class="screen-desc">Single-pane business owner view across all tenants, deployments, subscriptions, and licenses. KPI summary, revenue trend, tenant growth, session distribution, and license utilization — the control plane for the company operating the HiperTel platform.</div>
 
 <div class="section-label">Features</div>
 <div class="link-list">
@@ -6203,7 +6203,7 @@ Version 2.0 — December 2026</p>
 <tr><td>Deployment Type</td><td>enum badge</td><td>Shared (blue) / Dedicated (purple) / On-Prem (green)</td><td>—</td><td>—</td></tr>
 <tr><td>Region</td><td>text</td><td>Cloud region or on-prem location</td><td>—</td><td>—</td></tr>
 <tr><td>Status</td><td>enum badge</td><td>Running (green) / Stopped (grey) / Provisioning (blue) / Error (red)</td><td>—</td><td>—</td></tr>
-<tr><td>Version</td><td>text</td><td>HyperTel SBC software version</td><td>—</td><td>—</td></tr>
+<tr><td>Version</td><td>text</td><td>HiperTel SBC software version</td><td>—</td><td>—</td></tr>
 <tr><td>Sessions</td><td>text</td><td>Active / Max (e.g. "342 / 500")</td><td>—</td><td>—</td></tr>
 <tr><td>Health Score</td><td>percentage + badge</td><td>Composite health metric (0-100%)</td><td>—</td><td>—</td></tr>
 <tr><td>Last Heartbeat</td><td>relative time</td><td>Time since last check-in (e.g. "2 min ago")</td><td>—</td><td>Stale if &gt; heartbeat interval × 3</td></tr>
@@ -6263,7 +6263,7 @@ Version 2.0 — December 2026</p>
 <tr><td>Deployment Type</td><td>enum</td><td>Shared / Dedicated / On-Prem</td><td><span class="required">Yes</span></td><td>Determines config tab fields</td></tr>
 <tr><td>Region</td><td>enum</td><td>Cloud region (us-east-1, eu-west-1, etc.) or "On-Premises"</td><td>Yes (cloud)</td><td>—</td></tr>
 <tr><td>Status</td><td>enum (read-only)</td><td>Running / Stopped / Provisioning / Error / Decommissioning</td><td>—</td><td>—</td></tr>
-<tr><td>Version</td><td>text</td><td>HyperTel SBC version installed</td><td>—</td><td>Upgrade action available</td></tr>
+<tr><td>Version</td><td>text</td><td>HiperTel SBC version installed</td><td>—</td><td>Upgrade action available</td></tr>
 <tr><td>IP Address</td><td>IP</td><td>Public signaling IP</td><td>—</td><td>—</td></tr>
 <tr><td>Created At</td><td>datetime (auto)</td><td>Instance creation timestamp</td><td>Auto</td><td>—</td></tr>
 </tbody>
@@ -7656,7 +7656,7 @@ Version 2.0 — December 2026</p>
 <!-- DOCUMENT END -->
 <!-- ================================================================== -->
 <div style="margin-top:48px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;">
-<p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px;">HyperTel SBC — Complete Product Specification v1.0</p>
+<p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px;">HiperTel SBC — Complete Product Specification v1.0</p>
 <p style="font-size:12px;color:var(--text-muted);">164 Features · 75 Screens · 6 Modules · 3 Editions · 6 Add-ons</p>
 <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">Proprietary & Confidential — December 2026</p>
 </div>

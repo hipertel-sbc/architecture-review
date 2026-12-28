@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Production Architecture Deep Dive</title>
-<meta name="claude:search" content="Definitive HyperTel SBC production architecture covering Go routing engine multi-service design inspired by CGRateS, zero-downtime updates for active calls, PostgreSQL HA with Patroni streaming replication and DR, authentication with JWT RBAC and admin impersonation, multi-site SBC management through single portal, Class 5 switch integration with tenant/brand segregation, and single vs multi-instance deployment scaling.">
+<title>HiperTel SBC — Production Architecture Deep Dive</title>
+<meta name="claude:search" content="Definitive HiperTel SBC production architecture covering Go routing engine multi-service design inspired by CGRateS, zero-downtime updates for active calls, PostgreSQL HA with Patroni streaming replication and DR, authentication with JWT RBAC and admin impersonation, multi-site SBC management through single portal, Class 5 switch integration with tenant/brand segregation, and single vs multi-instance deployment scaling.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -60,7 +60,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Production Architecture Deep Dive</h1>
+<h1>HiperTel SBC — Production Architecture Deep Dive</h1>
 <p class="sub">Finalized production architecture covering the Go routing engine multi-service design (inspired by CGRateS), zero-downtime update strategy, PostgreSQL HA/DR/replication, authentication with admin impersonation, multi-site management, Class 5 switch integration, and deployment scaling. This document must be finalized before development begins.</p>
 
 <div class="toc">
@@ -81,38 +81,38 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h2 id="s1">1. Go Routing Engine — Multi-Service Architecture</h2>
 
 <div class="co co-g">
-<strong>Design principle:</strong> The Go routing engine follows the CGRateS architectural pattern — a single compiled binary (<code>hypertel-engine</code>) that internally runs multiple services, each with its own responsibility, communicating via in-process Go interfaces (direct function calls) or inter-node gRPC for HA deployments. Unlike CGRateS which uses bidirectional RPC (birpc) for internal communication, HyperTel uses standard Go interfaces for in-process and gRPC for distributed deployments.
+<strong>Design principle:</strong> The Go routing engine follows the CGRateS architectural pattern — a single compiled binary (<code>hipertel-engine</code>) that internally runs multiple services, each with its own responsibility, communicating via in-process Go interfaces (direct function calls) or inter-node gRPC for HA deployments. Unlike CGRateS which uses bidirectional RPC (birpc) for internal communication, HiperTel uses standard Go interfaces for in-process and gRPC for distributed deployments.
 </div>
 
 <h3>1.1 CGRateS Reference Architecture Analysis</h3>
 
-<p>CGRateS provides the reference model for HyperTel's Go engine design. Key architectural patterns we adopt:</p>
+<p>CGRateS provides the reference model for HiperTel's Go engine design. Key architectural patterns we adopt:</p>
 
 <table class="m">
-<thead><tr><th>CGRateS Pattern</th><th>What It Does</th><th>HyperTel Adoption</th></tr></thead>
+<thead><tr><th>CGRateS Pattern</th><th>What It Does</th><th>HiperTel Adoption</th></tr></thead>
 <tbody>
-<tr><td><strong>Single binary, multiple services</strong></td><td>cgr-engine runs SessionS, RALs, CDRs, ChargerS, ThresholdS etc. all in one process</td><td>Adopted — <code>hypertel-engine</code> runs RouteSvc, CDRSvc, ConfigSvc, LicenseSvc, QoESvc, ReconSvc, AISvc all in one binary</td></tr>
+<tr><td><strong>Single binary, multiple services</strong></td><td>cgr-engine runs SessionS, RALs, CDRs, ChargerS, ThresholdS etc. all in one process</td><td>Adopted — <code>hipertel-engine</code> runs RouteSvc, CDRSvc, ConfigSvc, LicenseSvc, QoESvc, ReconSvc, AISvc all in one binary</td></tr>
 <tr><td><strong>In-process RPC</strong></td><td>Services within the same cgr-engine communicate via birpc.ClientConnector (direct Go calls, no network overhead)</td><td>Adopted — Services implement Go interfaces; coordinator wires them at startup via dependency injection. Zero serialization cost for in-process calls</td></tr>
 <tr><td><strong>External RPC for distributed</strong></td><td>When a service runs on another node, the rpcclient library transparently switches to JSON-RPC/GOB-RPC over TCP</td><td>Adapted — We use gRPC with protobuf for inter-node communication (more ecosystem support, better code generation, HTTP/2 multiplexing)</td></tr>
 <tr><td><strong>Service connection pool + failover</strong></td><td>rpcclient maintains connection pools and automatic failover to backup servers</td><td>Adopted — gRPC client pools with round-robin + health checking via gRPC health protocol</td></tr>
-<tr><td><strong>Config-driven service topology</strong></td><td>cgrates.json defines which services run locally vs. remotely, and connection parameters for remote</td><td>Adopted — <code>hypertel.yaml</code> config file defines service topology per node</td></tr>
+<tr><td><strong>Config-driven service topology</strong></td><td>cgrates.json defines which services run locally vs. remotely, and connection parameters for remote</td><td>Adopted — <code>hipertel.yaml</code> config file defines service topology per node</td></tr>
 <tr><td><strong>Agent pattern</strong></td><td>CGRateS Agents (OpenSIPSAgent, FreeSWITCHAgent, DiameterAgent) translate external protocols to internal RPC</td><td>Adapted — Our "agents" are the OpenSIPS rest_client handler and the RTCP/HEP ingestion endpoints</td></tr>
 </tbody>
 </table>
 
-<h3>1.2 HyperTel Engine Service Decomposition</h3>
+<h3>1.2 HiperTel Engine Service Decomposition</h3>
 
 <pre class="d">
 <span class="h">HYPERTEL ENGINE — MULTI-SERVICE ARCHITECTURE</span>
 ═══════════════════════════════════════════════════════════════════════════════════
 
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                     <span class="pk">hypertel-engine binary</span>                                  │
-│                     cmd/hypertel-engine/main.go                              │
+│                     <span class="pk">hipertel-engine binary</span>                                  │
+│                     cmd/hipertel-engine/main.go                              │
 │                                                                              │
 │  ┌────────────────────────────────────────────────────────────────────────┐  │
 │  │                      <span class="a">Service Registry</span>                                  │  │
-│  │  Startup: read hypertel.yaml → instantiate services → wire deps       │  │
+│  │  Startup: read hipertel.yaml → instantiate services → wire deps       │  │
 │  │  Each service implements a Go interface (contract)                     │  │
 │  │  In-process: direct interface call (zero overhead)                     │  │
 │  │  Remote: gRPC client stub (transparent to caller via same interface)   │  │
@@ -248,7 +248,7 @@ func NewRegistry(cfg *Config) *ServiceRegistry {
 <h3>1.4 Configuration-Driven Service Topology</h3>
 
 <pre class="d">
-<span class="h">hypertel.yaml — SERVICE TOPOLOGY CONFIGURATION</span>
+<span class="h">hipertel.yaml — SERVICE TOPOLOGY CONFIGURATION</span>
 ════════════════════════════════════════════════
 
 <span class="g"># Single-node deployment (default) — all services in-process</span>
@@ -275,7 +275,7 @@ services:
   auth:
     enabled: true
     local: true
-    jwt_secret_ref: "vault://hypertel/jwt-signing-key"
+    jwt_secret_ref: "vault://hipertel/jwt-signing-key"
     token_ttl: 24h
     refresh_ttl: 7d
     impersonation_ttl: 1h
@@ -461,7 +461,7 @@ T+1   SIGTERM sent       Graceful shutdown begins
 T+2   Go Engine v1.2     Process exits
       └─ OpenSIPS        rest_client fails → <span class="a">uses Redis cache</span>
 T+3   Go Engine v1.3     Process starts
-      ├─ Config loaded   From hypertel.yaml + env
+      ├─ Config loaded   From hipertel.yaml + env
       ├─ DB connected    PostgreSQL pool opened
       ├─ Redis connected Cache warmed
       ├─ Routes loaded   Full route table cached in Redis
@@ -747,18 +747,18 @@ T+4   Go Engine v1.3     Healthy, OpenSIPS gets live routes
 
 <span class="g">Restoration procedure:</span>
   1. <span class="a">Latest backup:</span>
-     pgbackrest restore --stanza=hypertel --type=immediate
+     pgbackrest restore --stanza=hipertel --type=immediate
 
   2. <span class="a">Point-in-time (specific timestamp):</span>
-     pgbackrest restore --stanza=hypertel \
+     pgbackrest restore --stanza=hipertel \
        --type=time --target="2026-12-27 14:30:00+00"
 
   3. <span class="a">Specific transaction (before bad commit):</span>
-     pgbackrest restore --stanza=hypertel \
+     pgbackrest restore --stanza=hipertel \
        --type=xid --target="123456789"
 
   4. <span class="a">Verification (dry run):</span>
-     pgbackrest restore --stanza=hypertel --type=immediate \
+     pgbackrest restore --stanza=hipertel --type=immediate \
        --set=20261227-020000F --pg1-path=/tmp/pg-verify --delta
 </pre>
 
@@ -810,7 +810,7 @@ T+4   Go Engine v1.3     Healthy, OpenSIPS gets live routes
 ════════════════════════
 
 <span class="g">[databases]</span>
-hypertel = host=127.0.0.1 port=5432 dbname=hypertel
+hipertel = host=127.0.0.1 port=5432 dbname=hipertel
            pool_size=100 min_pool_size=10
 
 <span class="g">[pgbouncer]</span>
@@ -908,15 +908,15 @@ client_idle_timeout = 300      <span class="a"># close idle client after 5 min</
 <span class="h">ROLE HIERARCHY</span>
 ══════════════
 
-<span class="r">platform_superadmin</span>          ← HyperTel staff only (our company)
+<span class="r">platform_superadmin</span>          ← HiperTel staff only (our company)
   │                           Full system access, all tenants
   │                           Can impersonate any user
   │
-  ├── <span class="o">platform_admin</span>          ← HyperTel operations team
+  ├── <span class="o">platform_admin</span>          ← HiperTel operations team
   │     │                     Tenant management, license control
   │     │                     Can impersonate tenant admins
   │     │
-  │     └── <span class="a">platform_support</span>  ← HyperTel support staff
+  │     └── <span class="a">platform_support</span>  ← HiperTel support staff
   │           Read-only across tenants (with impersonation)
   │           Cannot modify configuration
   │
@@ -1060,7 +1060,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
 <h2 id="s5">5. Multi-Site Management Architecture</h2>
 
 <div class="co co-g">
-<strong>Use case:</strong> A single HyperTel Portal manages multiple SBC instances deployed across different sites (data centers, regions, or customer premises). Each site runs its own OpenSIPS + RTPEngine + Go Engine stack. The central portal provides unified configuration, monitoring, and control.
+<strong>Use case:</strong> A single HiperTel Portal manages multiple SBC instances deployed across different sites (data centers, regions, or customer premises). Each site runs its own OpenSIPS + RTPEngine + Go Engine stack. The central portal provides unified configuration, monitoring, and control.
 </div>
 
 <h3>5.1 Multi-Site Topology</h3>
@@ -1234,7 +1234,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
 <h2 id="s6">6. Class 5 Switch Integration</h2>
 
 <div class="co co-g">
-<strong>Context:</strong> HyperTel's existing Class 5 switch uses a compiled configuration model — tenant and brand segregation is baked into the compiled config file. The new SBC (Class 4) system uses a database-driven model with the Go routing engine. This section defines how the two systems integrate while maintaining tenant/brand isolation.
+<strong>Context:</strong> HiperTel's existing Class 5 switch uses a compiled configuration model — tenant and brand segregation is baked into the compiled config file. The new SBC (Class 4) system uses a database-driven model with the Go routing engine. This section defines how the two systems integrate while maintaining tenant/brand isolation.
 </div>
 
 <h3>6.1 Class 5 vs. Class 4 Configuration Models</h3>
@@ -1277,7 +1277,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
 ══════════════════════════════
 
                     ┌──────────────────────────────┐
-                    │     <span class="pk">HyperTel Portal</span>           │
+                    │     <span class="pk">HiperTel Portal</span>           │
                     │     (Unified Management)      │
                     │                                │
                     │  ┌────────────┐ ┌───────────┐ │
@@ -1588,7 +1588,7 @@ Recording access           ✓         ✓          ✓        ✓       ✓*   
 <div class="co co-c">
 <strong>Summary of finalized architecture decisions:</strong>
 <ul>
-<li><strong>Go routing engine:</strong> Single binary, multi-service (CGRateS-inspired). In-process Go interfaces for local, gRPC for distributed. Config-driven topology via hypertel.yaml.</li>
+<li><strong>Go routing engine:</strong> Single binary, multi-service (CGRateS-inspired). In-process Go interfaces for local, gRPC for distributed. Config-driven topology via hipertel.yaml.</li>
 <li><strong>Zero-downtime updates:</strong> Active calls managed by OpenSIPS dialogs (survive Go restart). Redis route cache as fallback. Multi-instance rolling restart for zero gap.</li>
 <li><strong>PostgreSQL HA:</strong> Patroni + etcd for automatic failover. Synchronous replica for zero data loss. pgBackRest for PITR. PgBouncer for connection pooling.</li>
 <li><strong>Authentication:</strong> RS256 JWT with tenant claims. Hierarchical RBAC (6 roles). Admin impersonation via <code>act</code> claim with 1h TTL and full audit.</li>

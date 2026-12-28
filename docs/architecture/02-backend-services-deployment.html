@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Backend Service Architecture & Deployment</title>
-<meta name="description" content="Complete backend service architecture and deployment guide for HyperTel SBC. Covers Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media proxy, PostgreSQL 16 with Patroni HA, Redis 7 with Sentinel, Zitadel authentication, Casbin authorization, Nginx reverse proxy, Docker deployment scenarios (single VM, HA pair, 3-node enterprise, SaaS multi-tenant, on-prem), service communication patterns, API architecture, and external integration points.">
-<meta name="claude:search" content="HyperTel SBC backend service architecture and deployment documentation. Covers all 12 Go routing engine internal services (Config, SIP Integration, Routing, CDR, Auth/AuthZ, License, Monitoring, API Gateway, Notification, Tenant, Recording, Federation), OpenSIPS 3.5 B2BUA configuration, RTPEngine kernel-mode media relay, PostgreSQL 16 Patroni HA cluster with PgBouncer and RLS, Redis 7 Sentinel with key namespaces and pub/sub, Zitadel authentication with Go API proxy pattern, Casbin v3 RBAC authorization. Docker Compose deployment for single VM, HA pair, 3-node enterprise, SaaS multi-tenant pooling, and on-prem provisioning. Service communication patterns, configuration management with save-activate model, single binary architecture, REST API v1, and external integration points including Nexus billing, RADIUS, SNMP, webhooks.">
+<title>HiperTel SBC — Backend Service Architecture & Deployment</title>
+<meta name="description" content="Complete backend service architecture and deployment guide for HiperTel SBC. Covers Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media proxy, PostgreSQL 16 with Patroni HA, Redis 7 with Sentinel, Zitadel authentication, Casbin authorization, Nginx reverse proxy, Docker deployment scenarios (single VM, HA pair, 3-node enterprise, SaaS multi-tenant, on-prem), service communication patterns, API architecture, and external integration points.">
+<meta name="claude:search" content="HiperTel SBC backend service architecture and deployment documentation. Covers all 12 Go routing engine internal services (Config, SIP Integration, Routing, CDR, Auth/AuthZ, License, Monitoring, API Gateway, Notification, Tenant, Recording, Federation), OpenSIPS 3.5 B2BUA configuration, RTPEngine kernel-mode media relay, PostgreSQL 16 Patroni HA cluster with PgBouncer and RLS, Redis 7 Sentinel with key namespaces and pub/sub, Zitadel authentication with Go API proxy pattern, Casbin v3 RBAC authorization. Docker Compose deployment for single VM, HA pair, 3-node enterprise, SaaS multi-tenant pooling, and on-prem provisioning. Service communication patterns, configuration management with save-activate model, single binary architecture, REST API v1, and external integration points including Nexus billing, RADIUS, SNMP, webhooks.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -82,7 +82,7 @@ td.p{color:var(--p);font-weight:600}
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Backend Service Architecture &amp; Deployment</h1>
+<h1>HiperTel SBC — Backend Service Architecture &amp; Deployment</h1>
 <p class="sub">Exhaustive backend reference: Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media relay, PostgreSQL/Patroni HA, Redis/Sentinel, Zitadel authentication, Casbin authorization, Docker deployment topologies, service communication patterns, API architecture, and external integration points. Version 1.0 — December 2026.</p>
 
 <div class="stat-row">
@@ -120,7 +120,7 @@ td.p{color:var(--p);font-weight:600}
 <!-- ======================================================================= -->
 <h2 id="s1">1. System Architecture Overview</h2>
 
-<p>The HyperTel SBC is a carrier-grade Session Border Controller built from open-source components orchestrated by a custom Go routing engine. All components run as Docker containers, communicating over well-defined internal networks. The architecture separates SIP signaling (OpenSIPS), media processing (RTPEngine), business logic (Go Engine), data persistence (PostgreSQL), caching and pub/sub (Redis), identity management (Zitadel), and presentation (React Portal).</p>
+<p>The HiperTel SBC is a carrier-grade Session Border Controller built from open-source components orchestrated by a custom Go routing engine. All components run as Docker containers, communicating over well-defined internal networks. The architecture separates SIP signaling (OpenSIPS), media processing (RTPEngine), business logic (Go Engine), data persistence (PostgreSQL), caching and pub/sub (Redis), identity management (Zitadel), and presentation (React Portal).</p>
 
 <pre class="d">
 <span class="h">HYPERTEL SBC — COMPLETE SYSTEM ARCHITECTURE</span>
@@ -210,7 +210,7 @@ td.p{color:var(--p);font-weight:600}
 <!-- ======================================================================= -->
 <h2 id="s2">2. Go Routing Engine — Internal Services (12)</h2>
 
-<p>The Go Routing Engine is a single compiled binary (<code>cmd/hypertel-engine/main.go</code>) that hosts 12 internal services. All services share a single process, a common database connection pool (pgx via PgBouncer), a shared Redis connection pool (go-redis), and a dependency injection container. Services communicate in-process via Go interfaces and a gRPC internal bus for HA node synchronization.</p>
+<p>The Go Routing Engine is a single compiled binary (<code>cmd/hipertel-engine/main.go</code>) that hosts 12 internal services. All services share a single process, a common database connection pool (pgx via PgBouncer), a shared Redis connection pool (go-redis), and a dependency injection container. Services communicate in-process via Go interfaces and a gRPC internal bus for HA node synchronization.</p>
 
 <h3>2.1 Config Service</h3>
 <div class="card">
@@ -536,7 +536,7 @@ type LicenseService interface {
 <table>
 <thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>license.public_key_path</code></td><td>/etc/hypertel/license.pub</td><td>RSA public key for license file verification</td></tr>
+<tr><td><code>license.public_key_path</code></td><td>/etc/hipertel/license.pub</td><td>RSA public key for license file verification</td></tr>
 <tr><td><code>license.nexus_poll_interval</code></td><td>1h</td><td>Polling interval for Nexus subscription API</td></tr>
 <tr><td><code>license.grace_period_hours</code></td><td>72</td><td>Hours of operation after license expiry</td></tr>
 <tr><td><code>license.session_check_interval</code></td><td>10s</td><td>How often to check session count against license limit</td></tr>
@@ -906,7 +906,7 @@ docker run -d --name rtpengine \
   --network host \
   --privileged \
   -v /proc/rtpengine:/proc/rtpengine \
-  hypertel/rtpengine:latest \
+  hipertel/rtpengine:latest \
   rtpengine \
     --interface=public/203.0.113.10 \
     --interface=private/10.0.1.10 \
@@ -1139,10 +1139,10 @@ SELECT partman.create_parent(
 <h3>6.2 Sentinel Configuration</h3>
 <pre class="d">
 <span class="h"># sentinel.conf</span>
-sentinel monitor hypertel-redis redis-master 6379 2
-sentinel down-after-milliseconds hypertel-redis 5000
-sentinel failover-timeout hypertel-redis 10000
-sentinel parallel-syncs hypertel-redis 1
+sentinel monitor hipertel-redis redis-master 6379 2
+sentinel down-after-milliseconds hipertel-redis 5000
+sentinel failover-timeout hipertel-redis 10000
+sentinel parallel-syncs hipertel-redis 1
 
 <span class="h"># Three Sentinel instances for quorum:</span>
 # sentinel-1:26379, sentinel-2:26379, sentinel-3:26379
@@ -1264,10 +1264,10 @@ zitadel:
 
 <h3>7.5 Org/Project/App/Role Mapping</h3>
 <table>
-<thead><tr><th>Zitadel Concept</th><th>HyperTel Mapping</th><th>Description</th></tr></thead>
+<thead><tr><th>Zitadel Concept</th><th>HiperTel Mapping</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td>Organization</td><td>Tenant</td><td>Each SBC tenant maps to one Zitadel org</td></tr>
-<tr><td>Project</td><td>"HyperTel SBC"</td><td>Single project per org containing the SBC app</td></tr>
+<tr><td>Project</td><td>"HiperTel SBC"</td><td>Single project per org containing the SBC app</td></tr>
 <tr><td>Application</td><td>"SBC Portal" (web), "SBC API" (api)</td><td>Web app (PKCE) + API app (client credentials)</td></tr>
 <tr><td>Role</td><td>11 RBAC roles</td><td>Mapped to Casbin roles for fine-grained enforcement</td></tr>
 <tr><td>Machine User</td><td>API key / service account</td><td>For M2M auth (billing webhooks, monitoring agents)</td></tr>
@@ -1389,7 +1389,7 @@ zitadel:
 <h2 id="s10">10. Single Binary Architecture</h2>
 
 <h3>10.1 Service Hosting Model</h3>
-<p>All 12 services share a single Go process (<code>cmd/hypertel-engine/main.go</code>). Services are initialized via a dependency injection container (<code>uber/fx</code>) and share common resources: a pgx connection pool, a go-redis client, and a structured logger.</p>
+<p>All 12 services share a single Go process (<code>cmd/hipertel-engine/main.go</code>). Services are initialized via a dependency injection container (<code>uber/fx</code>) and share common resources: a pgx connection pool, a go-redis client, and a structured logger.</p>
 
 <pre class="d">
 <span class="h">SINGLE BINARY — STARTUP SEQUENCE</span>
@@ -1515,7 +1515,7 @@ version: "3.8"
 
 services:
   <span class="a">opensips</span>:
-    image: hypertel/opensips:3.5
+    image: hipertel/opensips:3.5
     container_name: ht-opensips
     network_mode: host
     volumes:
@@ -1532,7 +1532,7 @@ services:
       retries: 3
 
   <span class="a">rtpengine</span>:
-    image: hypertel/rtpengine:latest
+    image: hipertel/rtpengine:latest
     container_name: ht-rtpengine
     network_mode: host
     privileged: true
@@ -1547,20 +1547,20 @@ services:
         --recording-dir=/var/spool/rtpengine/recording
 
   <span class="a">engine</span>:
-    image: hypertel/engine:latest
+    image: hipertel/engine:latest
     container_name: ht-engine
     networks: [ mgmt-net, data-net ]
     ports: [ "8080:8080", "9090:9090", "9100:9100" ]
     volumes:
-      - ./config/engine:/etc/hypertel:ro
-      - engine-data:/var/lib/hypertel
+      - ./config/engine:/etc/hipertel:ro
+      - engine-data:/var/lib/hipertel
     environment:
       HT_DB_HOST: pgbouncer
       HT_DB_PORT: 6432
-      HT_DB_NAME: hypertel
+      HT_DB_NAME: hipertel
       HT_DB_PASSWORD: "${DB_PASSWORD}"
       HT_REDIS_SENTINEL_ADDRS: "redis-sentinel:26379"
-      HT_REDIS_SENTINEL_MASTER: hypertel-redis
+      HT_REDIS_SENTINEL_MASTER: hipertel-redis
       HT_OPENSIPS_MI: "http://host.docker.internal:8888/mi"
       HT_RTPENGINE_ADDR: "host.docker.internal:2223"
       HT_ZITADEL_HOST: zitadel:8080
@@ -1580,11 +1580,11 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d:ro
     environment:
-      POSTGRES_DB: hypertel
-      POSTGRES_USER: hypertel
+      POSTGRES_DB: hipertel
+      POSTGRES_USER: hipertel
       POSTGRES_PASSWORD: "${DB_PASSWORD}"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hypertel"]
+      test: ["CMD-SHELL", "pg_isready -U hipertel"]
       interval: 5s
 
   <span class="a">pgbouncer</span>:
@@ -1592,7 +1592,7 @@ services:
     container_name: ht-pgbouncer
     networks: [ data-net ]
     environment:
-      PGBOUNCER_DATABASE: hypertel
+      PGBOUNCER_DATABASE: hipertel
       POSTGRESQL_HOST: postgresql
       PGBOUNCER_POOL_MODE: transaction
       PGBOUNCER_DEFAULT_POOL_SIZE: 20
@@ -1635,7 +1635,7 @@ services:
     depends_on: [ engine ]
 
   <span class="a">portal</span>:
-    image: hypertel/portal:latest
+    image: hipertel/portal:latest
     container_name: ht-portal
     networks: [ mgmt-net ]
     volumes: [ "portal-static:/app/dist" ]
@@ -1702,7 +1702,7 @@ vrrp_instance SIP_VIP {
     advert_int 1
     authentication {
         auth_type PASS
-        auth_pass hypertel_ha
+        auth_pass hipertel_ha
     }
     virtual_ipaddress {
         203.0.113.100/24
@@ -1850,7 +1850,7 @@ vrrp_script chk_opensips {
   ├── Upload license file (RSA-2048 signed JSON)
   ├── Verify signature against embedded public key
   ├── Extract: edition, session limit, modules, add-ons, expiry
-  └── Store license in /etc/hypertel/license.dat
+  └── Store license in /etc/hipertel/license.dat
 
 <span class="a">Step 3: Setup wizard (interactive or headless)</span>
   ├── Network configuration (SIP IPs, management IP, VLAN tags)
@@ -1878,7 +1878,7 @@ vrrp_script chk_opensips {
 </pre>
 
 <h3>15.2 Vendor Access Control</h3>
-<p>On-prem deployments include a vendor SSH tunnel mechanism for remote support. The <code>platform_support</code> role allows HyperTel staff to access the system via an SSH reverse tunnel that the customer explicitly enables from the portal (S-P09 Deployment Manager). All vendor access is logged in the audit trail.</p>
+<p>On-prem deployments include a vendor SSH tunnel mechanism for remote support. The <code>platform_support</code> role allows HiperTel staff to access the system via an SSH reverse tunnel that the customer explicitly enables from the portal (S-P09 Deployment Manager). All vendor access is logged in the audit trail.</p>
 
 <h3>15.3 Update Mechanism</h3>
 <table>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Architecture Decision Records</title>
-<meta name="claude:search" content="Architecture Decision Records (ADRs) for HyperTel SBC telecom platform. Documents 11 major decisions: OpenSIPS SIP engine, Go backend, PostgreSQL database, Zitadel authentication, Casbin authorization, React micro-frontend, custom UI Kit, GitHub Actions CI/CD, built-in monitoring, backup system, and CLI tool.">
+<title>HiperTel SBC — Architecture Decision Records</title>
+<meta name="claude:search" content="Architecture Decision Records (ADRs) for HiperTel SBC telecom platform. Documents 11 major decisions: OpenSIPS SIP engine, Go backend, PostgreSQL database, Zitadel authentication, Casbin authorization, React micro-frontend, custom UI Kit, GitHub Actions CI/CD, built-in monitoring, backup system, and CLI tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -372,9 +372,9 @@ nav.toc .toc-num {
 <div class="container">
 
 <header class="page-header">
-  <div class="product-tag">HyperTel SBC</div>
+  <div class="product-tag">HiperTel SBC</div>
   <h1>Architecture Decision Records</h1>
-  <p class="subtitle">All major architecture decisions for the HyperTel Session Border Controller. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.</p>
+  <p class="subtitle">All major architecture decisions for the HiperTel Session Border Controller. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.</p>
   <p class="meta">11 decisions &middot; Last updated December 28, 2026</p>
 </header>
 
@@ -395,7 +395,7 @@ nav.toc .toc-num {
     <tr><td class="adr-id"><a href="#adr-004">004</a></td><td class="decision-title">Authentication — Zitadel (White-Labeled)</td><td>2026-12-27</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-005">005</a></td><td class="decision-title">Authorization — Casbin v3 + Custom Go Middleware</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-006">006</a></td><td class="decision-title">Frontend — React + Webpack Module Federation</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
-    <tr><td class="adr-id"><a href="#adr-007">007</a></td><td class="decision-title">UI Component System — HyperTel UI Kit</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-007">007</a></td><td class="decision-title">UI Component System — HiperTel UI Kit</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-008">008</a></td><td class="decision-title">CI/CD — GitHub Actions + Docker</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-009">009</a></td><td class="decision-title">Monitoring — Custom UI (NOT Grafana)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-010">010</a></td><td class="decision-title">Backup — Built-in Configuration Snapshots</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
@@ -556,7 +556,7 @@ nav.toc .toc-num {
 <div class="adr-card" id="adr-007">
   <div class="adr-card-header">
     <span class="adr-number">ADR-007</span>
-    <span class="adr-title">UI Component System — HyperTel UI Kit (NOT Ant Design)</span>
+    <span class="adr-title">UI Component System — HiperTel UI Kit (NOT Ant Design)</span>
   </div>
   <div class="adr-meta-row">
     <span class="adr-badge badge-accepted">Accepted</span>
@@ -565,7 +565,7 @@ nav.toc .toc-num {
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Decision</div>
-    <div class="adr-field-value">Build a custom HyperTel UI Kit using Radix UI primitives (headless), Tailwind CSS (utility styling), Tremor (charts), TanStack Table (data tables). Do NOT use Ant Design, Material UI, or any pre-styled component library.</div>
+    <div class="adr-field-value">Build a custom HiperTel UI Kit using Radix UI primitives (headless), Tailwind CSS (utility styling), Tremor (charts), TanStack Table (data tables). Do NOT use Ant Design, Material UI, or any pre-styled component library.</div>
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Rationale</div>
@@ -614,7 +614,7 @@ nav.toc .toc-num {
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Decision</div>
-    <div class="adr-field-value">Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HyperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.</div>
+    <div class="adr-field-value">Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HiperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.</div>
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Rationale</div>
@@ -660,7 +660,7 @@ nav.toc .toc-num {
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Decision</div>
-    <div class="adr-field-value">Build a comprehensive CLI (<code>hypertel</code>) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.</div>
+    <div class="adr-field-value">Build a comprehensive CLI (<code>hipertel</code>) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.</div>
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Rationale</div>

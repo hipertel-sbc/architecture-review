@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-All major architecture decisions for HyperTel SBC are recorded here. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.
+All major architecture decisions for HiperTel SBC are recorded here. Each decision is immutable once accepted — to change a decision, create a new ADR that supersedes it.
 
 ## ADR-001: SIP Engine — OpenSIPS + RTPEngine
 **Status:** Accepted  
@@ -44,10 +44,10 @@ All major architecture decisions for HyperTel SBC are recorded here. Each decisi
 **Rationale:** Module Federation allows independent deployment of each module. Modules can be loaded/unloaded based on license. Shell provides navigation, auth context, and theme.  
 **Document:** [03-frontend-architecture.html](docs/architecture/03-frontend-architecture.html)
 
-## ADR-007: UI Component System — HyperTel UI Kit (NOT Ant Design)
+## ADR-007: UI Component System — HiperTel UI Kit (NOT Ant Design)
 **Status:** Accepted  
 **Date:** 2026-12-28  
-**Decision:** Build a custom HyperTel UI Kit using Radix UI primitives (headless), Tailwind CSS (utility styling), Tremor (charts), TanStack Table (data tables). Do NOT use Ant Design, Material UI, or any pre-styled component library.  
+**Decision:** Build a custom HiperTel UI Kit using Radix UI primitives (headless), Tailwind CSS (utility styling), Tremor (charts), TanStack Table (data tables). Do NOT use Ant Design, Material UI, or any pre-styled component library.  
 **Rationale:** Existing mockups use a distinctive custom design (DM Sans, dark theme, tabular-numeric). Ant Design would dilute brand identity, add 1.2MB bundle bloat, and fight customization. Kit-based approach: define reusable frames (DataTableFrame, FormFrame, DetailFrame, DashboardFrame) that render any data schema — screens are configuration, not code. AI integration reuses the same frame system.  
 **Supersedes:** Earlier frontend architecture document that recommended Ant Design (corrected).  
 **Document:** [ui-kit/README.md](ui-kit/README.md)
@@ -62,7 +62,7 @@ All major architecture decisions for HyperTel SBC are recorded here. Each decisi
 ## ADR-009: Monitoring — Custom UI (NOT Grafana for Customers)
 **Status:** Accepted  
 **Date:** 2026-12-28  
-**Decision:** Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HyperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.  
+**Decision:** Build monitoring dashboards, alerting, and analytics directly into the SBC Portal. Prometheus is the backend collection engine only. Grafana is internal-only for HiperTel DevOps. Customers see ONE unified portal with built-in Tremor charts.  
 **Rationale:** Customers should see a unified branded experience, not be sent to separate Grafana URLs. The alert engine is SBC-specific (trunk health, ASR, CPS, certificate expiry) — generic AlertManager doesn't understand telecom metrics.  
 **Document:** Covered in conversation (2026-12-28), to be formalized.
 
@@ -76,6 +76,6 @@ All major architecture decisions for HyperTel SBC are recorded here. Each decisi
 ## ADR-011: CLI — First-Class Interface
 **Status:** Accepted  
 **Date:** 2026-12-28  
-**Decision:** Build a comprehensive CLI (`hypertel`) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.  
+**Decision:** Build a comprehensive CLI (`hipertel`) compiled into the same Go binary. Two modes: API mode (remote, authenticated) and local mode (direct DB, emergency recovery). Includes: system management, trunk/route/session operations, monitoring dashboard, backup/restore, emergency recovery with break-glass access.  
 **Rationale:** Telecom engineers expect CLI access. Emergency recovery requires server-local access when portal/auth is broken. Automation and CI/CD integration require scriptable interfaces.  
 **Document:** Covered in conversation (2026-12-28), to be formalized.

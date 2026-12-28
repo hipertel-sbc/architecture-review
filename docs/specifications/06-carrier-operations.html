@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Carrier Operations & Interconnect Management</title>
-<meta name="claude:search" content="Complete carrier operations guide for HyperTel SBC + C4. Covers how wholesale voice carrier operations teams actually work: CDR reconciliation with vendors, vendor settlement, traffic commitment management, rate deck lifecycle, route cost optimization, margin analysis, and dispute management. Maps operational workflows to screens. Compares how Ribbon SBC users handle these today (separate billing system required) vs HyperTel's integrated approach. Identifies 12 new screens needed beyond the original 47.">
+<title>HiperTel SBC — Carrier Operations & Interconnect Management</title>
+<meta name="claude:search" content="Complete carrier operations guide for HiperTel SBC + C4. Covers how wholesale voice carrier operations teams actually work: CDR reconciliation with vendors, vendor settlement, traffic commitment management, rate deck lifecycle, route cost optimization, margin analysis, and dispute management. Maps operational workflows to screens. Compares how Ribbon SBC users handle these today (separate billing system required) vs HiperTel's integrated approach. Identifies 12 new screens needed beyond the original 47.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@ tbody tr:hover{background:var(--sur2)}
 <div class="page">
 
 <h1>Carrier Operations & Interconnect Management</h1>
-<p class="subtitle">How wholesale voice operations teams actually work · CDR reconciliation · Vendor settlement · Rate management · What Ribbon/Oracle users do today · What HyperTel needs to provide</p>
+<p class="subtitle">How wholesale voice operations teams actually work · CDR reconciliation · Vendor settlement · Rate management · What Ribbon/Oracle users do today · What HiperTel needs to provide</p>
 
 <!-- ═══════════════════════════════════════════════
      THE GAP
@@ -123,7 +123,7 @@ tbody tr:hover{background:var(--sur2)}
     <p style="font-size:12px;color:var(--red-dk);margin-top:10px"><strong>Result: 3-5 separate systems, manual data movement, inconsistent views, delayed reconciliation (30+ days)</strong></p>
   </div>
   <div class="vs-col us">
-    <h4>🟢 HyperTel SBC+C4 (Our Vision)</h4>
+    <h4>🟢 HiperTel SBC+C4 (Our Vision)</h4>
     <p style="font-size:13px;margin-bottom:10px">The C4 switch <strong>owns the business operations layer</strong>. CDRs are generated, rated, and reconciled in the same platform:</p>
     <ul>
       <li><strong>Go Engine generates CDRs</strong> with full commercial fields (cost, revenue, margin)</li>
@@ -365,7 +365,7 @@ tbody tr:hover{background:var(--sur2)}
 <h2>WF-16: Monthly Vendor Reconciliation (Complete Workflow)</h2>
 
 <div class="callout c-amb">
-  <strong>Persona:</strong> Carrier Relations / Finance · <strong>Frequency:</strong> Monthly, per vendor · <strong>Duration:</strong> 2-4 hours per vendor (HyperTel) vs. 1-2 days per vendor (manual/Excel)
+  <strong>Persona:</strong> Carrier Relations / Finance · <strong>Frequency:</strong> Monthly, per vendor · <strong>Duration:</strong> 2-4 hours per vendor (HiperTel) vs. 1-2 days per vendor (manual/Excel)
 </div>
 
 <h3>End-to-End Flow</h3>
@@ -404,7 +404,7 @@ tbody tr:hover{background:var(--sur2)}
     <p style="font-size:12px;color:var(--red-dk);margin-top:10px"><strong>12 manual steps, 3 systems, 1-2 days per vendor, done 30+ days after traffic</strong></p>
   </div>
   <div class="vs-col us">
-    <h4>🟢 HyperTel — Monthly Reconciliation</h4>
+    <h4>🟢 HiperTel — Monthly Reconciliation</h4>
     <ol>
       <li>Receive vendor CDRs (email/SFTP) → Upload to S-52</li>
       <li>Select vendor (pre-configured format mapping, timezone, rounding)</li>
@@ -445,7 +445,7 @@ tbody tr:hover{background:var(--sur2)}
 <h2>WF-18: Rate Deck Lifecycle</h2>
 
 <div class="callout c-acc">
-  <strong>Key HyperTel advantage:</strong> In Ribbon/Oracle setups, rate tables live in TWO places — the SBC routing engine and the external billing system. They must be kept in sync manually. Rate changes mean updating both systems. <strong>In HyperTel, one rate table drives BOTH LCR routing AND billing/reconciliation.</strong> Change it once, it's everywhere.
+  <strong>Key HiperTel advantage:</strong> In Ribbon/Oracle setups, rate tables live in TWO places — the SBC routing engine and the external billing system. They must be kept in sync manually. Rate changes mean updating both systems. <strong>In HiperTel, one rate table drives BOTH LCR routing AND billing/reconciliation.</strong> Change it once, it's everywhere.
 </div>
 
 <div class="flow">
@@ -502,7 +502,7 @@ tbody tr:hover{background:var(--sur2)}
 <div class="card"><div class="cb">
 <p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:2">
 ┌────────────────────────────────────────────────────────────────────┐<br>
-│                     HyperTel Go Engine                             │<br>
+│                     HiperTel Go Engine                             │<br>
 │                                                                    │<br>
 │  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌──────────────┐     │<br>
 │  │ Routing   │  │ CDR Gen   │  │ Rating   │  │ Reconcil.    │     │<br>
@@ -547,7 +547,7 @@ tbody tr:hover{background:var(--sur2)}
 
 <div class="card"><div class="cb">
 <table>
-  <thead><tr><th>Capability</th><th>Ribbon SBC</th><th>Ribbon + PortaBilling</th><th>HyperTel SBC+C4</th></tr></thead>
+  <thead><tr><th>Capability</th><th>Ribbon SBC</th><th>Ribbon + PortaBilling</th><th>HiperTel SBC+C4</th></tr></thead>
   <tbody>
     <tr><td>SIP Routing</td><td>✅</td><td>✅</td><td>✅</td></tr>
     <tr><td>CDR Generation</td><td>✅ (raw)</td><td>✅ (rated)</td><td>✅ (rated, real-time)</td></tr>

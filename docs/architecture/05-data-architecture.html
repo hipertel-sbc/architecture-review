@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTel SBC — Finalized Architecture & Data Architecture</title>
-<meta name="claude:search" content="Definitive HyperTel SBC architecture with OpenSIPS, RTPEngine, Go routing engine, React portal. Complete PostgreSQL schema for all 8 modules (80+ tables), Redis real-time data structures, data flow diagrams for call setup, CDR processing, config changes, QoE routing, recording, and license validation. Multi-tenant isolation with RLS, CDR partitioning, rate deck optimization, entity relationship diagrams, and performance scaling strategies.">
+<title>HiperTel SBC — Finalized Architecture & Data Architecture</title>
+<meta name="claude:search" content="Definitive HiperTel SBC architecture with OpenSIPS, RTPEngine, Go routing engine, React portal. Complete PostgreSQL schema for all 8 modules (80+ tables), Redis real-time data structures, data flow diagrams for call setup, CDR processing, config changes, QoE routing, recording, and license validation. Multi-tenant isolation with RLS, CDR partitioning, rate deck optimization, entity relationship diagrams, and performance scaling strategies.">
 <style>
 :root{
   --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
@@ -60,7 +60,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <body>
 <div class="ctr">
 
-<h1>HyperTel SBC — Finalized Architecture & Data Architecture</h1>
+<h1>HiperTel SBC — Finalized Architecture & Data Architecture</h1>
 <p class="sub">Definitive reference for SBC development. Covers the finalized component stack (OpenSIPS + RTPEngine + Go + React), complete PostgreSQL schema (80+ tables across 8 modules), Redis real-time data structures, data flow diagrams, entity relationships, multi-tenant isolation, and performance scaling. This supersedes all prior architecture documents.</p>
 
 <div class="toc">
@@ -240,7 +240,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tbody>
 <tr><td><strong>OpenSIPS 3.5+</strong></td><td>Open Source</td><td>C</td><td>SIP signaling: B2BUA, proxy, registrar, topology hiding, security, accounting</td><td>5060-5090, 5061, 443(WSS), 8888(MI)</td><td>RTPEngine, Redis, Go Engine, Homer</td></tr>
 <tr><td><strong>RTPEngine</strong></td><td>Open Source</td><td>C</td><td>Media: RTP relay (kernel-mode), transcoding, SRTP, recording, announcements</td><td>2223(ng), 20000-60000(RTP)</td><td>OpenSIPS (control), disk (recordings)</td></tr>
-<tr><td><strong>HyperTel Engine</strong></td><td>Custom</td><td>Go</td><td>REST API, routing decisions, CDR processing, config gen, license, QoE, AI</td><td>8080(REST), 9090(gRPC internal)</td><td>PostgreSQL, Redis, OpenSIPS MI, RTPEngine, ClickHouse, Claude API</td></tr>
+<tr><td><strong>HiperTel Engine</strong></td><td>Custom</td><td>Go</td><td>REST API, routing decisions, CDR processing, config gen, license, QoE, AI</td><td>8080(REST), 9090(gRPC internal)</td><td>PostgreSQL, Redis, OpenSIPS MI, RTPEngine, ClickHouse, Claude API</td></tr>
 <tr><td><strong>Portal</strong></td><td>Custom</td><td>React/TS</td><td>Web UI: 94 screens, real-time dashboards, config management</td><td>3000(dev), served via Nginx</td><td>Go Engine REST API only</td></tr>
 <tr><td><strong>PostgreSQL 16+</strong></td><td>Open Source</td><td>C</td><td>Persistent storage: 80+ tables, CDR history, config, tenants, routing</td><td>5432</td><td>Go Engine</td></tr>
 <tr><td><strong>Redis 7+</strong></td><td>Open Source</td><td>C</td><td>Real-time: config cache, session state, counters, pub/sub, CDR queue</td><td>6379</td><td>OpenSIPS, Go Engine</td></tr>
@@ -260,7 +260,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 ═══════════════════════════════════
 
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        <span class="pk">cmd/hypertel-engine/main.go</span>                      │
+│                        <span class="pk">cmd/hipertel-engine/main.go</span>                      │
 │   Single binary — starts all services based on config flags             │
 └─────────────────┬──────────────┬──────────────┬────────────────────────┘
                   │              │              │
@@ -1638,7 +1638,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   │  6. Heartbeat every 5 minutes → license_heartbeats table        │
   │                                                                 │
   │  <span class="a">Offline mode (on-prem, air-gapped):</span>                            │
-  │  1. Load /etc/hypertel/license.lic file                         │
+  │  1. Load /etc/hipertel/license.lic file                         │
   │  2. AES-256 decrypt, RSA signature verify (embedded public key) │
   │  3. Parse: edition, sessions, modules, expiry, machine binding  │
   │  4. Machine fingerprint check (CPU serial + disk serial + MAC)  │

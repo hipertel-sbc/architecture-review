@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the HyperTel SBC architecture documentation.
+All notable changes to the HiperTel SBC architecture documentation.
 
 ## 2026-12-28 — Initial Repository Creation
 
@@ -45,7 +45,7 @@ All notable changes to the HyperTel SBC architecture documentation.
 - ADR-004: Authentication — Zitadel (white-labeled)
 - ADR-005: Authorization — Casbin v3 + Go middleware
 - ADR-006: Frontend — React + Webpack Module Federation
-- ADR-007: UI Component System — HyperTel UI Kit (NOT Ant Design)
+- ADR-007: UI Component System — HiperTel UI Kit (NOT Ant Design)
 - ADR-008: CI/CD — GitHub Actions + Docker
 - ADR-009: Monitoring — Custom UI (NOT Grafana for customers)
 - ADR-010: Backup — Built-in configuration snapshots
