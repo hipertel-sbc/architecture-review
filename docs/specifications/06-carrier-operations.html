@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Carrier Operations & Interconnect Management</title>
+<meta name="claude:search" content="Complete carrier operations guide for HyperTel SBC + C4. Covers how wholesale voice carrier operations teams actually work: CDR reconciliation with vendors, vendor settlement, traffic commitment management, rate deck lifecycle, route cost optimization, margin analysis, and dispute management. Maps operational workflows to screens. Compares how Ribbon SBC users handle these today (separate billing system required) vs HyperTel's integrated approach. Identifies 12 new screens needed beyond the original 47.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4ebf7;--sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --b1:#dde3ec;--b2:#c4cddb;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --kpi-n:#0c2a5e;
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --font:'Google Sans','Google Sans Text',Roboto,system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,monospace;
+  --r-card:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;color:var(--t1);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1260px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;font-weight:700;color:var(--kpi-n);letter-spacing:-.02em}
+.subtitle{font-size:14px;color:var(--t3);margin-top:4px;margin-bottom:28px}
+h2{font-size:20px;font-weight:700;color:var(--kpi-n);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+h3{font-size:16px;font-weight:600;color:var(--t1);margin:22px 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--acc-dk);margin:14px 0 6px}
+
+.card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cb{padding:16px 18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top}
+tbody tr:hover{background:var(--sur2)}
+
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);display:inline-flex;align-items:center;white-space:nowrap}
+.t-scr{background:var(--acc-bg);color:var(--acc-dk)}
+.t-new{background:var(--pur-bg);color:var(--pur-dk)}
+.t-rib{background:var(--red-bg);color:var(--red-dk)}
+.t-hyp{background:var(--grn-bg);color:var(--grn-dk)}
+
+.callout{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.65;margin-bottom:14px}
+.callout strong{font-weight:600}
+.c-acc{background:var(--acc-bg);color:var(--acc-dk)}
+.c-grn{background:var(--grn-bg);color:var(--grn-dk)}
+.c-amb{background:var(--amb-bg);color:var(--amb-dk)}
+.c-red{background:var(--red-bg);color:var(--red-dk)}
+.c-pur{background:var(--pur-bg);color:var(--pur-dk)}
+
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin:12px 0}
+.fstep{background:var(--sur);border:1px solid var(--b1);border-radius:10px;padding:10px 14px;flex:1 1 140px;min-width:120px}
+.fstep.active{border-color:var(--acc);background:var(--acc-bg)}
+.fstep.new{border-color:var(--pur);background:var(--pur-bg)}
+.fstep .sn{font-size:10px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.fstep.new .sn{color:var(--pur-dk)}
+.fstep .st{font-size:12px;font-weight:600;color:var(--t1)}
+.fstep .sd{font-size:11px;color:var(--t3);margin-top:2px}
+.fstep .ss{font-size:10px;color:var(--acc);margin-top:4px;font-weight:500}
+.farrow{display:flex;align-items:center;color:var(--b2);font-size:18px;flex:0 0 auto}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.vs-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:16px;overflow:hidden}
+.vs-col.them{border-top:3px solid var(--red)}
+.vs-col.us{border-top:3px solid var(--grn)}
+.vs-col h4{margin-top:0}
+.vs-col ol,.vs-col ul{padding-left:20px;font-size:13px;color:var(--t2)}
+.vs-col li{padding:4px 0}
+
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.time-card{background:var(--sur);border:1px solid var(--b1);border-radius:12px;padding:16px}
+.time-card h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;color:var(--t3)}
+.time-card ul{padding-left:16px;font-size:12px;color:var(--t2);line-height:1.8}
+
+.insight{background:var(--sur);border:1px solid var(--b1);border-left:4px solid var(--acc);border-radius:0 var(--r-card) var(--r-card) 0;padding:14px 16px;margin:14px 0;font-size:13px}
+.insight strong{color:var(--acc-dk)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Carrier Operations & Interconnect Management</h1>
+<p class="subtitle">How wholesale voice operations teams actually work · CDR reconciliation · Vendor settlement · Rate management · What Ribbon/Oracle users do today · What HyperTel needs to provide</p>
+
+<!-- ═══════════════════════════════════════════════
+     THE GAP
+     ═══════════════════════════════════════════════ -->
+<h2>The Missing Layer: Business Operations</h2>
+
+<div class="callout c-red">
+  <strong>Critical discovery:</strong> Our 47-screen blueprint covers SBC <em>technical configuration</em> (how to set up trunks, routes, security). But carrier operations teams spend 60-70% of their time on <em>business operations</em> — CDR reconciliation, vendor settlement, rate management, margin analysis, and traffic commitment tracking. <strong>These are NOT billing features</strong> (billing is a separate product). These are <strong>interconnect management features</strong> that belong in the C4 switch layer. Every Class 4 platform (ConnexCS, PortaBilling, Yeti) includes these. Pure SBCs (Ribbon, Oracle, AudioCodes) do NOT — which is exactly why carriers run a separate billing system alongside their SBC.
+</div>
+
+<div class="insight">
+  <strong>Key insight:</strong> An SBC without interconnect management is like a database without a query tool. The switch generates CDRs and routes calls, but the operations team needs tools to <em>understand what happened, reconcile with partners, and optimize costs</em>. This is where our integrated SBC+C4 positioning delivers its strongest value: one platform, not two.
+</div>
+
+<!-- ═══ HOW IT WORKS TODAY ═══ -->
+<h2>How Carrier Operations Work Today (Industry Standard)</h2>
+
+<h3>The Two-System Reality</h3>
+<div class="vs">
+  <div class="vs-col them">
+    <h4>🔴 Ribbon/Oracle/AudioCodes SBC Customers</h4>
+    <p style="font-size:13px;margin-bottom:10px">The SBC is a <strong>dumb pipe with CDR output</strong>. It routes calls and generates CDRs, but every business operation requires a separate system:</p>
+    <ul>
+      <li><strong>SBC generates CDRs</strong> → exports via RADIUS/CSV/syslog</li>
+      <li><strong>CDR Mediation platform</strong> (CSG, Subex, Heksagon) normalizes formats</li>
+      <li><strong>Billing system</strong> (PortaBilling, CSG Singleview, Amdocs, NetCracker) rates CDRs, generates invoices</li>
+      <li><strong>Reconciliation tool</strong> (Excel, Sagacity, CABS) compares own CDRs with vendor CDRs</li>
+      <li><strong>Dispute management</strong> via email, shared spreadsheets, vendor portals</li>
+      <li><strong>Rate management</strong> in billing system (separate from SBC routing tables)</li>
+    </ul>
+    <p style="font-size:12px;color:var(--red-dk);margin-top:10px"><strong>Result: 3-5 separate systems, manual data movement, inconsistent views, delayed reconciliation (30+ days)</strong></p>
+  </div>
+  <div class="vs-col us">
+    <h4>🟢 HyperTel SBC+C4 (Our Vision)</h4>
+    <p style="font-size:13px;margin-bottom:10px">The C4 switch <strong>owns the business operations layer</strong>. CDRs are generated, rated, and reconciled in the same platform:</p>
+    <ul>
+      <li><strong>Go Engine generates CDRs</strong> with full commercial fields (cost, revenue, margin)</li>
+      <li><strong>Built-in rating</strong> applies vendor rates and customer rates simultaneously</li>
+      <li><strong>Built-in reconciliation</strong> imports vendor CDRs and matches call-by-call</li>
+      <li><strong>Built-in dispute tracking</strong> with status workflow and evidence attachments</li>
+      <li><strong>Rate deck management</strong> integrated with routing — same rate table drives both LCR and billing</li>
+      <li><strong>Real-time margin visibility</strong> per route, per carrier, per destination</li>
+    </ul>
+    <p style="font-size:12px;color:var(--grn-dk);margin-top:10px"><strong>Result: 1 platform, real-time data, same-day reconciliation, zero manual data movement</strong></p>
+  </div>
+</div>
+
+<!-- ═══ DAILY/WEEKLY/MONTHLY OPERATIONS ═══ -->
+<h2>What Operations Teams Actually Do (By Frequency)</h2>
+
+<div class="time-grid">
+  <div class="time-card">
+    <h4>Daily (NOC Engineer)</h4>
+    <ul>
+      <li>Morning dashboard check — system health, overnight alarms</li>
+      <li>Monitor ASR/ACD per carrier in real time</li>
+      <li>Troubleshoot customer-reported failed calls via CDR search</li>
+      <li>Review QoE alerts — any routes auto-disabled overnight?</li>
+      <li>Check active session counts vs. capacity</li>
+      <li>Monitor for fraud patterns (unusual destinations, call volumes)</li>
+      <li>Review carrier health (SIP OPTIONS status per vendor)</li>
+    </ul>
+  </div>
+  <div class="time-card">
+    <h4>Weekly (Route Manager)</h4>
+    <ul>
+      <li>Carrier performance review — rank vendors by quality per destination</li>
+      <li>QoE threshold tuning — adjust ASR/MOS limits based on trends</li>
+      <li>Rate change processing — vendors send updated rates weekly on volatile corridors</li>
+      <li>Route optimization — shift traffic to better-performing or cheaper routes</li>
+      <li>Blacklist review — check auto-blocked IPs, remove false positives</li>
+      <li>Traffic report to management — volume, revenue, quality summary</li>
+    </ul>
+  </div>
+  <div class="time-card">
+    <h4>Monthly (Carrier Relations / Finance)</h4>
+    <ul>
+      <li><strong>CDR reconciliation</strong> with each vendor (the big one)</li>
+      <li>Vendor invoice validation — compare their invoice to our CDRs</li>
+      <li>Dispute filing for mismatched records</li>
+      <li>Settlement payment processing</li>
+      <li>Traffic commitment review — are we meeting minimum volumes?</li>
+      <li>Margin analysis — per-destination profitability review</li>
+      <li>Customer invoice generation</li>
+      <li>New rate deck import and effective date management</li>
+      <li>Certificate renewal check</li>
+      <li>Config backup</li>
+    </ul>
+  </div>
+  <div class="time-card">
+    <h4>Quarterly (Management)</h4>
+    <ul>
+      <li>Contract renewal evaluation per vendor</li>
+      <li>Rate renegotiation for top destinations</li>
+      <li>New vendor evaluation (RFP process)</li>
+      <li>Capacity planning — do we need more sessions?</li>
+      <li>Security audit review</li>
+      <li>Compliance review (STIR/SHAKEN, recording)</li>
+      <li>Firmware/version upgrade planning</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ CDR RECONCILIATION DEEP DIVE ═══ -->
+<h2>CDR Reconciliation — The Core Business Process</h2>
+
+<div class="callout c-amb">
+  <strong>Industry fact:</strong> Interconnect overbilling costs carriers 15-25% of their interconnect spend due to weak reconciliation processes. Most carriers reconcile monthly using Excel. By the time discrepancies are found, it's 30-60 days after the calls occurred, making resolution difficult.
+</div>
+
+<h3>The Reconciliation Process (Step by Step)</h3>
+
+<div class="card"><div class="ch">Step 1: Collect CDRs from Both Sides</div><div class="cb">
+  <p><strong>Our CDRs:</strong> Generated by Go Engine for every call. Fields: Call-ID, start/end time, duration, caller, callee, carrier, codec, disconnect cause, MOS, our cost, our revenue, margin.</p>
+  <p><strong>Vendor CDRs:</strong> Received monthly from each interconnect partner. Format varies per vendor — CSV, RADIUS, proprietary. Must be <strong>normalized</strong> before comparison.</p>
+  <table>
+    <thead><tr><th>Challenge</th><th>Description</th><th>How We Solve</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Format mismatch</strong></td><td>Each vendor has different CDR format, column names, date formats</td><td>Vendor CDR import with column mapping (like rate deck import)</td></tr>
+      <tr><td><strong>Timezone differences</strong></td><td>Vendor CDRs may use their local time, we use UTC</td><td>Per-vendor timezone configuration, auto-normalize to UTC</td></tr>
+      <tr><td><strong>Duration rounding</strong></td><td>Vendor may round up to 6-second increments, we round to 1-second</td><td>Per-vendor rounding convention stored in vendor profile</td></tr>
+      <tr><td><strong>Call-ID mismatch</strong></td><td>B2BUA generates new Call-ID on each leg — can't match by Call-ID</td><td>Match by: timestamp (±tolerance) + caller + callee + duration (±tolerance)</td></tr>
+    </tbody>
+  </table>
+</div></div>
+
+<div class="card"><div class="ch">Step 2: Normalize & Match</div><div class="cb">
+  <p>The matching engine compares CDR pairs using these criteria:</p>
+  <table>
+    <thead><tr><th>Matching Field</th><th>Tolerance</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Start Time</td><td>±5 seconds</td><td>Network propagation delay varies</td></tr>
+      <tr><td>Called Number</td><td>Exact (after normalization)</td><td>Both sides E.164 normalized</td></tr>
+      <tr><td>Calling Number</td><td>Exact or fuzzy</td><td>Some vendors strip/modify CLI</td></tr>
+      <tr><td>Duration</td><td>±3 seconds</td><td>Rounding differences are normal</td></tr>
+      <tr><td>Disposition</td><td>Both must be "answered"</td><td>Or both "failed" for zero-duration matching</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Match result categories:</strong> Matched (both sides agree) · Duration Dispute (matched but duration differs beyond tolerance) · Missing on Our Side (vendor has CDR, we don't) · Missing on Their Side (we have CDR, vendor doesn't) · Rate Dispute (matched but rate/cost differs)</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 3: Analyze Discrepancies</div><div class="cb">
+  <p>The reconciliation report drills from totals down to individual calls:</p>
+  <p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:14px;border-radius:8px;line-height:1.9;margin-top:8px">
+    ════════════════════════════════════════════════════<br>
+    RECONCILIATION REPORT: AT&T — December 2026<br>
+    ════════════════════════════════════════════════════<br>
+    <br>
+    SUMMARY<br>
+    ───────<br>
+    Our CDRs:         142,387 calls    458,291 minutes<br>
+    Their CDRs:       142,194 calls    457,842 minutes<br>
+    Matched:          141,956 calls    (99.7%)<br>
+    <br>
+    DISCREPANCIES<br>
+    ─────────────<br>
+    Missing on ours:       87 calls    →  We may owe for these<br>
+    Missing on theirs:    344 calls    →  They may owe us for these<br>
+    Duration disputes:    194 calls    →  Avg diff: 4.2 sec<br>
+    Rate disputes:         12 calls    →  Rate table version mismatch<br>
+    <br>
+    FINANCIAL IMPACT<br>
+    ────────────────<br>
+    Their invoice:                      $12,847.23<br>
+    Our calculated cost:                $12,631.07<br>
+    Variance:                              $216.16 (1.7%)<br>
+    <br>
+    DRILL DOWN BY DESTINATION<br>
+    ─────────────────────────<br>
+    India Mobile (+91 9x):   $87.42 variance  (42 missing calls)<br>
+    UK Landline (+44 2x):    $34.18 variance  (rate change effective date)<br>
+    Nigeria (+234):          $94.56 variance  (duration rounding diff)<br>
+  </p>
+</div></div>
+
+<div class="card"><div class="ch">Step 4: Dispute & Settle</div><div class="cb">
+  <table>
+    <thead><tr><th>Dispute Type</th><th>Resolution Process</th><th>Typical Outcome</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Missing calls</strong></td><td>Exchange raw CDR samples. Usually one side had a network issue that dropped the CDR.</td><td>Accept the other side's records if within tolerance</td></tr>
+      <tr><td><strong>Duration mismatch</strong></td><td>Compare rounding conventions. If within agreed tolerance band, accept longer duration.</td><td>Split the difference or accept billed party's records</td></tr>
+      <tr><td><strong>Rate dispute</strong></td><td>Compare rate decks and effective dates. Usually a rate change effective date mismatch.</td><td>Apply correct rate per contract date</td></tr>
+      <tr><td><strong>Destination dispute</strong></td><td>Disagreement on destination classification (mobile vs. landline). Check number portability data.</td><td>Use agreed LNP database result</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Settlement:</strong> After disputes are resolved, the net amount is calculated. Most wholesale agreements use monthly settlement with 15-30 day payment terms. The carrier that terminates more minutes typically receives a net payment.</p>
+</div></div>
+
+<!-- ═══ HOW RIBBON USERS DO IT TODAY ═══ -->
+<h2>How Ribbon SBC Users Handle This Today</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Operation</th><th>How Ribbon Users Do It</th><th>Pain Points</th></tr></thead>
+  <tbody>
+    <tr><td><strong>CDR Collection</strong></td><td>Ribbon SBC exports CDRs via RADIUS accounting to external server, or CSV files via SFTP. CDR format is Ribbon-proprietary.</td><td>Must write custom parsers. CDR fields limited to SBC data — no cost/revenue fields.</td></tr>
+    <tr><td><strong>CDR Rating</strong></td><td>Separate billing system (PortaBilling, CSG, Amdocs) ingests CDRs and applies rate tables.</td><td>Rate tables maintained in TWO places — SBC (for routing) and billing (for rating). Must keep in sync manually.</td></tr>
+    <tr><td><strong>Vendor CDR Import</strong></td><td>Manually upload vendor CDRs into billing system or Excel.</td><td>No standard import tool. Each vendor format requires custom mapping.</td></tr>
+    <tr><td><strong>Reconciliation</strong></td><td>Export own rated CDRs from billing system + vendor CDRs. Compare in Excel or Sagacity/Subex.</td><td>Manual, error-prone, done 30+ days after traffic. Format normalization is a headache.</td></tr>
+    <tr><td><strong>Dispute Management</strong></td><td>Email threads with vendor. Track in Excel or ticketing system.</td><td>No audit trail. Disputes get lost. No link back to CDR evidence.</td></tr>
+    <tr><td><strong>Vendor Performance</strong></td><td>Ribbon has ASR/ACD per Signaling Group in monitoring. But no historical trends, no cost context, no vendor scorecards.</td><td>Operations engineer must export stats and build own dashboards in Grafana/Excel.</td></tr>
+    <tr><td><strong>Rate Deck Management</strong></td><td>Upload to billing system. Manually update SBC routing tables to match.</td><td>Rate tables and routing tables are disconnected. Rate change = update two systems.</td></tr>
+    <tr><td><strong>Margin Analysis</strong></td><td>Requires joining SBC CDRs + billing data + rate tables in Excel or BI tool.</td><td>No real-time margin visibility. Report available days or weeks after traffic.</td></tr>
+    <tr><td><strong>Traffic Commitments</strong></td><td>Track in spreadsheet against vendor contract minimums.</td><td>No automated tracking. Miss a commitment = penalty charges discovered at invoice time.</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="insight">
+  <strong>The fundamental problem:</strong> Ribbon (and Oracle, AudioCodes) are pure SBCs. They generate raw CDRs and route calls. Everything else — rating, reconciliation, settlement, vendor management — requires separate systems. Carriers typically spend $50K-$200K/year on billing platforms plus significant staff time on manual processes. <strong>Our C4 layer eliminates this gap.</strong>
+</div>
+
+<!-- ═══ NEW SCREENS NEEDED ═══ -->
+<h2>New Screens Required — Interconnect Management Layer</h2>
+
+<div class="callout c-pur">
+  <strong>12 new screens</strong> needed to cover the business operations layer. These are NOT billing features — they are <strong>interconnect management features</strong> native to Class 4 switches. This brings our total from 47 to 59 screens across 11 navigation groups (adding 2 new groups).
+</div>
+
+<h3>New Nav Group: Interconnect Management</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Screen</th><th>ID</th><th>Purpose</th><th>Frequency</th><th>Key Operations</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Vendor Profiles</strong></td><td><span class="tag t-new">S-48</span></td><td>Commercial profile per vendor: contract terms, rate agreement, settlement cadence, payment terms, minimum commitments, escalation contacts</td><td>Monthly</td><td>View/edit contract terms, track commitment progress, see escalation path</td></tr>
+    <tr><td><strong>Vendor Scorecards</strong></td><td><span class="tag t-new">S-49</span></td><td>Performance dashboard per vendor: ASR/ACD/MOS trends + cost/revenue + traffic volume + dispute history. Rank vendors per destination.</td><td>Weekly</td><td>Compare vendor quality, identify underperformers, support renegotiation</td></tr>
+    <tr><td><strong>Rate Deck Manager</strong></td><td><span class="tag t-new">S-50</span></td><td>Import, compare, and manage vendor/customer rate decks. Version history. Effective date scheduling. Rate comparison tool (compare two decks side-by-side).</td><td>Weekly</td><td>Import CSV, map columns, preview changes, schedule activation, compare rates</td></tr>
+    <tr><td><strong>Rate Comparison</strong></td><td><span class="tag t-new">S-51</span></td><td>Compare rates across vendors for same destination. Find cheapest vendor per prefix. Identify rate increases. Profit margin per destination.</td><td>Monthly</td><td>Multi-vendor rate comparison, margin calculation, rate change alerts</td></tr>
+    <tr><td><strong>CDR Reconciliation</strong></td><td><span class="tag t-new">S-52</span></td><td>Import vendor CDRs, run matching engine, generate reconciliation report. Drill from summary → destination → individual calls.</td><td>Monthly</td><td>Import vendor CDRs, configure matching tolerances, run reconciliation, export report</td></tr>
+    <tr><td><strong>Dispute Manager</strong></td><td><span class="tag t-new">S-53</span></td><td>Track disputes per vendor with status workflow (Open → Under Review → Resolved → Closed). Link to CDR evidence. Attach correspondence.</td><td>Monthly</td><td>Create dispute from reconciliation, track status, attach evidence, resolve</td></tr>
+    <tr><td><strong>Settlement Summary</strong></td><td><span class="tag t-new">S-54</span></td><td>Net settlement position per vendor per month. Invoiced vs. calculated. Dispute adjustments. Payment tracking.</td><td>Monthly</td><td>View net position, approve settlement, track payments, historical ledger</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>New Nav Group: Financial Analytics</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Screen</th><th>ID</th><th>Purpose</th><th>Frequency</th><th>Key Operations</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Revenue Dashboard</strong></td><td><span class="tag t-new">S-55</span></td><td>Real-time revenue, cost, and margin. Per customer, per vendor, per destination. Time range selector. Revenue trend charts.</td><td>Daily</td><td>View live margin, drill by customer/vendor/destination, compare periods</td></tr>
+    <tr><td><strong>Margin Analysis</strong></td><td><span class="tag t-new">S-56</span></td><td>Per-destination margin: customer rate − vendor cost = margin. Flag negative-margin routes. Profit guarantee enforcement.</td><td>Weekly</td><td>Identify unprofitable routes, adjust pricing, enforce profit guarantees</td></tr>
+    <tr><td><strong>Traffic Commitments</strong></td><td><span class="tag t-new">S-57</span></td><td>Track actual vs. committed volumes per vendor. Progress bars. Alert when falling behind. Projected month-end vs. commitment.</td><td>Weekly</td><td>View commitment progress, project shortfalls, adjust routing to meet minimums</td></tr>
+    <tr><td><strong>Customer Invoices</strong></td><td><span class="tag t-new">S-58</span></td><td>Generate customer invoices from CDR data. Template-based. Auto-calculate from rated CDRs. Export PDF.</td><td>Monthly</td><td>Generate, review, send invoices. View payment status.</td></tr>
+    <tr><td><strong>CDR Export & Mediation</strong></td><td><span class="tag t-new">S-59</span></td><td>Configure CDR export to external systems (RADIUS, CSV, database, webhook). Format mapping per destination. Real-time vs. batch.</td><td>Setup</td><td>Configure export formats, destinations, schedules. For customers using external billing.</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ═══ UPDATED TOTALS ═══ -->
+<h2>Updated Screen Inventory</h2>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Nav Group</th><th>Original</th><th>New</th><th>Total</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>1. Home</td><td>1</td><td>—</td><td>1</td><td>Dashboard (unchanged)</td></tr>
+    <tr><td>2. Monitor</td><td>7</td><td>—</td><td>7</td><td>Real-time operational monitoring</td></tr>
+    <tr><td>3. Interconnects</td><td>8</td><td>—</td><td>8</td><td>Technical carrier configuration</td></tr>
+    <tr><td>4. Routing Engine</td><td>7</td><td>—</td><td>7</td><td>C4 routing logic</td></tr>
+    <tr><td>5. Media</td><td>5</td><td>—</td><td>5</td><td>Media handling configuration</td></tr>
+    <tr><td>6. Security</td><td>6</td><td>—</td><td>6</td><td>Security configuration</td></tr>
+    <tr><td>7. SIP Processing</td><td>5</td><td>—</td><td>5</td><td>SIP manipulation</td></tr>
+    <tr><td>8. Configuration</td><td>5</td><td>—</td><td>5</td><td>System administration</td></tr>
+    <tr><td>9. Reports</td><td>3</td><td>—</td><td>3</td><td>Historical reporting</td></tr>
+    <tr style="background:var(--pur-bg)"><td><strong>10. Interconnect Mgmt</strong></td><td>—</td><td><strong>7</strong></td><td><strong>7</strong></td><td><strong>Vendor management, reconciliation, settlement</strong></td></tr>
+    <tr style="background:var(--pur-bg)"><td><strong>11. Financial Analytics</strong></td><td>—</td><td><strong>5</strong></td><td><strong>5</strong></td><td><strong>Revenue, margin, commitments, invoicing</strong></td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600"><td>TOTAL</td><td>47</td><td>12</td><td>59</td><td></td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ═══ RECONCILIATION WORKFLOW ═══ -->
+<h2>WF-16: Monthly Vendor Reconciliation (Complete Workflow)</h2>
+
+<div class="callout c-amb">
+  <strong>Persona:</strong> Carrier Relations / Finance · <strong>Frequency:</strong> Monthly, per vendor · <strong>Duration:</strong> 2-4 hours per vendor (HyperTel) vs. 1-2 days per vendor (manual/Excel)
+</div>
+
+<h3>End-to-End Flow</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">DAY 1-3</div><div class="st">Receive Vendor Invoice</div><div class="sd">Vendor sends invoice + CDRs (CSV/RADIUS)</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">DAY 3</div><div class="st">S-52 CDR Reconciliation</div><div class="sd">Import vendor CDRs, run matching engine</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">DAY 3</div><div class="st">S-52 Review Report</div><div class="sd">Drill: summary → destination → calls</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">DAY 3-5</div><div class="st">S-53 File Disputes</div><div class="sd">Create disputes for discrepancies > threshold</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">DAY 5-15</div><div class="st">S-53 Resolve Disputes</div><div class="sd">Exchange evidence with vendor, resolve</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">DAY 15</div><div class="st">S-54 Settlement</div><div class="sd">Approve net amount, trigger payment</div></div>
+</div>
+
+<h3>Reconciliation vs. How Ribbon Users Do It</h3>
+<div class="vs">
+  <div class="vs-col them">
+    <h4>🔴 Ribbon SBC User — Monthly Reconciliation</h4>
+    <ol>
+      <li>Download CDRs from SBC via SFTP (Ribbon-proprietary CSV format)</li>
+      <li>Import CDRs into billing system (PortaBilling, CSG, etc.)</li>
+      <li>Wait for billing system to rate all CDRs (can take hours)</li>
+      <li>Export rated CDRs from billing system</li>
+      <li>Receive vendor CDRs via email/SFTP</li>
+      <li>Normalize vendor CDR format in Excel (each vendor is different)</li>
+      <li>Manually match records in Excel (VLOOKUP on timestamp+number)</li>
+      <li>Identify discrepancies manually</li>
+      <li>Email vendor with dispute spreadsheet</li>
+      <li>Track dispute resolution via email/Excel</li>
+      <li>Calculate net settlement in Excel</li>
+      <li>Send to finance for payment</li>
+    </ol>
+    <p style="font-size:12px;color:var(--red-dk);margin-top:10px"><strong>12 manual steps, 3 systems, 1-2 days per vendor, done 30+ days after traffic</strong></p>
+  </div>
+  <div class="vs-col us">
+    <h4>🟢 HyperTel — Monthly Reconciliation</h4>
+    <ol>
+      <li>Receive vendor CDRs (email/SFTP) → Upload to S-52</li>
+      <li>Select vendor (pre-configured format mapping, timezone, rounding)</li>
+      <li>Click "Run Reconciliation" — matching engine processes in seconds</li>
+      <li>Review reconciliation report — drill from summary to individual calls</li>
+      <li>Click "Create Dispute" for items outside tolerance → auto-linked to CDR evidence</li>
+      <li>Track disputes in S-53 with status workflow</li>
+      <li>Approve settlement in S-54 — net amount auto-calculated</li>
+    </ol>
+    <p style="font-size:12px;color:var(--grn-dk);margin-top:10px"><strong>7 steps, 1 system, 2-4 hours per vendor, available within days of month-end</strong></p>
+  </div>
+</div>
+
+<!-- ═══ VENDOR MANAGEMENT LIFECYCLE ═══ -->
+<h2>WF-17: Vendor Lifecycle Management</h2>
+
+<h3>Complete Vendor Lifecycle — From Onboarding to Optimization</h3>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Phase</th><th>Screens Involved</th><th>What Happens</th><th>Frequency</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1. Evaluate</strong></td><td><span class="tag t-new">S-51 Rate Comparison</span></td><td>Compare new vendor's rates against existing vendors for key destinations. Identify where they're cheaper.</td><td>Quarterly</td></tr>
+    <tr><td><strong>2. Onboard</strong></td><td><span class="tag t-scr">S-11 Create Interconnect</span> → <span class="tag t-new">S-48 Vendor Profile</span></td><td>Technical setup (wizard) + commercial setup (contract terms, rates, commitments, contacts)</td><td>Per vendor</td></tr>
+    <tr><td><strong>3. Rate Setup</strong></td><td><span class="tag t-new">S-50 Rate Deck Manager</span></td><td>Import vendor rate deck. Map to routing (same rate table drives both LCR and billing).</td><td>Per vendor</td></tr>
+    <tr><td><strong>4. Route Setup</strong></td><td><span class="tag t-scr">S-18 Route Plan</span> → <span class="tag t-scr">S-22 QoE Rules</span></td><td>Add vendor to route plans. Set initial QoE thresholds.</td><td>Per vendor</td></tr>
+    <tr><td><strong>5. Test</strong></td><td><span class="tag t-scr">S-23 Route Simulator</span></td><td>Simulate routing to verify new vendor appears in LCR chain correctly.</td><td>Per vendor</td></tr>
+    <tr><td><strong>6. Monitor</strong></td><td><span class="tag t-new">S-49 Vendor Scorecards</span> → <span class="tag t-scr">S-04 Quality</span></td><td>Track ASR/ACD/MOS during first week. Tune QoE thresholds if needed.</td><td>Daily (first week)</td></tr>
+    <tr><td><strong>7. Optimize</strong></td><td><span class="tag t-new">S-56 Margin Analysis</span></td><td>Review per-destination profitability. Shift traffic to maximize margin.</td><td>Weekly</td></tr>
+    <tr><td><strong>8. Reconcile</strong></td><td><span class="tag t-new">S-52 Reconciliation</span> → <span class="tag t-new">S-53 Disputes</span> → <span class="tag t-new">S-54 Settlement</span></td><td>Monthly CDR matching, dispute resolution, settlement.</td><td>Monthly</td></tr>
+    <tr><td><strong>9. Renegotiate</strong></td><td><span class="tag t-new">S-49 Scorecards</span> + <span class="tag t-new">S-51 Rate Comparison</span></td><td>Use quality data + cost data to negotiate better rates or switch vendors.</td><td>Quarterly</td></tr>
+    <tr><td><strong>10. Decommission</strong></td><td><span class="tag t-scr">S-10 Carrier Detail</span> → Drain Mode</td><td>Graceful drain, move traffic, disable, archive CDR data.</td><td>Rare</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ═══ RATE DECK LIFECYCLE ═══ -->
+<h2>WF-18: Rate Deck Lifecycle</h2>
+
+<div class="callout c-acc">
+  <strong>Key HyperTel advantage:</strong> In Ribbon/Oracle setups, rate tables live in TWO places — the SBC routing engine and the external billing system. They must be kept in sync manually. Rate changes mean updating both systems. <strong>In HyperTel, one rate table drives BOTH LCR routing AND billing/reconciliation.</strong> Change it once, it's everywhere.
+</div>
+
+<div class="flow">
+  <div class="fstep"><div class="sn">RECEIVE</div><div class="st">Vendor sends rate deck</div><div class="sd">CSV/Excel via email</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">IMPORT</div><div class="st">S-50 Rate Deck Mgr</div><div class="sd">Upload, map columns, validate</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">COMPARE</div><div class="st">S-51 Rate Comparison</div><div class="sd">New vs. current: what changed?</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">IMPACT</div><div class="st">S-56 Margin Analysis</div><div class="sd">How do new rates affect margin?</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">ACTIVATE</div><div class="st">S-43 Activation</div><div class="sd">Schedule for effective date</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">VERIFY</div><div class="st">S-23 Route Simulator</div><div class="sd">Test LCR with new rates</div></div>
+</div>
+
+<div class="card"><div class="ch">Rate Deck: What Changes and What It Affects</div><div class="cb">
+<table>
+  <thead><tr><th>Rate Change Type</th><th>Routing Impact</th><th>Billing Impact</th><th>How Often</th></tr></thead>
+  <tbody>
+    <tr><td>Price decrease (vendor offers lower rate)</td><td>LCR may now prefer this vendor</td><td>Lower cost, higher margin</td><td>Common (competitive market)</td></tr>
+    <tr><td>Price increase</td><td>LCR may deprioritize this vendor</td><td>Higher cost, lower margin. May trigger profit guarantee.</td><td>Common</td></tr>
+    <tr><td>New destination added</td><td>New prefix appears in routing tables</td><td>New rate entry for billing</td><td>Monthly</td></tr>
+    <tr><td>Destination discontinued</td><td>Prefix removed — traffic must reroute to other vendors</td><td>Must use alternate vendor rate</td><td>Occasional</td></tr>
+    <tr><td>Effective date change</td><td>No immediate impact (staged)</td><td>Rating switches on effective date</td><td>Every rate change</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+
+<!-- ═══ DAILY REVENUE MONITORING ═══ -->
+<h2>WF-19: Daily Revenue & Margin Monitoring</h2>
+
+<div class="callout c-grn">
+  <strong>Persona:</strong> NOC Engineer / Route Manager · <strong>Frequency:</strong> Daily · <strong>This is what transforms the morning check from "is the system up?" to "are we making money?"</strong>
+</div>
+
+<h3>Enhanced Morning Check (with Financial Layer)</h3>
+<div class="flow">
+  <div class="fstep active"><div class="sn">08:00</div><div class="st">S-01 Home</div><div class="sd">KPIs now include: Revenue today, Cost today, Margin %</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:02</div><div class="st">S-05 Alarms</div><div class="sd">Alarms include: "Margin below 5% on India Mobile"</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">08:04</div><div class="st">S-55 Revenue</div><div class="sd">Revenue trend, top customers, top destinations by profit</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep new"><div class="sn">08:06</div><div class="st">S-57 Commitments</div><div class="sd">Any vendor behind commitment pace? Route more traffic.</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:08</div><div class="st">S-04 Quality</div><div class="sd">Quality + cost combined view — cheapest isn't always best</div></div>
+</div>
+
+<!-- ═══ INTEGRATION ARCHITECTURE ═══ -->
+<h2>How the Business Operations Layer Integrates</h2>
+
+<div class="card"><div class="cb">
+<p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:2">
+┌────────────────────────────────────────────────────────────────────┐<br>
+│                     HyperTel Go Engine                             │<br>
+│                                                                    │<br>
+│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌──────────────┐     │<br>
+│  │ Routing   │  │ CDR Gen   │  │ Rating   │  │ Reconcil.    │     │<br>
+│  │ Engine    │──│ Engine    │──│ Engine   │──│ Engine       │     │<br>
+│  │           │  │           │  │          │  │              │     │<br>
+│  │ LCR/QoE/ │  │ Full-field│  │ Dual-ver │  │ Call-by-call │     │<br>
+│  │ 10 strats │  │ CDRs with │  │ rating:  │  │ matching     │     │<br>
+│  │           │  │ cost +    │  │ customer │  │ with vendor  │     │<br>
+│  │           │  │ revenue   │  │ + vendor │  │ CDRs         │     │<br>
+│  └─────┬────┘  └─────┬─────┘  └────┬─────┘  └──────┬───────┘     │<br>
+│        │             │              │               │              │<br>
+│  ┌─────┴─────────────┴──────────────┴───────────────┴───────┐     │<br>
+│  │              SINGLE RATE TABLE                            │     │<br>
+│  │   Drives BOTH routing (LCR) AND billing (rating)         │     │<br>
+│  │   Change once → affects both instantly                    │     │<br>
+│  └──────────────────────────────────────────────────────────┘     │<br>
+│                                                                    │<br>
+│  ┌──────────────────────────────────────────────────────────┐     │<br>
+│  │              REST API                                     │     │<br>
+│  │   Every operation above has a full CRUD API               │     │<br>
+│  │   External billing systems can consume via API            │     │<br>
+│  └──────────────────────────────────────────────────────────┘     │<br>
+└────────────────────────────────────────────────────────────────────┘<br>
+<br>
+                           │<br>
+            ┌──────────────┼──────────────┐<br>
+            ▼              ▼              ▼<br>
+   ┌─────────────┐ ┌─────────────┐ ┌──────────────┐<br>
+   │ Web Console  │ │ External    │ │ CI/CD        │<br>
+   │ (our 59     │ │ Billing     │ │ Automation   │<br>
+   │  screens)   │ │ (optional)  │ │ (Terraform)  │<br>
+   └─────────────┘ └─────────────┘ └──────────────┘<br>
+</p>
+</div></div>
+
+<div class="insight">
+  <strong>Deployment flexibility:</strong> Customers who already have PortaBilling or CSG can use our CDR Export (S-59) to feed their existing billing system. Customers who want the integrated experience use our built-in rating + reconciliation. The rate table is always shared — routing and billing always agree.
+</div>
+
+<!-- ═══ COMPETITIVE POSITIONING ═══ -->
+<h2>Competitive Positioning — Why This Wins Against Ribbon</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Capability</th><th>Ribbon SBC</th><th>Ribbon + PortaBilling</th><th>HyperTel SBC+C4</th></tr></thead>
+  <tbody>
+    <tr><td>SIP Routing</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>CDR Generation</td><td>✅ (raw)</td><td>✅ (rated)</td><td>✅ (rated, real-time)</td></tr>
+    <tr><td>LCR Routing</td><td>❌ (needs PSX)</td><td>✅ (via PortaBilling)</td><td>✅ (built-in)</td></tr>
+    <tr><td>QoE Routing</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>CDR Reconciliation</td><td>❌</td><td>⚠️ (manual export)</td><td>✅ (built-in matching engine)</td></tr>
+    <tr><td>Vendor Scorecards</td><td>❌</td><td>⚠️ (reports)</td><td>✅ (real-time, integrated)</td></tr>
+    <tr><td>Rate Deck Management</td><td>❌ (routing only)</td><td>⚠️ (billing only, must sync)</td><td>✅ (single table, routing+billing)</td></tr>
+    <tr><td>Margin Analysis</td><td>❌</td><td>⚠️ (via reports)</td><td>✅ (real-time per-route)</td></tr>
+    <tr><td>Dispute Management</td><td>❌</td><td>❌</td><td>✅ (built-in with CDR linking)</td></tr>
+    <tr><td>Traffic Commitments</td><td>❌</td><td>❌</td><td>✅ (auto-tracking with alerts)</td></tr>
+    <tr><td>Customer Invoicing</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>REST API</td><td>⚠️ (limited)</td><td>⚠️ (SOAP legacy)</td><td>✅ (full CRUD, API-first)</td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600"><td>Total Systems Needed</td><td>SBC + Billing + Excel</td><td>SBC + Billing</td><td>1 platform</td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600"><td>Approx. Total Cost</td><td>$$$$ + $$$</td><td>$$$$ + $$</td><td>$$</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="callout c-grn">
+  <strong>The pitch:</strong> "You're currently running Ribbon SBC + PortaBilling + Excel spreadsheets for reconciliation. We replace all three with one platform. Your NOC engineers get a modern console. Your carrier relations team gets built-in reconciliation. Your finance team gets real-time margin visibility. And your DevOps team gets a full REST API for automation. All for a fraction of what you're paying for Ribbon alone — before you even count the billing system license."
+</div>
+
+</div>
+</body>
+</html>

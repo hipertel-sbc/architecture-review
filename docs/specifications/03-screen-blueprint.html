@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC Console — Screen Blueprint</title>
+<meta name="claude:search" content="Complete screen-to-feature mapping for the HyperTel SBC + C4 Console. Maps 96 features across 9 navigation groups to 47 screens. Covers every menu item, feature placement, screen count per section, and competitive positioning against Ribbon SBC. A product planning blueprint for building the demo UI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4ebf7;--sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --b1:#dde3ec;--b2:#c4cddb;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;--t4:#c4c7c5;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --kpi-n:#0c2a5e;
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --font:'Google Sans','Google Sans Text',Roboto,'Segoe UI',system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --r-card:16px;--r-pill:999px;
+  --shadow-1:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;color:var(--t1);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+.page{max-width:1200px;margin:0 auto;padding:32px 24px 80px}
+
+h1{font-size:28px;font-weight:700;color:var(--kpi-n);letter-spacing:-.02em}
+.subtitle{font-size:14px;color:var(--t3);margin-top:4px;margin-bottom:24px}
+
+h2{font-size:20px;font-weight:700;color:var(--kpi-n);margin:32px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--acc);display:flex;align-items:center;gap:8px}
+h2 .num{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:var(--r-pill);padding:2px 10px;display:inline-flex;align-items:center}
+h3{font-size:16px;font-weight:600;color:var(--t1);margin:20px 0 8px}
+
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px}
+.stat{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:16px;text-align:center}
+.stat .n{font-size:28px;font-weight:700;color:var(--kpi-n);line-height:1}
+.stat .l{font-size:11px;color:var(--t3);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+
+.card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.ch .ico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.cbody{padding:16px 18px}
+
+.toc{columns:3;column-gap:16px;margin-bottom:28px}
+.toc a{display:block;padding:4px 0;font-size:13px;color:var(--acc);text-decoration:none;break-inside:avoid}
+.toc a:hover{text-decoration:underline}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top}
+tbody tr:hover{background:var(--sur2)}
+
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.t-must{background:var(--red-bg);color:var(--red-dk)}
+.t-should{background:var(--amb-bg);color:var(--amb-dk)}
+.t-nice{background:var(--sur3);color:var(--t2)}
+.t-unique{background:var(--pur-bg);color:var(--pur-dk)}
+.t-have{background:var(--grn-bg);color:var(--grn-dk)}
+.t-partial{background:var(--amb-bg);color:var(--amb-dk)}
+.t-gap{background:var(--red-bg);color:var(--red-dk)}
+.t-adv{background:var(--acc-bg);color:var(--acc-dk)}
+
+.scr{font-weight:600;color:var(--acc)}
+.feat-n{font-weight:600;color:var(--t1)}
+
+.nav-map{display:grid;grid-template-columns:240px 1fr;gap:16px;margin-bottom:24px}
+.nav-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);overflow:hidden}
+.nav-sec{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;padding:14px 16px 4px}
+.nav-item{padding:8px 16px;font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px;border-left:3px solid transparent;cursor:default}
+.nav-item.on{background:var(--acc-bg);color:var(--acc-dk);font-weight:600;border-left-color:var(--acc)}
+.nav-item .cnt{margin-left:auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:var(--r-pill);background:var(--sur3);color:var(--t3)}
+.nav-item.on .cnt{background:var(--acc-lt);color:var(--acc-dk)}
+.detail-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:18px;overflow-y:auto}
+
+.screen-card{background:var(--sur);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.screen-card h4{font-size:14px;font-weight:600;color:var(--kpi-n);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.screen-card h4 .scr-num{font-size:10px;padding:1px 8px;border-radius:var(--r-pill);background:var(--acc);color:#fff;font-weight:700}
+.screen-card p{font-size:12px;color:var(--t3);margin-bottom:6px}
+.screen-card .feats{display:flex;flex-wrap:wrap;gap:4px}
+.screen-card .feat{font-size:10px;padding:2px 8px;border-radius:var(--r-pill);background:var(--sur3);color:var(--t2);font-weight:500}
+.screen-card .feat.key{background:var(--acc-bg);color:var(--acc-dk)}
+
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.comp-card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:18px}
+.comp-card h4{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.comp-card .them{color:var(--red-dk)}
+.comp-card .us{color:var(--grn-dk)}
+.comp-card ul{list-style:none;padding:0;font-size:12px;color:var(--t2)}
+.comp-card li{padding:4px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:6px}
+.comp-card li:last-child{border-bottom:none}
+.comp-card li::before{content:"";width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.comp-card.ribbon li::before{background:var(--red)}
+.comp-card.hyper li::before{background:var(--grn)}
+
+.callout{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.6;margin-bottom:14px;display:flex;gap:10px}
+.callout strong{font-weight:600}
+.callout-acc{background:var(--acc-bg);color:var(--acc-dk)}
+.callout-grn{background:var(--grn-bg);color:var(--grn-dk)}
+.callout-amb{background:var(--amb-bg);color:var(--amb-dk)}
+.callout-pur{background:var(--pur-bg);color:var(--pur-dk)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>HyperTel SBC + C4 Console — Screen Blueprint</h1>
+<p class="subtitle">Complete feature-to-screen mapping · Navigation structure · Component inventory · Competitive positioning vs. Ribbon SBC</p>
+
+<!-- ═══ SUMMARY STATS ═══ -->
+<div class="stats">
+  <div class="stat"><div class="n">96</div><div class="l">SBC+C4 Features</div></div>
+  <div class="stat"><div class="n">9</div><div class="l">Nav Groups</div></div>
+  <div class="stat"><div class="n">47</div><div class="l">Total Screens</div></div>
+  <div class="stat"><div class="n">28</div><div class="l">List Views</div></div>
+  <div class="stat"><div class="n">12</div><div class="l">Detail/Config</div></div>
+  <div class="stat"><div class="n">7</div><div class="l">Dashboards</div></div>
+</div>
+
+<div class="callout callout-acc">
+  <strong>Demo scenario:</strong> Customer currently on Ribbon SBC, evaluating alternatives. This blueprint maps every Ribbon feature to a HyperTel screen, plus our unique advantages (API-first, integrated routing, dynamic sockets, modern UX). Every screen listed below must be interactive in the mockup to win the bid.
+</div>
+
+<!-- ═══ TABLE OF CONTENTS ═══ -->
+<div class="card"><div class="ch">📋 Navigation Structure</div>
+<div class="cbody">
+<div class="toc">
+  <a href="#nav-home">1. Home (Dashboard) — 1 screen</a>
+  <a href="#nav-monitor">2. Monitor — 7 screens</a>
+  <a href="#nav-interconnects">3. Interconnects — 8 screens</a>
+  <a href="#nav-routing">4. Routing Engine — 7 screens</a>
+  <a href="#nav-media">5. Media — 5 screens</a>
+  <a href="#nav-security">6. Security — 6 screens</a>
+  <a href="#nav-sip">7. SIP Processing — 5 screens</a>
+  <a href="#nav-config">8. Configuration — 5 screens</a>
+  <a href="#nav-reports">9. Reports — 3 screens</a>
+</div>
+</div></div>
+
+<!-- ═══ COMPETITIVE CONTEXT ═══ -->
+<div class="comp">
+  <div class="comp-card ribbon">
+    <h4><span class="them">🔴</span> Ribbon SBC SWe (what they have today)</h4>
+    <ul>
+      <li>60+ field Signaling Groups — complex, steep learning curve</li>
+      <li>Transformation Tables for SIP manipulation — powerful but hard to debug</li>
+      <li>QoE-based routing (ASR/MOS/jitter/delay) — <strong>their strongest feature</strong></li>
+      <li>Java-based web UI — dated look and feel, slow</li>
+      <li>No integrated billing — requires separate BSS</li>
+      <li>No API-first architecture — GUI-first with API afterthought</li>
+      <li>No WebRTC gateway built in</li>
+      <li>Requires restart for IP changes</li>
+    </ul>
+  </div>
+  <div class="comp-card hyper">
+    <h4><span class="us">🟢</span> HyperTel SBC (what we show in demo)</h4>
+    <ul>
+      <li>Wizard-driven carrier setup — 87 fields auto-configured from profile</li>
+      <li>Visual SIP manipulation builder — drag-and-drop rules</li>
+      <li>QoE routing PLUS LCR + 10 routing strategies — exceeds Ribbon</li>
+      <li>Google Workspace-style UI — modern, clean, joyful</li>
+      <li>Integrated billing path (future) — single platform story</li>
+      <li>REST API-first — every screen driven by documented API</li>
+      <li>Native WebRTC gateway — browser calling built in</li>
+      <li>Dynamic socket management — zero-downtime IP changes</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVIGATION MAP + SCREEN DETAIL
+     ═══════════════════════════════════════════════════════════ -->
+
+<div class="nav-map">
+  <!-- LEFT: Navigation Tree -->
+  <div class="nav-col" style="max-height:800px;overflow-y:auto;position:sticky;top:16px">
+    <div class="nav-sec">Overview</div>
+    <div class="nav-item on">🏠 Home <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Monitor</div>
+    <div class="nav-item">📊 Live Sessions <span class="cnt">1</span></div>
+    <div class="nav-item">🔀 SIP Trace <span class="cnt">1</span></div>
+    <div class="nav-item">📈 Quality Metrics <span class="cnt">1</span></div>
+    <div class="nav-item">⚠️ Alarms & Events <span class="cnt">1</span></div>
+    <div class="nav-item">📋 CDR Search <span class="cnt">1</span></div>
+    <div class="nav-item">📌 Registration Status <span class="cnt">1</span></div>
+    <div class="nav-item">🖥️ System Health <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Interconnects</div>
+    <div class="nav-item">🔗 Carriers <span class="cnt">3</span></div>
+    <div class="nav-item">📡 SIP Trunks <span class="cnt">2</span></div>
+    <div class="nav-item">🎵 Codec Groups <span class="cnt">1</span></div>
+    <div class="nav-item">🔄 Cause Code Maps <span class="cnt">1</span></div>
+    <div class="nav-item">📝 Registration (UAC) <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Routing Engine</div>
+    <div class="nav-item">🗺️ Route Plans <span class="cnt">2</span></div>
+    <div class="nav-item">🔢 Number Plans <span class="cnt">1</span></div>
+    <div class="nav-item">🔀 Failover Rules <span class="cnt">1</span></div>
+    <div class="nav-item">⏰ Time Schedules <span class="cnt">1</span></div>
+    <div class="nav-item">📊 QoE Rules <span class="cnt">1</span></div>
+    <div class="nav-item">🧪 Route Simulator <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Media</div>
+    <div class="nav-item">🌐 Media Realms <span class="cnt">2</span></div>
+    <div class="nav-item">🎙️ Codec Profiles <span class="cnt">1</span></div>
+    <div class="nav-item">⏺️ Recording <span class="cnt">1</span></div>
+    <div class="nav-item">🔒 SRTP/DTLS <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Security</div>
+    <div class="nav-item">🔐 TLS & Certificates <span class="cnt">1</span></div>
+    <div class="nav-item">🛡️ Access Control <span class="cnt">1</span></div>
+    <div class="nav-item">🚫 DoS Protection <span class="cnt">1</span></div>
+    <div class="nav-item">🏷️ Trust Tiers <span class="cnt">1</span></div>
+    <div class="nav-item">✅ STIR/SHAKEN <span class="cnt">1</span></div>
+    <div class="nav-item">📋 Blacklists <span class="cnt">1</span></div>
+
+    <div class="nav-sec">SIP Processing</div>
+    <div class="nav-item">🔌 SIP Interfaces <span class="cnt">1</span></div>
+    <div class="nav-item">📄 SIP Profiles <span class="cnt">1</span></div>
+    <div class="nav-item">🔁 Number Transform <span class="cnt">1</span></div>
+    <div class="nav-item">📝 Header Rules <span class="cnt">1</span></div>
+    <div class="nav-item">📋 Message Rules <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Configuration</div>
+    <div class="nav-item">⚙️ System <span class="cnt">1</span></div>
+    <div class="nav-item">🔄 HA Cluster <span class="cnt">1</span></div>
+    <div class="nav-item">💾 Backup/Restore <span class="cnt">1</span></div>
+    <div class="nav-item">🚀 Activation <span class="cnt">1</span></div>
+    <div class="nav-item">📦 Updates <span class="cnt">1</span></div>
+
+    <div class="nav-sec">Reports</div>
+    <div class="nav-item">📊 Traffic <span class="cnt">1</span></div>
+    <div class="nav-item">📈 Quality <span class="cnt">1</span></div>
+    <div class="nav-item">📋 Audit Log <span class="cnt">1</span></div>
+  </div>
+
+  <!-- RIGHT: Screen count summary -->
+  <div class="detail-col">
+    <h3>Screen Count by Section</h3>
+    <table>
+      <thead><tr><th>Nav Group</th><th>Screens</th><th>Features Covered</th><th>Demo Priority</th></tr></thead>
+      <tbody>
+        <tr><td class="feat-n">1. Home</td><td>1</td><td>Platform overview, carrier health heatmap, KPIs, activity feed, quick actions, AI insights, recommendations</td><td><span class="tag t-must">Critical</span></td></tr>
+        <tr><td class="feat-n">2. Monitor</td><td>7</td><td>Active sessions, SIP ladder diagram, QoE dashboard (MOS/jitter/delay), alarms, CDR search, registrations, system health</td><td><span class="tag t-must">Critical</span></td></tr>
+        <tr><td class="feat-n">3. Interconnects</td><td>8</td><td>Carrier CRUD (list+detail+wizard), SIP trunks, codec groups, cause code maps, UAC registration</td><td><span class="tag t-must">Critical</span></td></tr>
+        <tr><td class="feat-n">4. Routing Engine</td><td>7</td><td>Route plans, number plans, failover, time schedules, QoE routing, route simulator, LCR</td><td><span class="tag t-must">Critical</span></td></tr>
+        <tr><td class="feat-n">5. Media</td><td>5</td><td>Media realms (list+detail), codec profiles, recording policy, SRTP/DTLS</td><td><span class="tag t-should">High</span></td></tr>
+        <tr><td class="feat-n">6. Security</td><td>6</td><td>TLS/certs, ACLs, DoS protection, trust tiers, STIR/SHAKEN, blacklists</td><td><span class="tag t-should">High</span></td></tr>
+        <tr><td class="feat-n">7. SIP Processing</td><td>5</td><td>SIP interfaces, profiles, number transforms, header manipulation, message rules</td><td><span class="tag t-should">High</span></td></tr>
+        <tr><td class="feat-n">8. Configuration</td><td>5</td><td>System properties, HA/clustering, backup/restore, config activation, updates</td><td><span class="tag t-nice">Medium</span></td></tr>
+        <tr><td class="feat-n">9. Reports</td><td>3</td><td>Traffic reports, quality reports (ASR/ACD/MOS trends), audit log</td><td><span class="tag t-should">High</span></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px;font-size:12px;color:var(--t3)"><strong>Total: 47 screens</strong> · 96 SBC+C4 features mapped · 0 billing features (separate product)</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 1: HOME
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-home">1. Home (Dashboard) <span class="num">1 screen</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-01</span> Platform Dashboard</h4>
+  <p>The landing page. Personalized greeting, system narrative, KPI summary, carrier health, quick actions, activity feed, AI insights, recommendations panel. Tabs: Dashboard | Activity | Recommendations.</p>
+  <div class="feats">
+    <span class="feat key">Platform overview</span>
+    <span class="feat key">Carrier health heatmap</span>
+    <span class="feat">Active sessions KPI</span>
+    <span class="feat">ASR KPI</span>
+    <span class="feat">ACD KPI</span>
+    <span class="feat">CPS KPI</span>
+    <span class="feat">Carrier count KPI</span>
+    <span class="feat">Traffic chart (6h)</span>
+    <span class="feat">Quality chart (ASR/MOS)</span>
+    <span class="feat">Activity feed</span>
+    <span class="feat">Quick access cards</span>
+    <span class="feat">AI insights</span>
+    <span class="feat">Recommendations</span>
+    <span class="feat">System properties summary</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 2: MONITOR
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-monitor">2. Monitor <span class="num">7 screens</span></h2>
+
+<div class="callout callout-pur">
+  <strong>Ribbon comparison:</strong> Ribbon has "Active Calls" list + packet capture + system health. We exceed with: visual SIP ladder diagram, real-time QoE dashboard, CDR search with inline trace, and AI-powered anomaly detection.
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-02</span> Live Sessions</h4>
+  <p>Real-time active calls table with auto-refresh (5s). Filter by direction, carrier, codec, MOS threshold. Mini KPI row: Active / Connecting / Ringing / Peak / Total. Each row links to SIP trace. Columns: Direction, From, To, Carrier, Duration, Codec, MOS, Actions.</p>
+  <div class="feats">
+    <span class="feat key">Active call list (B:Active Calls)</span>
+    <span class="feat key">Call detail display</span>
+    <span class="feat">Auto-refresh</span>
+    <span class="feat">Filter by direction/carrier/codec</span>
+    <span class="feat">MOS threshold filter</span>
+    <span class="feat">Link to SIP trace</span>
+    <span class="feat">Session count KPIs</span>
+    <span class="feat">Export CSV</span>
+    <span class="feat">Pause/Resume</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-03</span> SIP Trace (Ladder Diagram)</h4>
+  <p>Visual SIP message flow between endpoints. Endpoints as column headers with IPs. Messages as arrows with protocol pill (INVITE, 200 OK, etc.) color-coded by type. Timestamps on left. Expandable raw SIP headers per message. Bottom: Call-ID, duration, result, codec. Exceeds Oracle's implementation.</p>
+  <div class="feats">
+    <span class="feat key">SIP ladder diagram (E:Ladder)</span>
+    <span class="feat key">Packet capture (E:Capture)</span>
+    <span class="feat">Expandable SIP headers</span>
+    <span class="feat">Failover visualization</span>
+    <span class="feat">Export PCAP</span>
+    <span class="feat">Share (topology hidden)</span>
+    <span class="feat">New capture trigger</span>
+    <span class="feat">Call metadata summary</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-04</span> Quality Metrics (QoE Dashboard)</h4>
+  <p>Per-carrier and per-route quality metrics. Charts: ASR trend (line), MOS distribution (histogram), jitter heatmap, latency by geography. Carrier comparison table with ASR/ACD/MOS/PDD/jitter columns. Time range selector (1h/6h/24h/7d/30d). This is Ribbon's strongest feature — we must match and exceed.</p>
+  <div class="feats">
+    <span class="feat key">QoE dashboard (E:QoE)</span>
+    <span class="feat key">MOS per route (H:MOS)</span>
+    <span class="feat key">ASR per route (H:ASR)</span>
+    <span class="feat">Jitter per route (H:Jitter)</span>
+    <span class="feat">RTD per route (H:RTD)</span>
+    <span class="feat">PDD tracking</span>
+    <span class="feat">Carrier comparison table</span>
+    <span class="feat">Time range selector</span>
+    <span class="feat">Geography view</span>
+    <span class="feat">Threshold alerts</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-05</span> Alarms & Events</h4>
+  <p>Alarm list with severity (critical/major/minor/info), source, timestamp, acknowledgment status. Filters by severity, source. Alarm rules configuration (threshold-based). SNMP trap history. Syslog forwarding status.</p>
+  <div class="feats">
+    <span class="feat key">Alarms & SNMP (E:Alarms)</span>
+    <span class="feat">Severity classification</span>
+    <span class="feat">Threshold configuration</span>
+    <span class="feat">Acknowledgment workflow</span>
+    <span class="feat">SNMP trap history</span>
+    <span class="feat">Syslog forwarding config</span>
+    <span class="feat">Email/webhook notification</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-06</span> CDR Search</h4>
+  <p>Search CDRs by date range, caller, callee, carrier, disposition. Results table with expandable detail panel. CDR fields: Call-ID, start/end time, duration, caller, callee, carrier, codec, disconnect cause, MOS, cost (if billing enabled). Export filtered results.</p>
+  <div class="feats">
+    <span class="feat key">CDR search & export (E:CDR)</span>
+    <span class="feat">Advanced filters</span>
+    <span class="feat">Expandable CDR detail</span>
+    <span class="feat">Link to SIP trace</span>
+    <span class="feat">Export CSV/JSON</span>
+    <span class="feat">Date range picker</span>
+    <span class="feat">Carrier filter</span>
+    <span class="feat">Disposition filter</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-07</span> Registration Status</h4>
+  <p>Live registration table showing registered endpoints: AOR, Contact, User-Agent, expiration, source IP. Search by username/IP. Deregister action. Outbound UAC registration status (our registrations to upstream carriers).</p>
+  <div class="feats">
+    <span class="feat key">Registration status (E:RegStatus)</span>
+    <span class="feat key">UAC registration (B:UAC)</span>
+    <span class="feat">Search by user/IP</span>
+    <span class="feat">Deregister action</span>
+    <span class="feat">Expiration countdown</span>
+    <span class="feat">User-Agent display</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-08</span> System Health</h4>
+  <p>System resource monitoring: CPU %, memory %, disk %, OpenSIPS status, RTPEngine status, Go Engine status. Process uptime. HA sync status. Network interface stats. Prometheus metrics visualization.</p>
+  <div class="feats">
+    <span class="feat key">System health (E:Health)</span>
+    <span class="feat">CPU/memory/disk gauges</span>
+    <span class="feat">Component status (3 services)</span>
+    <span class="feat">HA sync status</span>
+    <span class="feat">Network interface stats</span>
+    <span class="feat">Uptime display</span>
+    <span class="feat">Prometheus integration</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 3: INTERCONNECTS
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-interconnects">3. Interconnects <span class="num">8 screens</span></h2>
+
+<div class="callout callout-amb">
+  <strong>Key demo moment:</strong> Creating an interconnect is the #1 workflow an evaluator tests. Ribbon requires manually creating 5+ objects (Signaling Group, Server, SIP Profile, Transformation Table, Media List). Our wizard auto-creates all in one flow. <strong>This wins the bid.</strong>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-09</span> Carriers — List View</h4>
+  <p>All carriers/IP groups in a filterable table. Columns: Name, Type (Vendor/Customer), Health status, Transport, ASR (with bar), ACD, Active sessions, Channel usage. Filter chips: All / Vendors / Customers / Unhealthy. Search. Detail panel slides in on row click.</p>
+  <div class="feats">
+    <span class="feat key">IP Group list (A:IPGroup)</span>
+    <span class="feat key">Peer/Trunk overview (A:Peer)</span>
+    <span class="feat">Health status display</span>
+    <span class="feat">ASR bar visualization</span>
+    <span class="feat">Channel utilization</span>
+    <span class="feat">Filter by type/status</span>
+    <span class="feat">Search</span>
+    <span class="feat">Inline detail panel</span>
+    <span class="feat">Pagination</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-10</span> Carrier — Detail View</h4>
+  <p>Full carrier detail with tabs: Details | Monitoring | Config | Logs. Details tab: all 87 session-agent fields grouped into sections (Basic, Authentication, Session Limits, Health Monitoring, Codec, Recording, Manipulation). Monitoring tab: per-carrier ASR/ACD/MOS charts. Config tab: associated SIP profile, codec group, transformation rules. Logs tab: recent events.</p>
+  <div class="feats">
+    <span class="feat key">87-field session agent (A:Peer)</span>
+    <span class="feat key">Per-peer session limits (A:Limits)</span>
+    <span class="feat key">SIP OPTIONS ping (A:Health)</span>
+    <span class="feat key">Drain mode (A:Drain)</span>
+    <span class="feat">Per-carrier monitoring</span>
+    <span class="feat">Associated SIP profile</span>
+    <span class="feat">Associated codec group</span>
+    <span class="feat">Transformation rules</span>
+    <span class="feat">Event log</span>
+    <span class="feat">Edit/Delete actions</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-11</span> Create Interconnect — Wizard (4 steps)</h4>
+  <p><strong>Step 1: Basics</strong> — Name, type, SIP address, port, transport, auth method. AI profile detection ("Detected AT&T — apply defaults?"). <strong>Step 2: Capacity</strong> — Max sessions, burst rate, sustain rate, channel hunting strategy. <strong>Step 3: Routing</strong> — Assign to route plan, failover priority, codec preference. <strong>Step 4: Review</strong> — Summary of all auto-created objects (SIP interface, media realm, proxy set, codec group). One-click deploy.</p>
+  <div class="feats">
+    <span class="feat key">Wizard (F:Wizard)</span>
+    <span class="feat key">AI carrier detection</span>
+    <span class="feat">Auto-create SIP interface</span>
+    <span class="feat">Auto-create media realm</span>
+    <span class="feat">Auto-create codec group</span>
+    <span class="feat">87 fields (auto-configured)</span>
+    <span class="feat">Advanced expand (all fields)</span>
+    <span class="feat">Review & deploy</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-12</span> SIP Trunks — List View</h4>
+  <p>SIP trunk list with status, direction, protocol, remote address. Similar to carriers but focused on trunk-level configuration. Columns: Name, Direction (inbound/outbound/bilateral), Protocol, Remote Host, Status, Sessions.</p>
+  <div class="feats">
+    <span class="feat key">Trunk configuration (A:Trunk)</span>
+    <span class="feat">Trunk status display</span>
+    <span class="feat">Direction indicator</span>
+    <span class="feat">Session count</span>
+    <span class="feat">Protocol display</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-13</span> SIP Trunk — Detail/Edit</h4>
+  <p>Ribbon's 60-field Signaling Group equivalent. Grouped sections: General, Signaling, Session Timers, Interop Mode, Recording, Manipulation, Load Balancing. Toggle between Simple and Expert modes (Oracle's dual-mode concept).</p>
+  <div class="feats">
+    <span class="feat key">Unified Signaling Group (A:SG)</span>
+    <span class="feat key">SIP timers per trunk (A:Timers)</span>
+    <span class="feat key">Dual-mode UI (F:DualMode)</span>
+    <span class="feat">Interop modes</span>
+    <span class="feat">Per-trunk recording</span>
+    <span class="feat">Per-trunk manipulation</span>
+    <span class="feat">Load balancing config</span>
+    <span class="feat">Simple/Expert toggle</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-14</span> Codec Groups</h4>
+  <p>List of codec groups with ordered codec preferences. Create/edit with drag-to-reorder codec list. Per-codec settings: ptime, silence suppression, DTX. Codec negotiation policy (allow/deny lists).</p>
+  <div class="feats">
+    <span class="feat key">Codec negotiation (B:Codec)</span>
+    <span class="feat">Drag-to-reorder codec list</span>
+    <span class="feat">Per-codec ptime</span>
+    <span class="feat">Silence suppression toggle</span>
+    <span class="feat">Allow/deny lists</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-15</span> Cause Code Mapping</h4>
+  <p>Bidirectional SIP ↔ Q.850 cause code mapping tables. Per-trunk override tables. Default mappings editable. Columns: SIP Code, Q.850 Code, Description, Override.</p>
+  <div class="feats">
+    <span class="feat key">Cause code mapping (A:CauseCode)</span>
+    <span class="feat">SIP → Q.850 direction</span>
+    <span class="feat">Q.850 → SIP direction</span>
+    <span class="feat">Per-trunk overrides</span>
+    <span class="feat">Default table editing</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-16</span> Registration (UAC)</h4>
+  <p>Outbound registration management — our registrations TO upstream carriers. Table: Carrier, AOR, Status, Expiry, Retry. Create/edit registration with username/password/domain/interval. Manual refresh action.</p>
+  <div class="feats">
+    <span class="feat key">Outbound registration (B:UAC)</span>
+    <span class="feat">Registration status</span>
+    <span class="feat">Credential management</span>
+    <span class="feat">Retry interval config</span>
+    <span class="feat">Manual refresh</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 4: ROUTING ENGINE
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-routing">4. Routing Engine (C4) <span class="num">7 screens</span></h2>
+
+<div class="callout callout-grn">
+  <strong>Competitive advantage:</strong> Ribbon has basic LCR + QoE routing. We offer 10 routing strategies + QoE + LCR + route simulation + time-based + cause-code rerouting — all in one integrated engine. This is where we show the C4 power.
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-17</span> Route Plans — List</h4>
+  <p>Named routing plans with strategy type, assigned carriers, active/inactive status. Columns: Name, Strategy, Carriers, Status, Destinations, Last Modified. Each plan links to detail view.</p>
+  <div class="feats">
+    <span class="feat key">Routing plans (G:Plans)</span>
+    <span class="feat key">10 routing strategies (G:Strategies)</span>
+    <span class="feat">Strategy display</span>
+    <span class="feat">Carrier assignment</span>
+    <span class="feat">Active/inactive toggle</span>
+    <span class="feat">Search & filter</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-18</span> Route Plan — Detail/Edit</h4>
+  <p>Full route plan editor. Strategy selector (LCR/Percentage/Sequence/Round Robin/Random/Quality/Time-based/Failover/Tiered/Load Balance). Carrier priority list (drag-to-reorder). Per-carrier: weight%, max sessions, QoE thresholds. Prefix mapping to this plan. Visual flow diagram showing routing decision tree.</p>
+  <div class="feats">
+    <span class="feat key">LCR (G:LCR)</span>
+    <span class="feat key">Load balancing (G:LB)</span>
+    <span class="feat key">Failover (G:Failover)</span>
+    <span class="feat">Percentage routing</span>
+    <span class="feat">Quality-based routing</span>
+    <span class="feat">Tiered routing</span>
+    <span class="feat">Carrier priority (drag-reorder)</span>
+    <span class="feat">Per-carrier weights</span>
+    <span class="feat">Visual flow diagram</span>
+    <span class="feat">Prefix assignments</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-19</span> Number Plans</h4>
+  <p>Prefix-based routing tables. Columns: Prefix, Destination, Route Plan, Status. Bulk import (CSV). Longest-prefix match display. E.164 normalization presets. Hierarchical view: Country → Region → City.</p>
+  <div class="feats">
+    <span class="feat key">Prefix-based routing (G:Prefix)</span>
+    <span class="feat key">E.164 normalization (G:E164)</span>
+    <span class="feat">Bulk CSV import</span>
+    <span class="feat">Longest-prefix match</span>
+    <span class="feat">Hierarchical destination view</span>
+    <span class="feat">Search by prefix/destination</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-20</span> Failover Rules</h4>
+  <p>Cause-code-based rerouting configuration. Table: SIP Code(s), Action (reroute/reject/retry), Target Route, Max Retries. Emergency routing flag (bypass congestion controls). Call forking options.</p>
+  <div class="feats">
+    <span class="feat key">Cause code rerouting (G:CauseRoute)</span>
+    <span class="feat key">Emergency routing (G:Emergency)</span>
+    <span class="feat key">Call forking (A:Fork)</span>
+    <span class="feat">Max retries config</span>
+    <span class="feat">Priority bypass flag</span>
+    <span class="feat">SIP code → action mapping</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-21</span> Time Schedules</h4>
+  <p>Named time schedules for time-based routing. Weekly calendar grid with time slots. Holiday overrides. Assigned to route plans. Visual: 7-day grid with colored time blocks.</p>
+  <div class="feats">
+    <span class="feat key">Time-based routing (G:TimeBased)</span>
+    <span class="feat">Weekly calendar grid</span>
+    <span class="feat">Holiday definitions</span>
+    <span class="feat">Timezone selector</span>
+    <span class="feat">Link to route plans</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-22</span> QoE Routing Rules</h4>
+  <p><strong>This is Ribbon's crown jewel — we must match it.</strong> Per-route QoE thresholds: Min ASR %, Min MOS, Max jitter (ms), Max RTD (ms). Sample size for statistical significance. Retry timer after disable. Auto-disable / auto-enable behavior. QoE reporting charts per route.</p>
+  <div class="feats">
+    <span class="feat key">ASR-based route disable (H:ASR)</span>
+    <span class="feat key">MOS-based route disable (H:MOS)</span>
+    <span class="feat key">RTD-based route disable (H:RTD)</span>
+    <span class="feat key">Jitter-based route disable (H:Jitter)</span>
+    <span class="feat key">QoE sample size (H:Sample)</span>
+    <span class="feat key">QoE retry timer (H:Retry)</span>
+    <span class="feat">Auto-disable/enable</span>
+    <span class="feat">Per-route QoE charts</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-23</span> Route Simulator</h4>
+  <p><strong>Unique differentiator</strong> — test routing without placing a call. Enter: calling number, called number, time, carrier. Output: matched route plan, carrier chain, cost (if LCR), QoE status. Inspired by PortaBilling's routing simulation tool.</p>
+  <div class="feats">
+    <span class="feat key">Routing simulation (G:Simulator)</span>
+    <span class="feat">Test number input</span>
+    <span class="feat">Route chain visualization</span>
+    <span class="feat">Cost calculation</span>
+    <span class="feat">QoE status per route</span>
+    <span class="feat">Transformation preview</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 5: MEDIA
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-media">5. Media <span class="num">5 screens</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-24</span> Media Realms — List</h4>
+  <p>Network zones for media traffic. Columns: Name, IP, Port Range, Mode (DSP/Proxy/Direct), Active Streams, DSCP. Each realm is a security boundary + media policy.</p>
+  <div class="feats">
+    <span class="feat key">Realm/Zone architecture (A:Realm)</span>
+    <span class="feat key">Media modes (B:Modes)</span>
+    <span class="feat">Port range display</span>
+    <span class="feat">Active stream count</span>
+    <span class="feat">DSCP marking display</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-25</span> Media Realm — Detail/Edit</h4>
+  <p>Full realm configuration: IP address, port range, DSCP marking (signaling + media), media mode, kernel-mode toggle, steering pool, nested realm inheritance. 40-field Oracle realm-config equivalent.</p>
+  <div class="feats">
+    <span class="feat key">40-field realm config (A:Realm)</span>
+    <span class="feat key">DSCP marking (B:DSCP)</span>
+    <span class="feat key">Kernel-mode forwarding (D:Kernel)</span>
+    <span class="feat">Steering pool / port range</span>
+    <span class="feat">Nested realm inheritance</span>
+    <span class="feat">Media mode per realm</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-26</span> Codec Profiles</h4>
+  <p>Transcoding configuration. Supported codecs grid with enable/disable per profile. DTMF handling mode (RFC 2833 / in-band / SIP INFO). T.38 fax settings. Silence suppression / VAD / CN toggles.</p>
+  <div class="feats">
+    <span class="feat key">Transcoding (B:Transcode)</span>
+    <span class="feat key">DTMF handling (B:DTMF)</span>
+    <span class="feat key">T.38 fax (B:T38)</span>
+    <span class="feat">Silence suppression (B:VAD)</span>
+    <span class="feat">Comfort noise (B:CN)</span>
+    <span class="feat">Video passthrough (B:Video)</span>
+    <span class="feat">Codec enable/disable grid</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-27</span> Recording Policy</h4>
+  <p>Recording configuration: global policy, per-trunk overrides, SIPREC server config, selective rules (by caller/callee/time/random). Recording-required flag for compliance. DTMF masking option. Precedence display: per-trunk > per-zone > global.</p>
+  <div class="feats">
+    <span class="feat key">Built-in recording (D:Record)</span>
+    <span class="feat key">SIPREC protocol (D:SIPREC)</span>
+    <span class="feat key">Per-trunk recording (D:PerTrunk)</span>
+    <span class="feat key">Recording-required flag (D:Required)</span>
+    <span class="feat">Selective recording rules</span>
+    <span class="feat">DTMF masking (PCI)</span>
+    <span class="feat">Recording precedence</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-28</span> SRTP / DTLS Configuration</h4>
+  <p>Media encryption settings. Crypto suites (AES_CM_128, AES_256). SRTP/SDES per trunk. DTLS-SRTP for WebRTC. RTP ↔ SRTP interworking mode. ICE/ICE-lite configuration. RTCP multiplexing.</p>
+  <div class="feats">
+    <span class="feat key">SRTP/SDES (B:SRTP)</span>
+    <span class="feat key">DTLS-SRTP (B:DTLS)</span>
+    <span class="feat key">RTP/SRTP interworking (B:Interwork)</span>
+    <span class="feat key">ICE support (B:ICE)</span>
+    <span class="feat">RTCP multiplexing</span>
+    <span class="feat">Crypto suite selection</span>
+    <span class="feat">Per-trunk encryption policy</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 6: SECURITY
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-security">6. Security <span class="num">6 screens</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-29</span> TLS & Certificate Management</h4>
+  <p>Certificate lifecycle: CSR generation, cert import, trusted root CAs, certificate chain. Per-profile TLS binding. TLS version selection (1.2/1.3). Mutual TLS toggle. Certificate expiry warnings.</p>
+  <div class="feats">
+    <span class="feat key">TLS management (C:TLS)</span>
+    <span class="feat key">Certificate management (C:Cert)</span>
+    <span class="feat">CSR generation</span>
+    <span class="feat">Certificate import</span>
+    <span class="feat">Root CA management</span>
+    <span class="feat">Mutual TLS config</span>
+    <span class="feat">Expiry alerts</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-30</span> IP Access Control</h4>
+  <p>Whitelist/blacklist management per signaling group and global. Columns: IP/CIDR, Action (allow/deny), Scope (global/per-trunk), Created, Hits. Bulk import. Dynamic entries from DoS detection.</p>
+  <div class="feats">
+    <span class="feat key">IP ACL (C:ACL)</span>
+    <span class="feat key">Dynamic blacklisting (C:DynBlack)</span>
+    <span class="feat">Per-trunk ACLs</span>
+    <span class="feat">Global ACLs</span>
+    <span class="feat">Bulk import</span>
+    <span class="feat">Hit counter</span>
+    <span class="feat">Auto-generated entries</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-31</span> DoS Protection</h4>
+  <p>Rate limiting configuration per realm. SIP message flood thresholds. SIP scanner detection (SIPVicious). Auto-blacklist rules. Per-realm DoS thresholds. Intrusion detection patterns.</p>
+  <div class="feats">
+    <span class="feat key">DoS/DDoS protection (C:DoS)</span>
+    <span class="feat key">SIP scanner detection (C:Scanner)</span>
+    <span class="feat key">Rate limiting per realm (C:RateLimit)</span>
+    <span class="feat">Intrusion detection (C:IDS)</span>
+    <span class="feat">Auto-blacklist config</span>
+    <span class="feat">Per-realm thresholds</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-32</span> Trust Tiers</h4>
+  <p>Oracle's 3-tier trust model: Trusted → Untrusted → Denied. Auto-demotion rules (bad behavior triggers demotion). Per-carrier trust assignment. Trust tier dashboard showing current distribution.</p>
+  <div class="feats">
+    <span class="feat key">3-tier trust model (C:Trust)</span>
+    <span class="feat">Auto-demotion rules</span>
+    <span class="feat">Per-carrier trust level</span>
+    <span class="feat">Trust distribution dashboard</span>
+    <span class="feat">Promotion/demotion history</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-33</span> STIR/SHAKEN</h4>
+  <p>Caller ID authentication framework. Certificate management for signing. Verification policy (enforce/log/disable). Attestation level display (A/B/C). Integration with STI-CA/STI-VS.</p>
+  <div class="feats">
+    <span class="feat key">STIR/SHAKEN (C:STIR)</span>
+    <span class="feat">Signing certificate</span>
+    <span class="feat">Verification policy</span>
+    <span class="feat">Attestation levels</span>
+    <span class="feat">STI-CA integration</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-34</span> Blacklists</h4>
+  <p>Manual and auto-generated blacklists. Columns: IP/Number, Source (manual/DoS/scanner/fraud), Created, Expiry, Hits. Temporary vs. permanent. Import/export.</p>
+  <div class="feats">
+    <span class="feat key">Blacklist management</span>
+    <span class="feat">Manual entries</span>
+    <span class="feat">Auto-generated entries</span>
+    <span class="feat">Temporary/permanent</span>
+    <span class="feat">Import/export</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 7: SIP PROCESSING
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-sip">7. SIP Processing <span class="num">5 screens</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-35</span> SIP Interfaces</h4>
+  <p>Listening sockets management. Columns: Name, IP, Port, Protocol (UDP/TCP/TLS/WSS), Status, Sessions. Dynamic socket management (add/remove without restart — HyperTel unique). VLAN binding.</p>
+  <div class="feats">
+    <span class="feat key">SIP interface config</span>
+    <span class="feat key">Dynamic socket management (Unique)</span>
+    <span class="feat">Multi-protocol display</span>
+    <span class="feat">IPv4/IPv6 dual-stack</span>
+    <span class="feat">VLAN binding</span>
+    <span class="feat">Zero-downtime IP changes</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-36</span> SIP Profiles</h4>
+  <p>Per-carrier SIP normalization profiles. Template-based: preset profiles for common platforms (BroadSoft, Teams, standard). Custom profile editor with field-level overrides.</p>
+  <div class="feats">
+    <span class="feat key">SIP normalization (B:Normalize)</span>
+    <span class="feat key">Interop modes (A:Interop)</span>
+    <span class="feat">Preset templates</span>
+    <span class="feat">Custom profile editor</span>
+    <span class="feat">Per-carrier assignment</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-37</span> Number Transformation</h4>
+  <p>Regex-based number manipulation rules. Table: Name, Direction (in/out), Match Pattern, Replace, Field (called/calling/redirecting). 20+ field types. E.164 auto-normalization presets. Test input to preview transformation.</p>
+  <div class="feats">
+    <span class="feat key">Number transform regex (I:Regex)</span>
+    <span class="feat key">E.164 normalization (I:E164)</span>
+    <span class="feat key">Dialing rules (I:Dialing)</span>
+    <span class="feat">20+ field types</span>
+    <span class="feat">Test/preview</span>
+    <span class="feat">Direction filter</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-38</span> Header Manipulation</h4>
+  <p>SIP header add/remove/modify rules. 4-level nesting (Oracle model): manipulation → rule → element-rule → param-rule. Visual rule builder (not raw regex). Condition-based application. Per-carrier assignment.</p>
+  <div class="feats">
+    <span class="feat key">4-level SIP manipulation (I:4Level)</span>
+    <span class="feat key">Header manipulation (I:Header)</span>
+    <span class="feat key">SDP manipulation (I:SDP)</span>
+    <span class="feat">Visual rule builder</span>
+    <span class="feat">Condition-based rules</span>
+    <span class="feat">Per-carrier assignment</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-39</span> Message Rule Tables</h4>
+  <p>Ordered rule tables (Ribbon concept) — up to 10 per direction, applied per signaling group. Table: Name, Direction (in/out), Priority, Conditions, Actions, Assigned SG. Drag-to-reorder.</p>
+  <div class="feats">
+    <span class="feat key">Message rule tables (I:MsgRules)</span>
+    <span class="feat key">Condition-based rules (I:Conditions)</span>
+    <span class="feat">Ordered execution</span>
+    <span class="feat">Drag-to-reorder</span>
+    <span class="feat">Per-SG assignment</span>
+    <span class="feat">Direction-based</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 8: CONFIGURATION
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-config">8. Configuration <span class="num">5 screens</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-40</span> System Properties</h4>
+  <p>Global system settings: hostname, domain, DNS servers, NTP, SNMP community, session timers (global T1/T2/T4), global session limits, logging level. License info display.</p>
+  <div class="feats">
+    <span class="feat key">System config</span>
+    <span class="feat">DNS/NTP config</span>
+    <span class="feat">SNMP config</span>
+    <span class="feat">Global session timers</span>
+    <span class="feat">Global session limits</span>
+    <span class="feat">License display</span>
+    <span class="feat">Logging level</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-41</span> HA Cluster</h4>
+  <p>High availability management. Active-Standby status display. Config sync status. Manual failover trigger. Cluster member list with health. Graceful shutdown (drain mode).</p>
+  <div class="feats">
+    <span class="feat key">HA 1+1 (G:HA)</span>
+    <span class="feat key">Session state replication (G:StateSync)</span>
+    <span class="feat key">Graceful shutdown (A:Drain)</span>
+    <span class="feat">Config sync status</span>
+    <span class="feat">Manual failover</span>
+    <span class="feat">Cluster health display</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-42</span> Backup & Restore</h4>
+  <p>Configuration backup/restore. Export full config as JSON/YAML. Scheduled auto-backups. Restore from backup file. Config diff (compare backup to current).</p>
+  <div class="feats">
+    <span class="feat key">Config backup/restore (F:Backup)</span>
+    <span class="feat key">Bulk import/export (F:Bulk)</span>
+    <span class="feat">Scheduled auto-backup</span>
+    <span class="feat">Config diff tool</span>
+    <span class="feat">Version history</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-43</span> Config Activation</h4>
+  <p>Oracle's Save → Activate model. Staged changes list showing pending modifications. Diff view (current vs. staged). One-click activate or rollback. Activation history with timestamps.</p>
+  <div class="feats">
+    <span class="feat key">Config activation (A:Activation)</span>
+    <span class="feat">Staged changes list</span>
+    <span class="feat">Diff viewer</span>
+    <span class="feat">One-click activate</span>
+    <span class="feat">Rollback capability</span>
+    <span class="feat">Activation history</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-44</span> Updates</h4>
+  <p>Firmware/version management. Current versions of all components (OpenSIPS, RTPEngine, Go Engine). Available updates. Web-based upgrade with rollback. Upgrade history.</p>
+  <div class="feats">
+    <span class="feat key">Version management (F:Version)</span>
+    <span class="feat">Component version display</span>
+    <span class="feat">Web-based upgrade</span>
+    <span class="feat">Rollback capability</span>
+    <span class="feat">Upgrade history</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 9: REPORTS
+     ═══════════════════════════════════════════════════════════ -->
+<h2 id="nav-reports">9. Reports <span class="num">3 screens</span></h2>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-45</span> Traffic Reports</h4>
+  <p>Historical traffic analysis. Charts: sessions over time, CPS distribution, peak usage analysis. Per-carrier breakdown. Per-route breakdown. Time range: 24h/7d/30d/custom. Export PDF/CSV.</p>
+  <div class="feats">
+    <span class="feat key">Traffic reporting</span>
+    <span class="feat">Session trends</span>
+    <span class="feat">CPS analysis</span>
+    <span class="feat">Per-carrier breakdown</span>
+    <span class="feat">Peak usage analysis</span>
+    <span class="feat">Export PDF/CSV</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-46</span> Quality Reports</h4>
+  <p>ASR/ACD/MOS/PDD trends over time. Per-carrier quality comparison. QoE routing decisions log (what was disabled, why, for how long). Carrier ranking by quality score.</p>
+  <div class="feats">
+    <span class="feat key">QoE reporting (H:QoEReport)</span>
+    <span class="feat">ASR/ACD trends</span>
+    <span class="feat">MOS distribution</span>
+    <span class="feat">QoE decision log</span>
+    <span class="feat">Carrier quality ranking</span>
+    <span class="feat">Export PDF/CSV</span>
+  </div>
+</div>
+
+<div class="screen-card">
+  <h4><span class="scr-num">S-47</span> Audit Log</h4>
+  <p>All configuration changes with who/what/when. User sessions. API call log. Filter by user, action type, object type, date range.</p>
+  <div class="feats">
+    <span class="feat key">Audit trail</span>
+    <span class="feat key">RBAC (C:RBAC)</span>
+    <span class="feat">Who/what/when tracking</span>
+    <span class="feat">Filter by user/action</span>
+    <span class="feat">API call log</span>
+    <span class="feat">Export</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FEATURE COVERAGE MATRIX
+     ═══════════════════════════════════════════════════════════ -->
+<h2>Feature Coverage Summary</h2>
+
+<div class="card">
+<div class="ch">SBC + C4 Feature Status (96 features)</div>
+<div class="cbody">
+<table>
+  <thead><tr><th>Category</th><th>Features</th><th style="width:60px">Have</th><th style="width:60px">Partial</th><th style="width:60px">Gap</th><th style="width:60px">Unique</th><th>Screens</th></tr></thead>
+  <tbody>
+    <tr><td class="feat-n">A. SIP Signaling</td><td>17</td><td><span class="tag t-have">9</span></td><td><span class="tag t-partial">5</span></td><td><span class="tag t-gap">2</span></td><td><span class="tag t-adv">1</span></td><td>8</td></tr>
+    <tr><td class="feat-n">B. Media & Codecs</td><td>15</td><td><span class="tag t-have">12</span></td><td><span class="tag t-partial">1</span></td><td><span class="tag t-gap">2</span></td><td>—</td><td>5</td></tr>
+    <tr><td class="feat-n">C. Security</td><td>10</td><td><span class="tag t-have">4</span></td><td><span class="tag t-partial">3</span></td><td><span class="tag t-gap">3</span></td><td>—</td><td>6</td></tr>
+    <tr><td class="feat-n">D. Recording</td><td>6</td><td><span class="tag t-have">3</span></td><td><span class="tag t-partial">2</span></td><td><span class="tag t-gap">1</span></td><td>—</td><td>1</td></tr>
+    <tr><td class="feat-n">E. Monitoring</td><td>9</td><td><span class="tag t-have">3</span></td><td><span class="tag t-partial">3</span></td><td><span class="tag t-gap">3</span></td><td>—</td><td>7</td></tr>
+    <tr><td class="feat-n">F. Management UI</td><td>7</td><td><span class="tag t-have">1</span></td><td><span class="tag t-partial">2</span></td><td><span class="tag t-gap">3</span></td><td><span class="tag t-adv">1</span></td><td>5</td></tr>
+    <tr><td class="feat-n">G. Routing (C4)</td><td>10</td><td><span class="tag t-have">7</span></td><td><span class="tag t-partial">1</span></td><td><span class="tag t-gap">1</span></td><td><span class="tag t-adv">1</span></td><td>7</td></tr>
+    <tr><td class="feat-n">H. QoE Routing</td><td>8</td><td>—</td><td>—</td><td><span class="tag t-gap">7</span></td><td><span class="tag t-adv">1</span></td><td>1</td></tr>
+    <tr><td class="feat-n">I. SIP Manipulation</td><td>7</td><td><span class="tag t-have">2</span></td><td><span class="tag t-partial">3</span></td><td><span class="tag t-gap">2</span></td><td>—</td><td>5</td></tr>
+    <tr><td class="feat-n">J. HA & Networking</td><td>7</td><td><span class="tag t-have">3</span></td><td><span class="tag t-partial">2</span></td><td><span class="tag t-gap">2</span></td><td>—</td><td>2</td></tr>
+    <tr style="background:var(--sur2);font-weight:600"><td>TOTAL</td><td>96</td><td><span class="tag t-have">44</span></td><td><span class="tag t-partial">22</span></td><td><span class="tag t-gap">26</span></td><td><span class="tag t-adv">4</span></td><td>47</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="callout callout-grn">
+  <strong>Demo readiness:</strong> 44 features are fully implemented in the engine (OpenSIPS + RTPEngine + Go Engine). 22 are partially implemented. 26 are gaps that need UI + engine work. 4 are HyperTel unique advantages no competitor has. The mockup should show ALL 96 features across the 47 screens — implemented features work live, gaps show the target UI design.
+</div>
+
+<!-- ═══ KEY DEMO SCREENS (priority order) ═══ -->
+<h2>Demo Flow — Recommended Presentation Order</h2>
+
+<div class="card">
+<div class="cbody">
+<table>
+  <thead><tr><th>Step</th><th>Screen</th><th>What to Show</th><th>Win Point vs. Ribbon</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td class="scr">S-01 Home Dashboard</td><td>Personalized greeting, system health at a glance, carrier heatmap, AI insights</td><td>Modern UX vs. Ribbon's Java UI</td></tr>
+    <tr><td>2</td><td class="scr">S-11 Create Interconnect</td><td>4-step wizard creates 5 objects in one flow + AI profile detection</td><td>1 wizard vs. Ribbon's 5 manual objects</td></tr>
+    <tr><td>3</td><td class="scr">S-09 Carriers List</td><td>All carriers with health, ASR bars, inline detail panel</td><td>Visual health at a glance</td></tr>
+    <tr><td>4</td><td class="scr">S-17/18 Route Plans</td><td>10 routing strategies, visual flow, drag-reorder carriers</td><td>10 strategies vs. Ribbon's basic routing</td></tr>
+    <tr><td>5</td><td class="scr">S-22 QoE Rules</td><td>ASR/MOS/jitter/delay thresholds per route, auto-disable</td><td>Match Ribbon's crown jewel, then exceed</td></tr>
+    <tr><td>6</td><td class="scr">S-23 Route Simulator</td><td>Test routing without placing call</td><td>Ribbon doesn't have this</td></tr>
+    <tr><td>7</td><td class="scr">S-02 Live Sessions</td><td>Real-time calls with MOS, link to SIP trace</td><td>Cleaner presentation</td></tr>
+    <tr><td>8</td><td class="scr">S-03 SIP Trace</td><td>Visual ladder diagram with failover visualization</td><td>Exceeds Oracle's implementation</td></tr>
+    <tr><td>9</td><td class="scr">S-04 Quality Metrics</td><td>QoE dashboard with per-carrier ASR/MOS/jitter</td><td>Real-time quality visibility</td></tr>
+    <tr><td>10</td><td class="scr">S-29 TLS & Certs</td><td>Certificate lifecycle management</td><td>Cleaner cert management</td></tr>
+    <tr><td>11</td><td class="scr">S-35 SIP Interfaces</td><td>Dynamic socket management (add IP without restart)</td><td>HyperTel unique — zero downtime</td></tr>
+    <tr><td>12</td><td class="scr">S-43 Config Activation</td><td>Staged changes, diff view, one-click activate</td><td>Production safety</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="callout callout-pur">
+  <strong>Closing move:</strong> After the 12-screen demo, show the REST API documentation. Every screen they just saw is driven by a documented REST API. "Everything you saw in the UI, your team can automate via API." This is the killer differentiator — Ribbon's API is an afterthought.
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Operational Workflow Guide</title>
+<meta name="claude:search" content="Complete operational workflow guide for HyperTel SBC + C4 Console. Maps every user journey from initial setup to daily operations. Covers 8 operational phases, 15 workflow scenarios, step-by-step Ribbon SBC comparison, multi-site C4 peering architecture, and shows which of 47 screens activates at each stage. Designed for demo preparation against Ribbon SBC evaluation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4ebf7;--sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --b1:#dde3ec;--b2:#c4cddb;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --kpi-n:#0c2a5e;
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --font:'Google Sans','Google Sans Text',Roboto,system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,monospace;
+  --r-card:16px;--r-pill:999px;
+  --shadow-1:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;color:var(--t1);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1260px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;font-weight:700;color:var(--kpi-n);letter-spacing:-.02em}
+.subtitle{font-size:14px;color:var(--t3);margin-top:4px;margin-bottom:28px}
+h2{font-size:20px;font-weight:700;color:var(--kpi-n);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+h3{font-size:16px;font-weight:600;color:var(--t1);margin:22px 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--acc-dk);margin:14px 0 6px}
+
+.card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cb{padding:16px 18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top}
+tbody tr:hover{background:var(--sur2)}
+
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);display:inline-flex;align-items:center;white-space:nowrap}
+.t-scr{background:var(--acc-bg);color:var(--acc-dk)}
+.t-rib{background:var(--red-bg);color:var(--red-dk)}
+.t-hyp{background:var(--grn-bg);color:var(--grn-dk)}
+.t-freq{background:var(--pur-bg);color:var(--pur-dk)}
+.t-daily{background:var(--amb-bg);color:var(--amb-dk)}
+.t-setup{background:var(--tl-bg);color:var(--tl-dk)}
+
+.callout{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.65;margin-bottom:14px}
+.callout strong{font-weight:600}
+.c-acc{background:var(--acc-bg);color:var(--acc-dk)}
+.c-grn{background:var(--grn-bg);color:var(--grn-dk)}
+.c-amb{background:var(--amb-bg);color:var(--amb-dk)}
+.c-red{background:var(--red-bg);color:var(--red-dk)}
+.c-pur{background:var(--pur-bg);color:var(--pur-dk)}
+
+/* Flow diagrams */
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin:12px 0}
+.fstep{background:var(--sur);border:1px solid var(--b1);border-radius:10px;padding:10px 14px;flex:1 1 140px;min-width:120px;position:relative}
+.fstep.active{border-color:var(--acc);background:var(--acc-bg)}
+.fstep .sn{font-size:10px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.fstep .st{font-size:12px;font-weight:600;color:var(--t1)}
+.fstep .sd{font-size:11px;color:var(--t3);margin-top:2px}
+.fstep .ss{font-size:10px;color:var(--acc);margin-top:4px;font-weight:500}
+.farrow{display:flex;align-items:center;color:var(--b2);font-size:18px;flex:0 0 auto}
+
+/* Comparison columns */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.vs-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:16px;overflow:hidden}
+.vs-col h4{margin-top:0}
+.vs-col.them{border-top:3px solid var(--red)}
+.vs-col.us{border-top:3px solid var(--grn)}
+.vs-col ol{padding-left:20px;font-size:13px;color:var(--t2)}
+.vs-col ol li{padding:4px 0}
+.vs-col .scr{font-size:11px;color:var(--acc);font-weight:500}
+.vs-col .pain{font-size:11px;color:var(--red-dk);font-style:italic}
+.vs-col .win{font-size:11px;color:var(--grn-dk);font-style:italic}
+
+/* Persona */
+.persona{display:flex;gap:16px;align-items:flex-start;padding:16px;background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px}
+.persona .av{width:48px;height:48px;border-radius:12px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0}
+.persona .info{flex:1}
+.persona .name{font-size:14px;font-weight:600;color:var(--t1)}
+.persona .role{font-size:12px;color:var(--t3)}
+.persona .tasks{margin-top:6px;font-size:12px;color:var(--t2)}
+
+/* Timeline / freq */
+.freq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.freq-card{background:var(--sur);border:1px solid var(--b1);border-radius:12px;padding:14px;text-align:center}
+.freq-card .n{font-size:24px;font-weight:700;color:var(--kpi-n)}
+.freq-card .l{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.freq-card .d{font-size:11px;color:var(--t2);margin-top:6px}
+
+.toc{columns:2;column-gap:16px;margin-bottom:24px}
+.toc a{display:block;padding:4px 0;font-size:13px;color:var(--acc);text-decoration:none;break-inside:avoid}
+.toc a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>HyperTel SBC + C4 — Operational Workflow Guide</h1>
+<p class="subtitle">Step-by-step user journeys · Ribbon SBC comparison · Screen activation map · Multi-site C4 architecture · Daily / periodic / occasional operations</p>
+
+<!-- ═══ PERSONAS ═══ -->
+<h2>User Personas</h2>
+
+<div class="persona">
+  <div class="av">NO</div>
+  <div class="info">
+    <div class="name">Network Operations Engineer</div>
+    <div class="role">Primary user — 80% of all interactions</div>
+    <div class="tasks"><strong>Daily:</strong> Monitor dashboard, check quality, troubleshoot failed calls, review alarms. <strong>Weekly:</strong> QoE tuning, carrier health review. <strong>Monthly:</strong> Traffic reports, capacity planning.</div>
+  </div>
+</div>
+
+<div class="persona">
+  <div class="av">SA</div>
+  <div class="info">
+    <div class="name">System Administrator</div>
+    <div class="role">Setup & maintenance — 15% of interactions</div>
+    <div class="tasks"><strong>Initial:</strong> Platform setup, security hardening, HA configuration. <strong>Periodic:</strong> Certificate renewal, firmware updates, backup/restore. <strong>Occasional:</strong> Multi-site peering, capacity upgrades.</div>
+  </div>
+</div>
+
+<div class="persona">
+  <div class="av">CM</div>
+  <div class="info">
+    <div class="name">Carrier Manager</div>
+    <div class="role">Carrier onboarding & routing — 5% of interactions</div>
+    <div class="tasks"><strong>Periodic:</strong> New carrier onboarding, rate deck updates, route plan changes. <strong>Occasional:</strong> QoE threshold tuning, transformation rules, number plan updates.</div>
+  </div>
+</div>
+
+<!-- ═══ OPERATION FREQUENCY ═══ -->
+<h2>Operation Frequency Map</h2>
+
+<div class="freq-grid">
+  <div class="freq-card">
+    <div class="n">5</div><div class="l">Daily</div>
+    <div class="d">Dashboard check, live sessions, quality review, CDR search, alarm review</div>
+  </div>
+  <div class="freq-card">
+    <div class="n">4</div><div class="l">Weekly</div>
+    <div class="d">QoE tuning, carrier health review, traffic reports, route optimization</div>
+  </div>
+  <div class="freq-card">
+    <div class="n">6</div><div class="l">Monthly / Periodic</div>
+    <div class="d">New carrier, rate deck import, cert renewal, number plan update, backup, capacity review</div>
+  </div>
+  <div class="freq-card">
+    <div class="n">5</div><div class="l">Occasional / Setup</div>
+    <div class="d">Initial setup, multi-site peering, HA config, firmware update, security hardening</div>
+  </div>
+</div>
+
+<!-- ═══ TABLE OF CONTENTS ═══ -->
+<div class="card"><div class="ch">Workflow Guide — Table of Contents</div>
+<div class="cb">
+<div class="toc">
+  <a href="#wf1">WF-1: Initial Platform Setup (Day Zero)</a>
+  <a href="#wf2">WF-2: Add First Carrier (Vendor)</a>
+  <a href="#wf3">WF-3: Add Customer Interconnect</a>
+  <a href="#wf4">WF-4: Set Up Routing (Outbound)</a>
+  <a href="#wf5">WF-5: Set Up Routing (Inbound)</a>
+  <a href="#wf6">WF-6: Multi-Site C4 Peering</a>
+  <a href="#wf7">WF-7: QoE Routing Configuration</a>
+  <a href="#wf8">WF-8: SIP Manipulation Rules</a>
+  <a href="#wf9">WF-9: Daily Monitoring Workflow</a>
+  <a href="#wf10">WF-10: Troubleshoot a Failed Call</a>
+  <a href="#wf11">WF-11: Add New Rate Deck</a>
+  <a href="#wf12">WF-12: Certificate Lifecycle</a>
+  <a href="#wf13">WF-13: Security Hardening</a>
+  <a href="#wf14">WF-14: HA Cluster Setup</a>
+  <a href="#wf15">WF-15: Recording & Compliance</a>
+</div>
+</div></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-1: INITIAL PLATFORM SETUP
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf1">WF-1: Initial Platform Setup (Day Zero)</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> System Administrator · <strong>Frequency:</strong> Once · <strong>Duration:</strong> 30-60 minutes · <strong>Ribbon equivalent:</strong> 2-4 hours across 10 manual steps
+</div>
+
+<div class="vs">
+  <div class="vs-col them">
+    <h4>🔴 Ribbon SBC — 10 Steps, Bottom-Up Assembly</h4>
+    <ol>
+      <li><strong>Network & Host Config</strong> — Settings > Networking: IP interfaces, DNS, static routes, SIP listening ports <span class="pain">Manual IP, port, transport for each interface</span></li>
+      <li><strong>Security & Certificates</strong> — Settings > Security: Import certs, create TLS profiles, trusted roots <span class="pain">Separate screens for each cert operation</span></li>
+      <li><strong>SIP Profiles</strong> — Settings > SIP > SIP Profiles: Session timers, FQDN, option tags, SDP params <span class="pain">Must create profiles BEFORE anything uses them</span></li>
+      <li><strong>Media Configuration</strong> — Settings > Media: Media Profiles (codecs) → SDES-SRTP Profiles → Media Lists → DSCP <span class="pain">3 sub-objects to create and link together</span></li>
+      <li><strong>SIP Server Tables</strong> — Settings > SIP > SIP Server Tables: IP/FQDN entries per peer <span class="pain">Required before creating any signaling group</span></li>
+      <li><strong>Transformation Tables</strong> — Settings > Transformation: Regex rules per route <span class="pain">Must pre-create even if no transforms needed</span></li>
+      <li><strong>Signaling Groups</strong> — Settings > Signaling Groups: 60+ fields referencing Server Tables, SIP Profiles, Media Lists <span class="pain">Must reference 4 pre-created objects by ID</span></li>
+      <li><strong>Call Routing Tables</strong> — Settings > Call Routing: Entries linking Transformation Tables to Signaling Groups <span class="pain">Yet another object linking other objects</span></li>
+      <li><strong>Message Manipulation</strong> — Settings > Message Manipulation: Condition Rules, Message Rules, Rule Tables <span class="pain">3 more sub-objects to link</span></li>
+      <li><strong>Test & Monitor</strong> — Monitor tab: Verify calls flow, check statistics <span class="pain">No guided verification, manual SIP trace</span></li>
+    </ol>
+    <p style="margin-top:10px;font-size:12px;color:var(--red-dk)"><strong>Total objects to create manually: 15-20+ objects across 10 screens</strong></p>
+  </div>
+  <div class="vs-col us">
+    <h4>🟢 HyperTel SBC — 4 Steps, Guided Setup</h4>
+    <ol>
+      <li><strong>Setup Wizard launches on first login</strong><br>
+        <span class="scr">→ Wizard auto-detects network interfaces</span><br>
+        Step 1: Hostname, domain, DNS, NTP (pre-filled from system)<br>
+        Step 2: SIP interfaces auto-created for detected IPs<br>
+        Step 3: Default media realm + codec profile auto-generated<br>
+        Step 4: Security baseline (TLS profile, default ACLs)<br>
+        <span class="win">1 wizard, 4 substeps — all objects auto-created</span>
+      </li>
+      <li><strong>Review auto-created configuration</strong><br>
+        <span class="scr">→ S-43 Config Activation</span><br>
+        Diff view shows everything the wizard created<br>
+        One-click activate or customize individual items<br>
+        <span class="win">Visual diff — user sees exactly what changed</span>
+      </li>
+      <li><strong>Add first carrier</strong> (covered in WF-2)<br>
+        <span class="scr">→ S-11 Create Interconnect Wizard</span>
+      </li>
+      <li><strong>Test a call</strong><br>
+        <span class="scr">→ S-07 Registration Status + S-02 Live Sessions</span><br>
+        Built-in "Test a Call" tool — enter number, place test call, see SIP trace<br>
+        <span class="win">No external SIP client needed</span>
+      </li>
+    </ol>
+    <p style="margin-top:10px;font-size:12px;color:var(--grn-dk)"><strong>Total manual steps: 4 (wizard creates 10+ objects automatically)</strong></p>
+  </div>
+</div>
+
+<h3>Screen Activation Order — Initial Setup</h3>
+<div class="flow">
+  <div class="fstep active"><div class="sn">STEP 1</div><div class="st">Setup Wizard</div><div class="sd">Auto on first login</div><div class="ss">→ auto-creates:</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">AUTO</div><div class="st">S-40 System</div><div class="sd">DNS, NTP, hostname</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">AUTO</div><div class="st">S-35 SIP Interfaces</div><div class="sd">UDP/TCP/TLS/WSS</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">AUTO</div><div class="st">S-24 Media Realms</div><div class="sd">Default realm</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">AUTO</div><div class="st">S-29 TLS & Certs</div><div class="sd">Self-signed default</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">STEP 2</div><div class="st">S-43 Activation</div><div class="sd">Review & activate</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-2: ADD FIRST CARRIER (VENDOR)
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf2">WF-2: Add a New Carrier (Vendor Interconnect)</h2>
+
+<div class="callout c-amb">
+  <strong>Persona:</strong> Carrier Manager / NOC Engineer · <strong>Frequency:</strong> Monthly · <strong>Duration:</strong> 5 min (HyperTel) vs. 30-45 min (Ribbon) · <strong>This is the #1 demo workflow that wins the bid.</strong>
+</div>
+
+<div class="vs">
+  <div class="vs-col them">
+    <h4>🔴 Ribbon SBC Edge — 7 Manual Steps</h4>
+    <ol>
+      <li><strong>Create SIP Server Table</strong> — Settings > SIP > SIP Server Tables<br>Name, IP/FQDN, port, transport, priority, monitoring interval<br><span class="pain">First of 5 objects to create manually</span></li>
+      <li><strong>Create Media List</strong> — Settings > Media > Media Lists<br>Select codecs, create SDES-SRTP profile if needed, set fax profile<br><span class="pain">3 sub-objects: Media Profile + SRTP Profile + Media List</span></li>
+      <li><strong>Create SIP Profile</strong> (or select existing) — Settings > SIP > SIP Profiles<br>Session timers, FQDN, option tags, SDP params<br><span class="pain">35+ fields, most left at defaults</span></li>
+      <li><strong>Create Transformation Table</strong> (or select existing) — Settings > Transformation<br>Number manipulation regex rules (even if no transforms needed)<br><span class="pain">Required even for pass-through routing</span></li>
+      <li><strong>Create Signaling Group</strong> — Settings > Signaling Groups<br>60+ fields: reference Server Table, SIP Profile, Media List, Listen Port, channel count, auth, session limits, media mode<br><span class="pain">The massive form — where most errors occur</span></li>
+      <li><strong>Create Call Routing Entry</strong> — Settings > Call Routing<br>Link Transformation Table → destination Signaling Group, priority, media override<br><span class="pain">Route entry needs both source and destination SGs to exist</span></li>
+      <li><strong>Test</strong> — Monitor tab: Check SG status, place test call, verify CDRs<br><span class="pain">No built-in test tool — need external SIP client</span></li>
+    </ol>
+    <p style="margin-top:10px;font-size:12px;color:var(--red-dk)"><strong>5 separate objects, 7 screens, 100+ total fields. One wrong reference = silent failure.</strong></p>
+  </div>
+  <div class="vs-col us">
+    <h4>🟢 HyperTel — 1 Wizard, 4 Steps</h4>
+    <ol>
+      <li><strong>Click "Create Interconnect"</strong> from S-09 Carriers List<br>
+        <span class="scr">→ S-11 Create Interconnect Wizard opens</span><br><br>
+
+        <strong>Step 1 — Basics (30 sec)</strong><br>
+        Name, Type (Vendor/Customer), SIP address, port, transport, auth method<br>
+        AI carrier detection: "Detected AT&T signature — apply AT&T profile?"<br>
+        Auto-fills codec preferences, timer defaults, interop mode<br>
+        <span class="win">AI detects carrier platform and pre-configures</span><br><br>
+
+        <strong>Step 2 — Capacity (15 sec)</strong><br>
+        Max concurrent sessions, CPS limit, burst rate, channel hunting<br>
+        Simple sliders + pre-filled defaults from carrier profile<br>
+        <span class="win">Sensible defaults — only override what's different</span><br><br>
+
+        <strong>Step 3 — Routing (30 sec)</strong><br>
+        Assign to route plan (or create new), failover priority<br>
+        Codec preference override (if different from default)<br>
+        Recording policy (inherit global / custom)<br>
+        <span class="win">Route plan integrated — no separate routing screen</span><br><br>
+
+        <strong>Step 4 — Review & Deploy (15 sec)</strong><br>
+        Summary shows ALL auto-created objects:<br>
+        ✓ SIP Interface (or reused existing)<br>
+        ✓ Media Realm association<br>
+        ✓ Codec Group (carrier-appropriate)<br>
+        ✓ Cause Code Mapping (defaults)<br>
+        ✓ Route Plan entry<br>
+        One-click "Deploy" → config activated<br>
+        <span class="win">5 objects auto-created, 1 click to deploy</span>
+      </li>
+      <li><strong>Verify</strong><br>
+        <span class="scr">→ S-09 Carriers List (carrier appears with green status)</span><br>
+        SIP OPTIONS probe runs automatically, status shows within 5 sec<br>
+        <span class="win">Auto-verification — no manual test needed</span>
+      </li>
+    </ol>
+    <p style="margin-top:10px;font-size:12px;color:var(--grn-dk)"><strong>1 wizard, ~90 seconds, 5 objects auto-created. Zero reference errors possible.</strong></p>
+  </div>
+</div>
+
+<h3>Screen Activation Order — Add Carrier</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">START</div><div class="st">S-09 Carriers</div><div class="sd">Click "Create"</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">WIZARD</div><div class="st">S-11 Step 1</div><div class="sd">Basics + AI detect</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">WIZARD</div><div class="st">S-11 Step 2</div><div class="sd">Capacity</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">WIZARD</div><div class="st">S-11 Step 3</div><div class="sd">Routing</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">WIZARD</div><div class="st">S-11 Step 4</div><div class="sd">Review & Deploy</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">VERIFY</div><div class="st">S-09 Carriers</div><div class="sd">Green status ✓</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-3: ADD CUSTOMER
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf3">WF-3: Add a Customer Interconnect</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> Carrier Manager · <strong>Frequency:</strong> Monthly · <strong>Duration:</strong> 5 min · <strong>Same wizard as WF-2 but Type = "Customer" changes the defaults</strong>
+</div>
+
+<p>Customer interconnect uses the <strong>same Create Interconnect Wizard (S-11)</strong> but with Type = "Customer" which changes:</p>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Wizard Field</th><th>Vendor Default</th><th>Customer Default</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Direction</td><td>Outbound (we send traffic to them)</td><td>Inbound (they send traffic to us)</td><td>Customers originate, vendors terminate</td></tr>
+    <tr><td>Authentication</td><td>IP-based (we know their IP)</td><td>Digest auth (username/password)</td><td>Customers authenticate to us</td></tr>
+    <tr><td>Session Limits</td><td>Higher (vendor capacity)</td><td>Lower (per customer allocation)</td><td>Protect from customer overuse</td></tr>
+    <tr><td>Recording</td><td>Inherit global policy</td><td>Per-customer choice</td><td>Compliance requirements vary</td></tr>
+    <tr><td>Trust Tier</td><td>Trusted (known vendor)</td><td>Untrusted (until proven)</td><td>Security posture</td></tr>
+    <tr><td>Route Plan</td><td>Assigned as destination</td><td>Assigned as source (which plan to use)</td><td>Customer → route plan → vendor chain</td></tr>
+    <tr><td>Fraud Protection</td><td>Minimal</td><td>Velocity limits, geo-restrictions</td><td>Protect against toll fraud</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>Screen Activation — Same as WF-2 plus:</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">AFTER</div><div class="st">S-32 Trust Tiers</div><div class="sd">Auto-set to Untrusted</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">AFTER</div><div class="st">S-30 IP ACL</div><div class="sd">Auto-add customer IP</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">OPTIONAL</div><div class="st">S-16 Registration</div><div class="sd">If customer registers</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-4: OUTBOUND ROUTING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf4">WF-4: Set Up Outbound Routing</h2>
+
+<div class="callout c-grn">
+  <strong>Persona:</strong> Carrier Manager / NOC · <strong>Frequency:</strong> Setup + periodic updates · <strong>This is where the C4 power shows. Ribbon's routing is basic — ours has 10 strategies + LCR + QoE.</strong>
+</div>
+
+<h3>The Routing Decision Chain</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">Inbound Call</div><div class="sd">From customer</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Number Transform</div><div class="sd">E.164 normalize</div><div class="ss">S-37</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">Prefix Match</div><div class="sd">Longest-prefix lookup</div><div class="ss">S-19</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">Route Plan</div><div class="sd">Strategy selection</div><div class="ss">S-18</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">QoE Filter</div><div class="sd">Disable bad routes</div><div class="ss">S-22</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">6</div><div class="st">Carrier Select</div><div class="sd">LCR/weight/round-robin</div><div class="ss">S-18</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">7</div><div class="st">Send to Vendor</div><div class="sd">Via SIP trunk</div><div class="ss">S-13</div></div>
+</div>
+
+<h3>Step-by-Step: Creating an Outbound Route Plan</h3>
+
+<div class="card"><div class="ch">Step 1: Define Number Plans (Prefix Tables)</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-19 Number Plans</span> · <strong>Ribbon equivalent:</strong> No direct equivalent (routes are per-entry, not prefix-table based)</p>
+  <p>Create prefix entries that map dialed numbers to route plans:</p>
+  <table>
+    <thead><tr><th>Prefix</th><th>Destination</th><th>Route Plan</th></tr></thead>
+    <tbody>
+      <tr><td><code>1</code></td><td>USA/Canada</td><td>North America Plan</td></tr>
+      <tr><td><code>44</code></td><td>UK</td><td>Europe Plan</td></tr>
+      <tr><td><code>91</code></td><td>India</td><td>Asia Plan</td></tr>
+      <tr><td><code>00</code></td><td>International (default)</td><td>Global LCR Plan</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px">Bulk import via CSV for large rate decks. Longest-prefix match engine automatically selects most specific match.</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 2: Create Route Plans with Strategy</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-17 Route Plans List</span> → <span class="tag t-scr">S-18 Route Plan Detail</span></p>
+  <p>Each route plan defines HOW to select among multiple carriers:</p>
+  <table>
+    <thead><tr><th>Strategy</th><th>Use Case</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>LCR (Least Cost)</strong></td><td>Minimize per-minute cost</td><td>International traffic — always pick cheapest</td></tr>
+      <tr><td><strong>Percentage</strong></td><td>Distribute traffic by vendor commitment</td><td>60% AT&T, 30% Lumen, 10% Tata</td></tr>
+      <tr><td><strong>Sequence</strong></td><td>Ordered failover chain</td><td>Primary → Secondary → Tertiary</td></tr>
+      <tr><td><strong>Round Robin</strong></td><td>Equal distribution</td><td>Load balance across 3 POPs</td></tr>
+      <tr><td><strong>Quality (QoE)</strong></td><td>Best current quality</td><td>Pick route with highest MOS right now</td></tr>
+      <tr><td><strong>Time-Based</strong></td><td>Different carriers by time</td><td>Peak hours → premium, off-peak → budget</td></tr>
+      <tr><td><strong>Failover</strong></td><td>Primary with backup</td><td>Main carrier, switch only if down</td></tr>
+      <tr><td><strong>Tiered</strong></td><td>Priority groups</td><td>Tier 1 carriers first, then Tier 2 if all fail</td></tr>
+      <tr><td><strong>Load Balance</strong></td><td>Weighted by capacity</td><td>Big carrier 70%, small carrier 30%</td></tr>
+      <tr><td><strong>Random</strong></td><td>Randomized selection</td><td>A/B testing carrier quality</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon comparison:</strong> Ribbon Edge has only basic priority-ordered routes. Ribbon Core's ERE adds time-of-day but no LCR, no QoE, no percentage routing. Those require a separate PSX (Policy Server) — additional $$$.</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 3: Set QoE Thresholds per Route</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-22 QoE Rules</span></p>
+  <p>Per-carrier quality gates — routes auto-disable when thresholds breach:</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Threshold</th><th>Sample Size</th><th>Retry After</th></tr></thead>
+    <tbody>
+      <tr><td>Minimum ASR</td><td>≥ 25%</td><td>Last 100 calls</td><td>15 min</td></tr>
+      <tr><td>Minimum MOS</td><td>≥ 3.5</td><td>Last 50 calls</td><td>10 min</td></tr>
+      <tr><td>Maximum Jitter</td><td>≤ 30ms</td><td>Last 50 calls</td><td>10 min</td></tr>
+      <tr><td>Maximum RTD</td><td>≤ 200ms</td><td>Last 50 calls</td><td>10 min</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>This is Ribbon's crown jewel.</strong> They have ASR/MOS/jitter/delay thresholds per route. We match every metric and add route simulator (S-23) to test without placing a call.</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 4: Verify with Route Simulator</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-23 Route Simulator</span> · <strong>Ribbon equivalent:</strong> None — must place a real call and check CDR</p>
+  <p>Enter a test number → see the entire routing decision chain without placing a call:</p>
+  <p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:12px;border-radius:8px;margin-top:8px">
+    Test: +44 20 7946 0958 (London landline)<br>
+    ├─ E.164 normalized: 442079460958<br>
+    ├─ Prefix match: 44 → "Europe Plan"<br>
+    ├─ Strategy: LCR (Least Cost Routing)<br>
+    ├─ Carrier 1: BT Wholesale — $0.012/min — ASR 94% MOS 4.2 ✅<br>
+    ├─ Carrier 2: Telia — $0.015/min — ASR 91% MOS 4.1 ✅<br>
+    └─ Carrier 3: Lumen — $0.018/min — ASR 87% MOS 3.8 ⚠️ (MOS near threshold)
+  </p>
+</div></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-5: INBOUND ROUTING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf5">WF-5: Set Up Inbound Routing</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> Carrier Manager · <strong>Frequency:</strong> Setup + periodic · <strong>Inbound routing = determining where incoming calls should be sent based on the called number (DID/DDI)</strong>
+</div>
+
+<h3>Inbound Routing Decision Chain</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">Call from PSTN</div><div class="sd">Arrives on vendor trunk</div><div class="ss">S-13</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Authenticate</div><div class="sd">IP/digest check</div><div class="ss">S-30</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">Number Transform</div><div class="sd">Strip prefix, normalize</div><div class="ss">S-37</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">DID Lookup</div><div class="sd">Match to customer</div><div class="ss">S-19</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">Customer Route</div><div class="sd">Send to customer SG</div><div class="ss">S-18</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">6</div><div class="st">Failover</div><div class="sd">If customer down</div><div class="ss">S-20</div></div>
+</div>
+
+<h3>Key Difference from Outbound</h3>
+<div class="card"><div class="cb">
+  <table>
+    <thead><tr><th>Aspect</th><th>Outbound</th><th>Inbound</th></tr></thead>
+    <tbody>
+      <tr><td>Source</td><td>Customer sends call</td><td>Vendor/PSTN sends call</td></tr>
+      <tr><td>Routing Logic</td><td>Prefix → Route Plan → Vendor selection (LCR/QoE)</td><td>DID/DDI → Customer mapping → Direct delivery</td></tr>
+      <tr><td>Complexity</td><td>High (multi-vendor, LCR, QoE)</td><td>Low (1:1 DID-to-customer mapping)</td></tr>
+      <tr><td>Failover</td><td>Try next vendor in route plan</td><td>Try alternate customer endpoint</td></tr>
+      <tr><td>Screens Used</td><td>S-19, S-17, S-18, S-22, S-23</td><td>S-19, S-18, S-20</td></tr>
+    </tbody>
+  </table>
+</div></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-6: MULTI-SITE C4 PEERING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf6">WF-6: Multi-Site C4 Peering (3-4 Geolocations)</h2>
+
+<div class="callout c-pur">
+  <strong>Persona:</strong> System Administrator · <strong>Frequency:</strong> Occasional (architecture setup) · <strong>Scenario:</strong> Enterprise with SBC+C4 nodes in New York, London, Singapore, São Paulo — how do they communicate and route traffic?
+</div>
+
+<h3>Multi-Site Architecture</h3>
+<div class="card"><div class="cb">
+  <p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:1.8">
+┌──────────────────────────────────────────────────────────────────┐<br>
+│                    GLOBAL ROUTING PLANE                          │<br>
+│    Each node has FULL routing table + local carrier connections  │<br>
+│    Nodes peer with each other as "Internal Carriers"            │<br>
+└──────────────────────────────────────────────────────────────────┘<br>
+<br>
+  ┌─────────────────┐     SIP Trunk      ┌─────────────────┐<br>
+  │  NEW YORK (NY)  │◄──────────────────►│   LONDON (LON)  │<br>
+  │  SBC + C4 Node  │                     │  SBC + C4 Node  │<br>
+  │                 │                     │                 │<br>
+  │ Local Carriers: │     SIP Trunk      │ Local Carriers: │<br>
+  │ - AT&T          │◄──┐           ┌───►│ - BT Wholesale  │<br>
+  │ - Lumen         │   │           │    │ - Telia         │<br>
+  │ - Bandwidth     │   │           │    │ - Colt          │<br>
+  └─────────────────┘   │           │    └─────────────────┘<br>
+         ▲               │           │              ▲<br>
+         │          ┌────┴───────────┴────┐         │<br>
+    SIP Trunk       │  SINGAPORE (SG)     │    SIP Trunk<br>
+         │          │  SBC + C4 Node      │         │<br>
+         │          │                     │         │<br>
+         │          │ Local Carriers:     │         │<br>
+         └─────────►│ - Tata             │◄────────┘<br>
+                    │ - SingTel           │<br>
+                    │ - PCCW              │<br>
+                    └─────────────────────┘<br>
+  </p>
+</div></div>
+
+<h3>How Nodes Peer — Step by Step</h3>
+
+<div class="card"><div class="ch">Step 1: Add Peer Nodes as "Internal Carriers"</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-11 Create Interconnect Wizard</span> — same wizard, but Type = <strong>"Internal Peer"</strong></p>
+  <p>On the New York node, add London, Singapore as internal carriers:</p>
+  <table>
+    <thead><tr><th>Peer Name</th><th>SIP Address</th><th>Transport</th><th>Auth</th><th>Trust Tier</th></tr></thead>
+    <tbody>
+      <tr><td>LON-SBC-01</td><td>lon-sbc.hypertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
+      <tr><td>SG-SBC-01</td><td>sg-sbc.hypertel.net:5061</td><td>TLS</td><td>Mutual TLS</td><td>Trusted</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px">Each node does this reciprocally. 3 nodes = 3 peer connections each (full mesh). Wizard auto-configures TLS mutual auth using the same CA.</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 2: Create Cross-Site Route Plans</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-18 Route Plan Detail</span></p>
+  <p>Each node's route plan includes both local carriers AND peer nodes as destinations:</p>
+  <table>
+    <thead><tr><th>Route Plan: "Europe Plan" on NY Node</th><th>Priority</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>LON-SBC-01 → BT Wholesale (via London)</td><td>1 (prefer local)</td><td>Internal Peer</td></tr>
+      <tr><td>LON-SBC-01 → Telia (via London)</td><td>2</td><td>Internal Peer</td></tr>
+      <tr><td>Tata (direct from NY)</td><td>3 (fallback)</td><td>Local Vendor</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Routing logic:</strong> For UK traffic, NY prefers to send via London (closer to termination) but falls back to direct Tata route if London is unreachable. QoE rules (S-22) apply equally to peer routes — if London's BT link degrades, traffic auto-switches to Telia via London or Tata direct.</p>
+</div></div>
+
+<div class="card"><div class="ch">Step 3: Configure Failover Behavior</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-20 Failover Rules</span> + <span class="tag t-scr">S-22 QoE Rules</span></p>
+  <table>
+    <thead><tr><th>Scenario</th><th>Failover Action</th></tr></thead>
+    <tbody>
+      <tr><td>London node unreachable (SIP OPTIONS timeout)</td><td>Auto-remove all London routes from active pool. NY routes directly to Tata/Lumen.</td></tr>
+      <tr><td>London node up but BT link degraded (MOS < 3.5)</td><td>QoE rule disables BT-via-London route. Traffic shifts to Telia-via-London.</td></tr>
+      <tr><td>Both London carriers down</td><td>Failover chain: try Singapore → then local direct routes.</td></tr>
+      <tr><td>All routes fail</td><td>Return 503 with retry-after to customer. Alarm triggers (S-05).</td></tr>
+    </tbody>
+  </table>
+</div></div>
+
+<div class="card"><div class="ch">Step 4: Synchronize Configuration (Optional)</div><div class="cb">
+  <p><strong>Screen:</strong> <span class="tag t-scr">S-42 Backup & Restore</span> + REST API</p>
+  <p><strong>How Ribbon does multi-site:</strong> Each SBC is completely independent. RAMP (Ribbon Application Management Platform) can push config to multiple nodes, but it's a separate licensed product ($$$). Most customers manually configure each box.</p>
+  <p><strong>How HyperTel does it:</strong> API-first architecture means config sync via REST API automation. Options:</p>
+  <ul style="font-size:13px;padding-left:20px;margin-top:8px">
+    <li><strong>Manual:</strong> Export config from primary (S-42), import on secondaries</li>
+    <li><strong>Automated:</strong> CI/CD pipeline pushes routing table updates to all nodes via REST API</li>
+    <li><strong>Shared rate decks:</strong> Same CSV import applied to all nodes (S-19 Number Plans)</li>
+  </ul>
+  <p style="font-size:12px;color:var(--grn-dk);margin-top:8px"><strong>HyperTel advantage:</strong> Every configuration action has a REST API. Terraform/Ansible can manage multi-site as code. Ribbon's API is afterthought — most operations require the GUI.</p>
+</div></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-7: QoE ROUTING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf7">WF-7: QoE Routing Configuration</h2>
+
+<div class="callout c-amb">
+  <strong>Persona:</strong> NOC Engineer · <strong>Frequency:</strong> Weekly tuning · <strong>This is Ribbon's strongest feature — we must demonstrate parity plus our advantages.</strong>
+</div>
+
+<h3>Screen Activation</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">CONFIGURE</div><div class="st">S-22 QoE Rules</div><div class="sd">Set thresholds per route</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">MONITOR</div><div class="st">S-04 Quality Metrics</div><div class="sd">Watch ASR/MOS/jitter</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">REVIEW</div><div class="st">S-46 Quality Reports</div><div class="sd">Historical QoE decisions</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">TUNE</div><div class="st">S-22 QoE Rules</div><div class="sd">Adjust thresholds</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">TEST</div><div class="st">S-23 Route Simulator</div><div class="sd">Verify routing behavior</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-8: SIP MANIPULATION
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf8">WF-8: SIP Manipulation Rules</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> NOC Engineer / Carrier Manager · <strong>Frequency:</strong> Per-carrier, periodic · <strong>Ribbon uses Transformation Tables (regex) + Message Manipulation (header rules). We unify into visual rule builders.</strong>
+</div>
+
+<h3>Common SIP Manipulation Scenarios</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Scenario</th><th>What Changes</th><th>HyperTel Screen</th><th>Ribbon Equivalent</th></tr></thead>
+  <tbody>
+    <tr><td>Strip +1 prefix for domestic carrier</td><td>Called number: +12125551234 → 2125551234</td><td><span class="tag t-scr">S-37 Number Transform</span></td><td>Transformation Table (regex)</td></tr>
+    <tr><td>Add tech prefix for vendor</td><td>Called number: 442071234 → 7777#442071234</td><td><span class="tag t-scr">S-37 Number Transform</span></td><td>Transformation Table (regex)</td></tr>
+    <tr><td>Anonymize caller ID</td><td>From header: user → "anonymous"</td><td><span class="tag t-scr">S-38 Header Manipulation</span></td><td>Message Manipulation Rules</td></tr>
+    <tr><td>Add custom SIP header for billing</td><td>Add: X-Billing-Code: 12345</td><td><span class="tag t-scr">S-38 Header Manipulation</span></td><td>Message Manipulation Rules</td></tr>
+    <tr><td>Remove P-Asserted-Identity for privacy</td><td>Strip PAI header on outbound</td><td><span class="tag t-scr">S-38 Header Manipulation</span></td><td>Message Manipulation Rules</td></tr>
+    <tr><td>Modify SDP for codec forcing</td><td>Remove unwanted codec offers from SDP</td><td><span class="tag t-scr">S-38 Header Manipulation</span></td><td>SIP Profile + Message Rules</td></tr>
+    <tr><td>Normalize international dialing</td><td>011 → +, 00 → +, 9011 → +</td><td><span class="tag t-scr">S-37 Number Transform</span></td><td>Transformation Table (multiple entries)</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>How Rules Are Applied — Execution Order</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">Inbound Transform</div><div class="sd">S-37: Number normalization on receive</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Inbound Headers</div><div class="sd">S-38: Modify/strip headers</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">Routing Decision</div><div class="sd">S-18/19: Select carrier</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">Outbound Transform</div><div class="sd">S-37: Per-carrier number format</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">Outbound Headers</div><div class="sd">S-38: Per-carrier header rules</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">6</div><div class="st">Message Rules</div><div class="sd">S-39: Final per-SG tweaks</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-9: DAILY MONITORING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf9">WF-9: Daily Monitoring Workflow (Morning Check)</h2>
+
+<div class="callout c-amb">
+  <strong>Persona:</strong> NOC Engineer · <strong>Frequency:</strong> Daily, first thing · <strong>Duration:</strong> 5-10 minutes · <strong>This is the most frequent user journey — 80% of all interactions.</strong>
+</div>
+
+<h3>The Morning Check Flow</h3>
+<div class="flow">
+  <div class="fstep active"><div class="sn">08:00</div><div class="st">S-01 Home</div><div class="sd">System narrative, KPIs, carrier heatmap. Any red = investigate.</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:02</div><div class="st">S-05 Alarms</div><div class="sd">Any unacknowledged alarms from overnight? Critical first.</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:04</div><div class="st">S-04 Quality</div><div class="sd">ASR trend — any carrier dip overnight? MOS distribution normal?</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:06</div><div class="st">S-02 Live Sessions</div><div class="sd">Current load normal? Any stuck sessions?</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">08:08</div><div class="st">S-08 System Health</div><div class="sd">CPU/memory/disk OK? HA sync status?</div></div>
+</div>
+
+<p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon equivalent:</strong> Login → Monitor tab (basic channel view) → System > Statistics (counter table) → System > Alarms (list). No aggregated dashboard, no carrier heatmap, no quality trend charts, no AI insights. The engineer must mentally assemble the picture from raw data across 4 separate screens.</p>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-10: TROUBLESHOOT
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf10">WF-10: Troubleshoot a Failed Call</h2>
+
+<div class="callout c-red">
+  <strong>Persona:</strong> NOC Engineer · <strong>Frequency:</strong> Daily (1-5 times) · <strong>Duration:</strong> 2-5 min · <strong>Customer reports: "My call to +44 didn't connect." Here's the flow.</strong>
+</div>
+
+<h3>Investigation Flow</h3>
+<div class="flow">
+  <div class="fstep active"><div class="sn">1</div><div class="st">S-06 CDR Search</div><div class="sd">Search: caller number, time range, disposition=failed</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">CDR Detail</div><div class="sd">Expand CDR: see disconnect cause (e.g. 503), carrier selected, duration=0</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep active"><div class="sn">3</div><div class="st">S-03 SIP Trace</div><div class="sd">Click "View Trace" — ladder diagram shows exact message flow</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">Ladder Analysis</div><div class="sd">See: INVITE → 100 Trying → 503 (carrier rejected) → failover attempt → 486 Busy</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">S-04 Quality</div><div class="sd">Check carrier ASR — is this carrier having a wider issue?</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">6</div><div class="st">S-10 Carrier Detail</div><div class="sd">Check carrier health, session count, last OPTIONS response</div></div>
+</div>
+
+<p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon equivalent:</strong> No CDR search UI on SBC Edge. Must SSH into box, grep CDR files, manually find Call-ID, then enable SIP debug trace (which degrades performance). The engineer may need to reproduce the call to capture the trace. HyperTel: everything is 2-3 clicks from the CDR.</p>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-11: RATE DECK
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf11">WF-11: Import New Rate Deck</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> Carrier Manager · <strong>Frequency:</strong> Monthly · <strong>Scenario:</strong> Vendor sends new rate deck CSV. Need to update routing tables with new rates for LCR to work correctly.
+</div>
+
+<h3>Screen Activation</h3>
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">S-19 Number Plans</div><div class="sd">Click "Import Rate Deck"</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Upload & Map</div><div class="sd">Upload CSV, map columns (prefix, rate, effective date)</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">Preview & Validate</div><div class="sd">Review changes: X new prefixes, Y rate changes, Z removals</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">S-43 Activation</div><div class="sd">Stage changes, activate (or schedule for future date)</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">S-23 Route Sim</div><div class="sd">Test a few destinations with new rates</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-12: CERTIFICATE LIFECYCLE
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf12">WF-12: Certificate Lifecycle Management</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> System Administrator · <strong>Frequency:</strong> Annually (cert renewal) · <strong>Screen:</strong> <span class="tag t-scr">S-29 TLS & Certificates</span>
+</div>
+
+<h3>Operations on this Screen</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Operation</th><th>Steps</th><th>Ribbon Equivalent</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Generate CSR</strong></td><td>Fill form (CN, org, key size) → Download CSR file → Submit to CA</td><td>Settings > Security > Certificates > Generate CSR (similar)</td></tr>
+    <tr><td><strong>Import Signed Cert</strong></td><td>Upload cert file → System validates chain → Activate</td><td>Settings > Security > Certificates > Import (similar)</td></tr>
+    <tr><td><strong>Add Trusted Root CA</strong></td><td>Upload CA cert → Assign to TLS profile</td><td>Separate "Trusted Roots" section</td></tr>
+    <tr><td><strong>Certificate Expiry Alerts</strong></td><td>Automatic — alarms fire 30/14/7 days before expiry</td><td>No built-in expiry alerts on Edge (must check manually)</td></tr>
+    <tr><td><strong>Mutual TLS Config</strong></td><td>Toggle on per SIP interface, select client CA</td><td>TLS Profile config per signaling group</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-13: SECURITY HARDENING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf13">WF-13: Security Hardening</h2>
+
+<div class="callout c-red">
+  <strong>Persona:</strong> System Administrator · <strong>Frequency:</strong> Initial setup + periodic review · <strong>5 screens, done in order</strong>
+</div>
+
+<div class="flow">
+  <div class="fstep active"><div class="sn">1</div><div class="st">S-29 TLS & Certs</div><div class="sd">Import production certs, enable TLS 1.2+, disable older</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">S-30 IP ACL</div><div class="sd">Whitelist known carrier IPs, deny all unknown (default deny)</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">S-31 DoS Protection</div><div class="sd">Set rate limits per realm, enable SIP scanner detection</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">S-32 Trust Tiers</div><div class="sd">Assign: Vendors=Trusted, Customers=Untrusted, Unknown=Denied</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">5</div><div class="st">S-33 STIR/SHAKEN</div><div class="sd">Import signing cert, set verification policy (US compliance)</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-14: HA CLUSTER
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf14">WF-14: HA Cluster Setup</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> System Administrator · <strong>Frequency:</strong> Once (setup) · <strong>Screen:</strong> <span class="tag t-scr">S-41 HA Cluster</span>
+</div>
+
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">S-41 HA Cluster</div><div class="sd">Add secondary node IP</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Initial Sync</div><div class="sd">Config replicates to standby</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">Session Replication</div><div class="sd">Enable active call state sync</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">Test Failover</div><div class="sd">Manual failover button, verify calls survive</div></div>
+</div>
+
+<p style="font-size:12px;color:var(--t3);margin-top:8px"><strong>Ribbon comparison:</strong> Similar — both support 1+1 active-standby with config sync. Ribbon Core uses OAMP HA with database replication. The difference is our REST API allows automated HA testing via CI/CD, while Ribbon's HA management is GUI-only.</p>
+
+
+<!-- ═══════════════════════════════════════════════
+     WF-15: RECORDING
+     ═══════════════════════════════════════════════ -->
+<h2 id="wf15">WF-15: Recording & Compliance Setup</h2>
+
+<div class="callout c-acc">
+  <strong>Persona:</strong> System Administrator / Compliance Officer · <strong>Frequency:</strong> Setup + periodic · <strong>Screen:</strong> <span class="tag t-scr">S-27 Recording Policy</span>
+</div>
+
+<div class="flow">
+  <div class="fstep"><div class="sn">1</div><div class="st">S-27 Recording</div><div class="sd">Set global policy: All / Selective / Off</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">2</div><div class="st">Per-Trunk Rules</div><div class="sd">Override per carrier (some require recording)</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">3</div><div class="st">SIPREC Config</div><div class="sd">If external recorder: set SIPREC server IP</div></div>
+  <div class="farrow">→</div>
+  <div class="fstep"><div class="sn">4</div><div class="st">Compliance Flag</div><div class="sd">"Recording Required" = block calls if recorder down</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     COMPLETE SCREEN MAP
+     ═══════════════════════════════════════════════ -->
+<h2>Complete Screen Activation Map — All 47 Screens by Workflow</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Screen</th><th>ID</th><th>Workflows</th><th>Frequency</th><th>Persona</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Home Dashboard</strong></td><td>S-01</td><td>WF-9</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>Live Sessions</strong></td><td>S-02</td><td>WF-9, WF-10</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>SIP Trace</strong></td><td>S-03</td><td>WF-10</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>Quality Metrics</strong></td><td>S-04</td><td>WF-7, WF-9, WF-10</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>Alarms & Events</strong></td><td>S-05</td><td>WF-6, WF-9</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>CDR Search</strong></td><td>S-06</td><td>WF-10</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>Registration Status</strong></td><td>S-07</td><td>WF-1, WF-3</td><td><span class="tag t-freq">Weekly</span></td><td>NOC</td></tr>
+    <tr><td><strong>System Health</strong></td><td>S-08</td><td>WF-9</td><td><span class="tag t-daily">Daily</span></td><td>NOC</td></tr>
+    <tr><td><strong>Carriers List</strong></td><td>S-09</td><td>WF-2, WF-3, WF-10</td><td><span class="tag t-freq">Weekly</span></td><td>NOC / CM</td></tr>
+    <tr><td><strong>Carrier Detail</strong></td><td>S-10</td><td>WF-2, WF-10</td><td><span class="tag t-freq">Weekly</span></td><td>NOC / CM</td></tr>
+    <tr><td><strong>Create Interconnect</strong></td><td>S-11</td><td>WF-2, WF-3, WF-6</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>SIP Trunks List</strong></td><td>S-12</td><td>WF-2, WF-4</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>SIP Trunk Detail</strong></td><td>S-13</td><td>WF-2, WF-4, WF-5</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Codec Groups</strong></td><td>S-14</td><td>WF-2</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Cause Code Maps</strong></td><td>S-15</td><td>WF-2, WF-8</td><td><span class="tag t-setup">Occasional</span></td><td>CM</td></tr>
+    <tr><td><strong>Registration (UAC)</strong></td><td>S-16</td><td>WF-3</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Route Plans List</strong></td><td>S-17</td><td>WF-4, WF-5</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Route Plan Detail</strong></td><td>S-18</td><td>WF-4, WF-5, WF-6</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Number Plans</strong></td><td>S-19</td><td>WF-4, WF-5, WF-11</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Failover Rules</strong></td><td>S-20</td><td>WF-4, WF-5, WF-6</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Time Schedules</strong></td><td>S-21</td><td>WF-4</td><td><span class="tag t-setup">Occasional</span></td><td>CM</td></tr>
+    <tr><td><strong>QoE Rules</strong></td><td>S-22</td><td>WF-4, WF-6, WF-7</td><td><span class="tag t-freq">Weekly</span></td><td>NOC</td></tr>
+    <tr><td><strong>Route Simulator</strong></td><td>S-23</td><td>WF-4, WF-7, WF-11</td><td><span class="tag t-freq">Weekly</span></td><td>NOC / CM</td></tr>
+    <tr><td><strong>Media Realms List</strong></td><td>S-24</td><td>WF-1</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Media Realm Detail</strong></td><td>S-25</td><td>WF-1</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Codec Profiles</strong></td><td>S-26</td><td>WF-1, WF-2</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Recording Policy</strong></td><td>S-27</td><td>WF-15</td><td><span class="tag t-setup">Occasional</span></td><td>SA / Compliance</td></tr>
+    <tr><td><strong>SRTP/DTLS</strong></td><td>S-28</td><td>WF-1, WF-13</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>TLS & Certificates</strong></td><td>S-29</td><td>WF-1, WF-12, WF-13</td><td><span class="tag t-freq">Annually</span></td><td>SA</td></tr>
+    <tr><td><strong>IP Access Control</strong></td><td>S-30</td><td>WF-3, WF-13</td><td><span class="tag t-freq">Monthly</span></td><td>SA</td></tr>
+    <tr><td><strong>DoS Protection</strong></td><td>S-31</td><td>WF-13</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Trust Tiers</strong></td><td>S-32</td><td>WF-3, WF-13</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>STIR/SHAKEN</strong></td><td>S-33</td><td>WF-13</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>Blacklists</strong></td><td>S-34</td><td>WF-13</td><td><span class="tag t-freq">Weekly</span></td><td>NOC</td></tr>
+    <tr><td><strong>SIP Interfaces</strong></td><td>S-35</td><td>WF-1</td><td><span class="tag t-setup">Occasional</span></td><td>SA</td></tr>
+    <tr><td><strong>SIP Profiles</strong></td><td>S-36</td><td>WF-2, WF-8</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Number Transform</strong></td><td>S-37</td><td>WF-4, WF-5, WF-8</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Header Manipulation</strong></td><td>S-38</td><td>WF-8</td><td><span class="tag t-freq">Monthly</span></td><td>CM</td></tr>
+    <tr><td><strong>Message Rules</strong></td><td>S-39</td><td>WF-8</td><td><span class="tag t-setup">Occasional</span></td><td>CM</td></tr>
+    <tr><td><strong>System Properties</strong></td><td>S-40</td><td>WF-1</td><td><span class="tag t-setup">Once</span></td><td>SA</td></tr>
+    <tr><td><strong>HA Cluster</strong></td><td>S-41</td><td>WF-14</td><td><span class="tag t-setup">Once</span></td><td>SA</td></tr>
+    <tr><td><strong>Backup & Restore</strong></td><td>S-42</td><td>WF-6</td><td><span class="tag t-freq">Monthly</span></td><td>SA</td></tr>
+    <tr><td><strong>Config Activation</strong></td><td>S-43</td><td>WF-1, WF-2, WF-4, WF-11</td><td><span class="tag t-freq">Weekly</span></td><td>All</td></tr>
+    <tr><td><strong>Updates</strong></td><td>S-44</td><td>—</td><td><span class="tag t-setup">Quarterly</span></td><td>SA</td></tr>
+    <tr><td><strong>Traffic Reports</strong></td><td>S-45</td><td>WF-9</td><td><span class="tag t-freq">Monthly</span></td><td>NOC</td></tr>
+    <tr><td><strong>Quality Reports</strong></td><td>S-46</td><td>WF-7</td><td><span class="tag t-freq">Weekly</span></td><td>NOC</td></tr>
+    <tr><td><strong>Audit Log</strong></td><td>S-47</td><td>—</td><td><span class="tag t-freq">Monthly</span></td><td>SA</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+
+<!-- ═══ OPTIMIZATION SUMMARY ═══ -->
+<h2>How HyperTel Optimizes Each Workflow vs. Ribbon</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Workflow</th><th>Ribbon Steps</th><th>HyperTel Steps</th><th>Time Saved</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Initial Setup</strong></td><td>10 manual steps</td><td>2 (wizard + activate)</td><td>80%</td><td>Setup wizard auto-creates 10+ objects</td></tr>
+    <tr><td><strong>Add Carrier</strong></td><td>7 steps, 5 objects</td><td>1 wizard, 4 substeps</td><td>85%</td><td>Wizard auto-creates all linked objects</td></tr>
+    <tr><td><strong>Outbound Routing</strong></td><td>3 objects to link</td><td>2 screens (plan + prefixes)</td><td>50%</td><td>Integrated plan editor with inline prefix mapping</td></tr>
+    <tr><td><strong>Multi-Site Peering</strong></td><td>Manual per-box config + RAMP license</td><td>Wizard + REST API sync</td><td>70%</td><td>Same wizard for peers, API for config distribution</td></tr>
+    <tr><td><strong>Troubleshoot Call</strong></td><td>SSH + grep CDR + enable debug trace</td><td>3 clicks: CDR → Trace → Carrier</td><td>90%</td><td>Linked CDR → SIP trace → carrier detail</td></tr>
+    <tr><td><strong>Rate Deck Import</strong></td><td>Manual or external tool</td><td>Upload CSV with preview</td><td>75%</td><td>Built-in import with validation and staging</td></tr>
+    <tr><td><strong>Certificate Renewal</strong></td><td>Manual check + import</td><td>Auto-alert + import</td><td>40%</td><td>Expiry alerts (Ribbon Edge has none)</td></tr>
+    <tr><td><strong>Daily Monitoring</strong></td><td>4 screens, raw data</td><td>1 dashboard, narrative</td><td>60%</td><td>AI-powered insights, carrier heatmap, narrative status</td></tr>
+    <tr><td><strong>SIP Manipulation</strong></td><td>Regex in Transformation Tables</td><td>Visual rule builder</td><td>50%</td><td>Drag-and-drop rules vs. raw regex</td></tr>
+    <tr><td><strong>QoE Configuration</strong></td><td>Per-route quality thresholds</td><td>Same + route simulator</td><td>30%</td><td>Parity on thresholds, plus test-without-call</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="callout c-grn">
+  <strong>Summary:</strong> Across all 15 workflows, HyperTel reduces total configuration time by 60-80% vs. Ribbon SBC. The key advantages: (1) Wizard-driven onboarding eliminates multi-object assembly, (2) Linked navigation (CDR → trace → carrier) eliminates context-switching, (3) REST API-first enables automation that Ribbon cannot match, (4) AI-powered dashboard replaces manual data interpretation.
+</div>
+
+</div>
+</body>
+</html>

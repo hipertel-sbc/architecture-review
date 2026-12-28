@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Platform Management & AI Operations Specification</title>
+<meta name="claude:search" content="HyperTel SBC platform management specification covering multi-tenant SaaS architecture, license management, deployment orchestration (shared cloud, dedicated cloud, on-premise), subscription billing, white-label configuration, and AI Operations assistant with approval gate, credit management, and third-party model integration. Extends the core SBC specification with M7 Platform Management (27 features, 11 screens) and M8 AI Operations (15 features, 6 screens).">
+<style>
+:root {
+  --bg: #ffffff; --surface: #f8f9fa; --border: #dee2e6; --text: #212529;
+  --text-muted: #6c757d; --primary: #1a73e8; --primary-light: #e8f0fe;
+  --success: #0d6efd; --warning: #fd7e14; --danger: #dc3545;
+  --m1: #1a73e8; --m2: #0d9488; --m3: #7c3aed; --m4: #ea580c;
+  --m5: #dc2626; --m6: #2563eb; --m7: #0891b2; --m8: #7c3aed;
+  --addon: #d97706;
+  --core-bg: #dcfce7; --toggle-bg: #fef3c7; --addon-bg: #fee2e2;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+h2 { font-size: 22px; font-weight: 600; margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); color: var(--primary); }
+h3 { font-size: 18px; font-weight: 600; margin: 24px 0 12px; color: var(--text); }
+h4 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; color: var(--text-muted); }
+.subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+.stats-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; min-width: 160px; flex: 1; }
+.stat-card .num { font-size: 28px; font-weight: 700; color: var(--primary); }
+.stat-card .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.module-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; color: white; }
+.m1 { background: var(--m1); } .m2 { background: var(--m2); } .m3 { background: var(--m3); }
+.m4 { background: var(--m4); } .m5 { background: var(--m5); } .m6 { background: var(--m6); }
+.m7 { background: var(--m7); } .m8 { background: #7c3aed; }
+.toggle-core { background: var(--core-bg); color: #166534; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.toggle-onoff { background: var(--toggle-bg); color: #92400e; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.toggle-addon { background: var(--addon-bg); color: #991b1b; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.nav-group { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; background: #f1f3f5; color: var(--text-muted); margin-left: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13px; }
+th { background: var(--surface); border: 1px solid var(--border); padding: 8px 10px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); }
+td { border: 1px solid var(--border); padding: 6px 10px; vertical-align: top; }
+tr:hover td { background: #f8f9fa; }
+.screen-card { border: 1px solid var(--border); border-radius: 8px; margin: 20px 0; overflow: hidden; }
+.screen-header { background: var(--surface); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.screen-header:hover { background: #edf2f7; }
+.screen-id { font-weight: 700; font-size: 14px; color: var(--primary); min-width: 48px; }
+.screen-name { font-weight: 600; font-size: 15px; flex: 1; }
+.screen-body { padding: 16px; }
+.screen-desc { color: var(--text-muted); font-size: 13px; margin-bottom: 12px; padding: 8px 12px; background: var(--primary-light); border-radius: 6px; }
+.section-label { font-size: 13px; font-weight: 600; color: var(--primary); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.link-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.link-chip { display: inline-block; padding: 2px 8px; background: #e8f0fe; color: var(--primary); border-radius: 12px; font-size: 11px; font-weight: 500; }
+.fk { color: var(--m3); font-weight: 600; }
+.required { color: var(--danger); font-weight: 600; font-size: 11px; }
+.edition-tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+.ess { background: #dbeafe; color: #1e40af; }
+.pro { background: #d1fae5; color: #065f46; }
+.ent { background: #fef3c7; color: #92400e; }
+.platform { background: #cffafe; color: #0e7490; }
+.arch-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; white-space: pre; margin: 12px 0; }
+.flow-step { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--primary-light); border: 1px solid var(--primary); border-radius: 6px; font-size: 12px; font-weight: 500; margin: 2px; }
+.flow-arrow { color: var(--primary); font-weight: 700; margin: 0 4px; }
+@media (max-width: 768px) { .stats-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>HyperTel SBC — Platform Management & AI Operations</h1>
+<p class="subtitle">Extension Specification: Multi-Tenant SaaS, License Management, Deployment Orchestration, AI Assistant<br>
+Addendum to Complete Product Specification v1.0 — December 2026</p>
+
+<div class="stats-row">
+<div class="stat-card"><div class="num">42</div><div class="label">New Features</div></div>
+<div class="stat-card"><div class="num">17</div><div class="label">New Screens</div></div>
+<div class="stat-card"><div class="num">2</div><div class="label">New Modules</div></div>
+<div class="stat-card"><div class="num">92</div><div class="label">Total Screens (Updated)</div></div>
+<div class="stat-card"><div class="num">206</div><div class="label">Total Features (Updated)</div></div>
+<div class="stat-card"><div class="num">8</div><div class="label">Total Modules</div></div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 1: PLATFORM ARCHITECTURE -->
+<!-- ================================================================== -->
+<h2 id="arch">1. Platform Architecture</h2>
+
+<h3>1.1 System Layers</h3>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">The HyperTel SBC operates across three architectural layers. The Platform Layer is the business owner's control plane that manages all tenants, licenses, and deployments. Each SBC Instance runs the product layer (M1–M6). The AI Layer provides intelligent operations across both.</p>
+
+<div class="arch-box">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    PLATFORM LAYER (M7 — Business Owner Portal)              │
+│                                                                             │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────────┐     │
+│  │  Tenant    │  │  License   │  │ Deployment │  │  Subscription    │     │
+│  │  Manager   │  │  Manager   │  │  Manager   │  │  & Billing       │     │
+│  │  S-P02/03  │  │  S-P06/07  │  │  S-P09     │  │  S-P10           │     │
+│  └─────┬──────┘  └─────┬──────┘  └─────┬──────┘  └────────┬─────────┘     │
+│        │               │               │                   │               │
+│  ┌─────┴───────────────┴───────────────┴───────────────────┴─────────┐     │
+│  │                    Business Dashboard (S-P01)                      │     │
+│  │          Single-pane view: all tenants, revenue, health            │     │
+│  └───────────────────────────────────────────────────────────────────┘     │
+│                                                                             │
+│  ┌───────────────────────────────────────────────────────────────────┐     │
+│  │                    White-Label Engine (S-P11)                      │     │
+│  │          Per-tenant branding, custom domains, login pages          │     │
+│  └───────────────────────────────────────────────────────────────────┘     │
+└──────────────────────────────────┬──────────────────────────────────────────┘
+                                   │
+                    ┌──────────────┼──────────────────┐
+                    ▼              ▼                   ▼
+┌──────────────────────┐ ┌──────────────────┐ ┌──────────────────────┐
+│   SHARED CLOUD       │ │ DEDICATED CLOUD  │ │    ON-PREMISE        │
+│   (Multi-Tenant)     │ │ (Single-Tenant)  │ │    (Customer Site)   │
+│                      │ │                  │ │                      │
+│  ┌────┐ ┌────┐      │ │  ┌────────────┐  │ │  ┌────────────┐      │
+│  │ T1 │ │ T2 │ ...  │ │  │  Tenant C  │  │ │  │  Tenant D  │      │
+│  └────┘ └────┘      │ │  │  (isolated) │  │ │  │  (self-host)│      │
+│                      │ │  └────────────┘  │ │  └────────────┘      │
+│  Shared resources    │ │  Dedicated VM/   │ │  License file or     │
+│  Tenant isolation    │ │  container       │ │  online license pull │
+│  via namespace       │ │  Full data       │ │  Heartbeat to        │
+│                      │ │  segregation     │ │  license service     │
+│  M1-M6 per tenant   │ │  M1-M6           │ │  M1-M6               │
+└──────────────────────┘ └──────────────────┘ └──────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       AI LAYER (M8 — Add-On)                                │
+│                                                                             │
+│  ┌────────────┐  ┌────────────────┐  ┌──────────┐  ┌──────────────┐       │
+│  │  AI Chat   │  │ Approval Gate  │  │ Credit   │  │ Model        │       │
+│  │  Panel     │  │ (Read=auto,    │  │ Manager  │  │ Integration  │       │
+│  │  S-AI2     │  │  Write=approve)│  │ S-AI4    │  │ S-AI5        │       │
+│  └────────────┘  │  S-AI3         │  └──────────┘  └──────────────┘       │
+│                   └────────────────┘                                        │
+│  Operates ACROSS all layers — Platform, Tenant, and Instance level          │
+└─────────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>1.2 Deployment Models</h3>
+<table>
+<thead><tr><th>Model</th><th>Description</th><th>Tenant Isolation</th><th>License Method</th><th>Managed By</th><th>Use Case</th></tr></thead>
+<tbody>
+<tr><td><strong>Shared Cloud</strong><br><span class="edition-tag platform">Standard SaaS</span></td><td>Multiple tenants share the same SBC infrastructure. Logical isolation via namespaces, separate databases per tenant, shared compute.</td><td>Namespace isolation. Shared RTPEngine pools. Separate OpenSIPS config per tenant. Tenant data fully segregated at DB level.</td><td>Online — automatic license provisioning from platform. No license file needed.</td><td>HyperTel (provider)</td><td>SMB and mid-market ITSPs. Cost-efficient. Quick provisioning.</td></tr>
+<tr><td><strong>Dedicated Cloud</strong><br><span class="edition-tag pro">Premium</span></td><td>Separate VM/container per tenant. Dedicated compute, network, and storage. Full traffic segregation.</td><td>Full isolation — dedicated VM, dedicated IP, dedicated RTPEngine instance. No shared resources.</td><td>Online — automatic. Instance-bound license.</td><td>HyperTel (provider)</td><td>Large carriers requiring data segregation, compliance, or high-traffic isolation.</td></tr>
+<tr><td><strong>On-Premise</strong><br><span class="edition-tag ent">Enterprise</span></td><td>Customer installs and runs SBC on their own infrastructure. Registered with platform for license management and monitoring.</td><td>Complete — customer owns all infrastructure.</td><td>Offline encrypted license file (primary) + online license pull (optional, for auto-renewal). Heartbeat to license service.</td><td>Customer (self-managed) with platform license governance</td><td>Enterprises with regulatory requirements, data sovereignty, or existing infrastructure.</td></tr>
+</tbody>
+</table>
+
+<h3>1.3 License Management Architecture</h3>
+<div class="arch-box">
+                        ┌─────────────────────┐
+                        │  License Portal      │
+                        │  (S-P06, S-P07)      │
+                        │                      │
+                        │  Generate │ Revoke   │
+                        │  Renew   │ Track     │
+                        └──────────┬──────────┘
+                                   │
+                    ┌──────────────┼──────────────┐
+                    ▼              ▼               ▼
+           ┌───────────────┐ ┌──────────┐ ┌──────────────────┐
+           │ License       │ │ Direct   │ │ License File     │
+           │ Service (API) │ │ Provision│ │ (.lic encrypted) │
+           │ (S-P08)       │ │ (Cloud)  │ │ (S-P07 download) │
+           │               │ │          │ │                  │
+           │ REST endpoint │ │ Auto-    │ │ AES-256 + RSA    │
+           │ mTLS / API key│ │ assigned │ │ Hardware-bound   │
+           │ Heartbeat     │ │ on       │ │ (optional)       │
+           └───────┬───────┘ │ provision│ └────────┬─────────┘
+                   │         └──────────┘          │
+                   │                               │
+                   ▼                               ▼
+           ┌───────────────┐              ┌───────────────┐
+           │  On-Prem SBC  │              │  On-Prem SBC  │
+           │  (online mode)│              │  (offline mode)│
+           │               │              │               │
+           │  Pulls license│              │  Loads .lic   │
+           │  every N hours│              │  file manually │
+           │  Grace: 90 day│              │  No heartbeat │
+           └───────────────┘              └───────────────┘
+
+License Contents (encrypted payload):
+┌────────────────────────────────────────────────┐
+│  license_id: UUID                               │
+│  tenant_id: UUID                                │
+│  edition: Essentials | Professional | Enterprise│
+│  session_capacity: number                       │
+│  features_enabled: [feature_key, ...]           │
+│  addons: [HT-ADD-*, ...]                        │
+│  issued_at: ISO-8601                            │
+│  expires_at: ISO-8601                           │
+│  hardware_fingerprint: SHA-256 (if bound)       │
+│  signature: RSA-2048 digital signature          │
+└────────────────────────────────────────────────┘
+</div>
+
+<h3>1.4 AI Operations Architecture (Cloudflare Agent Lee Model)</h3>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Modeled after Cloudflare's Agent Lee. The AI assistant operates within the portal, respecting the same RBAC as the logged-in user. Read operations execute directly. Write operations ALWAYS pass through an approval gate — the AI proposes changes, the user reviews and approves before execution.</p>
+
+<div class="arch-box">
+User types in AI Chat (S-AI2)
+        │
+        ▼
+┌───────────────────┐
+│  AI Engine         │
+│  (Built-in or      │
+│   Third-party      │
+│   model, S-AI5)    │
+└────────┬──────────┘
+         │
+         ▼
+┌───────────────────┐     ┌──────────────────────────────┐
+│  Operation         │     │  RBAC Check                   │
+│  Classifier        │────▶│  Can this user's AI access    │
+│                    │     │  read/write this resource?    │
+│  Inspects request  │     │  (S-AI3 permissions)          │
+│  → Read or Write?  │     └──────────┬───────────────────┘
+└───────────────────┘                 │
+                                      ▼
+                        ┌─────────────────────────┐
+                        │  Read Operation?         │
+                        │                          │
+                 Yes ◄──┤                    ├──► No (Write)
+                        └─────────────────────────┘
+                 │                                    │
+                 ▼                                    ▼
+        ┌────────────────┐              ┌──────────────────────┐
+        │ Execute         │              │ APPROVAL GATE         │
+        │ Directly        │              │                       │
+        │                 │              │ ┌───────────────────┐ │
+        │ • View config   │              │ │ Proposed Action    │ │
+        │ • Run diagnostic│              │ │ ─────────────────  │ │
+        │ • Generate chart│              │ │ Operation: ...     │ │
+        │ • Search CDRs   │              │ │ Target: ...        │ │
+        │ • Explain        │              │ │ Changes: before→   │ │
+        │                 │              │ │   after diff       │ │
+        │ → Response to   │              │ │ Risk: Low/Med/High │ │
+        │   user          │              │ │                    │ │
+        └────────────────┘              │ │ [Approve] [Reject] │ │
+                                        │ │ [Modify]           │ │
+                                        │ └───────────────────┘ │
+                                        └──────────┬───────────┘
+                                                   │
+                                        Approved?  │
+                                    ┌──── Yes ◄────┤──── No ──────┐
+                                    ▼              │              ▼
+                             ┌────────────┐       │      ┌──────────┐
+                             │ Execute    │       │      │ Log       │
+                             │ Write via  │       │      │ Rejection │
+                             │ SBC API    │       │      │ (S-AI6)   │
+                             └─────┬──────┘       │      └──────────┘
+                                   │              │
+                                   ▼              │
+                             ┌────────────┐       │
+                             │ Log Action │       │
+                             │ (S-AI6)    │       │
+                             │ + Deduct   │       │
+                             │ Credits    │       │
+                             │ (S-AI4)    │       │
+                             └────────────┘       │
+</div>
+
+<h3>1.5 External AI Integration</h3>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Third-party AI applications (Claude Desktop, ChatGPT, custom agents) can connect to the SBC platform via MCP (Model Context Protocol) or REST API. The same approval gate applies — external AI apps can read but write operations still require explicit approval from an authenticated user in the portal.</p>
+
+<table>
+<thead><tr><th>Integration Method</th><th>Auth</th><th>Read</th><th>Write</th><th>Use Case</th></tr></thead>
+<tbody>
+<tr><td><strong>In-Portal Chat</strong> (S-AI2)</td><td>Session auth (logged-in user)</td><td>Direct</td><td>Approval gate in-portal</td><td>Day-to-day operations, quick diagnostics</td></tr>
+<tr><td><strong>MCP Server</strong></td><td>OAuth2 / API Key</td><td>Direct (scoped)</td><td>Approval gate via webhook callback</td><td>Claude Desktop, Cursor, IDE integrations</td></tr>
+<tr><td><strong>REST API</strong></td><td>API Key + mTLS</td><td>Direct (scoped)</td><td>Requires pre-approved automation rules</td><td>Custom automation, CI/CD integration</td></tr>
+<tr><td><strong>Desktop App</strong></td><td>OAuth2 + device flow</td><td>Direct</td><td>Approval gate via mobile push notification</td><td>Standalone AI app for SBC management</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================== -->
+<!-- SECTION 2: NEW MODULE OVERVIEW -->
+<!-- ================================================================== -->
+<h2 id="modules">2. New Module Overview</h2>
+
+<h3>2.1 Updated Module Dependency Tree</h3>
+<table>
+<thead><tr><th>Module</th><th>Name</th><th>Features</th><th>Screens</th><th>Requires</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr style="background:#f0fdfa"><td><span class="module-tag m7">M7</span></td><td><strong>Platform Management</strong></td><td>27</td><td>11</td><td>—</td><td><span class="toggle-core">Core Platform</span></td><td>Multi-tenant SaaS management, license generation & enforcement, deployment orchestration, subscription billing, white-label.</td></tr>
+<tr style="background:#f5f3ff"><td><span class="module-tag m8">M8</span></td><td><strong>AI Operations</strong></td><td>15</td><td>6</td><td>M7</td><td><span class="toggle-addon">Add-on</span></td><td>AI assistant with approval gate, credit-based usage, third-party model integration, MCP tools, audit trail.</td></tr>
+<tr><td colspan="7" style="background:var(--surface);font-size:12px;color:var(--text-muted);">Existing modules unchanged: M1 Core SBC (62 features, 39 screens), M2 C4 Routing (52, 18), M3 Interconnect Mgmt (18, 7), M4 Financial Analytics (14, 5), M5 Recording (10, 4), M6 Multi-Site (8, 3)</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 Updated Dependency Diagram</h3>
+<div class="arch-box">
+                    ┌─────────────────────────────────────┐
+                    │      M7 Platform Management          │
+                    │      (Business Owner Layer)           │
+                    │      Tenants · Licenses · Deployment  │
+                    └───────────────┬─────────────────────┘
+                                    │ manages
+            ┌───────────────────────┼────────────────────────┐
+            ▼                       ▼                        ▼
+    ┌───────────┐          ┌───────────────┐         ┌──────────┐
+    │ M1 Core   │◄─────────│ M2 C4 Routing │         │ M8 AI Ops│
+    │ SBC       │  requires│               │         │ (Add-on) │
+    │ (required)│          └───────┬───────┘         └──────────┘
+    └───┬───┬───┘                  │ requires              │
+        │   │          ┌───────────┼───────────┐     operates across
+        │   │          ▼           ▼           │     all modules
+        │   │   ┌──────────┐ ┌──────────┐     │
+        │   │   │ M3 ICM   │ │ M4 Fin.  │     │
+        │   │   └──────────┘ └──────────┘     │
+        │   │                                  │
+        │   ├──────────────────────────────────┘
+        │   │
+        ▼   ▼
+  ┌──────────┐ ┌──────────┐
+  │ M5 Rec.  │ │ M6 Multi │
+  │ (Add-on) │ │ (Add-on) │
+  └──────────┘ └──────────┘
+</div>
+
+<h3>2.3 New Add-on SKUs</h3>
+<table>
+<thead><tr><th>SKU</th><th>Add-on</th><th>Price</th><th>Min Edition</th><th>Module</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>HT-ADD-AI</td><td>AI Operations Assistant</td><td>$800/mo + credit-based usage</td><td>Professional</td><td>M8</td><td>In-portal AI chat, approval gate, diagnostics, write operations, audit trail</td></tr>
+<tr><td>HT-AI-CREDITS-1K</td><td>AI Credits Pack (1,000)</td><td>$50</td><td>—</td><td>M8</td><td>1,000 AI operation credits. ~500 read operations or ~200 write proposals.</td></tr>
+<tr><td>HT-AI-CREDITS-10K</td><td>AI Credits Pack (10,000)</td><td>$400</td><td>—</td><td>M8</td><td>10,000 AI operation credits at 20% discount.</td></tr>
+<tr><td>HT-ADD-WL</td><td>White-Label Portal</td><td>$500/mo</td><td>Professional</td><td>M7</td><td>Custom branding, domains, login pages per tenant/reseller.</td></tr>
+</tbody>
+</table>
+
+<h3>2.4 Platform vs Tenant Portal Access</h3>
+<table>
+<thead><tr><th>Role</th><th>Access Level</th><th>Sees Screens</th><th>Use Case</th></tr></thead>
+<tbody>
+<tr><td><strong>Platform Admin</strong></td><td>All tenants, all instances, all licenses</td><td>S-P01–P11, S-AI1–AI6, plus any tenant's M1–M6</td><td>HyperTel business owner / operations team</td></tr>
+<tr><td><strong>Reseller</strong></td><td>Own tenants only, within allocated limits</td><td>S-P01–P04, S-P10–P11, S-AI2 (if enabled)</td><td>Channel partner managing sub-customers</td></tr>
+<tr><td><strong>Tenant Admin</strong></td><td>Own tenant, own instances</td><td>M1–M6 for own instances, S-AI2 (if add-on)</td><td>End customer managing their SBC(s)</td></tr>
+<tr><td><strong>Tenant Operator</strong></td><td>Own tenant, restricted operations</td><td>Subset of M1–M6 per RBAC, S-AI2 read-only</td><td>NOC engineer at customer site</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================== -->
+<!-- SECTION 3: NAVIGATION STRUCTURE UPDATE -->
+<!-- ================================================================== -->
+<h2 id="nav">3. Updated Navigation Structure</h2>
+<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Two new navigation groups added. Platform group visible only to Platform Admins and Resellers. AI Assistant group visible when M8 add-on is licensed.</p>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin:12px 0;">
+<ul style="list-style:none;padding:0;">
+<li style="font-weight:600;color:var(--m7);font-size:14px;padding:6px 0 2px;">🏢 Platform (11 screens) <span class="edition-tag platform">Platform Admin</span></li>
+<ul style="list-style:none;padding-left:20px;">
+<li style="padding:3px 0;font-size:13px;"><strong>S-P01</strong> Business Dashboard <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P02</strong> Tenant List <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P03</strong> Tenant Detail <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P04</strong> SBC Instances <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P05</strong> Instance Detail <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P06</strong> License Manager <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P07</strong> License Generator <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P08</strong> License Service <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P09</strong> Deployment Manager <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P10</strong> Subscription Manager <span class="module-tag m7">M7</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-P11</strong> White-Label Config <span class="module-tag m7">M7</span> <span class="toggle-addon">ADD-ON</span></li>
+</ul>
+
+<li style="font-weight:600;color:#7c3aed;font-size:14px;padding:6px 0 2px;">🤖 AI Assistant (6 screens) <span class="toggle-addon">ADD-ON</span></li>
+<ul style="list-style:none;padding-left:20px;">
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI1</strong> AI Configuration <span class="module-tag m8">M8</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI2</strong> AI Chat <span class="module-tag m8">M8</span> <em style="font-size:11px;color:var(--text-muted);">(slide-out panel, accessible from any screen)</em></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI3</strong> AI Permissions & Approval <span class="module-tag m8">M8</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI4</strong> AI Credit Management <span class="module-tag m8">M8</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI5</strong> AI Model Integration <span class="module-tag m8">M8</span></li>
+<li style="padding:3px 0;font-size:13px;"><strong>S-AI6</strong> AI Audit Log <span class="module-tag m8">M8</span></li>
+</ul>
+</ul>
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 4: COMPLETE FEATURE REGISTRY -->
+<!-- ================================================================== -->
+<h2 id="features">4. Feature Registry — New Features (#165–#206)</h2>
+
+<h3>4.1 M7 — Platform Management (27 features, #165–#191)</h3>
+
+<h4>Category O: Tenant Management (5 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>165</td><td>m7.tenant.list</td><td>Tenant Listing</td><td><span class="toggle-core">Core</span></td><td>—</td><td>S-P02</td><td>Browse, search, and filter all tenants with status, plan, MRR, and instance count</td></tr>
+<tr><td>166</td><td>m7.tenant.create</td><td>Tenant Onboarding</td><td><span class="toggle-core">Core</span></td><td>#165</td><td>S-P03</td><td>Create new tenant with company profile, contact info, and initial subscription</td></tr>
+<tr><td>167</td><td>m7.tenant.detail</td><td>Tenant Management</td><td><span class="toggle-core">Core</span></td><td>#165</td><td>S-P03</td><td>View and edit tenant profile, subscription, usage, and audit trail</td></tr>
+<tr><td>168</td><td>m7.tenant.suspend</td><td>Tenant Suspension</td><td><span class="toggle-core">Core</span></td><td>#167</td><td>S-P03</td><td>Suspend and reactivate tenant accounts. Suspended tenants lose SBC access but config is preserved.</td></tr>
+<tr><td>169</td><td>m7.tenant.usage</td><td>Tenant Usage Monitoring</td><td><span class="toggle-core">Core</span></td><td>#167</td><td>S-P03</td><td>Real-time and historical usage metrics per tenant: sessions, CDR volume, API calls, storage</td></tr>
+</tbody>
+</table>
+
+<h4>Category P: Instance Management (7 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>170</td><td>m7.instance.list</td><td>Instance Listing</td><td><span class="toggle-core">Core</span></td><td>#165</td><td>S-P04</td><td>List all SBC instances per tenant with health, type, region, and session count</td></tr>
+<tr><td>171</td><td>m7.instance.provision</td><td>Instance Provisioning</td><td><span class="toggle-core">Core</span></td><td>#170</td><td>S-P05</td><td>Provision new SBC instance — select deployment type, region, specs, and license</td></tr>
+<tr><td>172</td><td>m7.instance.decommission</td><td>Instance Decommission</td><td><span class="toggle-core">Core</span></td><td>#170</td><td>S-P05</td><td>Drain active sessions and decommission an SBC instance with full cleanup</td></tr>
+<tr><td>173</td><td>m7.instance.health</td><td>Instance Health Monitoring</td><td><span class="toggle-core">Core</span></td><td>#170</td><td>S-P05</td><td>CPU, memory, disk, session count, error rate, and heartbeat status per instance</td></tr>
+<tr><td>174</td><td>m7.instance.shared</td><td>Shared Cloud Instances</td><td><span class="toggle-onoff">On/Off</span></td><td>#171</td><td>S-P04, S-P09</td><td>Multi-tenant shared cloud pool management with namespace isolation</td></tr>
+<tr><td>175</td><td>m7.instance.dedicated</td><td>Dedicated Cloud Instances</td><td><span class="toggle-onoff">On/Off</span></td><td>#171</td><td>S-P04, S-P09</td><td>Provision dedicated VM/container per tenant with full resource isolation</td></tr>
+<tr><td>176</td><td>m7.instance.onprem</td><td>On-Premise Registration</td><td><span class="toggle-onoff">On/Off</span></td><td>#170</td><td>S-P04, S-P09</td><td>Register customer-hosted SBC instances, monitor heartbeat and license status</td></tr>
+</tbody>
+</table>
+
+<h4>Category Q: License Management (7 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>177</td><td>m7.license.generate</td><td>License Generation</td><td><span class="toggle-core">Core</span></td><td>#165</td><td>S-P06, S-P07</td><td>Generate licenses with edition, session capacity, feature set, validity period, and binding</td></tr>
+<tr><td>178</td><td>m7.license.encrypt</td><td>License Encryption</td><td><span class="toggle-core">Core</span></td><td>#177</td><td>S-P07</td><td>AES-256 encrypted license files with RSA-2048 digital signature for tamper detection</td></tr>
+<tr><td>179</td><td>m7.license.revoke</td><td>License Revocation</td><td><span class="toggle-core">Core</span></td><td>#177</td><td>S-P06</td><td>Revoke active licenses immediately or at next heartbeat. Revoked instances enter grace period.</td></tr>
+<tr><td>180</td><td>m7.license.service</td><td>Online License Service</td><td><span class="toggle-core">Core</span></td><td>#177</td><td>S-P08</td><td>REST API endpoint for license pull, heartbeat validation, and auto-renewal. mTLS or API key auth.</td></tr>
+<tr><td>181</td><td>m7.license.offline</td><td>Offline License Files</td><td><span class="toggle-onoff">On/Off</span></td><td>#178</td><td>S-P07</td><td>Downloadable .lic files for air-gapped or offline on-premise deployments</td></tr>
+<tr><td>182</td><td>m7.license.enforce</td><td>License Enforcement</td><td><span class="toggle-core">Core</span></td><td>#177</td><td>S-P06, S-P08</td><td>Runtime enforcement: session limits, feature gates, expiry checks. Grace period (default 90 days) for connectivity loss.</td></tr>
+<tr><td>183</td><td>m7.license.usage</td><td>License Usage Tracking</td><td><span class="toggle-core">Core</span></td><td>#177</td><td>S-P06</td><td>Real-time license utilization: sessions used vs allocated, feature activation tracking</td></tr>
+</tbody>
+</table>
+
+<h4>Category R: Subscription & Billing (3 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>184</td><td>m7.sub.plans</td><td>Plan Catalog</td><td><span class="toggle-core">Core</span></td><td>—</td><td>S-P10</td><td>Define and manage subscription plans mapping to editions, platform fees, per-session rates, trial periods</td></tr>
+<tr><td>185</td><td>m7.sub.billing</td><td>Billing & Invoicing</td><td><span class="toggle-core">Core</span></td><td>#184</td><td>S-P10</td><td>Payment history, upcoming invoices, failed payment handling, revenue reporting per tenant</td></tr>
+<tr><td>186</td><td>m7.sub.metering</td><td>Usage Metering</td><td><span class="toggle-core">Core</span></td><td>#184</td><td>S-P10</td><td>Session usage metering, overage tracking, feature utilization per tenant per billing period</td></tr>
+</tbody>
+</table>
+
+<h4>Category S: Deployment & White-Label (5 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>187</td><td>m7.deploy.cloud_shared</td><td>Shared Cloud Management</td><td><span class="toggle-onoff">On/Off</span></td><td>#174</td><td>S-P09</td><td>Manage shared cloud pools: capacity planning, tenant allocation, resource monitoring</td></tr>
+<tr><td>188</td><td>m7.deploy.cloud_dedicated</td><td>Dedicated Cloud Management</td><td><span class="toggle-onoff">On/Off</span></td><td>#175</td><td>S-P09</td><td>Provision and manage dedicated VM/container instances per tenant</td></tr>
+<tr><td>189</td><td>m7.deploy.onprem</td><td>On-Premise Management</td><td><span class="toggle-onoff">On/Off</span></td><td>#176</td><td>S-P09</td><td>Monitor on-premise registrations: heartbeat status, license compliance, version tracking</td></tr>
+<tr><td>190</td><td>m7.business.dashboard</td><td>Business Dashboard</td><td><span class="toggle-core">Core</span></td><td>#165</td><td>S-P01</td><td>Single-pane business view: total tenants, instances, revenue, license utilization, health</td></tr>
+<tr><td>191</td><td>m7.whitelabel</td><td>White-Label Portal</td><td><span class="toggle-addon">Add-on</span></td><td>#167</td><td>S-P11</td><td>Per-tenant branding: logo, colors, custom domain, email templates, login page customization</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 M8 — AI Operations (15 features, #192–#206)</h3>
+
+<h4>Category T: AI Core (7 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>192</td><td>m8.ai.enable</td><td>AI Assistant Enable</td><td><span class="toggle-addon">Add-on</span></td><td>—</td><td>S-AI1</td><td>Global enable/disable for AI assistant. Per-tenant toggle available.</td></tr>
+<tr><td>193</td><td>m8.ai.chat</td><td>AI Chat Interface</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI2</td><td>Slide-out chat panel accessible from any screen. Context-aware (knows current screen and selection).</td></tr>
+<tr><td>194</td><td>m8.ai.read_ops</td><td>AI Read Operations</td><td><span class="toggle-addon">Add-on</span></td><td>#193</td><td>S-AI2</td><td>AI can read SBC config, run diagnostics, generate charts, search CDRs, explain settings</td></tr>
+<tr><td>195</td><td>m8.ai.write_ops</td><td>AI Write Operations</td><td><span class="toggle-addon">Add-on</span></td><td>#194</td><td>S-AI2, S-AI3</td><td>AI can propose configuration changes. All writes pass through approval gate.</td></tr>
+<tr><td>196</td><td>m8.ai.approval_gate</td><td>Write Approval Gate</td><td><span class="toggle-addon">Add-on</span></td><td>#195</td><td>S-AI2, S-AI3</td><td>Mandatory approval for all AI write operations. Displays proposed action, diff, risk level. Approve/Reject/Modify.</td></tr>
+<tr><td>197</td><td>m8.ai.permissions</td><td>AI Permission Control</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI3</td><td>Role-based AI access: Full/ReadOnly/Custom. Per-module read/write toggles. Approval workflow config.</td></tr>
+<tr><td>198</td><td>m8.ai.rbac</td><td>AI Role-Based Access</td><td><span class="toggle-addon">Add-on</span></td><td>#197</td><td>S-AI3</td><td>AI respects same RBAC as logged-in user. Cannot access resources the user cannot access.</td></tr>
+</tbody>
+</table>
+
+<h4>Category U: AI Models & Integration (5 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>199</td><td>m8.ai.model_builtin</td><td>Built-in AI Model</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI1, S-AI5</td><td>Pre-configured frontier model (Claude) for SBC operations. No API key needed.</td></tr>
+<tr><td>200</td><td>m8.ai.model_third_party</td><td>Third-Party Model Integration</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI1, S-AI5</td><td>Bring-your-own-model: OpenAI, Azure OpenAI, AWS Bedrock, custom endpoints. Task-based routing.</td></tr>
+<tr><td>201</td><td>m8.ai.mcp</td><td>MCP Tool Integration</td><td><span class="toggle-addon">Add-on</span></td><td>#194</td><td>S-AI5</td><td>Model Context Protocol server exposing SBC resources as tools for external AI agents</td></tr>
+<tr><td>202</td><td>m8.ai.desktop</td><td>External App Integration</td><td><span class="toggle-addon">Add-on</span></td><td>#201</td><td>S-AI5</td><td>OAuth2/API key auth for Claude Desktop, ChatGPT, or custom AI applications to connect</td></tr>
+<tr><td>203</td><td>m8.ai.training</td><td>AI Behavior Configuration</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI1</td><td>Custom system prompt, response behavior tuning, sensitive operations blocklist</td></tr>
+</tbody>
+</table>
+
+<h4>Category V: AI Credits & Audit (3 features)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature Key</th><th>Feature Name</th><th>Toggle</th><th>Dependencies</th><th>Screen(s)</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>204</td><td>m8.ai.credits</td><td>Credit Management</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI4</td><td>Credit-based AI usage control. Per-tenant allocation, usage tracking, low-balance alerts.</td></tr>
+<tr><td>205</td><td>m8.ai.credit_topup</td><td>Credit Top-Up</td><td><span class="toggle-addon">Add-on</span></td><td>#204</td><td>S-AI4</td><td>Purchase credit packs, auto top-up configuration, overage handling</td></tr>
+<tr><td>206</td><td>m8.ai.audit</td><td>AI Audit Trail</td><td><span class="toggle-addon">Add-on</span></td><td>#192</td><td>S-AI6</td><td>Complete log of all AI interactions: reads, write proposals, approvals, rejections, credits consumed</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================== -->
+<!-- SECTION 5: SCREEN-BY-SCREEN DETAIL -->
+<!-- ================================================================== -->
+<h2 id="screens">5. Screen-by-Screen Detail (17 New Screens)</h2>
+
+<h3>5.1 M7 — Platform Management Screens (S-P01 to S-P11)</h3>
+
+<!-- M7 Platform Management — 11 screens (S-P01 to S-P11) -->
+<!-- Module color: .m7 { background: #0891b2; } — add to main stylesheet -->
+
+<div class="screen-card" id="sP01">
+<div class="screen-header">
+<span class="screen-id">S-P01</span>
+<span class="screen-name">Business Dashboard</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Single-pane business owner view across all tenants, deployments, subscriptions, and licenses. KPI summary, revenue trend, tenant growth, session distribution, and license utilization — the control plane for the company operating the HyperTel platform.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.business.dashboard (#165)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">KPI Cards</td></tr>
+<tr><td>Total Tenants</td><td>number</td><td>Count of all tenant accounts</td><td>—</td><td>Drill → <span class="fk">S-P02</span></td></tr>
+<tr><td>Active SBC Instances</td><td>number</td><td>Running instances across all tenants</td><td>—</td><td>Drill → <span class="fk">S-P09</span></td></tr>
+<tr><td>Total Sessions</td><td>number</td><td>Aggregate active sessions across all instances</td><td>—</td><td>—</td></tr>
+<tr><td>Monthly Revenue</td><td>currency</td><td>Total MRR across all subscriptions</td><td>—</td><td>Drill → <span class="fk">S-P10</span></td></tr>
+<tr><td>License Utilization %</td><td>percentage + bar</td><td>Sessions used / sessions licensed</td><td>—</td><td>Drill → <span class="fk">S-P06</span></td></tr>
+<tr><td>Support Tickets</td><td>number</td><td>Open support tickets across all tenants</td><td>—</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Charts</td></tr>
+<tr><td>Revenue Trend</td><td>chart (line)</td><td>Monthly revenue over 12 months</td><td>—</td><td>—</td></tr>
+<tr><td>Tenant Growth</td><td>chart (bar)</td><td>New tenants per month</td><td>—</td><td>—</td></tr>
+<tr><td>Session Distribution</td><td>chart (pie)</td><td>Sessions by deployment type (Shared / Dedicated / On-Prem)</td><td>—</td><td>—</td></tr>
+<tr><td>License Usage Heatmap</td><td>chart (heatmap)</td><td>Utilization % across tenants by time of day</td><td>—</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Tables</td></tr>
+<tr><td>Top Tenants by Revenue</td><td>table</td><td>Tenant name, plan, MRR, sessions — top 10</td><td>—</td><td>Row → <span class="fk">S-P03</span></td></tr>
+<tr><td>Recent Provisioning Activity</td><td>table</td><td>Last 10 instance create/delete/upgrade events</td><td>—</td><td>Row → <span class="fk">S-P05</span></td></tr>
+<tr><td>Expiring Licenses</td><td>table</td><td>Licenses expiring within 30 days</td><td>—</td><td>Row → <span class="fk">S-P06</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Tenant</td><td>Quick-action to open tenant creation</td><td>Navigate → <span class="fk">S-P03</span> (create mode)</td></tr>
+<tr><td>Provision Instance</td><td>Quick-action to provision a new SBC instance</td><td>Navigate → <span class="fk">S-P05</span> (create mode)</td></tr>
+<tr><td>Generate License</td><td>Quick-action to open license wizard</td><td>Navigate → <span class="fk">S-P07</span></td></tr>
+<tr><td>Time Range Selector</td><td>Select dashboard time range</td><td>Reloads all charts/KPIs for selected period (7d / 30d / 90d / 12m)</td></tr>
+<tr><td>Export Dashboard PDF</td><td>Export current view as PDF</td><td>Download PDF report</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">→ S-P02 Tenant List</span>
+<span class="link-chip">→ S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P06 License Manager</span>
+<span class="link-chip">→ S-P07 License Generator</span>
+<span class="link-chip">→ S-P09 Deployment Manager</span>
+<span class="link-chip">→ S-P10 Subscription Manager</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP02">
+<div class="screen-header">
+<span class="screen-id">S-P02</span>
+<span class="screen-name">Tenant List</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Filterable master list of all tenant accounts with plan, status, instance count, session usage, and MRR. Filter chips for quick segmentation; click any row to open tenant detail.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.tenant.list (#166)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Filter Bar</td></tr>
+<tr><td>Status Filter</td><td>enum chips</td><td>All | Active | Trial | Suspended | Expiring Soon</td><td>No</td><td>—</td></tr>
+<tr><td>Search</td><td>text</td><td>Search by name, company, domain</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Tenant Table</td></tr>
+<tr><td>Name</td><td>text</td><td>Tenant display name</td><td>—</td><td>Link → <span class="fk">S-P03</span></td></tr>
+<tr><td>Company</td><td>text</td><td>Company name</td><td>—</td><td>—</td></tr>
+<tr><td>Plan</td><td>enum badge</td><td>Essentials / Professional / Enterprise</td><td>—</td><td>—</td></tr>
+<tr><td>Status</td><td>enum badge</td><td>Active (green) / Trial (blue) / Suspended (red) / Cancelled (grey)</td><td>—</td><td>—</td></tr>
+<tr><td>Instances</td><td>number</td><td>Count of SBC instances owned by this tenant</td><td>—</td><td>—</td></tr>
+<tr><td>Sessions</td><td>number</td><td>Current active sessions across all instances</td><td>—</td><td>—</td></tr>
+<tr><td>MRR</td><td>currency</td><td>Monthly recurring revenue</td><td>—</td><td>—</td></tr>
+<tr><td>Created</td><td>date</td><td>Account creation date</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Tenant</td><td>Open tenant creation form</td><td>Navigate → <span class="fk">S-P03</span> (create mode)</td></tr>
+<tr><td>View Detail</td><td>Open tenant detail page (click row)</td><td>Navigate → <span class="fk">S-P03</span></td></tr>
+<tr><td>Bulk Export</td><td>Export tenant list as CSV</td><td>Download CSV</td></tr>
+<tr><td>Filter / Search</td><td>Apply filter chips or search term</td><td>Table re-filter (client-side)</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P01 Business Dashboard</span>
+<span class="link-chip">→ S-P03 Tenant Detail</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP03">
+<div class="screen-header">
+<span class="screen-id">S-P03</span>
+<span class="screen-name">Tenant Detail</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Complete tenant management with 5 tabs: Profile (company info, contacts), Subscription (plan, billing, add-ons), Instances (SBC list per tenant), Usage (session trends, feature utilization), and Audit (tenant-specific event log).</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.tenant.create (#167)</span>
+<span class="link-chip">m7.tenant.detail (#168)</span>
+<span class="link-chip">m7.tenant.suspend (#169)</span>
+<span class="link-chip">m7.tenant.usage (#170)</span>
+</div>
+
+<div class="section-label">Fields — Tab: Profile</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Company Name</td><td>text</td><td>Legal company name</td><td><span class="required">Yes</span></td><td>Unique across platform</td></tr>
+<tr><td>Contact Name</td><td>text</td><td>Primary contact person</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Email</td><td>email</td><td>Primary contact email</td><td><span class="required">Yes</span></td><td>Unique, login credential</td></tr>
+<tr><td>Phone</td><td>tel</td><td>Contact phone number</td><td>No</td><td>—</td></tr>
+<tr><td>Address</td><td>textarea</td><td>Postal address</td><td>No</td><td>—</td></tr>
+<tr><td>Domain</td><td>text</td><td>Tenant's SIP domain / namespace</td><td><span class="required">Yes</span></td><td>Unique, used for multi-tenant isolation</td></tr>
+<tr><td>Status</td><td>enum</td><td>Active / Suspended / Trial / Cancelled</td><td><span class="required">Yes</span></td><td>Controls access to all instances</td></tr>
+<tr><td>Account Manager</td><td>FK → Users</td><td>Internal account manager assigned</td><td>No</td><td><span class="fk">S-40</span> (Users)</td></tr>
+<tr><td>Notes</td><td>textarea</td><td>Free-text internal notes</td><td>No</td><td>—</td></tr>
+<tr><td>Created At</td><td>datetime</td><td>Account creation timestamp</td><td>Auto</td><td>—</td></tr>
+<tr><td>Updated At</td><td>datetime</td><td>Last modification timestamp</td><td>Auto</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Subscription</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Plan</td><td>FK → S-P10</td><td>Selected subscription plan</td><td><span class="required">Yes</span></td><td><span class="fk">S-P10</span> Plan Catalog</td></tr>
+<tr><td>Edition</td><td>enum</td><td>Essentials / Professional / Enterprise</td><td><span class="required">Yes</span></td><td>Determines feature availability</td></tr>
+<tr><td>Billing Cycle</td><td>enum</td><td>Monthly / Annual</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Add-ons</td><td>multi-select</td><td>Active add-on SKUs (HT-ADD-ANN, HT-ADD-REC, etc.)</td><td>No</td><td>Maps to add-on modules</td></tr>
+<tr><td>Payment Method</td><td>enum</td><td>Invoice / Credit Card / Wire Transfer</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Next Billing Date</td><td>date</td><td>Next invoice generation date</td><td>Computed</td><td>—</td></tr>
+<tr><td>MRR</td><td>currency (computed)</td><td>Platform fee + (sessions × per-session rate) + add-on fees</td><td>Computed</td><td>—</td></tr>
+<tr><td>Contract Start</td><td>date</td><td>Contract effective date</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Contract End</td><td>date</td><td>Contract expiry date (null = month-to-month)</td><td>No</td><td>—</td></tr>
+<tr><td>Session Limit</td><td>number</td><td>Maximum sessions included in plan</td><td><span class="required">Yes</span></td><td>Enforced by license → <span class="fk">S-P06</span></td></tr>
+<tr><td>Custom Pricing</td><td>boolean</td><td>Custom pricing overrides standard plan rates</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Instances</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Instance List</td><td>embedded table</td><td>All SBC instances for this tenant (name, type, region, status, sessions)</td><td>Each row → <span class="fk">S-P05</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Usage</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Session Trend (30d)</td><td>chart (line)</td><td>Active sessions over 30 days</td></tr>
+<tr><td>Feature Usage</td><td>table</td><td>Breakdown of toggled features and their utilization</td></tr>
+<tr><td>CDR Volume</td><td>number</td><td>Total CDRs generated this period</td></tr>
+<tr><td>API Calls</td><td>number</td><td>API requests this period</td></tr>
+<tr><td>Storage Used</td><td>size (GB)</td><td>Recording / CDR storage consumption</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Audit</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Audit Event List</td><td>computed table</td><td>Config changes, login events, support tickets — tenant-scoped</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Save profile / subscription changes</td><td>PUT /api/v1/tenants/{id}</td></tr>
+<tr><td>Suspend Tenant</td><td>Suspend access — all instances stopped</td><td>All instances put to standby. Users locked out. Data preserved.</td></tr>
+<tr><td>Reactivate Tenant</td><td>Restore suspended tenant</td><td>Instances restarted. Access restored.</td></tr>
+<tr><td>Reset Credentials</td><td>Reset tenant admin password</td><td>Email sent to tenant contact with reset link</td></tr>
+<tr><td>View Instances</td><td>Switch to Instances tab or navigate</td><td>→ <span class="fk">S-P04</span></td></tr>
+<tr><td>Manage Subscription</td><td>Open subscription manager for this tenant</td><td>→ <span class="fk">S-P10</span> filtered</td></tr>
+<tr><td>Generate Invoice</td><td>Generate ad-hoc invoice for this tenant</td><td>Creates invoice record → <span class="fk">S-58</span></td></tr>
+<tr><td>Delete Tenant</td><td>Permanently remove tenant (requires confirmation + zero instances)</td><td>DELETE. Blocked if any active instances remain.</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P02 Tenant List</span>
+<span class="link-chip">→ S-P04 SBC Instances (per tenant)</span>
+<span class="link-chip">→ S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P06 License Manager (tenant filter)</span>
+<span class="link-chip">→ S-P10 Subscription Manager</span>
+<span class="link-chip">→ S-P11 White-Label Config</span>
+<span class="link-chip">→ S-40 Users & Roles (account manager)</span>
+<span class="link-chip">→ S-58 Customer Invoices</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP04">
+<div class="screen-header">
+<span class="screen-id">S-P04</span>
+<span class="screen-name">SBC Instances</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Per-tenant list of SBC instances with deployment type badges (Shared / Dedicated / On-Prem), real-time health, session utilization, and version. Provides one-click access to each instance's SBC console (M1–M6 screens).</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.instance.list (#171)</span>
+<span class="link-chip">m7.instance.shared (#172)</span>
+<span class="link-chip">m7.instance.dedicated (#173)</span>
+<span class="link-chip">m7.instance.onprem (#174)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Tenant Context</td><td>breadcrumb</td><td>Tenant name (link back to S-P03)</td><td>—</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Instance Table</td></tr>
+<tr><td>Instance Name</td><td>text</td><td>Display name</td><td>—</td><td>Link → <span class="fk">S-P05</span></td></tr>
+<tr><td>Deployment Type</td><td>enum badge</td><td>Shared (blue) / Dedicated (purple) / On-Prem (green)</td><td>—</td><td>—</td></tr>
+<tr><td>Region</td><td>text</td><td>Cloud region or on-prem location</td><td>—</td><td>—</td></tr>
+<tr><td>Status</td><td>enum badge</td><td>Running (green) / Stopped (grey) / Provisioning (blue) / Error (red)</td><td>—</td><td>—</td></tr>
+<tr><td>Version</td><td>text</td><td>HyperTel SBC software version</td><td>—</td><td>—</td></tr>
+<tr><td>Sessions</td><td>text</td><td>Active / Max (e.g. "342 / 500")</td><td>—</td><td>—</td></tr>
+<tr><td>Health Score</td><td>percentage + badge</td><td>Composite health metric (0-100%)</td><td>—</td><td>—</td></tr>
+<tr><td>Last Heartbeat</td><td>relative time</td><td>Time since last check-in (e.g. "2 min ago")</td><td>—</td><td>Stale if &gt; heartbeat interval × 3</td></tr>
+<tr><td>License ID</td><td>FK → S-P06</td><td>Assigned license</td><td>—</td><td><span class="fk">S-P06</span></td></tr>
+<tr><td>IP Address</td><td>IP</td><td>Public signaling IP</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Provision New Instance</td><td>Launch instance provisioning wizard</td><td>Navigate → <span class="fk">S-P05</span> (create mode)</td></tr>
+<tr><td>Start Instance</td><td>Start a stopped instance</td><td>Instance begins startup sequence, status → Provisioning → Running</td></tr>
+<tr><td>Stop Instance</td><td>Graceful stop (drain active calls first)</td><td>Drain → Stop. Active sessions complete.</td></tr>
+<tr><td>Restart Instance</td><td>Stop + Start</td><td>Brief service interruption</td></tr>
+<tr><td>Open SBC Console</td><td>Open M1–M6 screens scoped to this instance</td><td>Context switch to instance's SBC dashboard (<span class="fk">S-01</span>)</td></tr>
+<tr><td>View License</td><td>View assigned license details</td><td>Navigate → <span class="fk">S-P06</span> filtered</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P03 Tenant Detail</span>
+<span class="link-chip">← S-P01 Business Dashboard</span>
+<span class="link-chip">→ S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P06 License Manager</span>
+<span class="link-chip">→ S-01 Platform Dashboard (instance context)</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP05">
+<div class="screen-header">
+<span class="screen-id">S-P05</span>
+<span class="screen-name">Instance Detail</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Full SBC instance management with 5 tabs: Overview, Configuration (deployment-specific: Shared pool / Dedicated VM / On-Prem registration), License (assigned license + feature map), Monitoring (instance-level CPU/memory/sessions), and Logs (provisioning, heartbeat, errors).</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.instance.provision (#175)</span>
+<span class="link-chip">m7.instance.decommission (#176)</span>
+<span class="link-chip">m7.instance.health (#177)</span>
+</div>
+
+<div class="section-label">Fields — Tab: Overview</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Instance ID</td><td>UUID (auto)</td><td>System-generated unique identifier</td><td>Auto</td><td>—</td></tr>
+<tr><td>Name</td><td>text</td><td>Instance display name</td><td><span class="required">Yes</span></td><td>Unique within tenant</td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Owning tenant</td><td><span class="required">Yes</span></td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Deployment Type</td><td>enum</td><td>Shared / Dedicated / On-Prem</td><td><span class="required">Yes</span></td><td>Determines config tab fields</td></tr>
+<tr><td>Region</td><td>enum</td><td>Cloud region (us-east-1, eu-west-1, etc.) or "On-Premises"</td><td>Yes (cloud)</td><td>—</td></tr>
+<tr><td>Status</td><td>enum (read-only)</td><td>Running / Stopped / Provisioning / Error / Decommissioning</td><td>—</td><td>—</td></tr>
+<tr><td>Version</td><td>text</td><td>HyperTel SBC version installed</td><td>—</td><td>Upgrade action available</td></tr>
+<tr><td>IP Address</td><td>IP</td><td>Public signaling IP</td><td>—</td><td>—</td></tr>
+<tr><td>Created At</td><td>datetime (auto)</td><td>Instance creation timestamp</td><td>Auto</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Configuration (conditional by deployment type)</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Condition</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Shared Cloud</td></tr>
+<tr><td>Shared Pool</td><td>FK → S-P09</td><td>Pool this instance runs in</td><td>Shared only</td><td><span class="fk">S-P09</span></td></tr>
+<tr><td>Resource Limit — CPU</td><td>number (cores)</td><td>CPU cores allocated</td><td>Shared only</td><td>—</td></tr>
+<tr><td>Resource Limit — Memory</td><td>number (GB)</td><td>Memory allocated</td><td>Shared only</td><td>—</td></tr>
+<tr><td>Resource Limit — Sessions</td><td>number</td><td>Max concurrent sessions for this instance</td><td>Shared only</td><td>License enforced</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Dedicated Cloud</td></tr>
+<tr><td>VM Spec</td><td>enum</td><td>Small (2c/4GB) / Medium (4c/8GB) / Large (8c/16GB) / XLarge (16c/32GB)</td><td>Dedicated only</td><td>—</td></tr>
+<tr><td>Dedicated IP</td><td>IP</td><td>Assigned dedicated public IP</td><td>Dedicated only</td><td>—</td></tr>
+<tr><td>Isolation Level</td><td>enum</td><td>Network (VPC isolation) / Full (separate node)</td><td>Dedicated only</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">On-Premises</td></tr>
+<tr><td>Registered Hostname</td><td>text</td><td>Customer's on-prem hostname</td><td>On-Prem only</td><td>—</td></tr>
+<tr><td>Machine Fingerprint</td><td>text (read-only)</td><td>Hardware fingerprint for license binding</td><td>On-Prem only</td><td>Ref → <span class="fk">S-P07</span></td></tr>
+<tr><td>Heartbeat Interval</td><td>number (sec)</td><td>How often instance checks in with license service</td><td>On-Prem only</td><td>Ref → <span class="fk">S-P08</span></td></tr>
+<tr><td>Last Heartbeat</td><td>datetime (read-only)</td><td>Last successful check-in</td><td>On-Prem only</td><td>—</td></tr>
+<tr><td>License File</td><td>file (read-only)</td><td>Path to installed encrypted license file</td><td>On-Prem only</td><td><span class="fk">S-P06</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: License</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>License ID</td><td>FK → S-P06</td><td>Assigned license</td><td><span class="fk">S-P06</span></td></tr>
+<tr><td>Edition</td><td>enum (read-only)</td><td>Licensed edition</td><td>—</td></tr>
+<tr><td>Session Capacity</td><td>number (read-only)</td><td>Licensed session limit</td><td>—</td></tr>
+<tr><td>Features Enabled</td><td>list (read-only)</td><td>All feature keys enabled by this license</td><td>—</td></tr>
+<tr><td>Expires At</td><td>date (read-only)</td><td>License expiry date</td><td>—</td></tr>
+<tr><td>Last Validated</td><td>datetime (read-only)</td><td>Last successful license validation</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Monitoring</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>CPU Usage</td><td>gauge %</td><td>Current CPU utilization</td></tr>
+<tr><td>Memory Usage</td><td>gauge %</td><td>Current memory utilization</td></tr>
+<tr><td>Disk Usage</td><td>gauge %</td><td>Current disk utilization</td></tr>
+<tr><td>Active Sessions Chart</td><td>chart (area)</td><td>Sessions over last 24h</td></tr>
+<tr><td>Error Rate</td><td>number (%)</td><td>SIP error responses / total</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Logs</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Log List</td><td>computed table</td><td>Provisioning events, heartbeat results, license checks, errors — time-ordered</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Save configuration changes</td><td>PUT /api/v1/instances/{id}</td></tr>
+<tr><td>Start</td><td>Start this instance</td><td>Cloud: spin up container/VM. On-Prem: signals start to agent.</td></tr>
+<tr><td>Stop</td><td>Graceful stop (drain calls first)</td><td>Drain active sessions, then stop</td></tr>
+<tr><td>Restart</td><td>Stop + Start</td><td>Brief interruption</td></tr>
+<tr><td>Upgrade Version</td><td>Initiate software upgrade</td><td>Downloads new version, applies with rollback capability</td></tr>
+<tr><td>Decommission</td><td>Permanently remove instance</td><td>Drain → Stop → Delete. Requires confirmation. License released.</td></tr>
+<tr><td>Open SBC Console</td><td>Open M1–M6 management screens for this instance</td><td>Context switch → <span class="fk">S-01</span> (instance-scoped)</td></tr>
+<tr><td>Assign License</td><td>Assign or change license</td><td>Navigate → <span class="fk">S-P06</span></td></tr>
+<tr><td>View Tenant</td><td>Navigate to parent tenant</td><td>→ <span class="fk">S-P03</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P04 SBC Instances</span>
+<span class="link-chip">← S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-P06 License Manager</span>
+<span class="link-chip">→ S-P07 License Generator</span>
+<span class="link-chip">→ S-P08 License Service (On-Prem heartbeat)</span>
+<span class="link-chip">→ S-P09 Deployment Manager (pool assignment)</span>
+<span class="link-chip">→ S-01 Platform Dashboard (instance SBC console)</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP06">
+<div class="screen-header">
+<span class="screen-id">S-P06</span>
+<span class="screen-name">License Manager</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Central license registry across all tenants. View, generate, revoke, and renew licenses. Tracks allocated vs. used sessions, feature entitlements, expiry dates, and online/offline license types. Similar to Ribbon RAMP license management.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.license.generate (#178)</span>
+<span class="link-chip">m7.license.revoke (#179)</span>
+<span class="link-chip">m7.license.usage (#180)</span>
+<span class="link-chip">m7.license.enforce (#181)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Filters</td></tr>
+<tr><td>Tenant Filter</td><td>dropdown</td><td>Filter by tenant</td><td>No</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Edition Filter</td><td>enum chips</td><td>All / Essentials / Professional / Enterprise</td><td>No</td><td>—</td></tr>
+<tr><td>Status Filter</td><td>enum chips</td><td>All / Active / Expired / Revoked / Pending</td><td>No</td><td>—</td></tr>
+<tr><td>Expiry Range</td><td>date range</td><td>Filter by expiry window</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">License Table</td></tr>
+<tr><td>License ID</td><td>UUID</td><td>Unique license identifier</td><td>Auto</td><td>—</td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Owning tenant</td><td>—</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Instance</td><td>FK → S-P05</td><td>Assigned instance (or unassigned)</td><td>—</td><td><span class="fk">S-P05</span></td></tr>
+<tr><td>Edition</td><td>enum badge</td><td>Essentials / Professional / Enterprise</td><td>—</td><td>—</td></tr>
+<tr><td>Sessions (Alloc / Used)</td><td>text</td><td>Allocated capacity vs. current usage (e.g. "342/500")</td><td>—</td><td>—</td></tr>
+<tr><td>Features Enabled</td><td>count badge</td><td>Number of features enabled (click to expand list)</td><td>—</td><td>—</td></tr>
+<tr><td>Status</td><td>enum badge</td><td>Active (green) / Expired (red) / Revoked (grey) / Pending (yellow)</td><td>—</td><td>—</td></tr>
+<tr><td>Expiry Date</td><td>date</td><td>License expiration</td><td>—</td><td>Highlight if &lt; 30 days</td></tr>
+<tr><td>Type</td><td>enum badge</td><td>Online (pull from service) / Offline (encrypted file)</td><td>—</td><td>—</td></tr>
+<tr><td>Last Validated</td><td>datetime</td><td>Last successful license check-in</td><td>—</td><td>Stale alert if &gt; grace period</td></tr>
+<tr><td>Usage %</td><td>percentage + bar</td><td>Sessions used / allocated</td><td>Computed</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Generate New License</td><td>Open license generation wizard</td><td>Navigate → <span class="fk">S-P07</span></td></tr>
+<tr><td>Revoke License</td><td>Revoke an active license (with confirmation)</td><td>Instance enters grace period, then features disabled</td></tr>
+<tr><td>Renew License</td><td>Extend expiry date</td><td>Updates expires_at, re-signs license</td></tr>
+<tr><td>Export License File</td><td>Download encrypted .lic file (for offline licenses)</td><td>Download file</td></tr>
+<tr><td>View Usage Details</td><td>Expand license to show feature-by-feature usage</td><td>Inline expansion</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P01 Business Dashboard</span>
+<span class="link-chip">← S-P03 Tenant Detail</span>
+<span class="link-chip">← S-P04 SBC Instances</span>
+<span class="link-chip">← S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P07 License Generator</span>
+<span class="link-chip">→ S-P08 License Service</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP07">
+<div class="screen-header">
+<span class="screen-id">S-P07</span>
+<span class="screen-name">License Generator</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">4-step wizard to generate new licenses: Select Tenant → Configure License (edition, sessions, add-ons, features, validity) → Review & Pricing → Generate. Produces encrypted license blob for online pull or downloadable .lic file for on-premises.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.license.generate (#178)</span>
+<span class="link-chip">m7.license.encrypt (#182)</span>
+<span class="link-chip">m7.license.offline (#183)</span>
+</div>
+
+<div class="section-label">Fields — Step 1: Select Tenant</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Search or dropdown to select tenant</td><td><span class="required">Yes</span></td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Instance</td><td>FK → S-P05</td><td>Select existing instance or "New Instance"</td><td>No</td><td><span class="fk">S-P05</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Step 2: Configure License</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Edition</td><td>enum</td><td>Essentials / Professional / Enterprise</td><td><span class="required">Yes</span></td><td>Determines base feature set</td></tr>
+<tr><td>Session Capacity</td><td>number</td><td>Maximum concurrent sessions (min: 50)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Add-on Modules</td><td>multi-checkbox</td><td>Announcements, Recording, Multi-Site, Interconnect Mgmt, HA</td><td>No</td><td>Each maps to M2–M6 features</td></tr>
+<tr><td>Feature Overrides</td><td>toggle grid</td><td>Enable/disable individual features beyond edition defaults</td><td>No</td><td>Overrides edition defaults</td></tr>
+<tr><td>Validity Period</td><td>number (months) or date</td><td>License duration (1/3/6/12 months or custom date)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>License Type</td><td>enum</td><td>Online (auto-pull via service) / Offline (encrypted .lic file)</td><td><span class="required">Yes</span></td><td>Offline → hardware binding options</td></tr>
+<tr><td>Hardware Binding</td><td>boolean</td><td>Bind license to specific machine fingerprint (on-prem security)</td><td>No</td><td>Requires machine_fingerprint</td></tr>
+<tr><td>Machine Fingerprint</td><td>text</td><td>Hardware ID from on-prem instance registration</td><td>If hardware-bound</td><td><span class="fk">S-P05</span> (On-Prem)</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Step 3: Review</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Summary</td><td>computed</td><td>Tenant, instance, edition, sessions, add-ons, validity, type — all selections</td></tr>
+<tr><td>Computed Pricing</td><td>computed currency</td><td>Platform fee + (sessions × rate) + add-on fees × months</td></tr>
+<tr><td>Feature Count</td><td>computed number</td><td>Total features enabled by this license configuration</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Step 4: Generate</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>License ID</td><td>UUID (generated)</td><td>Newly created license identifier</td></tr>
+<tr><td>License Key</td><td>text (generated)</td><td>Encrypted license blob (for online validation)</td></tr>
+<tr><td>License File</td><td>file download</td><td>Encrypted .lic file (for offline deployments)</td></tr>
+<tr><td>Success Message</td><td>alert</td><td>Confirmation with next steps</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Next / Back</td><td>Navigate wizard steps</td><td>Client-side, validates step before advance</td></tr>
+<tr><td>Generate License</td><td>Create the license record and encrypted blob</td><td>POST /api/v1/licenses. License record created. Encrypted using platform signing key.</td></tr>
+<tr><td>Download License File</td><td>Download .lic file for offline deployment</td><td>File download (AES-256 encrypted, RSA signed)</td></tr>
+<tr><td>Copy License Key</td><td>Copy license key to clipboard</td><td>Clipboard write</td></tr>
+<tr><td>Cancel</td><td>Abort wizard</td><td>Navigate → <span class="fk">S-P06</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P06 License Manager</span>
+<span class="link-chip">← S-P01 Business Dashboard (quick action)</span>
+<span class="link-chip">→ S-P06 (after generate)</span>
+<span class="link-chip">→ S-P03 Tenant (lookup)</span>
+<span class="link-chip">→ S-P05 Instance (lookup)</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP08">
+<div class="screen-header">
+<span class="screen-id">S-P08</span>
+<span class="screen-name">License Service</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Configuration for the online license validation service. On-prem and cloud instances pull licenses via REST API with API key or mTLS authentication. Configurable heartbeat interval, grace period (like Ribbon's 90-day offline window), and monitoring of connected instances.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.license.service (#184)</span>
+<span class="link-chip">m7.license.enforce (#181)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Service Configuration</td></tr>
+<tr><td>Service URL</td><td>URL</td><td>Public endpoint for the license validation service</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>TLS Certificate</td><td>FK → S-29</td><td>TLS cert for HTTPS endpoint</td><td><span class="required">Yes</span></td><td><span class="fk">S-29</span></td></tr>
+<tr><td>Auth Method</td><td>enum</td><td>API Key / mTLS / Bearer Token</td><td><span class="required">Yes</span></td><td>mTLS → <span class="fk">S-29</span> client certs</td></tr>
+<tr><td>API Key</td><td>secret (generated)</td><td>Server-generated API key (shown once, then masked)</td><td>If API Key auth</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Heartbeat & Grace</td></tr>
+<tr><td>Heartbeat Interval</td><td>number (sec)</td><td>How often instances must check in (default: 3600 = 1 hour)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Grace Period</td><td>number (days)</td><td>Days an instance runs after missed heartbeat before features degrade (default: 30)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Max Offline Days</td><td>number (days)</td><td>Maximum days without validation before license counts drop to zero (default: 90)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>License Pull Endpoint</td><td>URL (auto-generated)</td><td>REST API endpoint for license pull: GET /api/v1/license/validate?key={key}</td><td>Auto</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Monitoring</td></tr>
+<tr><td>Connected Instances</td><td>number (read-only)</td><td>Count of instances that checked in within last heartbeat interval</td><td>—</td><td>Drill → instance list</td></tr>
+<tr><td>Failed Validations (24h)</td><td>number (read-only)</td><td>Count of failed validation attempts in last 24 hours</td><td>—</td><td>—</td></tr>
+<tr><td>Instance Check-In Table</td><td>embedded table</td><td>Instance name, tenant, last check-in, status, days since last validation</td><td>—</td><td><span class="fk">S-P05</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Save service configuration</td><td>Restarts license service with new settings</td></tr>
+<tr><td>Regenerate API Key</td><td>Generate new API key (invalidates old)</td><td>Old key immediately invalid. All instances must update.</td></tr>
+<tr><td>Test Endpoint</td><td>Send test validation request</td><td>Returns success/failure + latency</td></tr>
+<tr><td>View Connected Instances</td><td>Expand to full connected instance table</td><td>Inline expansion</td></tr>
+<tr><td>View Failed Validations</td><td>Show failed validation log</td><td>Inline expansion</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P06 License Manager</span>
+<span class="link-chip">→ S-P05 Instance Detail</span>
+<span class="link-chip">→ S-29 TLS & Certificates</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP09">
+<div class="screen-header">
+<span class="screen-id">S-P09</span>
+<span class="screen-name">Deployment Manager</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Infrastructure overview of all deployment types: Shared Cloud Pools (multi-tenant pools with resource allocation), Dedicated Cloud Instances (single-tenant VMs), and On-Premise Registrations (customer-hosted with heartbeat tracking). Supports migration between deployment types.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.deploy.cloud_shared (#185)</span>
+<span class="link-chip">m7.deploy.cloud_dedicated (#186)</span>
+<span class="link-chip">m7.deploy.onprem (#187)</span>
+</div>
+
+<div class="section-label">Fields — Section: Shared Cloud Pools</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Pool ID</td><td>UUID (auto)</td><td>Pool identifier</td><td>Auto</td><td>—</td></tr>
+<tr><td>Name</td><td>text</td><td>Pool display name (e.g. "US-East Shared Pool 1")</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Region</td><td>enum</td><td>Cloud region</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Max Tenants</td><td>number</td><td>Maximum tenants in this pool</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Current Tenants</td><td>number (read-only)</td><td>Tenants currently in this pool</td><td>—</td><td>—</td></tr>
+<tr><td>Max Sessions</td><td>number</td><td>Total session capacity</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Active Sessions</td><td>number (read-only)</td><td>Current active sessions across all tenants</td><td>—</td><td>—</td></tr>
+<tr><td>CPU Allocated</td><td>percentage</td><td>CPU utilization of pool</td><td>—</td><td>—</td></tr>
+<tr><td>Memory (GB)</td><td>number</td><td>Total memory in pool</td><td>—</td><td>—</td></tr>
+<tr><td>Status</td><td>enum</td><td>Active / Full / Maintenance</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Dedicated Cloud Instances</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Instance</td><td>FK → S-P05</td><td>Dedicated instance</td><td><span class="fk">S-P05</span></td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Owning tenant</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Region</td><td>text</td><td>Deployment region</td><td>—</td></tr>
+<tr><td>VM Spec</td><td>enum</td><td>Instance size</td><td>—</td></tr>
+<tr><td>Monthly Cost</td><td>currency</td><td>Infrastructure cost</td><td>—</td></tr>
+<tr><td>Status</td><td>enum</td><td>Running / Stopped / Error</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: On-Premise Registrations</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Instance</td><td>FK → S-P05</td><td>Registered on-prem instance</td><td><span class="fk">S-P05</span></td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Owning tenant</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Hostname</td><td>text</td><td>On-prem hostname</td><td>—</td></tr>
+<tr><td>Last Heartbeat</td><td>relative time</td><td>Time since last check-in</td><td>Alert if stale</td></tr>
+<tr><td>License Status</td><td>enum badge</td><td>Valid / Grace Period / Expired</td><td><span class="fk">S-P06</span></td></tr>
+<tr><td>Version</td><td>text</td><td>Installed software version</td><td>—</td></tr>
+<tr><td>IP Address</td><td>IP</td><td>Last known public IP</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Shared Pool</td><td>Add new multi-tenant shared pool</td><td>POST /api/v1/pools. Infrastructure provisioned.</td></tr>
+<tr><td>Provision Dedicated Instance</td><td>Spin up dedicated VM for a tenant</td><td>Navigate → <span class="fk">S-P05</span> (create, Dedicated type)</td></tr>
+<tr><td>Register On-Prem Instance</td><td>Register a customer's on-premises SBC</td><td>Generates registration token for customer's installer</td></tr>
+<tr><td>Scale Pool</td><td>Increase/decrease pool capacity</td><td>Adjusts max_tenants, max_sessions, infrastructure</td></tr>
+<tr><td>Migrate Tenant</td><td>Move tenant from Shared → Dedicated (or reverse)</td><td>Provisions new instance, migrates config, drains old, deletes old</td></tr>
+<tr><td>View Instance</td><td>Open instance detail</td><td>Navigate → <span class="fk">S-P05</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P01 Business Dashboard</span>
+<span class="link-chip">← S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-P04 SBC Instances</span>
+<span class="link-chip">→ S-P05 Instance Detail</span>
+<span class="link-chip">→ S-P06 License Manager</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP10">
+<div class="screen-header">
+<span class="screen-id">S-P10</span>
+<span class="screen-name">Subscription Manager</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Plan catalog management and per-tenant subscription administration with 4 tabs: Plan Catalog (define plans mapping to Essentials/Professional/Enterprise), Active Subscriptions (all tenants), Billing (payment history, invoices, failed payments), and Usage Metering (session tracking, overage, feature utilization).</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.sub.plans (#188)</span>
+<span class="link-chip">m7.sub.billing (#189)</span>
+<span class="link-chip">m7.sub.metering (#190)</span>
+</div>
+
+<div class="section-label">Fields — Tab: Plan Catalog</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Plan ID</td><td>UUID (auto)</td><td>Unique plan identifier</td><td>Auto</td><td>—</td></tr>
+<tr><td>Plan Name</td><td>text</td><td>Display name (e.g. "Professional — Annual")</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Edition</td><td>enum</td><td>Essentials / Professional / Enterprise / Custom</td><td><span class="required">Yes</span></td><td>Maps to commercial packaging</td></tr>
+<tr><td>Platform Fee</td><td>currency</td><td>Monthly platform fee ($500 / $2,000 / $5,000 / custom)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Per-Session Rate</td><td>currency</td><td>Cost per concurrent session per month ($1 / $2 / $3 / custom)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Included Sessions</td><td>number</td><td>Sessions included in platform fee before overage</td><td>No</td><td>—</td></tr>
+<tr><td>Add-ons Available</td><td>multi-select</td><td>Which add-ons can be purchased with this plan</td><td>No</td><td>—</td></tr>
+<tr><td>Billing Cycles</td><td>enum</td><td>Monthly / Annual / Both</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Trial Period (days)</td><td>number</td><td>Free trial duration (0 = no trial)</td><td>No</td><td>—</td></tr>
+<tr><td>Custom Pricing</td><td>boolean</td><td>Allow per-tenant custom pricing on this plan</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Active Subscriptions</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Subscription ID</td><td>UUID (auto)</td><td>Unique subscription identifier</td><td>—</td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Subscribing tenant</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Plan</td><td>FK</td><td>Assigned plan</td><td>Plan Catalog</td></tr>
+<tr><td>Status</td><td>enum badge</td><td>Active / Trial / Past Due / Cancelled</td><td>—</td></tr>
+<tr><td>Billing Cycle</td><td>enum</td><td>Monthly / Annual</td><td>—</td></tr>
+<tr><td>Period Start</td><td>date</td><td>Current billing period start</td><td>—</td></tr>
+<tr><td>Period End</td><td>date</td><td>Current billing period end</td><td>—</td></tr>
+<tr><td>MRR</td><td>currency (computed)</td><td>Monthly recurring revenue</td><td>—</td></tr>
+<tr><td>Overage Rate</td><td>currency</td><td>Per-session rate for sessions beyond included</td><td>—</td></tr>
+<tr><td>Auto-Renew</td><td>boolean</td><td>Automatically renew at period end</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Billing</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Payment History</td><td>table</td><td>Date, tenant, amount, method, status (Paid/Failed/Pending)</td></tr>
+<tr><td>Upcoming Invoices</td><td>table</td><td>Tenant, amount, due date — next 30 days</td></tr>
+<tr><td>Failed Payments</td><td>table</td><td>Tenant, amount, failure reason, retry date</td></tr>
+<tr><td>Revenue Summary</td><td>chart + KPIs</td><td>Total MRR, ARR, growth rate, churn rate</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Tab: Usage Metering</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Session Usage by Tenant</td><td>table</td><td>Tenant, allocated sessions, peak usage, average usage, overage</td></tr>
+<tr><td>Overage Tracking</td><td>table</td><td>Tenants exceeding included sessions, overage amount</td></tr>
+<tr><td>Feature Utilization</td><td>table</td><td>Feature key, tenants using, usage frequency</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Create Plan</td><td>Add new subscription plan to catalog</td><td>POST /api/v1/plans</td></tr>
+<tr><td>Edit Plan</td><td>Modify existing plan (affects new subscriptions only)</td><td>PUT /api/v1/plans/{id}. Existing subs unchanged.</td></tr>
+<tr><td>Archive Plan</td><td>Hide plan from new subscriptions</td><td>Existing subscribers stay on plan, no new sign-ups</td></tr>
+<tr><td>Create Subscription</td><td>Assign a plan to a tenant</td><td>POST /api/v1/subscriptions. Generates license if auto-provision.</td></tr>
+<tr><td>Change Plan</td><td>Upgrade or downgrade a tenant's plan</td><td>Prorated billing adjustment. License updated with new feature set.</td></tr>
+<tr><td>Cancel Subscription</td><td>Cancel tenant subscription (with confirmation)</td><td>Subscription ends at period end. Instance continues until end of billing period.</td></tr>
+<tr><td>Generate Invoice</td><td>Create invoice for a tenant</td><td>→ <span class="fk">S-58</span> Customer Invoices</td></tr>
+<tr><td>Apply Credit</td><td>Add credit to tenant account</td><td>Applied to next invoice</td></tr>
+<tr><td>Export Revenue Report</td><td>Download revenue report as CSV/PDF</td><td>File download</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P01 Business Dashboard</span>
+<span class="link-chip">← S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-P06 License Manager (auto-provision)</span>
+<span class="link-chip">→ S-58 Customer Invoices</span>
+</div>
+</div>
+</div>
+
+<div class="screen-card" id="sP11">
+<div class="screen-header">
+<span class="screen-id">S-P11</span>
+<span class="screen-name">White-Label Configuration</span>
+<span class="module-tag m7">M7 Platform</span>
+<span class="nav-group">Platform</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Per-tenant or per-reseller portal branding: logo, colors, custom CSS, custom domain with CNAME + TLS, email templates, and login page customization. Enables resellers to offer a fully branded SBC management experience to their end customers.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m7.whitelabel (#191)</span>
+</div>
+
+<div class="section-label">Fields & Components</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Scope</td></tr>
+<tr><td>Tenant</td><td>FK → S-P03 or null</td><td>Target tenant (null = global default)</td><td>No</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Branding</td></tr>
+<tr><td>Logo (Light)</td><td>file (PNG/SVG)</td><td>Logo for light theme</td><td>No</td><td>—</td></tr>
+<tr><td>Logo (Dark)</td><td>file (PNG/SVG)</td><td>Logo for dark theme</td><td>No</td><td>—</td></tr>
+<tr><td>Favicon</td><td>file (ICO/PNG)</td><td>Browser tab icon</td><td>No</td><td>—</td></tr>
+<tr><td>Portal Title</td><td>text</td><td>Displayed in header and browser title bar</td><td>No</td><td>—</td></tr>
+<tr><td>Primary Color</td><td>color (hex)</td><td>Primary accent color (buttons, links, highlights)</td><td>No</td><td>—</td></tr>
+<tr><td>Secondary Color</td><td>color (hex)</td><td>Secondary accent color</td><td>No</td><td>—</td></tr>
+<tr><td>Custom CSS</td><td>textarea / code editor</td><td>Additional CSS overrides (advanced)</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Custom Domain</td></tr>
+<tr><td>Custom Domain</td><td>FQDN</td><td>Reseller's domain (e.g. sbc.reseller.com)</td><td>No</td><td>Requires CNAME verification</td></tr>
+<tr><td>Domain TLS Certificate</td><td>FK → S-29</td><td>TLS certificate for custom domain</td><td>If domain set</td><td><span class="fk">S-29</span></td></tr>
+<tr><td>Domain Status</td><td>enum (read-only)</td><td>Pending / Verified / Error</td><td>—</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Email Branding</td></tr>
+<tr><td>Email From Name</td><td>text</td><td>Sender display name on emails</td><td>No</td><td>—</td></tr>
+<tr><td>Email From Address</td><td>email</td><td>Sender email address (requires domain verification)</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Login Page</td></tr>
+<tr><td>Login Background</td><td>file (image)</td><td>Background image for login page</td><td>No</td><td>—</td></tr>
+<tr><td>Terms URL</td><td>URL</td><td>Link to reseller's terms of service</td><td>No</td><td>—</td></tr>
+<tr><td>Privacy URL</td><td>URL</td><td>Link to reseller's privacy policy</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Save branding configuration</td><td>PUT /api/v1/whitelabel/{tenant_id}. Applied immediately.</td></tr>
+<tr><td>Preview</td><td>Open preview of branded portal in new tab</td><td>Read-only preview with applied branding</td></tr>
+<tr><td>Upload Logo</td><td>Upload logo files (light + dark)</td><td>File upload, resized to max 400×100px</td></tr>
+<tr><td>Verify Custom Domain</td><td>Check CNAME record and issue/validate TLS</td><td>DNS lookup + cert provisioning</td></tr>
+<tr><td>Reset to Default</td><td>Remove all custom branding for this tenant</td><td>Reverts to platform default branding</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-P03 Tenant Detail</span>
+<span class="link-chip">→ S-29 TLS & Certificates (domain cert)</span>
+</div>
+</div>
+</div>
+
+<h3>5.2 M8 — AI Operations Screens (S-AI1 to S-AI6)</h3>
+
+<!-- M8 AI Operations Module — Add .m8 { background: #7c3aed; } to stylesheet -->
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI1  AI Assistant Configuration                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI1">
+<div class="screen-header">
+<span class="screen-id">S-AI1</span>
+<span class="screen-name">AI Assistant Configuration</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Global configuration for the in-portal AI assistant (modeled on Cloudflare Agent Lee). Controls model selection, behavior, safety guardrails, and rate limiting. Platform-level settings that cascade to tenants unless overridden.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.enable</span>
+<span class="link-chip">m8.ai.model_builtin</span>
+<span class="link-chip">m8.ai.model_third_party</span>
+<span class="link-chip">m8.ai.training</span>
+</div>
+
+<div class="section-label">Fields & Components — Section: General</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">General</td></tr>
+<tr><td>AI Enabled</td><td>boolean</td><td>Master on/off switch for AI assistant across the entire platform</td><td><span class="required">Yes</span></td><td>Disables <span class="fk">S-AI2</span> chat panel when off</td></tr>
+<tr><td>Per-Tenant Toggle</td><td>boolean</td><td>Allow individual tenants to disable AI for their own environment</td><td>No</td><td>Ref → <span class="fk">S-P03</span> tenant config</td></tr>
+<tr><td>Default Access Level</td><td>enum</td><td>Full / Read Only / Custom / Disabled — applied to new users</td><td><span class="required">Yes</span></td><td>Ref → <span class="fk">S-AI3</span> permissions</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Models</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Built-in Model</td></tr>
+<tr><td>Built-in Model</td><td>enum</td><td>claude-sonnet / claude-opus / claude-haiku</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Response Language</td><td>enum</td><td>Auto-detect / English / Spanish / French / … (30+ languages)</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Third-Party Model</td></tr>
+<tr><td>Third-Party Enabled</td><td>boolean</td><td>Enable bring-your-own-model via external API</td><td>No</td><td>Detail config → <span class="fk">S-AI5</span></td></tr>
+<tr><td>Third-Party Endpoint</td><td>URL</td><td>API endpoint URL (OpenAI-compatible, Anthropic, etc.)</td><td>If enabled</td><td>—</td></tr>
+<tr><td>Third-Party API Key</td><td>secret</td><td>API key — stored encrypted, shown masked</td><td>If enabled</td><td>—</td></tr>
+<tr><td>Third-Party Model ID</td><td>text</td><td>Provider model identifier (e.g. "gpt-4o", "claude-sonnet-4-20250514")</td><td>If enabled</td><td>—</td></tr>
+<tr><td>Fallback Model</td><td>enum</td><td>Builtin / Third-Party / None — used when primary is unavailable</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Behavior</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>System Prompt</td><td>textarea</td><td>Custom context injected into every AI conversation — describes SBC setup, company policies, naming conventions (max 4000 chars)</td><td>No</td><td>—</td></tr>
+<tr><td>Max Response Tokens</td><td>number</td><td>Maximum tokens per AI response (default 4096)</td><td>No</td><td>Affects credit consumption → <span class="fk">S-AI4</span></td></tr>
+<tr><td>History Retention (days)</td><td>number</td><td>How long conversation history is kept (default 30 days)</td><td>No</td><td>—</td></tr>
+<tr><td>Auto-Suggest</td><td>boolean</td><td>Proactive AI suggestions on dashboards (e.g. "ASR dropped 5% — investigate?")</td><td>No</td><td>Appears on <span class="fk">S-01</span> Dashboard</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Safety</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Max Writes per Session</td><td>number</td><td>Maximum write operations the AI can propose in one session (default 10)</td><td>No</td><td>Enforced in <span class="fk">S-AI2</span></td></tr>
+<tr><td>Require MFA for Writes</td><td>boolean</td><td>Require multi-factor authentication before approving any AI-proposed write</td><td>No</td><td>Ref → <span class="fk">S-AI3</span></td></tr>
+<tr><td>Blocked Operations</td><td>multi-select</td><td>Screen/action combinations the AI can never propose (e.g. S-43 Config Activate, S-41 HA Failover)</td><td>No</td><td>Refs multiple screens</td></tr>
+<tr><td>Rate Limit (RPM)</td><td>number</td><td>Maximum AI requests per minute per user (default 30)</td><td>No</td><td>—</td></tr>
+<tr><td>Rate Limit (Daily)</td><td>number</td><td>Maximum AI requests per day per user (default 500)</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Persist all AI configuration changes</td><td>Settings take effect immediately for new sessions; existing sessions use previous config until refreshed</td></tr>
+<tr><td>Test Connection</td><td>Send test prompt to configured third-party model</td><td>Sends "Hello" prompt, displays response latency, token count, and model version</td></tr>
+<tr><td>Reset to Defaults</td><td>Revert all settings to factory defaults</td><td>Confirmation dialog required. Does not reset API keys or model configs.</td></tr>
+<tr><td>View Usage Stats</td><td>Navigate to credit management</td><td>→ <span class="fk">S-AI4</span></td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">→ S-AI2 Chat Interface</span>
+<span class="link-chip">→ S-AI3 Permissions</span>
+<span class="link-chip">→ S-AI4 Credit Management</span>
+<span class="link-chip">→ S-AI5 Model Integration</span>
+<span class="link-chip">← S-P03 Tenant Config (per-tenant override)</span>
+<span class="link-chip">← S-40 System Properties (RBAC)</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI2  AI Chat Interface                                           -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI2">
+<div class="screen-header">
+<span class="screen-id">S-AI2</span>
+<span class="screen-name">AI Chat Interface (Ask AI Panel)</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Slide-out chat panel accessible from any screen via "Ask AI" button in top navigation bar. Modeled on Cloudflare Agent Lee: reads resources directly, proposes write operations through an approval gate with before/after diff. Supports generative UI — inline charts, tables, and action proposals. Context-aware: knows which screen the user is on and which tenant/instance is selected.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.chat</span>
+<span class="link-chip">m8.ai.read_ops</span>
+<span class="link-chip">m8.ai.write_ops</span>
+<span class="link-chip">m8.ai.approval_gate</span>
+</div>
+
+<div class="section-label">Fields & Components — Chat Panel</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Input Area</td></tr>
+<tr><td>Message Input</td><td>textarea</td><td>User message (max 2000 chars), supports @-mention of objects</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Context Screen</td><td>auto-detected</td><td>Current screen ID (e.g. S-10), injected as AI context</td><td>Auto</td><td>All screens</td></tr>
+<tr><td>Context Object</td><td>auto-detected</td><td>Currently selected object (e.g. carrier "Acme-Voice"), if any</td><td>Auto</td><td>Current screen's entity</td></tr>
+<tr><td>Attached Objects</td><td>multi-select</td><td>Manually attach objects from current screen to provide context</td><td>No</td><td>Current screen's entity list</td></tr>
+<tr><td>Conversation ID</td><td>UUID (auto)</td><td>Unique session conversation identifier</td><td>Auto</td><td>Ref → <span class="fk">S-AI6</span> audit log</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Message History</td></tr>
+<tr><td>User Messages</td><td>text (rendered)</td><td>User prompts with timestamp</td><td>—</td><td>—</td></tr>
+<tr><td>AI Responses</td><td>rich content</td><td>Markdown text, inline charts/tables (generative UI), navigation links</td><td>—</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Action Proposal Card (Write Operations)</td></tr>
+<tr><td>Operation Name</td><td>text</td><td>What the AI proposes (e.g. "Modify Route Plan priority")</td><td>—</td><td>Target screen's action</td></tr>
+<tr><td>Target Object</td><td>text + link</td><td>Object being modified (e.g. "Route Plan: US-East-LCR on sbc-prod-01")</td><td>—</td><td>Link → target screen</td></tr>
+<tr><td>Changes Summary</td><td>diff view</td><td>Before → After comparison of proposed changes</td><td>—</td><td>—</td></tr>
+<tr><td>Risk Level</td><td>enum badge</td><td>Low (green) / Medium (amber) / High (red) — based on operation impact</td><td>—</td><td>—</td></tr>
+<tr><td>Approve Button</td><td>button</td><td>Execute the proposed write operation</td><td>—</td><td>Triggers MFA if required → <span class="fk">S-AI1</span></td></tr>
+<tr><td>Reject Button</td><td>button</td><td>Decline the write — no changes made</td><td>—</td><td>Logged in <span class="fk">S-AI6</span></td></tr>
+<tr><td>Modify Button</td><td>button</td><td>Edit the proposed changes before approving</td><td>—</td><td>Opens inline editor</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Example AI Interactions</div>
+<table>
+<thead><tr><th>User Prompt</th><th>AI Response Type</th><th>Data Sources</th><th>Approval Gate?</th></tr></thead>
+<tbody>
+<tr><td>"Top 5 carriers by ASR this week"</td><td>Inline chart + table</td><td><span class="fk">S-04</span> Quality Metrics</td><td>No (read)</td></tr>
+<tr><td>"Why is Acme-Voice degraded?"</td><td>Diagnostic text + links</td><td><span class="fk">S-04</span>, <span class="fk">S-10</span>, <span class="fk">S-46</span></td><td>No (read)</td></tr>
+<tr><td>"Add inbound rule for +44 → UK-Plan"</td><td>Action Proposal card</td><td><span class="fk">S-63</span>, <span class="fk">S-64</span></td><td><strong>Yes (write)</strong></td></tr>
+<tr><td>"Revenue trend for Telecom-Corp"</td><td>Inline chart</td><td><span class="fk">S-55</span> Revenue Dashboard</td><td>No (read)</td></tr>
+<tr><td>"Set CPS limit on SIP-01 to 50"</td><td>Action Proposal with diff</td><td><span class="fk">S-13</span> SIP Trunk Detail</td><td><strong>Yes (write)</strong></td></tr>
+<tr><td>"Which trunks expire certs in 30 days?"</td><td>Table + navigation links</td><td><span class="fk">S-29</span> TLS Certs</td><td>No (read)</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Send Message</td><td>Submit prompt to AI</td><td>Consumes credits → <span class="fk">S-AI4</span>. Context injected. Logged → <span class="fk">S-AI6</span></td></tr>
+<tr><td>Approve Action</td><td>Execute proposed write operation</td><td>Write executed on target object. MFA challenged if required. Logged → <span class="fk">S-AI6</span> as WriteApproved</td></tr>
+<tr><td>Reject Action</td><td>Decline proposed write</td><td>No change made. Logged → <span class="fk">S-AI6</span> as WriteRejected</td></tr>
+<tr><td>Modify Action</td><td>Edit proposed changes before approving</td><td>Opens inline editor with pre-filled values from AI proposal</td></tr>
+<tr><td>Clear History</td><td>Clear current conversation</td><td>Client-side. Previous conversations still in <span class="fk">S-AI6</span></td></tr>
+<tr><td>Export Conversation</td><td>Download conversation as Markdown/PDF</td><td>File download</td></tr>
+<tr><td>Pin Conversation</td><td>Save conversation for future reference</td><td>Bookmarked in user profile</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← All screens (via "Ask AI" button in top nav)</span>
+<span class="link-chip">→ Any screen (via AI navigation links)</span>
+<span class="link-chip">→ S-AI3 Permissions (on permission denied)</span>
+<span class="link-chip">→ S-AI6 Audit Log (all interactions logged)</span>
+<span class="link-chip">← S-AI1 Config (behavior, safety, rate limits)</span>
+<span class="link-chip">← S-AI4 Credits (balance check before each request)</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI3  AI Permissions & Approval                                   -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI3">
+<div class="screen-header">
+<span class="screen-id">S-AI3</span>
+<span class="screen-name">AI Permissions & Approval</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Role-based AI access control with three permission templates and a granular per-module/screen permission matrix. All write operations flow through an approval gate — single-approval (self-approve) or dual-approval (another admin required). Pending writes queue with configurable timeout.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.permissions</span>
+<span class="link-chip">m8.ai.rbac</span>
+<span class="link-chip">m8.ai.approval_gate</span>
+</div>
+
+<div class="section-label">Fields & Components — Permission Templates</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Template Selection</td></tr>
+<tr><td>Role</td><td>FK → S-40</td><td>User role to configure AI permissions for</td><td><span class="required">Yes</span></td><td><span class="fk">S-40</span> Users & Roles</td></tr>
+<tr><td>Permission Template</td><td>enum</td><td>Full Access / Read Only / Custom</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Full Access: read all + propose writes (approval gate still required)</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Read Only: read all, diagnostics only, no write proposals</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Custom: Per-Module Permission Matrix</td></tr>
+<tr><td>Module Permissions</td><td>matrix</td><td>Rows: M1–M8. Columns: Can Read / Can Propose Write / Can Approve Self</td><td>If Custom</td><td>All modules</td></tr>
+<tr><td>Screen Overrides</td><td>table</td><td>Per-screen read/write overrides that take precedence over module-level</td><td>No</td><td>Specific screens</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Approval Workflow</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Approval Mode</td><td>enum</td><td>Single Approval (user approves own) / Dual Approval (another admin must approve)</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Approval Timeout (hours)</td><td>number</td><td>Auto-reject pending writes after this duration (default 24h)</td><td>No</td><td>—</td></tr>
+<tr><td>MFA Required</td><td>boolean</td><td>Require MFA challenge before write approval (inherits from <span class="fk">S-AI1</span> or override)</td><td>No</td><td><span class="fk">S-AI1</span></td></tr>
+<tr><td>Blocked Actions</td><td>multi-select</td><td>Specific action IDs the AI can never propose for this role</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Approval Queue</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Pending Writes</td><td>table</td><td>List of AI-proposed writes awaiting approval: Timestamp, Requester, Operation, Target, Risk Level, Status, Expires</td></tr>
+<tr><td>Approval History</td><td>table</td><td>Previously approved/rejected writes: Timestamp, Requester, Approver, Operation, Outcome</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save Permissions</td><td>Persist permission changes for the selected role</td><td>Applies to all users with this role. Existing sessions re-evaluate on next request.</td></tr>
+<tr><td>Create Custom Template</td><td>Save current Custom config as a named template</td><td>Template available for future role assignments</td></tr>
+<tr><td>Apply Template to Role</td><td>Apply a saved template to the selected role</td><td>Overwrites current permissions</td></tr>
+<tr><td>Approve Pending Write</td><td>Execute a queued write operation (dual-approval mode)</td><td>Write executed. Logged → <span class="fk">S-AI6</span> with approver attribution.</td></tr>
+<tr><td>Reject Pending Write</td><td>Decline a queued write, with optional reason</td><td>No change. Requester notified. Logged → <span class="fk">S-AI6</span></td></tr>
+<tr><td>View Approval History</td><td>Browse historical approvals and rejections</td><td>Read-only</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-AI1 Config (MFA setting, safety guardrails)</span>
+<span class="link-chip">← S-AI2 Chat (permission check on every request)</span>
+<span class="link-chip">→ S-AI6 Audit Log (approval/rejection logged)</span>
+<span class="link-chip">← S-40 Users & Roles (role definitions)</span>
+<span class="link-chip">← S-P03 Tenant (tenant-scoped permissions)</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI4  AI Credit Management                                        -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI4">
+<div class="screen-header">
+<span class="screen-id">S-AI4</span>
+<span class="screen-name">AI Credit Management</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Credit-based AI usage management. Each AI request consumes credits based on model and complexity. Platform admin allocates credits per tenant, configures auto-top-up, and monitors burn rate. Alerts fire when balance drops below threshold.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.credits</span>
+<span class="link-chip">m8.ai.credit_topup</span>
+</div>
+
+<div class="section-label">Fields & Components — Section: Credit Balance</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Balance Overview (KPI Cards)</td></tr>
+<tr><td>Total Credits</td><td>number (read-only)</td><td>Platform-wide credit pool</td><td>—</td><td>—</td></tr>
+<tr><td>Used This Month</td><td>number (read-only)</td><td>Credits consumed in current billing cycle</td><td>—</td><td>—</td></tr>
+<tr><td>Remaining Credits</td><td>computed</td><td>Total − Used</td><td>—</td><td>—</td></tr>
+<tr><td>Burn Rate (Daily)</td><td>computed</td><td>Average credits consumed per day (trailing 7 days)</td><td>—</td><td>—</td></tr>
+<tr><td>Projected Month-End</td><td>computed</td><td>Estimated remaining credits at end of billing cycle</td><td>—</td><td>Triggers low-balance alert if below threshold</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Usage Breakdown</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>By Tenant</td><td>table + chart</td><td>Credits consumed per tenant (bar chart + sortable table)</td><td>—</td><td><span class="fk">S-P03</span> tenant link</td></tr>
+<tr><td>By User</td><td>table</td><td>Credits consumed per user within selected tenant</td><td>—</td><td><span class="fk">S-40</span> user link</td></tr>
+<tr><td>By Model</td><td>pie chart</td><td>Builtin vs third-party model consumption split</td><td>—</td><td>—</td></tr>
+<tr><td>By Operation Type</td><td>stacked bar</td><td>Read vs Write Proposal vs Chart Generation vs Diagnostic</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Allocation</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Per-Tenant Allocations</td><td>editable table</td><td>Tenant Name | Monthly Limit | Used | Remaining | % Used bar</td><td>No</td><td>FK → <span class="fk">S-P03</span> tenant</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Section: Top-Up & Alerts</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>Low Balance Threshold (%)</td><td>number</td><td>Percentage remaining that triggers alert (default 20%)</td><td>No</td><td>Notification → <span class="fk">S-68</span></td></tr>
+<tr><td>Zero Balance Action</td><td>enum</td><td>Disable AI / Allow Overage / Notify Only</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Auto Top-Up Enabled</td><td>boolean</td><td>Automatically purchase credits when balance drops</td><td>No</td><td>—</td></tr>
+<tr><td>Auto Top-Up Amount</td><td>number</td><td>Number of credits to purchase per auto-top-up</td><td>If enabled</td><td>Ref → <span class="fk">S-P10</span> billing</td></tr>
+<tr><td>Auto Top-Up Trigger (%)</td><td>number</td><td>Percentage remaining that triggers auto-top-up (e.g. 10%)</td><td>If enabled</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Credit Rates</td></tr>
+<tr><td>Read Operation Rate</td><td>number</td><td>Credits per read operation (default 1)</td><td>—</td><td>—</td></tr>
+<tr><td>Write Proposal Rate</td><td>number</td><td>Credits per write proposal (default 2)</td><td>—</td><td>—</td></tr>
+<tr><td>Chart Generation Rate</td><td>number</td><td>Credits per inline chart/table generation (default 3)</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Top-Up Credits</td><td>Manually purchase additional credits</td><td>Opens payment flow. Credits added immediately upon confirmation.</td></tr>
+<tr><td>Set Tenant Allocation</td><td>Assign monthly credit limit to a tenant</td><td>Tenant sees their allocation in their own dashboard</td></tr>
+<tr><td>Configure Auto Top-Up</td><td>Enable/configure automatic credit purchasing</td><td>Saves payment method and trigger rules</td></tr>
+<tr><td>Export Usage Report</td><td>Download usage breakdown as CSV/PDF</td><td>File download</td></tr>
+<tr><td>Set Alert Threshold</td><td>Configure low-balance alert level</td><td>Alert fires to <span class="fk">S-68</span> notification channels</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-AI1 Config (rate limits, model selection)</span>
+<span class="link-chip">← S-AI2 Chat (credits consumed per request)</span>
+<span class="link-chip">→ S-P03 Tenant (per-tenant allocation)</span>
+<span class="link-chip">→ S-P10 Business Dashboard (billing integration)</span>
+<span class="link-chip">→ S-68 Notification Channels (low-balance alerts)</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI5  AI Model Integration                                        -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI5">
+<div class="screen-header">
+<span class="screen-id">S-AI5</span>
+<span class="screen-name">AI Model Integration</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Detailed third-party model configuration, testing, and routing. Supports multiple providers: Anthropic, OpenAI, Azure OpenAI, AWS Bedrock, and custom OpenAI-compatible endpoints. Models can be routed by task type — simple queries to smaller models, complex analysis to larger ones. MCP (Model Context Protocol) integration for structured tool access. External application connectivity for desktop AI clients.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.model_third_party</span>
+<span class="link-chip">m8.ai.mcp</span>
+<span class="link-chip">m8.ai.desktop</span>
+</div>
+
+<div class="section-label">Fields & Components — Model Registry</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Per-Model Configuration (repeating group)</td></tr>
+<tr><td>Model Name</td><td>text</td><td>Display name for this model entry</td><td><span class="required">Yes</span></td><td>Shown in <span class="fk">S-AI6</span> audit log</td></tr>
+<tr><td>Provider</td><td>enum</td><td>Anthropic / OpenAI / Azure OpenAI / AWS Bedrock / Custom</td><td><span class="required">Yes</span></td><td>Determines endpoint format</td></tr>
+<tr><td>Endpoint URL</td><td>URL</td><td>API endpoint (auto-filled for known providers, editable for Custom)</td><td>If Custom</td><td>—</td></tr>
+<tr><td>API Key</td><td>secret</td><td>Provider API key — stored encrypted, shown masked</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Model ID</td><td>text</td><td>Provider model identifier (e.g. "claude-sonnet-4-20250514", "gpt-4o")</td><td><span class="required">Yes</span></td><td>—</td></tr>
+<tr><td>Max Tokens</td><td>number</td><td>Maximum response tokens for this model</td><td>No</td><td>Overrides <span class="fk">S-AI1</span> global</td></tr>
+<tr><td>Temperature</td><td>number (0–1)</td><td>Response randomness (default 0.3 for SBC operations)</td><td>No</td><td>—</td></tr>
+<tr><td>Timeout (ms)</td><td>number</td><td>Request timeout in milliseconds (default 30000)</td><td>No</td><td>—</td></tr>
+<tr><td>Routing Rule</td><td>enum</td><td>Default / Simple Queries / Complex Analysis / Write Operations</td><td>No</td><td>Determines which prompts are routed to this model</td></tr>
+<tr><td>Enabled</td><td>boolean</td><td>Toggle model on/off without deleting configuration</td><td>No</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — MCP Integration</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>MCP Enabled</td><td>boolean</td><td>Enable Model Context Protocol tool integration for structured SBC access</td><td>No</td><td>—</td></tr>
+<tr><td>MCP Tools</td><td>expandable list</td><td>Registered tools the AI can invoke: read_carrier_config, run_diagnostics, get_cdr_stats, propose_route_change, etc.</td><td>No</td><td>Maps to SBC API endpoints</td></tr>
+<tr><td>Tool Approval Level</td><td>enum per tool</td><td>Auto (read tools) / Requires Approval (write tools) / Disabled</td><td>No</td><td>Ref → <span class="fk">S-AI3</span> permissions</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — External Application Access</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td>External App Enabled</td><td>boolean</td><td>Allow external AI applications (Claude Desktop, custom agents) to connect</td><td>No</td><td>—</td></tr>
+<tr><td>Auth Method</td><td>enum</td><td>OAuth2 / API Key / mTLS</td><td>If enabled</td><td>OAuth2: callback URL config. mTLS → <span class="fk">S-29</span></td></tr>
+<tr><td>Allowed Scopes</td><td>multi-select per module</td><td>Read / Write per module that external apps can access</td><td>If enabled</td><td>—</td></tr>
+<tr><td>Client ID</td><td>auto-generated</td><td>OAuth2 client ID for external app registration</td><td>Auto</td><td>—</td></tr>
+<tr><td>Client Secret</td><td>secret (auto-generated)</td><td>OAuth2 client secret — shown once at creation</td><td>Auto</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Persist model configurations</td><td>New models available to AI immediately</td></tr>
+<tr><td>Add Model</td><td>Add a new model entry to the registry</td><td>Blank form row added</td></tr>
+<tr><td>Remove Model</td><td>Delete a model configuration (with confirmation)</td><td>Requests using this model fall to fallback</td></tr>
+<tr><td>Test Model</td><td>Send a test prompt ("Describe this SBC platform") and display response</td><td>Sends actual API call. Shows: response text, latency, token count, estimated cost</td></tr>
+<tr><td>Rotate API Key</td><td>Generate new credentials for external app access</td><td>Old credentials invalidated immediately. Must distribute new key.</td></tr>
+<tr><td>Configure MCP Tools</td><td>Open MCP tool editor — define/enable SBC tools</td><td>Tools available to AI on next request</td></tr>
+<tr><td>Generate External App Credentials</td><td>Create OAuth2 client_id + secret for external AI apps</td><td>Secret shown once. Must be saved by admin.</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-AI1 Config (global model defaults, fallback)</span>
+<span class="link-chip">→ S-AI2 Chat (models serve responses)</span>
+<span class="link-chip">→ S-AI3 Permissions (MCP tool approval levels)</span>
+<span class="link-chip">→ S-AI4 Credits (model cost tracking)</span>
+<span class="link-chip">← S-29 TLS Certs (mTLS for external apps)</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- S-AI6  AI Audit Log                                                -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div class="screen-card" id="sAI6">
+<div class="screen-header">
+<span class="screen-id">S-AI6</span>
+<span class="screen-name">AI Audit Log</span>
+<span class="module-tag m8">M8 AI Ops</span>
+<span class="toggle-addon">ADD-ON</span>
+<span class="nav-group">AI Assistant</span>
+</div>
+<div class="screen-body">
+<div class="screen-desc">Complete audit trail of all AI interactions, proposed writes, approvals, and rejections. Every AI request is logged with user, tenant, model, token usage, credit consumption, and status. Expandable detail shows full conversation excerpt and before/after diffs for write operations. Exportable for regulatory compliance.</div>
+
+<div class="section-label">Features</div>
+<div class="link-list">
+<span class="link-chip">m8.ai.audit</span>
+</div>
+
+<div class="section-label">Fields & Components — Log Table</div>
+<table>
+<thead><tr><th>Field / Component</th><th>Type</th><th>Description</th><th>Req</th><th>Relationship</th></tr></thead>
+<tbody>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Filters</td></tr>
+<tr><td>Date Range</td><td>date range picker</td><td>Filter logs by time period</td><td>No</td><td>—</td></tr>
+<tr><td>User Filter</td><td>select</td><td>Filter by user who initiated the AI request</td><td>No</td><td>FK → <span class="fk">S-40</span></td></tr>
+<tr><td>Tenant Filter</td><td>select</td><td>Filter by tenant (platform admin only)</td><td>No</td><td>FK → <span class="fk">S-P03</span></td></tr>
+<tr><td>Operation Type</td><td>enum chips</td><td>All / Read / Write Proposed / Write Approved / Write Rejected / Error</td><td>No</td><td>—</td></tr>
+<tr><td>Status Filter</td><td>enum chips</td><td>All / Success / Failed / Pending / Timed Out</td><td>No</td><td>—</td></tr>
+<tr><td>Model Filter</td><td>select</td><td>Filter by model used</td><td>No</td><td>—</td></tr>
+<tr><td colspan="5" style="background:#f0f4f8;font-weight:600;">Log Table Columns</td></tr>
+<tr><td>Log ID</td><td>UUID (auto)</td><td>Unique log entry identifier</td><td>Auto</td><td>—</td></tr>
+<tr><td>Timestamp</td><td>datetime</td><td>When the AI interaction occurred</td><td>Auto</td><td>—</td></tr>
+<tr><td>User</td><td>FK → S-40</td><td>Who initiated the request</td><td>Auto</td><td><span class="fk">S-40</span></td></tr>
+<tr><td>Tenant</td><td>FK → S-P03</td><td>Tenant context (null for platform-level requests)</td><td>Auto</td><td><span class="fk">S-P03</span></td></tr>
+<tr><td>Instance</td><td>FK → S-P05</td><td>SBC instance context (null if not instance-specific)</td><td>Auto</td><td><span class="fk">S-P05</span></td></tr>
+<tr><td>Operation Type</td><td>enum badge</td><td>Read / WriteProposed / WriteApproved / WriteRejected / Error</td><td>Auto</td><td>—</td></tr>
+<tr><td>Description</td><td>text</td><td>AI-generated one-line summary of the interaction</td><td>Auto</td><td>—</td></tr>
+<tr><td>Target Screen</td><td>screen ID</td><td>Which screen the action targeted</td><td>Auto</td><td>Link → target screen</td></tr>
+<tr><td>Target Object</td><td>object ID</td><td>Specific object (carrier, trunk, rule) if applicable</td><td>Auto</td><td>Link → object detail</td></tr>
+<tr><td>Model Used</td><td>text</td><td>Model name/ID that served the response</td><td>Auto</td><td>—</td></tr>
+<tr><td>Tokens (In/Out)</td><td>number / number</td><td>Input and output token counts</td><td>Auto</td><td>—</td></tr>
+<tr><td>Credits Consumed</td><td>number</td><td>Credits used for this interaction</td><td>Auto</td><td>Ref → <span class="fk">S-AI4</span></td></tr>
+<tr><td>Status</td><td>enum badge</td><td>Success / Failed / Pending / Timed Out</td><td>Auto</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Fields — Expandable Detail (per row)</div>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Conversation Excerpt</td><td>rich text</td><td>User prompt + AI response for this interaction</td></tr>
+<tr><td>Conversation ID</td><td>UUID link</td><td>Link to full conversation thread</td></tr>
+<tr><td>Proposed Changes</td><td>JSON diff</td><td>Before/after values for write operations (empty for reads)</td></tr>
+<tr><td>Approved By</td><td>FK → S-40</td><td>Admin who approved the write (if WriteApproved)</td></tr>
+<tr><td>Rejection Reason</td><td>text</td><td>Reason provided for rejecting the write (if WriteRejected)</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Actions</div>
+<table>
+<thead><tr><th>Action</th><th>Description</th><th>Side Effects</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td>Full-text search across descriptions and conversation excerpts</td><td>Filters log table</td></tr>
+<tr><td>Filter</td><td>Apply filter chips for date, user, tenant, type, status, model</td><td>Filters log table</td></tr>
+<tr><td>Export CSV</td><td>Download filtered log entries as CSV</td><td>File download</td></tr>
+<tr><td>Export PDF</td><td>Download formatted audit report as PDF</td><td>File download — suitable for compliance review</td></tr>
+<tr><td>View Full Conversation</td><td>Open complete conversation thread for a log entry</td><td>Opens conversation viewer</td></tr>
+<tr><td>View Proposed Changes</td><td>Open detailed diff view for a write operation</td><td>Shows before/after JSON diff</td></tr>
+</tbody>
+</table>
+
+<div class="section-label">Interconnections</div>
+<div class="link-list">
+<span class="link-chip">← S-AI2 Chat (all interactions logged here)</span>
+<span class="link-chip">← S-AI3 Permissions (approval/rejection events)</span>
+<span class="link-chip">→ S-47 Main Audit Log (AI events also appear in system audit)</span>
+<span class="link-chip">← S-40 Users (actor attribution)</span>
+<span class="link-chip">← S-P03 Tenant (tenant scoping)</span>
+<span class="link-chip">← S-P05 Instance (instance scoping)</span>
+</div>
+</div>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- SECTION 6: DATA MODEL — NEW ENTITIES -->
+<!-- ================================================================== -->
+<h2 id="data-model">6. Data Model — New Entities</h2>
+
+<h3>6.1 M7 Platform Entities</h3>
+<table>
+<thead><tr><th>Entity</th><th>Primary Screen</th><th>Key Fields</th><th>Referenced By</th></tr></thead>
+<tbody>
+<tr><td><strong>Tenant</strong></td><td><span class="fk">S-P03</span></td><td>tenant_id, company_name, status, domain</td><td>Instance, License, Subscription, Usage, White-Label Config, AI Credit Allocation</td></tr>
+<tr><td><strong>SBC Instance</strong></td><td><span class="fk">S-P05</span></td><td>instance_id, tenant_id (FK), deployment_type, region, status</td><td>License, All M1–M6 screens (instance context), Heartbeat, AI Operations</td></tr>
+<tr><td><strong>License</strong></td><td><span class="fk">S-P06</span></td><td>license_id, tenant_id (FK), instance_id (FK), edition, session_capacity, expires_at</td><td>Instance (enforcement), License Service (validation), License File (export)</td></tr>
+<tr><td><strong>License File</strong></td><td><span class="fk">S-P07</span></td><td>file_id, license_id (FK), encrypted_blob, hardware_fingerprint, signature</td><td>On-Prem Instance (loads file)</td></tr>
+<tr><td><strong>Shared Pool</strong></td><td><span class="fk">S-P09</span></td><td>pool_id, name, region, max_tenants, max_sessions</td><td>Instance (pool assignment for Shared type)</td></tr>
+<tr><td><strong>Subscription</strong></td><td><span class="fk">S-P10</span></td><td>subscription_id, tenant_id (FK), plan_id (FK), billing_cycle, mrr</td><td>Tenant Detail, Invoicing, Usage Metering</td></tr>
+<tr><td><strong>Plan</strong></td><td><span class="fk">S-P10</span></td><td>plan_id, name, edition, platform_fee, per_session_rate</td><td>Subscription (plan assignment)</td></tr>
+<tr><td><strong>White-Label Config</strong></td><td><span class="fk">S-P11</span></td><td>config_id, tenant_id (FK), logo, colors, custom_domain</td><td>Portal rendering engine</td></tr>
+</tbody>
+</table>
+
+<h3>6.2 M8 AI Entities</h3>
+<table>
+<thead><tr><th>Entity</th><th>Primary Screen</th><th>Key Fields</th><th>Referenced By</th></tr></thead>
+<tbody>
+<tr><td><strong>AI Configuration</strong></td><td><span class="fk">S-AI1</span></td><td>config_id, enabled, default_access_level, builtin_model, rate_limits</td><td>AI Chat (behavior), AI Permissions (defaults)</td></tr>
+<tr><td><strong>AI Conversation</strong></td><td><span class="fk">S-AI2</span></td><td>conversation_id, user_id (FK), tenant_id (FK), created_at, messages[]</td><td>AI Audit Log (conversation link), Credit Deduction</td></tr>
+<tr><td><strong>AI Action Proposal</strong></td><td><span class="fk">S-AI2</span></td><td>proposal_id, conversation_id (FK), operation_type, target, changes_json, risk_level, status</td><td>AI Approval (approve/reject), AI Audit (logging)</td></tr>
+<tr><td><strong>AI Permission Grant</strong></td><td><span class="fk">S-AI3</span></td><td>grant_id, role_id (FK), template, module_permissions[], approval_mode</td><td>AI Chat (access check), AI Audit (permission context)</td></tr>
+<tr><td><strong>AI Credit Account</strong></td><td><span class="fk">S-AI4</span></td><td>account_id, tenant_id (FK), total_credits, used_credits, auto_topup</td><td>AI Chat (credit check before operation), AI Audit (credit deduction)</td></tr>
+<tr><td><strong>AI Model Config</strong></td><td><span class="fk">S-AI5</span></td><td>model_id, provider, endpoint, api_key, routing_rule, enabled</td><td>AI Chat (model selection), AI Audit (model used)</td></tr>
+<tr><td><strong>AI Audit Entry</strong></td><td><span class="fk">S-AI6</span></td><td>log_id, user_id, tenant_id, operation_type, tokens_used, credits_consumed, status</td><td>Compliance export, AI Credit reconciliation</td></tr>
+</tbody>
+</table>
+
+<h3>6.3 Cross-Module Relationships</h3>
+<div class="arch-box">
+┌─────────────┐    1:N    ┌──────────────┐    1:N    ┌──────────────┐
+│   Tenant    │──────────▶│ SBC Instance │──────────▶│   License    │
+│  (S-P03)    │           │  (S-P05)     │           │   (S-P06)    │
+└──────┬──────┘           └──────┬───────┘           └──────────────┘
+       │                         │
+       │1:1                      │1:N (instance context)
+       ▼                         ▼
+┌─────────────┐           ┌──────────────┐
+│Subscription │           │ M1-M6 Config │
+│  (S-P10)    │           │ (per instance│
+└─────────────┘           │  screens)    │
+                          └──────────────┘
+       │
+       │1:N
+       ▼
+┌──────────────┐    N:1    ┌──────────────┐
+│   Plan       │◀──────────│ Subscription │
+│  (S-P10)     │           │              │
+└──────────────┘           └──────────────┘
+
+┌─────────────┐    1:N    ┌──────────────┐    1:N    ┌──────────────┐
+│   Tenant    │──────────▶│ AI Credit    │──────────▶│ AI Audit     │
+│  (S-P03)    │           │  Account     │           │  Entry       │
+└─────────────┘           │  (S-AI4)     │           │  (S-AI6)     │
+                          └──────────────┘           └──────────────┘
+
+┌──────────────┐   checks   ┌──────────────┐  classifies  ┌──────────────┐
+│ AI Chat      │────────────▶│ AI Permission│─────────────▶│ Read: execute │
+│ (S-AI2)      │            │  (S-AI3)     │              │ Write: gate   │
+└──────────────┘            └──────────────┘              └──────────────┘
+</div>
+
+<!-- ================================================================== -->
+<!-- SECTION 7: CROSS-COMPONENT INTERCONNECTIONS -->
+<!-- ================================================================== -->
+<h2 id="interconnections">7. Cross-Component Interconnections</h2>
+
+<h3>7.1 Platform → SBC Instance Data Flows</h3>
+<table>
+<thead><tr><th>Flow</th><th>Source</th><th>Target</th><th>Data</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td><strong>License Push</strong></td><td>S-P07 (License Generator)</td><td>SBC Instance (M1 runtime)</td><td>Edition, features, session capacity, expiry</td><td>License generation or renewal</td></tr>
+<tr><td><strong>License Pull</strong></td><td>SBC Instance (on-prem)</td><td>S-P08 (License Service)</td><td>License validation request + heartbeat</td><td>Periodic heartbeat (configurable, default 1hr)</td></tr>
+<tr><td><strong>Instance Health</strong></td><td>SBC Instance (all types)</td><td>S-P05 (Instance Detail)</td><td>CPU, memory, sessions, errors, version</td><td>Continuous monitoring (push-based)</td></tr>
+<tr><td><strong>Usage Metering</strong></td><td>SBC Instance CDRs</td><td>S-P10 (Subscription Manager)</td><td>Session count, duration, feature usage</td><td>Hourly aggregation</td></tr>
+<tr><td><strong>Config Provisioning</strong></td><td>S-P05 (Instance Detail)</td><td>New SBC Instance</td><td>Base config template, tenant-specific settings</td><td>Instance provisioning</td></tr>
+<tr><td><strong>Tenant Context</strong></td><td>S-P03 (Tenant Detail)</td><td>All M1–M6 screens</td><td>tenant_id filter — screens show only that tenant's data</td><td>Navigation into tenant instance</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 AI → SBC Data Flows</h3>
+<table>
+<thead><tr><th>Flow</th><th>Source</th><th>Target</th><th>Data</th><th>Auth</th></tr></thead>
+<tbody>
+<tr><td><strong>AI Read</strong></td><td>S-AI2 (Chat)</td><td>Any M1–M6 screen's data</td><td>Config values, CDRs, metrics, status</td><td>User RBAC + AI permission grant</td></tr>
+<tr><td><strong>AI Write Proposal</strong></td><td>S-AI2 (Chat)</td><td>S-AI3 (Approval Gate)</td><td>Proposed action, target, before/after diff</td><td>User RBAC + write permission</td></tr>
+<tr><td><strong>AI Write Execute</strong></td><td>S-AI3 (Approval Gate)</td><td>Target M1–M6 screen's API</td><td>Approved config change</td><td>User approval (mandatory)</td></tr>
+<tr><td><strong>AI Credit Deduction</strong></td><td>S-AI2 (every operation)</td><td>S-AI4 (Credit Account)</td><td>Credits consumed per operation</td><td>Automatic</td></tr>
+<tr><td><strong>AI Audit</strong></td><td>All AI operations</td><td>S-AI6 (Audit Log)</td><td>Timestamp, user, operation, tokens, credits, status</td><td>Automatic</td></tr>
+<tr><td><strong>MCP External</strong></td><td>External AI app</td><td>S-AI5 (MCP Server)</td><td>Tool calls (read config, propose write)</td><td>OAuth2 / API Key + same approval gate</td></tr>
+</tbody>
+</table>
+
+<h3>7.3 License Enforcement Flow</h3>
+<table>
+<thead><tr><th>Scenario</th><th>Enforcement Action</th><th>Grace Period</th><th>User Impact</th></tr></thead>
+<tbody>
+<tr><td>License expires</td><td>New sessions blocked. Active sessions complete normally.</td><td>7-day warning, 3-day critical, then enforcement</td><td>Dashboard banner warning → license expiry notification → session blocking</td></tr>
+<tr><td>Session capacity exceeded</td><td>New sessions rejected with 503. Existing sessions unaffected.</td><td>Soft limit: 10% overage allowed for 1 hour</td><td>Threshold notification → soft block → hard block</td></tr>
+<tr><td>Feature not licensed</td><td>Screen hidden. API returns 403. Config preserved.</td><td>No grace — immediate on license change</td><td>Nav items disappear. Saved config preserved for reactivation.</td></tr>
+<tr><td>On-prem heartbeat failure</td><td>Instance continues on cached license.</td><td>Default 90 days (configurable 30-365). After grace: session count drops to 0.</td><td>Dashboard warning after 7 days. Critical alarm after 30 days.</td></tr>
+<tr><td>License revoked</td><td>Instance enters grace period then shuts down licensing.</td><td>24-hour grace for active sessions to complete</td><td>Immediate notification. Drain mode activated.</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================== -->
+<!-- SECTION 8: OPERATIONAL WORKFLOWS -->
+<!-- ================================================================== -->
+<h2 id="workflows">8. Key Operational Workflows</h2>
+
+<h3>8.1 Tenant Onboarding Workflow</h3>
+<table>
+<thead><tr><th>Step</th><th>Screen</th><th>Action</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>S-P02</td><td>Click "Create Tenant"</td><td>Opens S-P03 in create mode</td></tr>
+<tr><td>2</td><td>S-P03</td><td>Fill company profile + select plan</td><td>Tenant record created, subscription assigned</td></tr>
+<tr><td>3</td><td>S-P03 → S-P04</td><td>Navigate to Instances tab, click "Provision"</td><td>Opens S-P05 provisioning form</td></tr>
+<tr><td>4</td><td>S-P05</td><td>Select deployment type + region + specs</td><td>Instance provisioned (Shared: namespace created; Dedicated: VM spun up)</td></tr>
+<tr><td>5</td><td>S-P07</td><td>Auto-triggered: license generated for instance</td><td>License bound to instance, edition + features set</td></tr>
+<tr><td>6</td><td>S-P11</td><td>(Optional) Configure white-label branding</td><td>Tenant sees branded portal</td></tr>
+<tr><td>7</td><td>—</td><td>Send tenant welcome email with login credentials</td><td>Tenant admin can log in and access M1–M6 for their instance</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 On-Premise Deployment Workflow</h3>
+<table>
+<thead><tr><th>Step</th><th>Screen</th><th>Action</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>S-P03</td><td>Create tenant (or use existing)</td><td>Tenant record ready</td></tr>
+<tr><td>2</td><td>S-P04</td><td>Click "Register On-Prem Instance"</td><td>Generate registration token</td></tr>
+<tr><td>3</td><td>—</td><td>Customer installs SBC software on their hardware</td><td>SBC running, not yet licensed</td></tr>
+<tr><td>4</td><td>—</td><td>Customer enters registration token in SBC setup</td><td>SBC registers with platform, sends hardware fingerprint</td></tr>
+<tr><td>5</td><td>S-P07</td><td>Generate license (online pull or offline file)</td><td>License created, bound to hardware fingerprint</td></tr>
+<tr><td>6a</td><td>S-P08</td><td>(Online mode) SBC pulls license via REST API</td><td>License validated, features activated, heartbeat begins</td></tr>
+<tr><td>6b</td><td>S-P07</td><td>(Offline mode) Download .lic file, transfer to customer</td><td>Customer loads .lic file into SBC, features activated</td></tr>
+<tr><td>7</td><td>S-P05</td><td>Monitor instance health and heartbeat</td><td>Platform tracks on-prem instance status</td></tr>
+</tbody>
+</table>
+
+<h3>8.3 AI-Assisted Troubleshooting Workflow</h3>
+<table>
+<thead><tr><th>Step</th><th>Screen</th><th>Action</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>S-04</td><td>User notices low ASR on Quality Metrics dashboard</td><td>Opens AI Chat panel</td></tr>
+<tr><td>2</td><td>S-AI2</td><td>Types: "Why is ASR dropping on carrier Acme-Voice?"</td><td>AI reads S-04, S-10, S-46, S-06 data</td></tr>
+<tr><td>3</td><td>S-AI2</td><td>AI responds with analysis: "Carrier Acme-Voice ASR dropped from 92% to 71% in last 2h. Root cause: destination prefix +91 returning 503 from their upstream. 85% of failures are on this prefix."</td><td>Read operation — no approval needed</td></tr>
+<tr><td>4</td><td>S-AI2</td><td>AI suggests: "Recommend adding failover rule for +91 prefix to route via Backup-India carrier"</td><td>Proposes write operation</td></tr>
+<tr><td>5</td><td>S-AI2</td><td>Approval Gate shows: Create failover rule → S-20, Before: no +91 rule, After: +91 → Backup-India on 503, Risk: Low</td><td>User clicks [Approve]</td></tr>
+<tr><td>6</td><td>S-20</td><td>Failover rule created via API</td><td>+91 traffic now failovers to Backup-India carrier</td></tr>
+<tr><td>7</td><td>S-AI6</td><td>Logged: AI write operation approved by user, credits deducted</td><td>Full audit trail</td></tr>
+</tbody>
+</table>
+
+<!-- ================================================================== -->
+<!-- SECTION 9: UPDATED PLATFORM SUMMARY -->
+<!-- ================================================================== -->
+<h2 id="summary">9. Updated Platform Summary</h2>
+
+<table>
+<thead><tr><th>Module</th><th>Features</th><th>Screens</th><th>Toggle Type</th></tr></thead>
+<tbody>
+<tr><td><span class="module-tag m1">M1</span> Core SBC</td><td>62</td><td>39</td><td>Core (always included)</td></tr>
+<tr><td><span class="module-tag m2">M2</span> C4 Routing Engine</td><td>52</td><td>18</td><td>On/Off (Pro+ editions)</td></tr>
+<tr><td><span class="module-tag m3">M3</span> Interconnect Management</td><td>18</td><td>7</td><td>Add-on ($1,500/mo)</td></tr>
+<tr><td><span class="module-tag m4">M4</span> Financial Analytics</td><td>14</td><td>5</td><td>Included in Pro+</td></tr>
+<tr><td><span class="module-tag m5">M5</span> Recording & Compliance</td><td>10</td><td>4</td><td>Add-on ($500/mo)</td></tr>
+<tr><td><span class="module-tag m6">M6</span> Multi-Site Federation</td><td>8</td><td>3</td><td>Add-on ($1,000/node/mo)</td></tr>
+<tr style="background:#f0fdfa"><td><span class="module-tag m7">M7</span> Platform Management</td><td>27</td><td>11</td><td>Core Platform (business layer)</td></tr>
+<tr style="background:#f5f3ff"><td><span class="module-tag m8">M8</span> AI Operations</td><td>15</td><td>6</td><td>Add-on ($800/mo + credits)</td></tr>
+<tr style="font-weight:700;background:var(--surface)"><td>TOTAL</td><td>206</td><td>93</td><td>—</td></tr>
+</tbody>
+</table>
+
+<div style="margin-top:48px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center;">
+<p style="font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px;">HyperTel SBC — Platform Management & AI Operations Specification v1.0</p>
+<p style="font-size:12px;color:var(--text-muted);">206 Features · 93 Screens · 8 Modules · 3 Editions · 8 Add-ons</p>
+<p style="font-size:11px;color:var(--text-muted);margin-top:8px;">Proprietary & Confidential — December 2026</p>
+</div>
+
+</div>
+</body>
+</html>

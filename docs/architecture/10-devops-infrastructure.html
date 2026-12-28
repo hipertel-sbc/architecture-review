@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — DevOps, Infrastructure & Deployment Architecture</title>
+<meta name="claude:search" content="HyperTel SBC DevOps infrastructure: CI/CD pipeline design (GitHub Actions, 12-stage build), Docker architecture (18 containers with full specs), Docker Compose for dev/staging/production, provisioning engine (Ansible + SaaS API), HA for every component (OpenSIPS, PostgreSQL Patroni, Redis Sentinel, Zitadel, Nginx keepalived), multi-site deployment, monitoring (Prometheus/Grafana/Loki/Homer), database operations (goose migrations, pgBackRest), security hardening (mTLS, secrets management, container security), scaling strategy (CPS calculator), disaster recovery (RTO/RPO targets).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:90ch}
+p{color:var(--t2);margin-bottom:.85rem;font-size:.88rem;max-width:90ch}
+ul,ol{padding-left:1.25rem;margin-bottom:1rem}
+li{color:var(--t2);font-size:.85rem;padding:.15rem 0}
+li strong{color:var(--t)}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;font-family:var(--fm);font-size:.72rem;line-height:1.5;overflow-x:auto;color:var(--t2);margin:1rem 0;white-space:pre}
+pre.d .h{color:var(--a2);font-weight:700}
+pre.d .g{color:var(--g)}
+pre.d .a{color:var(--am)}
+pre.d .r{color:var(--r)}
+pre.d .p{color:var(--p)}
+pre.d .c{color:var(--c)}
+pre.d .o{color:var(--o)}
+pre.d .pk{color:var(--pk)}
+pre.d .w{color:#fff;font-weight:600}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.toc h3{margin-top:0;color:var(--t);font-size:.95rem}
+.toc ol{padding-left:1.25rem;columns:2;column-gap:2rem}
+.toc li{padding:.2rem 0}
+.toc a{color:var(--a2);text-decoration:none;font-size:.84rem}
+.toc a:hover{text-decoration:underline}
+table.m{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.78rem}
+table.m th{background:var(--s2);color:var(--a2);text-align:left;padding:.5rem .6rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;border:1px solid var(--b)}
+table.m td{padding:.4rem .6rem;border:1px solid var(--b);color:var(--t2);vertical-align:top}
+table.m td:first-child{color:var(--t);font-weight:500;white-space:nowrap}
+td.g{color:var(--g) !important}
+td.r{color:var(--r) !important}
+td.am{color:var(--am) !important}
+.co{background:var(--s2);border-left:3px solid var(--a);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.88rem}
+.co strong{color:#fff}
+.co.co-g{border-color:var(--g)}.co.co-a{border-color:var(--am)}.co.co-r{border-color:var(--r)}.co.co-c{border-color:var(--c)}.co.co-p{border-color:var(--p)}
+code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--c)}
+.badge{display:inline-block;font-size:.62rem;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
+.b-g{background:var(--gb);color:var(--g)}.b-a{background:var(--ab);color:var(--am)}.b-p{background:var(--pb);color:var(--p)}.b-c{background:var(--cb);color:var(--c)}.b-pk{background:var(--pkb);color:var(--pk)}.b-o{background:var(--ob);color:var(--o)}.b-r{background:var(--rb);color:var(--r)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin:1.25rem 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;margin:.75rem 0}
+.card h4{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+@media(max-width:700px){body{padding:1rem}.toc ol{columns:1}.card-grid{grid-template-columns:1fr}pre.d{font-size:.6rem;padding:.75rem}}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — DevOps, Infrastructure & Deployment Architecture</h1>
+<p class="sub">Complete infrastructure specification: CI/CD pipeline design, Docker architecture (18 containers), Docker Compose for dev/production/SaaS, provisioning engine, HA design for every component, multi-site deployment, monitoring stack, database operations, security hardening, scaling strategy, and disaster recovery. This document provides everything needed to allocate resources and begin development.</p>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#s1">Infrastructure Overview & Tech Stack</a></li>
+<li><a href="#s2">CI/CD Pipeline — Complete Design</a></li>
+<li><a href="#s3">Docker Architecture — Every Container</a></li>
+<li><a href="#s4">Docker Compose — Development Environment</a></li>
+<li><a href="#s5">Docker Compose — Production On-Prem HA</a></li>
+<li><a href="#s6">Docker Compose — SaaS Multi-Tenant</a></li>
+<li><a href="#s7">Provisioning Engine</a></li>
+<li><a href="#s8">High Availability — Every Component</a></li>
+<li><a href="#s9">Multi-Site Deployment Architecture</a></li>
+<li><a href="#s10">Monitoring & Observability Stack</a></li>
+<li><a href="#s11">Database Operations</a></li>
+<li><a href="#s12">Security Hardening</a></li>
+<li><a href="#s13">Scaling Strategy & Capacity Planning</a></li>
+<li><a href="#s14">Disaster Recovery</a></li>
+<li><a href="#s15">Deployment Configurations Summary</a></li>
+</ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s1">1. Infrastructure Overview & Tech Stack</h2>
+
+<h3>1.1 Finalized Technology Stack</h3>
+
+<table class="m">
+<thead><tr><th>Layer</th><th>Component</th><th>Technology</th><th>Version Policy</th><th>License</th></tr></thead>
+<tbody>
+<tr><td><strong>SIP Proxy / B2BUA</strong></td><td>Call processing</td><td>OpenSIPS 3.5+</td><td>Latest stable</td><td>GPL v2</td></tr>
+<tr><td><strong>Media Relay</strong></td><td>RTP forwarding, recording</td><td>RTPEngine 13+</td><td>Latest stable</td><td>GPL v3</td></tr>
+<tr><td><strong>Routing Engine / API</strong></td><td>Go single binary</td><td>Go 1.23+</td><td>N-1 stable</td><td>Proprietary</td></tr>
+<tr><td><strong>Web Portal</strong></td><td>React SPA (micro-frontends)</td><td>React 19+ / Vite</td><td>Latest stable</td><td>Proprietary</td></tr>
+<tr><td><strong>Database</strong></td><td>Primary datastore</td><td>PostgreSQL 17+</td><td>Latest stable</td><td>PostgreSQL License</td></tr>
+<tr><td><strong>DB HA</strong></td><td>Automatic failover</td><td>Patroni 4+ / etcd 3.5+</td><td>Latest stable</td><td>MIT / Apache 2.0</td></tr>
+<tr><td><strong>Connection Pool</strong></td><td>DB connection multiplexing</td><td>PgBouncer 1.23+</td><td>Latest stable</td><td>ISC</td></tr>
+<tr><td><strong>Cache / Pub-Sub</strong></td><td>Real-time state</td><td>Redis 7.4+</td><td>Latest stable (pre-SSPL fork OK)</td><td>BSD 3-clause (7.2)</td></tr>
+<tr><td><strong>Authentication</strong></td><td>Identity provider</td><td>Zitadel 2.65+</td><td>Latest stable</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Authorization</strong></td><td>RBAC engine (in-process)</td><td>Casbin v3</td><td>Latest Go module</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Reverse Proxy</strong></td><td>TLS termination, routing</td><td>Nginx 1.27+</td><td>Mainline</td><td>BSD 2-clause</td></tr>
+<tr><td><strong>Containers</strong></td><td>Runtime</td><td>Docker 27+ / Compose v2</td><td>Latest stable</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Metrics</strong></td><td>Time-series monitoring</td><td>Prometheus 2.55+</td><td>Latest stable</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Dashboards</strong></td><td>Visualization</td><td>Grafana 11+</td><td>Latest OSS</td><td>AGPL v3</td></tr>
+<tr><td><strong>Logs</strong></td><td>Log aggregation</td><td>Loki 3+ / Vector</td><td>Latest stable</td><td>AGPL v3 / MPL 2.0</td></tr>
+<tr><td><strong>SIP Capture</strong></td><td>SIP trace &amp; analysis</td><td>Homer 10 / heplify</td><td>Latest stable</td><td>AGPL v3</td></tr>
+<tr><td><strong>Licensing</strong></td><td>External license server</td><td>Nexus (HyperTel BSS)</td><td>Internal</td><td>Proprietary</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 Repository Structure</h3>
+
+<pre class="d">
+<span class="h">MONOREPO STRUCTURE — hypertel-sbc/</span>
+══════════════════════════════════
+
+hypertel-sbc/
+├── <span class="g">.github/</span>
+│   └── workflows/
+│       ├── ci.yml                    # Main CI pipeline
+│       ├── release.yml               # Release pipeline
+│       ├── hotfix.yml                # Hotfix fast-track
+│       └── nightly.yml               # Nightly perf tests
+│
+├── <span class="g">cmd/</span>
+│   └── hypertel-engine/
+│       └── main.go                   # Single binary entrypoint
+│
+├── <span class="g">internal/</span>                          # Go internal packages
+│   ├── route/                        # RouteService
+│   ├── session/                      # SessionService
+│   ├── cdr/                          # CDRService
+│   ├── rating/                       # RatingService
+│   ├── gateway/                      # GatewayService
+│   ├── config/                       # ConfigService
+│   ├── auth/                         # AuthService (Zitadel + Casbin)
+│   ├── stat/                         # StatService
+│   ├── threshold/                    # ThresholdService
+│   ├── resource/                     # ResourceService
+│   ├── attribute/                    # AttributeService
+│   ├── scheduler/                    # SchedulerService
+│   ├── siteagent/                    # Multi-site agent
+│   ├── license/                      # License validation
+│   ├── middleware/                    # HTTP/gRPC middleware
+│   └── opensips/                     # OpenSIPS REST client
+│
+├── <span class="g">api/</span>
+│   ├── proto/                        # gRPC .proto definitions
+│   ├── openapi/                      # OpenAPI 3.1 specs
+│   └── rest/                         # HTTP handler registration
+│
+├── <span class="g">portal/</span>                            # React micro-frontend
+│   ├── shell/                        # App shell (layout, auth, menu)
+│   ├── modules/
+│   │   ├── dashboard/                # M1: Dashboard module
+│   │   ├── monitor/                  # M1: Live sessions, SIP trace
+│   │   ├── routing/                  # M2: Routing engine UI
+│   │   ├── interconnect/             # M3: Trunks, gateways
+│   │   ├── financial/                # M4: CDR, billing
+│   │   ├── recording/                # M5: Recording & compliance
+│   │   ├── multisite/                # M6: Multi-site federation
+│   │   ├── platform/                 # M7: Tenant, user, audit
+│   │   └── ai/                       # M8: AI operations
+│   ├── shared/                       # Shared UI components
+│   └── package.json
+│
+├── <span class="g">opensips/</span>
+│   ├── opensips.cfg.tmpl             # OpenSIPS config template
+│   ├── modules/                      # Custom module configs
+│   └── scripts/                      # Reload / management scripts
+│
+├── <span class="g">deploy/</span>
+│   ├── docker/
+│   │   ├── Dockerfile.engine         # Go binary
+│   │   ├── Dockerfile.portal         # React build
+│   │   ├── Dockerfile.opensips       # OpenSIPS build
+│   │   ├── Dockerfile.rtpengine      # RTPEngine build
+│   │   └── Dockerfile.nginx          # Nginx + config
+│   ├── compose/
+│   │   ├── docker-compose.dev.yml    # Development
+│   │   ├── docker-compose.prod.yml   # Production on-prem HA
+│   │   └── docker-compose.saas.yml   # SaaS multi-tenant
+│   ├── ansible/                      # Provisioning playbooks
+│   │   ├── inventory/
+│   │   ├── roles/
+│   │   ├── site.yml
+│   │   └── group_vars/
+│   ├── k8s/                          # Kubernetes manifests (SaaS)
+│   └── configs/
+│       ├── nginx/
+│       ├── prometheus/
+│       ├── grafana/
+│       └── loki/
+│
+├── <span class="g">migrations/</span>
+│   ├── 00001_init_core.sql
+│   ├── 00002_routing_tables.sql
+│   └── ...
+│
+├── <span class="g">tests/</span>
+│   ├── unit/
+│   ├── integration/
+│   ├── e2e/
+│   │   ├── sipp/                     # SIPp test scenarios
+│   │   └── playwright/               # UI E2E tests
+│   └── load/
+│       ├── sipp-load/                # SIP load scenarios
+│       └── k6/                       # API load tests
+│
+├── <span class="g">tools/</span>
+│   ├── config-compiler/              # Config generation tool
+│   ├── license-tools/                # License file utilities
+│   └── migration-tools/              # DB migration helpers
+│
+├── go.mod
+├── go.sum
+├── Makefile
+└── <span class="g">CLAUDE.md</span>
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s2">2. CI/CD Pipeline — Complete Design</h2>
+
+<h3>2.1 Git Workflow — Trunk-Based Development with Release Branches</h3>
+
+<div class="co co-g"><strong>Decision:</strong> Trunk-Based Development (not GitFlow). Feature flags + short-lived feature branches (max 2 days). Release branches cut from main for production. Reason: faster integration, fewer merge conflicts, suits continuous delivery for SaaS; on-prem releases cut from release branches.</div>
+
+<pre class="d">
+<span class="h">GIT BRANCH STRATEGY</span>
+════════════════════
+
+<span class="w">main</span> ──────────────────────────────────────────────────────► (always deployable)
+  │         │          │                    │
+  │   feature/xxx  feature/yyy        hotfix/zzz
+  │   (1-2 days)   (1-2 days)         (hours)
+  │         │          │                    │
+  │         ▼          ▼                    │
+  ◄─────── merge ◄──── merge               │
+  │                                         │
+  ├─── release/2.1.0 ──────────────────────►│ (cut for on-prem release)
+  │    (cherry-pick hotfixes only)          │
+  │                                         │
+  ├─── release/2.2.0 ──────────────────────►│
+  │                                         │
+  │                                         │
+  ◄──────────────────────────────── merge ──┘ (hotfix back to main)
+
+<span class="g">Rules:</span>
+  • Feature branches: max 2 days, squash merge to main
+  • All merges require: CI pass + 1 code review + no security findings
+  • Release branches: cut from main when ready, only cherry-pick hotfixes
+  • Hotfix branches: from release branch, merge to both release + main
+  • Tags: v2.1.0, v2.1.1 (patch), v2.2.0-rc.1 (release candidate)
+  • SaaS deploys from main (continuous delivery)
+  • On-prem releases from release branches (periodic)
+</pre>
+
+<h3>2.2 Versioning Strategy</h3>
+
+<table class="m">
+<thead><tr><th>Component</th><th>Version Format</th><th>Example</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td><strong>hypertel-engine</strong></td><td>SemVer MAJOR.MINOR.PATCH</td><td>2.3.1</td><td>Release branch cut / hotfix</td></tr>
+<tr><td><strong>portal</strong></td><td>Matches engine version</td><td>2.3.1</td><td>Bundled with engine release</td></tr>
+<tr><td><strong>Docker images</strong></td><td>version + git SHA</td><td>2.3.1-abc1234</td><td>Every CI build</td></tr>
+<tr><td><strong>DB migrations</strong></td><td>Sequential integer</td><td>00047</td><td>Every schema change</td></tr>
+<tr><td><strong>OpenSIPS config</strong></td><td>Matches engine version</td><td>2.3.1</td><td>Config template change</td></tr>
+<tr><td><strong>API version</strong></td><td>v1, v2 (URL-based)</td><td>/api/v1/trunks</td><td>Breaking API change</td></tr>
+</tbody>
+</table>
+
+<h3>2.3 CI Pipeline — 12-Stage Build (GitHub Actions)</h3>
+
+<pre class="d">
+<span class="h">CI PIPELINE — TRIGGERED ON EVERY PUSH TO main AND PULL REQUESTS</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="w">Stage 1: Pre-flight</span> (~10s)
+├── Detect changed paths (Go, portal, opensips, deploy, migrations)
+├── Determine which sub-pipelines to run
+└── Set build matrix (amd64, arm64)
+
+<span class="w">Stage 2: Lint</span> (~45s, parallel)
+├── <span class="g">Go:</span> golangci-lint run --timeout=5m (staticcheck, errcheck, gosimple, unused, govet)
+├── <span class="g">Frontend:</span> eslint + prettier --check + tsc --noEmit
+├── <span class="g">Proto:</span> buf lint
+├── <span class="g">SQL:</span> sqlfluff lint migrations/
+└── <span class="g">Docker:</span> hadolint Dockerfile.*
+
+<span class="w">Stage 3: Unit Tests</span> (~2min, parallel)
+├── <span class="g">Go:</span> go test -race -coverprofile=coverage.out ./internal/...
+│   Min coverage: 80% per package, 70% overall
+│   Test categories: route evaluation, CDR processing, license validation,
+│                    config compilation, rate calculation, Casbin policies
+├── <span class="g">Frontend:</span> vitest run --coverage
+│   Min coverage: 75%
+│   Test categories: component render, hook behavior, API client mocks
+└── Publish coverage reports
+
+<span class="w">Stage 4: Integration Tests</span> (~4min)
+├── Spin up: PostgreSQL 17 + Redis 7.4 (GitHub Actions services)
+├── <span class="g">Go:</span> go test -tags=integration ./tests/integration/...
+│   Tests: DB migrations up/down, Casbin policy load/reload,
+│          Redis pub/sub, OpenSIPS REST mock, CDR insertion + partitioning,
+│          RLS tenant isolation, license file verification
+└── Teardown test databases
+
+<span class="w">Stage 5: Security Scan</span> (~2min, parallel)
+├── <span class="g">SAST:</span> gosec -exclude=G104 ./...
+├── <span class="g">Dependency audit:</span> govulncheck ./... + npm audit --audit-level=high
+├── <span class="g">Container scan:</span> trivy image --severity HIGH,CRITICAL (on built images)
+├── <span class="g">Secret scan:</span> gitleaks detect --source .
+└── <span class="g">License check:</span> go-licenses check ./... (verify no GPL contamination in binary)
+
+<span class="w">Stage 6: Build Artifacts</span> (~3min, parallel)
+├── <span class="g">Go binary:</span>
+│   CGO_ENABLED=0 GOOS=linux GOARCH={amd64,arm64}
+│   go build -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${SHA}"
+│   -o hypertel-engine ./cmd/hypertel-engine/
+├── <span class="g">Frontend:</span>
+│   cd portal && npm ci && npm run build
+│   Output: dist/ (static files)
+├── <span class="g">OpenSIPS config:</span>
+│   Run config-compiler to generate opensips.cfg from template
+└── <span class="g">Proto:</span> buf generate (gRPC stubs)
+
+<span class="w">Stage 7: Build Docker Images</span> (~3min, parallel)
+├── hypertel-engine:${VERSION}-${SHA}  (multi-arch: amd64 + arm64)
+├── hypertel-portal:${VERSION}-${SHA}
+├── hypertel-opensips:${VERSION}-${SHA}
+├── hypertel-rtpengine:${VERSION}-${SHA}
+├── hypertel-nginx:${VERSION}-${SHA}
+└── Push to: ghcr.io/hypertel/sbc/
+
+<span class="w">Stage 8: E2E Tests — SIP</span> (~5min, needs: Stage 7)
+├── docker compose -f docker-compose.e2e.yml up -d
+├── Wait for health checks (OpenSIPS, Go engine, PostgreSQL, Redis)
+├── <span class="g">SIPp scenarios:</span>
+│   ├── Basic INVITE → 200 OK → BYE (happy path)
+│   ├── INVITE → 486 Busy (downstream rejection)
+│   ├── INVITE → no route → 404 Not Found
+│   ├── REGISTER flow with authentication
+│   ├── Codec negotiation (SDP manipulation)
+│   ├── Call transfer (REFER)
+│   ├── Call hold / resume (re-INVITE)
+│   ├── SIP OPTIONS keepalive
+│   └── TLS SIP (SIPS)
+└── docker compose down
+
+<span class="w">Stage 9: E2E Tests — UI</span> (~5min, needs: Stage 7, parallel with Stage 8)
+├── Same compose stack + Playwright
+├── <span class="g">Playwright scenarios:</span>
+│   ├── Login → Dashboard loads
+│   ├── Create trunk → verify in list
+│   ├── Create route plan → test route
+│   ├── View live sessions
+│   ├── View CDR search + export
+│   ├── User management (create, disable, role change)
+│   ├── License page → features match edition
+│   ├── RBAC enforcement (operator cannot access admin pages)
+│   └── Menu visibility matches license/role
+└── Screenshots on failure → artifact upload
+
+<span class="w">Stage 10: Performance Tests</span> (~10min, nightly only, not on every PR)
+├── <span class="g">SIPp load:</span> 100 CPS sustained for 5 minutes
+│   Pass criteria: &lt;50ms avg response time, &lt;0.1% failure rate
+├── <span class="g">k6 API load:</span> 500 concurrent users, 2000 req/s
+│   Pass criteria: p99 &lt;200ms, 0% errors
+├── <span class="g">CDR insertion rate:</span> 10,000 CDRs/sec sustained
+│   Pass criteria: no queue backlog
+└── Report published to Grafana
+
+<span class="w">Stage 11: Push & Tag</span> (on main merge only)
+├── Tag images with: latest, ${VERSION}, ${SHA}
+├── Push to container registry
+├── Create Git tag (for release branches only)
+└── Generate changelog from conventional commits
+
+<span class="w">Stage 12: Deploy</span>
+├── <span class="g">SaaS (automatic):</span> Canary deploy to 5% → monitor 15min → full rollout
+├── <span class="g">Staging (automatic):</span> Deploy to staging environment
+└── <span class="g">On-prem (manual):</span> Release artifacts published, customer pulls
+</pre>
+
+<h3>2.4 Release Management</h3>
+
+<pre class="d">
+<span class="h">RELEASE TYPES</span>
+═════════════
+
+<span class="w">Regular Release (every 2-4 weeks)</span>
+  1. Cut release/2.3.0 from main
+  2. RC builds: v2.3.0-rc.1, v2.3.0-rc.2
+  3. QA on staging (3-5 days)
+  4. Tag v2.3.0 → build final artifacts
+  5. Publish release notes
+  6. SaaS: canary deploy
+  7. On-prem: release to customer download portal
+
+<span class="w">Hotfix (same day)</span>
+  1. Branch hotfix/2.2.1 from release/2.2.0
+  2. Fix + test (expedited: unit + integration + SIPp happy path)
+  3. Tag v2.2.1
+  4. Cherry-pick to main
+  5. SaaS: immediate deploy
+  6. On-prem: emergency release notification
+
+<span class="w">On-Prem Update Distribution</span>
+  Customer portal: download new images + migration scripts
+  Ansible playbook: hypertel-upgrade.yml
+  Zero-downtime: rolling restart (Go engine), graceful drain (OpenSIPS)
+  Database: goose up (forward-only migrations in production)
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s3">3. Docker Architecture — Every Container</h2>
+
+<h3>3.1 Container Specifications</h3>
+
+<table class="m">
+<thead><tr><th>Container</th><th>Base Image</th><th>Ports</th><th>CPU / RAM</th><th>Health Check</th><th>Restart</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>hypertel-engine</strong></td>
+  <td>gcr.io/distroless/static:nonroot</td>
+  <td>9000 (HTTP), 9001 (gRPC), 9090 (metrics)</td>
+  <td>1-4 CPU / 512MB-2GB</td>
+  <td>GET /healthz :9000</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>opensips</strong></td>
+  <td>debian:bookworm-slim</td>
+  <td>5060 (SIP/UDP), 5060 (SIP/TCP), 5061 (SIPS/TLS), 8888 (MI/HTTP)</td>
+  <td>2-8 CPU / 1-4GB</td>
+  <td>opensipsctl fifo get_statistics dialog:active_dialogs</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>rtpengine</strong></td>
+  <td>debian:bookworm-slim</td>
+  <td>2223 (ng protocol), 10000-60000/udp (RTP range)</td>
+  <td>2-8 CPU / 1-4GB</td>
+  <td>echo "ping" | nc -u localhost 2223</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>postgresql-primary</strong></td>
+  <td>postgres:17-bookworm</td>
+  <td>5432</td>
+  <td>2-8 CPU / 2-16GB</td>
+  <td>pg_isready -U hypertel</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>postgresql-replica</strong></td>
+  <td>postgres:17-bookworm</td>
+  <td>5432</td>
+  <td>2-4 CPU / 2-8GB</td>
+  <td>pg_isready -U hypertel</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>pgbouncer</strong></td>
+  <td>edoburu/pgbouncer:1.23</td>
+  <td>6432</td>
+  <td>0.5 CPU / 128MB</td>
+  <td>psql -h localhost -p 6432 -U pgbouncer pgbouncer -c "SHOW POOLS"</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>patroni</strong></td>
+  <td>postgres:17-bookworm + patroni pip</td>
+  <td>8008 (REST API)</td>
+  <td>0.5 CPU / 256MB</td>
+  <td>GET /health :8008</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>etcd</strong></td>
+  <td>quay.io/coreos/etcd:v3.5</td>
+  <td>2379 (client), 2380 (peer)</td>
+  <td>0.5 CPU / 256MB</td>
+  <td>etcdctl endpoint health</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>redis-primary</strong></td>
+  <td>redis:7.4-bookworm</td>
+  <td>6379</td>
+  <td>1-2 CPU / 512MB-2GB</td>
+  <td>redis-cli ping</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>redis-sentinel</strong></td>
+  <td>redis:7.4-bookworm</td>
+  <td>26379</td>
+  <td>0.25 CPU / 64MB</td>
+  <td>redis-cli -p 26379 ping</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>zitadel</strong></td>
+  <td>ghcr.io/zitadel/zitadel:v2.65</td>
+  <td>8080 (HTTP)</td>
+  <td>1-2 CPU / 512MB-1GB</td>
+  <td>GET /debug/healthz :8080</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>zitadel-db</strong></td>
+  <td>postgres:17-bookworm</td>
+  <td>5433 (non-standard to avoid clash)</td>
+  <td>1 CPU / 512MB</td>
+  <td>pg_isready -U zitadel -p 5433</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>nginx</strong></td>
+  <td>nginx:1.27-alpine</td>
+  <td>80 (redirect), 443 (HTTPS)</td>
+  <td>0.5 CPU / 128MB</td>
+  <td>curl -f http://localhost:80/nginx-health</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>portal</strong></td>
+  <td>nginx:1.27-alpine (serves static)</td>
+  <td>3000</td>
+  <td>0.25 CPU / 64MB</td>
+  <td>curl -f http://localhost:3000/</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>prometheus</strong></td>
+  <td>prom/prometheus:v2.55</td>
+  <td>9091</td>
+  <td>1 CPU / 1-4GB</td>
+  <td>GET /-/healthy :9091</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>grafana</strong></td>
+  <td>grafana/grafana-oss:11</td>
+  <td>3001</td>
+  <td>0.5 CPU / 256MB</td>
+  <td>GET /api/health :3001</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>loki</strong></td>
+  <td>grafana/loki:3</td>
+  <td>3100</td>
+  <td>1 CPU / 1GB</td>
+  <td>GET /ready :3100</td>
+  <td>unless-stopped</td>
+</tr>
+<tr>
+  <td><strong>vector</strong></td>
+  <td>timberio/vector:0.42-alpine</td>
+  <td>8686 (API)</td>
+  <td>0.5 CPU / 256MB</td>
+  <td>GET /health :8686</td>
+  <td>unless-stopped</td>
+</tr>
+</tbody>
+</table>
+
+<h3>3.2 Volume Mounts</h3>
+
+<table class="m">
+<thead><tr><th>Container</th><th>Volume</th><th>Mount Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>hypertel-engine</strong></td><td>engine-config</td><td>/etc/hypertel/</td><td>Configuration files, license file</td></tr>
+<tr><td><strong>opensips</strong></td><td>opensips-config</td><td>/etc/opensips/</td><td>opensips.cfg + TLS certs</td></tr>
+<tr><td><strong>opensips</strong></td><td>opensips-tls</td><td>/etc/opensips/tls/</td><td>SIP TLS certificates</td></tr>
+<tr><td><strong>rtpengine</strong></td><td>recordings</td><td>/var/spool/rtpengine/</td><td>Call recordings (shared/NFS)</td></tr>
+<tr><td><strong>postgresql-primary</strong></td><td>pg-data</td><td>/var/lib/postgresql/data</td><td>Database files</td></tr>
+<tr><td><strong>postgresql-replica</strong></td><td>pg-replica-data</td><td>/var/lib/postgresql/data</td><td>Replica data</td></tr>
+<tr><td><strong>etcd</strong></td><td>etcd-data</td><td>/etcd-data</td><td>etcd consensus state</td></tr>
+<tr><td><strong>redis-primary</strong></td><td>redis-data</td><td>/data</td><td>Redis AOF + RDB persistence</td></tr>
+<tr><td><strong>zitadel-db</strong></td><td>zitadel-pg-data</td><td>/var/lib/postgresql/data</td><td>Zitadel database</td></tr>
+<tr><td><strong>prometheus</strong></td><td>prometheus-data</td><td>/prometheus</td><td>Metrics storage (15-day retention)</td></tr>
+<tr><td><strong>grafana</strong></td><td>grafana-data</td><td>/var/lib/grafana</td><td>Dashboards, data sources</td></tr>
+<tr><td><strong>loki</strong></td><td>loki-data</td><td>/loki</td><td>Log chunks + index</td></tr>
+<tr><td><strong>nginx</strong></td><td>nginx-conf</td><td>/etc/nginx/</td><td>Nginx configs + TLS certs</td></tr>
+<tr><td><strong>nginx</strong></td><td>tls-certs</td><td>/etc/ssl/hypertel/</td><td>HTTPS certificates</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 Network Architecture</h3>
+
+<pre class="d">
+<span class="h">DOCKER NETWORK SEGMENTATION</span>
+════════════════════════════
+
+<span class="w">sip-net</span> (bridge, external access)
+  ├── opensips         ← SIP traffic (5060/5061)
+  ├── rtpengine        ← RTP media (10000-60000/udp)
+  └── hypertel-engine  ← OpenSIPS calls Go REST API
+
+<span class="w">web-net</span> (bridge, external access via nginx only)
+  ├── nginx            ← HTTPS (443) — the ONLY public-facing container
+  ├── portal           ← React SPA (internal only)
+  ├── hypertel-engine  ← API (internal only)
+  └── zitadel          ← Auth (internal only, proxied by nginx)
+
+<span class="w">data-net</span> (bridge, internal only)
+  ├── postgresql-primary
+  ├── postgresql-replica
+  ├── pgbouncer
+  ├── patroni
+  ├── etcd
+  ├── redis-primary
+  ├── redis-sentinel
+  ├── zitadel-db
+  └── hypertel-engine  ← Connects to all data stores
+
+<span class="w">monitoring-net</span> (bridge, internal only)
+  ├── prometheus
+  ├── grafana
+  ├── loki
+  ├── vector
+  └── all services     ← Expose /metrics endpoints
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s4">4. Docker Compose — Development Environment</h2>
+
+<p>Single VM, all-in-one for developer laptops. No HA, hot-reload enabled, minimal resource requirements.</p>
+
+<pre class="d">
+<span class="h"># docker-compose.dev.yml — Development Environment</span>
+<span class="h"># Start: docker compose -f docker-compose.dev.yml up -d</span>
+<span class="h"># Requirements: 8GB RAM, 4 CPU cores, 20GB disk</span>
+
+services:
+
+  <span class="w"># ─── SIP LAYER ───────────────────────────────────────────────</span>
+
+  opensips:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.opensips
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "5061:5061/tcp"
+      - "8888:8888"
+    volumes:
+      - ../../opensips/opensips.cfg.tmpl:/etc/opensips/opensips.cfg.tmpl:ro
+      - opensips-tls:/etc/opensips/tls
+    environment:
+      OPENSIPS_MI_IP: "0.0.0.0"
+      OPENSIPS_MI_PORT: "8888"
+      ENGINE_API_URL: "http://hypertel-engine:9000"
+      DB_URL: "postgres://opensips:opensips@pgbouncer:6432/hypertel"
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      hypertel-engine:
+        condition: service_healthy
+    networks: [sip-net, data-net]
+    healthcheck:
+      test: ["CMD", "opensipsctl", "fifo", "get_statistics", "core:"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  rtpengine:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.rtpengine
+    ports:
+      - "2223:2223/udp"
+      - "10000-10100:10000-10100/udp"    # Reduced range for dev
+    environment:
+      TABLE: "0"
+      INTERFACES: "internal/0.0.0.0;external/0.0.0.0"
+      PORT_MIN: "10000"
+      PORT_MAX: "10100"
+      LOG_LEVEL: "6"
+    cap_add:
+      - NET_ADMIN
+    networks: [sip-net]
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'd7:command4:pinge' | nc -u -w1 127.0.0.1 2223 | grep -q pong"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  <span class="w"># ─── APPLICATION LAYER ───────────────────────────────────────</span>
+
+  hypertel-engine:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.engine
+      target: dev
+    ports:
+      - "9000:9000"     # HTTP API
+      - "9001:9001"     # gRPC
+      - "9090:9090"     # Prometheus metrics
+      - "2345:2345"     # Delve debugger
+    volumes:
+      - ../../:/app                        # Source code mount for hot-reload
+      - engine-config:/etc/hypertel
+      - go-cache:/root/.cache/go-build
+    environment:
+      HYPERTEL_ENV: "development"
+      HYPERTEL_LOG_LEVEL: "debug"
+      HYPERTEL_DB_URL: "postgres://hypertel:hypertel@pgbouncer:6432/hypertel?sslmode=disable"
+      HYPERTEL_REDIS_URL: "redis://redis:6379/0"
+      HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
+      HYPERTEL_ZITADEL_JWT_ISSUER: "http://localhost:8080"
+      HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
+      HYPERTEL_LICENSE_MODE: "development"
+      HYPERTEL_CASBIN_MODEL: "/etc/hypertel/model.conf"
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      zitadel:
+        condition: service_healthy
+    networks: [sip-net, web-net, data-net, monitoring-net]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  portal:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.portal
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../../portal:/app/portal           # Source mount for HMR
+      - portal-node-modules:/app/portal/node_modules
+    environment:
+      VITE_API_URL: "http://localhost:9000"
+      VITE_AUTH_URL: "http://localhost:8080"
+      VITE_WS_URL: "ws://localhost:9000/ws"
+    depends_on:
+      hypertel-engine:
+        condition: service_healthy
+    networks: [web-net]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  <span class="w"># ─── DATA LAYER ──────────────────────────────────────────────</span>
+
+  postgresql:
+    image: postgres:17-bookworm
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ../../migrations:/docker-entrypoint-initdb.d
+    environment:
+      POSTGRES_DB: hypertel
+      POSTGRES_USER: hypertel
+      POSTGRES_PASSWORD: hypertel_dev
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    command: >
+      postgres
+        -c shared_preload_libraries='pg_stat_statements'
+        -c log_statement=all
+        -c log_min_duration_statement=100
+        -c max_connections=100
+    networks: [data-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hypertel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pgbouncer:
+    image: edoburu/pgbouncer:1.23.1
+    ports:
+      - "6432:6432"
+    environment:
+      DATABASE_URL: "postgres://hypertel:hypertel_dev@postgresql:5432/hypertel"
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "20"
+      MIN_POOL_SIZE: "5"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks: [data-net]
+    healthcheck:
+      test: ["CMD-SHELL", "psql -h localhost -p 6432 -U pgbouncer pgbouncer -c 'SHOW POOLS' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7.4-bookworm
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks: [data-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  <span class="w"># ─── AUTH LAYER ──────────────────────────────────────────────</span>
+
+  zitadel-db:
+    image: postgres:17-bookworm
+    volumes:
+      - zitadel-pg-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: zitadel
+      POSTGRES_USER: zitadel
+      POSTGRES_PASSWORD: zitadel_dev
+    networks: [data-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zitadel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v2.65-amd64
+    ports:
+      - "8080:8080"
+    environment:
+      ZITADEL_DATABASE_POSTGRES_HOST: zitadel-db
+      ZITADEL_DATABASE_POSTGRES_PORT: "5432"
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: zitadel_dev
+      ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD: zitadel_dev
+      ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE: disable
+      ZITADEL_EXTERNALDOMAIN: localhost
+      ZITADEL_EXTERNALPORT: "8080"
+      ZITADEL_EXTERNALSECURE: "false"
+      ZITADEL_FIRSTINSTANCE_ORG_NAME: "HyperTel"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: "admin@hypertel.local"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Admin123!"
+    command: start-from-init --masterkeyFromEnv --tlsMode disabled
+    depends_on:
+      zitadel-db:
+        condition: service_healthy
+    networks: [web-net, data-net]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/debug/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  <span class="w"># ─── MONITORING (optional in dev) ────────────────────────────</span>
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9091:9090"
+    volumes:
+      - ../../deploy/configs/prometheus/prometheus.dev.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command: --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=7d
+    networks: [monitoring-net]
+    profiles: ["monitoring"]
+
+  grafana:
+    image: grafana/grafana-oss:11.4.0
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../../deploy/configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    depends_on: [prometheus]
+    networks: [monitoring-net]
+    profiles: ["monitoring"]
+
+volumes:
+  pg-data:
+  redis-data:
+  zitadel-pg-data:
+  prometheus-data:
+  grafana-data:
+  engine-config:
+  opensips-tls:
+  go-cache:
+  portal-node-modules:
+
+networks:
+  sip-net:
+    driver: bridge
+  web-net:
+    driver: bridge
+  data-net:
+    driver: bridge
+    internal: true
+  monitoring-net:
+    driver: bridge
+    internal: true
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s5">5. Docker Compose — Production On-Prem HA</h2>
+
+<p>Two-server HA deployment for on-premises customers (Vateen model). Server A = active SIP + primary DB. Server B = standby SIP + replica DB. Both run Go engine active-active behind keepalived VIP.</p>
+
+<pre class="d">
+<span class="h"># docker-compose.prod.yml — Production On-Premises HA (per server)</span>
+<span class="h"># This runs on EACH server. Patroni/etcd handles leader election.</span>
+<span class="h"># Requirements per server: 16GB RAM, 8 CPU cores, 500GB SSD, 2 NICs</span>
+
+services:
+
+  <span class="w"># ─── SIP LAYER (Active on Server A, Standby on Server B) ────</span>
+
+  opensips:
+    image: ghcr.io/hypertel/sbc/opensips:${VERSION}
+    ports:
+      - "${SIP_IP}:5060:5060/udp"
+      - "${SIP_IP}:5060:5060/tcp"
+      - "${SIP_IP}:5061:5061/tcp"
+    volumes:
+      - /etc/hypertel/opensips/:/etc/opensips/:ro
+      - /etc/hypertel/tls/sip/:/etc/opensips/tls/:ro
+    environment:
+      OPENSIPS_MI_IP: "0.0.0.0"
+      OPENSIPS_MI_PORT: "8888"
+      ENGINE_API_URL: "http://hypertel-engine:9000"
+      DB_URL: "postgres://opensips:${DB_OPENSIPS_PASS}@pgbouncer:6432/hypertel"
+      LISTEN_ADVERTISE: "${SIP_PUBLIC_IP}"
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+    networks:
+      sip-net:
+        ipv4_address: ${OPENSIPS_IP}
+      data-net:
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 2G
+        reservations:
+          cpus: '2'
+          memory: 1G
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  rtpengine:
+    image: ghcr.io/hypertel/sbc/rtpengine:${VERSION}
+    ports:
+      - "${MEDIA_IP}:2223:2223/udp"
+      - "${MEDIA_IP}:10000-60000:10000-60000/udp"
+    volumes:
+      - /var/spool/hypertel/recordings/:/var/spool/rtpengine/
+    environment:
+      TABLE: "0"
+      INTERFACES: "internal/${MEDIA_INTERNAL_IP};external/${MEDIA_IP}"
+      PORT_MIN: "10000"
+      PORT_MAX: "60000"
+      RECORDING_DIR: "/var/spool/rtpengine/"
+      LOG_LEVEL: "5"
+    cap_add:
+      - NET_ADMIN
+    networks: [sip-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 2G
+    restart: unless-stopped
+
+  keepalived:
+    image: osixia/keepalived:2.0.20
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+    network_mode: host
+    volumes:
+      - /etc/hypertel/keepalived/:/container/service/keepalived/assets/:ro
+    environment:
+      KEEPALIVED_VIRTUAL_IPS: "${VIP_SIP}"
+      KEEPALIVED_INTERFACE: "${SIP_INTERFACE}"
+      KEEPALIVED_PRIORITY: "${KEEPALIVED_PRIORITY}"   # 100 on Server A, 50 on Server B
+      KEEPALIVED_UNICAST_PEERS: "${PEER_IP}"
+    restart: unless-stopped
+
+  <span class="w"># ─── APPLICATION LAYER (Active-Active on both servers) ───────</span>
+
+  hypertel-engine:
+    image: ghcr.io/hypertel/sbc/engine:${VERSION}
+    ports:
+      - "${MGMT_IP}:9000:9000"
+      - "${MGMT_IP}:9001:9001"
+      - "9090:9090"
+    volumes:
+      - /etc/hypertel/engine/:/etc/hypertel/:ro
+      - /etc/hypertel/tls/internal/:/etc/hypertel/tls/:ro
+    environment:
+      HYPERTEL_ENV: "production"
+      HYPERTEL_LOG_LEVEL: "info"
+      HYPERTEL_LOG_FORMAT: "json"
+      HYPERTEL_DB_URL: "postgres://hypertel:${DB_PASS}@pgbouncer:6432/hypertel?sslmode=verify-full"
+      HYPERTEL_REDIS_URL: "redis://:${REDIS_PASS}@redis-primary:6379/0"
+      HYPERTEL_REDIS_SENTINEL_ADDRS: "redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379"
+      HYPERTEL_REDIS_SENTINEL_MASTER: "hypertel-master"
+      HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
+      HYPERTEL_ZITADEL_JWT_ISSUER: "https://${AUTH_DOMAIN}"
+      HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
+      HYPERTEL_LICENSE_FILE: "/etc/hypertel/license.key"
+      HYPERTEL_CASBIN_MODEL: "/etc/hypertel/model.conf"
+      HYPERTEL_SITE_ID: "${SITE_ID}"
+      HYPERTEL_CLUSTER_MODE: "ha"
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+    networks: [sip-net, web-net, data-net, monitoring-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+    restart: unless-stopped
+
+  portal:
+    image: ghcr.io/hypertel/sbc/portal:${VERSION}
+    networks: [web-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+    restart: unless-stopped
+
+  nginx:
+    image: ghcr.io/hypertel/sbc/nginx:${VERSION}
+    ports:
+      - "${MGMT_IP}:443:443"
+      - "${MGMT_IP}:80:80"
+    volumes:
+      - /etc/hypertel/tls/web/:/etc/ssl/hypertel/:ro
+      - /etc/hypertel/nginx/:/etc/nginx/conf.d/:ro
+    depends_on: [portal, hypertel-engine, zitadel]
+    networks: [web-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 256M
+    restart: unless-stopped
+
+  <span class="w"># ─── DATA LAYER (Patroni-managed PostgreSQL) ─────────────────</span>
+
+  patroni:
+    image: ghcr.io/hypertel/sbc/patroni:${VERSION}
+    ports:
+      - "8008:8008"
+      - "${DATA_IP}:5432:5432"
+    volumes:
+      - /var/lib/hypertel/postgresql/:/var/lib/postgresql/data/
+      - /etc/hypertel/patroni/:/etc/patroni/:ro
+      - /var/lib/hypertel/wal-archive/:/var/lib/wal-archive/
+    environment:
+      PATRONI_NAME: "${HOSTNAME}"
+      PATRONI_SCOPE: "hypertel-${SITE_ID}"
+      PATRONI_ETCD3_HOSTS: "${ETCD_HOSTS}"
+      PATRONI_POSTGRESQL_DATA_DIR: "/var/lib/postgresql/data"
+      PATRONI_POSTGRESQL_LISTEN: "0.0.0.0:5432"
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: "${DATA_IP}:5432"
+      PATRONI_RESTAPI_LISTEN: "0.0.0.0:8008"
+      PATRONI_RESTAPI_CONNECT_ADDRESS: "${DATA_IP}:8008"
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: "${DB_SUPERUSER_PASS}"
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: "${DB_REPL_PASS}"
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+    restart: unless-stopped
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.17
+    ports:
+      - "${DATA_IP}:2379:2379"
+      - "${DATA_IP}:2380:2380"
+    volumes:
+      - /var/lib/hypertel/etcd/:/etcd-data/
+    environment:
+      ETCD_NAME: "${HOSTNAME}"
+      ETCD_DATA_DIR: "/etcd-data"
+      ETCD_LISTEN_CLIENT_URLS: "http://0.0.0.0:2379"
+      ETCD_ADVERTISE_CLIENT_URLS: "http://${DATA_IP}:2379"
+      ETCD_LISTEN_PEER_URLS: "http://0.0.0.0:2380"
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: "http://${DATA_IP}:2380"
+      ETCD_INITIAL_CLUSTER: "${ETCD_CLUSTER}"
+      ETCD_INITIAL_CLUSTER_STATE: "new"
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    restart: unless-stopped
+
+  pgbouncer:
+    image: edoburu/pgbouncer:1.23.1
+    volumes:
+      - /etc/hypertel/pgbouncer/:/etc/pgbouncer/:ro
+    environment:
+      DATABASE_URL: "postgres://hypertel:${DB_PASS}@patroni:5432/hypertel"
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "1000"
+      DEFAULT_POOL_SIZE: "50"
+      MIN_POOL_SIZE: "10"
+      SERVER_TLS_SSLMODE: verify-full
+    depends_on: [patroni]
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+    restart: unless-stopped
+
+  redis-primary:
+    image: redis:7.4-bookworm
+    volumes:
+      - /var/lib/hypertel/redis/:/data/
+      - /etc/hypertel/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    restart: unless-stopped
+
+  redis-sentinel:
+    image: redis:7.4-bookworm
+    ports:
+      - "${DATA_IP}:26379:26379"
+    volumes:
+      - /etc/hypertel/redis/sentinel.conf:/usr/local/etc/redis/sentinel.conf
+    command: redis-sentinel /usr/local/etc/redis/sentinel.conf
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+    restart: unless-stopped
+
+  <span class="w"># ─── AUTH LAYER ──────────────────────────────────────────────</span>
+
+  zitadel-db:
+    image: postgres:17-bookworm
+    volumes:
+      - /var/lib/hypertel/zitadel-pg/:/var/lib/postgresql/data/
+    environment:
+      POSTGRES_DB: zitadel
+      POSTGRES_USER: zitadel
+      POSTGRES_PASSWORD: "${ZITADEL_DB_PASS}"
+    networks: [data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+    restart: unless-stopped
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v2.65-amd64
+    volumes:
+      - /etc/hypertel/zitadel/:/etc/zitadel/:ro
+    environment:
+      ZITADEL_DATABASE_POSTGRES_HOST: zitadel-db
+      ZITADEL_DATABASE_POSTGRES_PORT: "5432"
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: "${ZITADEL_DB_PASS}"
+      ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: verify-full
+      ZITADEL_EXTERNALDOMAIN: "${AUTH_DOMAIN}"
+      ZITADEL_EXTERNALPORT: "443"
+      ZITADEL_EXTERNALSECURE: "true"
+    command: start --masterkeyFromEnv --tlsMode external
+    depends_on:
+      zitadel-db:
+        condition: service_healthy
+    networks: [web-net, data-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+    restart: unless-stopped
+
+  <span class="w"># ─── MONITORING ──────────────────────────────────────────────</span>
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - /etc/hypertel/prometheus/:/etc/prometheus/:ro
+      - /var/lib/hypertel/prometheus/:/prometheus/
+    command: >
+      --config.file=/etc/prometheus/prometheus.yml
+      --storage.tsdb.retention.time=30d
+      --web.enable-lifecycle
+    networks: [monitoring-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:11.4.0
+    volumes:
+      - /var/lib/hypertel/grafana/:/var/lib/grafana/
+      - /etc/hypertel/grafana/:/etc/grafana/provisioning/:ro
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASS}"
+      GF_SERVER_ROOT_URL: "https://${MGMT_DOMAIN}/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    networks: [monitoring-net, web-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.3.2
+    volumes:
+      - /etc/hypertel/loki/:/etc/loki/:ro
+      - /var/lib/hypertel/loki/:/loki/
+    command: -config.file=/etc/loki/loki.yml
+    networks: [monitoring-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    restart: unless-stopped
+
+  vector:
+    image: timberio/vector:0.42-alpine
+    volumes:
+      - /etc/hypertel/vector/:/etc/vector/:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: --config /etc/vector/vector.yml
+    networks: [monitoring-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    restart: unless-stopped
+
+networks:
+  sip-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  web-net:
+    driver: bridge
+  data-net:
+    driver: bridge
+    internal: true
+  monitoring-net:
+    driver: bridge
+    internal: true
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s6">6. Docker Compose — SaaS Multi-Tenant</h2>
+
+<p>For SaaS, Kubernetes is the target orchestrator. This Compose file is for staging/reference — production SaaS uses Helm charts from the k8s/ directory.</p>
+
+<pre class="d">
+<span class="h">SAAS DEPLOYMENT ARCHITECTURE (Kubernetes)</span>
+══════════════════════════════════════════
+
+<span class="w">Namespace: hypertel-platform</span>
+  ├── Deployment: hypertel-engine (3 replicas, HPA: 3-20 based on CPU/CPS)
+  ├── Deployment: portal (2 replicas)
+  ├── Deployment: nginx-ingress (2 replicas, DaemonSet)
+  ├── StatefulSet: opensips (1 per tenant-group, sticky sessions)
+  ├── DaemonSet: rtpengine (1 per node with RTP traffic)
+  ├── StatefulSet: postgresql (Patroni operator, 3 nodes)
+  ├── StatefulSet: redis (3 nodes, Sentinel)
+  ├── Deployment: zitadel (2 replicas)
+  ├── StatefulSet: zitadel-db (2 nodes)
+  ├── Deployment: prometheus (1 replica)
+  ├── Deployment: grafana (1 replica)
+  ├── StatefulSet: loki (3 nodes)
+  └── DaemonSet: vector (1 per node)
+
+<span class="w">Namespace: hypertel-tenants</span>
+  ├── ConfigMap per tenant (overrides, branding)
+  ├── Secret per tenant (DB credentials, API keys)
+  └── NetworkPolicy (tenant traffic isolation)
+
+<span class="w">Ingress:</span>
+  *.hypertel.cloud → nginx-ingress → hypertel-engine
+  Wildcard TLS via cert-manager + Let's Encrypt
+
+<span class="w">Auto-scaling:</span>
+  hypertel-engine: HPA on custom metric (active_sessions_per_pod)
+    min: 3, max: 20, target: 500 sessions/pod
+  postgresql read replicas: manual scaling (2-5 based on query load)
+  redis: manual scaling (data sharding for 1000+ tenants)
+
+<span class="w">Tenant Isolation in Shared Infrastructure:</span>
+  • PostgreSQL: RLS policies enforce tenant_id
+  • Redis: key prefix per tenant (tenant:{id}:*)
+  • Casbin: domain-based policy isolation
+  • Network: no tenant-to-tenant traffic (all via API)
+  • Storage: tenant data encrypted at rest (AES-256)
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s7">7. Provisioning Engine</h2>
+
+<h3>7.1 On-Premises Provisioning (Ansible)</h3>
+
+<pre class="d">
+<span class="h">ANSIBLE PLAYBOOK STRUCTURE — deploy/ansible/</span>
+═════════════════════════════════════════════
+
+deploy/ansible/
+├── <span class="g">inventory/</span>
+│   ├── vateen/
+│   │   ├── hosts.yml              # Server IPs, roles
+│   │   ├── group_vars/
+│   │   │   ├── all.yml            # Global config
+│   │   │   ├── sbc_servers.yml    # SBC-specific vars
+│   │   │   └── vault.yml          # Encrypted secrets (ansible-vault)
+│   │   └── host_vars/
+│   │       ├── server-a.yml       # Server A specifics (priority=100)
+│   │       └── server-b.yml       # Server B specifics (priority=50)
+│   └── templates/                 # inventory templates for new customers
+│
+├── <span class="g">roles/</span>
+│   ├── common/                    # OS hardening, NTP, firewall
+│   │   └── tasks/main.yml
+│   ├── docker/                    # Docker + Compose installation
+│   │   └── tasks/main.yml
+│   ├── tls/                       # TLS certificate setup
+│   │   └── tasks/main.yml
+│   ├── postgresql/                # DB init, extensions, tuning
+│   │   ├── tasks/main.yml
+│   │   ├── tasks/migrate.yml
+│   │   └── templates/postgresql.conf.j2
+│   ├── patroni/                   # Patroni HA setup
+│   │   └── templates/patroni.yml.j2
+│   ├── redis/                     # Redis + Sentinel setup
+│   │   └── templates/
+│   ├── zitadel/                   # Zitadel initialization
+│   │   ├── tasks/main.yml
+│   │   └── tasks/init-org.yml
+│   ├── opensips/                  # OpenSIPS config generation
+│   │   └── templates/opensips.cfg.j2
+│   ├── engine/                    # Go engine config
+│   │   └── templates/
+│   ├── nginx/                     # Reverse proxy config
+│   │   └── templates/nginx.conf.j2
+│   ├── monitoring/                # Prometheus + Grafana + Loki
+│   │   └── tasks/main.yml
+│   ├── keepalived/                # VIP failover
+│   │   └── templates/keepalived.conf.j2
+│   ├── license/                   # License activation
+│   │   └── tasks/main.yml
+│   └── backup/                    # pgBackRest setup
+│       └── templates/pgbackrest.conf.j2
+│
+├── <span class="g">site.yml</span>                       # Main playbook
+├── <span class="g">upgrade.yml</span>                    # Upgrade playbook
+├── <span class="g">backup.yml</span>                     # On-demand backup
+└── <span class="g">restore.yml</span>                    # Disaster recovery
+
+<span class="h">site.yml — INSTALLATION ORDER</span>
+═════════════════════════════
+
+- name: HyperTel SBC — Full Installation
+  hosts: sbc_servers
+
+  pre_tasks:
+    - name: System Requirements Check
+      assert:
+        that:
+          - ansible_memtotal_mb >= 15360    # 16GB minimum
+          - ansible_processor_vcpus >= 8    # 8 cores minimum
+          - disk_free_gb >= 450             # 500GB minimum
+        msg: "Server does not meet minimum requirements"
+
+  roles:
+    - { role: common,     tags: [common] }        # 1. OS hardening
+    - { role: docker,     tags: [docker] }        # 2. Docker installation
+    - { role: tls,        tags: [tls] }           # 3. TLS certificates
+    - { role: postgresql,  tags: [db] }            # 4. PostgreSQL + migrations
+    - { role: patroni,    tags: [ha] }            # 5. Patroni HA (Server B joins)
+    - { role: redis,      tags: [redis] }         # 6. Redis + Sentinel
+    - { role: zitadel,    tags: [auth] }          # 7. Zitadel + initial org
+    - { role: engine,     tags: [engine] }        # 8. Go engine config
+    - { role: opensips,   tags: [sip] }           # 9. OpenSIPS config generation
+    - { role: nginx,      tags: [proxy] }         # 10. Reverse proxy
+    - { role: keepalived, tags: [ha] }            # 11. VIP failover
+    - { role: monitoring, tags: [monitoring] }    # 12. Prometheus + Grafana
+    - { role: license,    tags: [license] }       # 13. License activation
+    - { role: backup,     tags: [backup] }        # 14. pgBackRest setup
+
+  post_tasks:
+    - name: Start all services
+      community.docker.docker_compose_v2:
+        project_src: /opt/hypertel/
+        files: docker-compose.prod.yml
+        state: present
+
+    - name: Run health check
+      uri:
+        url: "https://{{ management_domain }}/api/v1/health"
+        validate_certs: yes
+      register: health
+      until: health.status == 200
+      retries: 30
+      delay: 10
+
+    - name: Print access information
+      debug:
+        msg: |
+          ═══════════════════════════════════════
+          HyperTel SBC Installation Complete!
+          ═══════════════════════════════════════
+          Portal: https://{{ management_domain }}
+          Admin user: admin@{{ customer_domain }}
+          Temporary password: {{ initial_admin_password }}
+          ═══════════════════════════════════════
+          CHANGE THE ADMIN PASSWORD IMMEDIATELY
+          ═══════════════════════════════════════
+</pre>
+
+<h3>7.2 SaaS Tenant Provisioning API</h3>
+
+<pre class="d">
+<span class="h">SAAS TENANT PROVISIONING — AUTOMATED FLOW</span>
+══════════════════════════════════════════
+
+<span class="w">POST /api/internal/tenants/provision</span>
+{
+  "tenant_name": "Acme Telecom",
+  "admin_email": "admin@acme.com",
+  "edition": "professional",
+  "region": "eu-west-1",
+  "sbc_instances": 1
+}
+
+<span class="g">Step 1: Create Zitadel Organization</span> (~2s)
+  → POST /management/v1/orgs
+  → Create project "HyperTel SBC" in org
+  → Create application (OIDC client)
+  → Set branding (logo, colors from tenant config)
+  → Create admin user (send invitation email)
+
+<span class="g">Step 2: Database Setup</span> (~5s)
+  → INSERT INTO tenants (id, name, edition, status)
+  → Run tenant-specific RLS policy verification
+  → Create initial config records (default routing, codecs)
+  → Set initial rate tables
+
+<span class="g">Step 3: Redis Namespace</span> (~1s)
+  → Initialize tenant key prefix: tenant:{id}:*
+  → Set initial config cache
+  → Set license state cache
+
+<span class="g">Step 4: Casbin Policies</span> (~1s)
+  → Create default role assignments for admin user
+  → Load tenant policies into enforcer
+
+<span class="g">Step 5: License Entitlement</span> (~2s)
+  → Call Nexus API: POST /api/v1/licenses
+  → Set entitlement based on edition
+  → Cache license in Redis
+
+<span class="g">Step 6: DNS + TLS</span> (~30s)
+  → Create DNS record: {tenant}.hypertel.cloud → ingress
+  → Request TLS certificate via cert-manager / Let's Encrypt
+  → Wait for certificate issuance
+
+<span class="g">Step 7: Configuration Sync</span> (~2s)
+  → Push initial config to Go engine via Redis pub/sub
+  → OpenSIPS picks up tenant routes on next reload cycle (30s)
+
+<span class="g">Step 8: Notification</span> (~1s)
+  → Send welcome email to admin
+  → Log provisioning event in audit trail
+
+<span class="a">Total provisioning time: ~45 seconds</span>
+<span class="a">Tenant can log in and start configuring SBC immediately</span>
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s8">8. High Availability — Every Component</h2>
+
+<table class="m">
+<thead><tr><th>Component</th><th>HA Mechanism</th><th>Failover Time</th><th>RPO</th><th>Split-Brain Prevention</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>OpenSIPS</strong></td>
+  <td>keepalived VIP + dialog replication (db_mode=2). Active/standby with VRRP. Standby monitors primary via CARP. Active calls survive failover via dialog DB.</td>
+  <td class="g">3-5 seconds</td>
+  <td class="g">Zero (dialogs in DB)</td>
+  <td>VRRP preemption with unicast peers. Only one node holds VIP at a time.</td>
+</tr>
+<tr>
+  <td><strong>RTPEngine</strong></td>
+  <td>Multiple instances on separate hosts. OpenSIPS load-balances across instances. Each handles independent media streams. No shared state between instances.</td>
+  <td class="g">0 seconds (new calls route to alive instances)</td>
+  <td class="am">Active media streams on failed instance are lost</td>
+  <td>No shared state = no split-brain possible. Each instance is independent.</td>
+</tr>
+<tr>
+  <td><strong>Go Engine</strong></td>
+  <td>Multiple stateless instances behind load balancer (nginx upstream). No local state — all state in PostgreSQL/Redis. Any instance can serve any request.</td>
+  <td class="g">0 seconds (nginx health check removes failed instance)</td>
+  <td class="g">Zero (stateless)</td>
+  <td>Stateless — no split-brain possible.</td>
+</tr>
+<tr>
+  <td><strong>PostgreSQL</strong></td>
+  <td>Patroni with synchronous replication (synchronous_commit=remote_apply). etcd for leader election. Automatic failover with health monitoring. PgBouncer follows leader.</td>
+  <td class="am">10-30 seconds</td>
+  <td class="g">Zero (sync replication)</td>
+  <td>etcd distributed consensus (Raft protocol). Fencing via pg_rewind on old primary.</td>
+</tr>
+<tr>
+  <td><strong>Redis</strong></td>
+  <td>Redis Sentinel with 3 Sentinel instances. Automatic failover. Sentinel quorum (2/3) required for promotion. AOF persistence for durability.</td>
+  <td class="am">10-15 seconds</td>
+  <td class="am">~1 second (async replication)</td>
+  <td>Sentinel quorum prevents split-brain. min-replicas-to-write=1 ensures data safety.</td>
+</tr>
+<tr>
+  <td><strong>Zitadel</strong></td>
+  <td>Active-passive. Single Zitadel instance backed by its own PostgreSQL. For central HA, run Zitadel on the standby server as well (against replicated zitadel-db).</td>
+  <td class="am">30-60 seconds (manual or scripted promotion)</td>
+  <td class="g">Zero (PostgreSQL sync replication)</td>
+  <td>Only one Zitadel writes to DB. Standby is read-only or stopped until promotion.</td>
+</tr>
+<tr>
+  <td><strong>Nginx</strong></td>
+  <td>keepalived VIP (shared with OpenSIPS or separate management VIP). Active/standby. Identical config on both servers.</td>
+  <td class="g">3-5 seconds</td>
+  <td class="g">Zero (stateless proxy)</td>
+  <td>VRRP unicast peers, single VIP holder.</td>
+</tr>
+<tr>
+  <td><strong>etcd</strong></td>
+  <td>3-node cluster (Server A + Server B + lightweight witness). Raft consensus. Tolerates 1 node failure. 5-node cluster for 2-failure tolerance.</td>
+  <td class="g">0 seconds (Raft handles transparently)</td>
+  <td class="g">Zero (Raft committed writes)</td>
+  <td>Raft protocol — only the leader accepts writes. Quorum required.</td>
+</tr>
+</tbody>
+</table>
+
+<h3>8.1 HA Deployment Diagram — Vateen Site A (2 Servers)</h3>
+
+<pre class="d">
+<span class="h">VATEEN SITE A — TWO-SERVER HA</span>
+═════════════════════════════
+
+<span class="w">Server A (Primary)</span>                      <span class="w">Server B (Standby)</span>
+┌────────────────────────┐              ┌────────────────────────┐
+│                        │              │                        │
+│ keepalived (MASTER)    │◄────VRRP────►│ keepalived (BACKUP)    │
+│   VIP: 10.0.1.100 ────┼──────────────┼── (ready to take VIP)  │
+│                        │              │                        │
+│ OpenSIPS (ACTIVE)      │  dialog      │ OpenSIPS (STANDBY)     │
+│   SIP on VIP:5060  ────┼──replication─┼── Monitors primary     │
+│                        │              │                        │
+│ RTPEngine              │              │ RTPEngine              │
+│   (handles media)      │              │   (handles media)      │
+│                        │              │                        │
+│ Go Engine (active) ────┼──both serve──┼── Go Engine (active)   │
+│   API on :9000         │   requests   │   API on :9000         │
+│                        │              │                        │
+│ Patroni (LEADER)       │   sync       │ Patroni (REPLICA)      │
+│   PostgreSQL primary ──┼──replication─┼── PostgreSQL replica   │
+│                        │              │                        │
+│ Redis (MASTER)         │   async      │ Redis (REPLICA)        │
+│                      ──┼──replication─┼──                      │
+│                        │              │                        │
+│ Redis Sentinel         │  consensus   │ Redis Sentinel         │
+│                      ──┼─────────────┼──                      │
+│                        │              │                        │
+│ etcd (node 1)        ──┼────Raft─────┼── etcd (node 2)        │
+│                        │              │                        │
+│ Zitadel (ACTIVE)       │              │ Zitadel-DB (replica)   │
+│ Zitadel-DB (primary)   │              │ Zitadel (STANDBY)      │
+│                        │              │                        │
+│ Nginx (via VIP :443)   │              │ Nginx (standby)        │
+│ Portal (static files)  │              │ Portal (static files)  │
+│                        │              │                        │
+│ Prometheus             │              │ Prometheus             │
+│ Grafana                │              │ Grafana (standby)      │
+│ Loki                   │              │ Loki                   │
+│ Vector                 │              │ Vector                 │
+└────────────────────────┘              └────────────────────────┘
+         │                                       │
+         └──── etcd witness (lightweight VM or ───┘
+               container on network switch/IPMI)
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s9">9. Multi-Site Deployment Architecture</h2>
+
+<pre class="d">
+<span class="h">HUB-AND-SPOKE: VATEEN 3-SITE DEPLOYMENT</span>
+════════════════════════════════════════
+
+                    ┌─────────────────────────────────┐
+                    │      SITE A — CENTRAL HUB        │
+                    │      (Riyadh, 2 servers HA)       │
+                    │                                   │
+                    │  ┌─── Management Portal ───┐     │
+                    │  │  Nginx + Portal + Engine  │    │
+                    │  │  Zitadel (auth)           │    │
+                    │  │  Central PostgreSQL       │    │
+                    │  │  Prometheus + Grafana     │    │
+                    │  └───────────────────────────┘    │
+                    │                                   │
+                    │  ┌─── SBC (local) ──────────┐    │
+                    │  │  OpenSIPS + RTPEngine     │    │
+                    │  │  Local Redis cache        │    │
+                    │  │  Site Agent (gRPC server)  │    │
+                    │  └───────────────────────────┘    │
+                    └────────────┬──────────────────────┘
+                                 │
+                    gRPC + mTLS  │  gRPC + mTLS
+                    ┌────────────┴──────────────┐
+                    │                           │
+       ┌────────────▼──────────┐  ┌─────────────▼─────────┐
+       │  SITE B — REMOTE      │  │  SITE C — REMOTE       │
+       │  (Jeddah, 2 srv HA)   │  │  (Dammam, 2 srv HA)    │
+       │                       │  │                         │
+       │  ┌─ SBC ────────────┐ │  │  ┌─ SBC ──────────────┐│
+       │  │ OpenSIPS          │ │  │  │ OpenSIPS            ││
+       │  │ RTPEngine         │ │  │  │ RTPEngine           ││
+       │  │ Local Redis       │ │  │  │ Local Redis         ││
+       │  │ Local PostgreSQL  │ │  │  │ Local PostgreSQL    ││
+       │  │   (CDR buffer)    │ │  │  │   (CDR buffer)      ││
+       │  │ Site Agent        │ │  │  │ Site Agent          ││
+       │  │   (gRPC client)   │ │  │  │   (gRPC client)     ││
+       │  │ Go Engine (local) │ │  │  │ Go Engine (local)   ││
+       │  └───────────────────┘ │  │  └─────────────────────┘│
+       └────────────────────────┘  └──────────────────────────┘
+
+<span class="g">What syncs from Central → Sites:</span>
+  • Routing configuration (route plans, rate decks, dial peers)
+  • Trunk configuration (gateway IPs, codecs, capacity)
+  • User/role changes (via Zitadel + Casbin policy)
+  • License updates
+  • OpenSIPS config templates
+
+<span class="g">What syncs from Sites → Central:</span>
+  • CDR records (buffered locally, batch uploaded)
+  • Real-time metrics (CPS, ASR, ACD)
+  • Health status and alerts
+  • Recording metadata (recordings stay local or on shared NFS)
+
+<span class="g">Site Agent gRPC Protocol:</span>
+  • Bidirectional streaming between central and remote sites
+  • mTLS authentication (client certificates per site)
+  • Heartbeat every 10 seconds
+  • Config version tracking — site only applies changes when version advances
+  • Automatic reconnect with exponential backoff (1s → 2s → 4s → ... → 60s max)
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s10">10. Monitoring & Observability Stack</h2>
+
+<h3>10.1 Prometheus Metrics — What Each Service Exposes</h3>
+
+<table class="m">
+<thead><tr><th>Service</th><th>Endpoint</th><th>Key Metrics</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>hypertel-engine</strong></td>
+  <td>:9090/metrics</td>
+  <td>hypertel_api_requests_total, hypertel_api_latency_seconds, hypertel_active_sessions, hypertel_cps_current, hypertel_cdr_queue_depth, hypertel_casbin_evaluations_total, hypertel_casbin_latency_seconds, hypertel_license_check_total, hypertel_redis_operations_total, hypertel_db_query_duration_seconds, hypertel_opensips_reload_total</td>
+</tr>
+<tr>
+  <td><strong>OpenSIPS</strong></td>
+  <td>:8888/mi (custom exporter)</td>
+  <td>opensips_active_dialogs, opensips_total_transactions, opensips_sip_responses_total (by code), opensips_sip_requests_total (by method), opensips_tm_active, opensips_load_average, opensips_memory_used_bytes, opensips_memory_free_bytes</td>
+</tr>
+<tr>
+  <td><strong>RTPEngine</strong></td>
+  <td>Custom exporter (ng protocol)</td>
+  <td>rtpengine_active_sessions, rtpengine_packets_total, rtpengine_bytes_total, rtpengine_packet_loss_ratio, rtpengine_jitter_ms, rtpengine_mos_avg</td>
+</tr>
+<tr>
+  <td><strong>PostgreSQL</strong></td>
+  <td>postgres_exporter :9187</td>
+  <td>pg_stat_activity_count, pg_replication_lag_seconds, pg_database_size_bytes, pg_stat_statements_calls_total, pg_locks_count, pg_stat_bgwriter_*</td>
+</tr>
+<tr>
+  <td><strong>PgBouncer</strong></td>
+  <td>pgbouncer_exporter :9127</td>
+  <td>pgbouncer_pools_client_active_connections, pgbouncer_pools_server_active_connections, pgbouncer_stats_queries_duration_seconds</td>
+</tr>
+<tr>
+  <td><strong>Redis</strong></td>
+  <td>redis_exporter :9121</td>
+  <td>redis_connected_clients, redis_used_memory_bytes, redis_keyspace_hits_total, redis_keyspace_misses_total, redis_commands_duration_seconds</td>
+</tr>
+<tr>
+  <td><strong>Nginx</strong></td>
+  <td>nginx-prometheus-exporter :9113</td>
+  <td>nginx_http_requests_total, nginx_connections_active, nginx_connections_accepted_total</td>
+</tr>
+<tr>
+  <td><strong>etcd</strong></td>
+  <td>:2379/metrics</td>
+  <td>etcd_server_has_leader, etcd_mvcc_db_total_size_in_bytes, etcd_server_proposals_committed_total</td>
+</tr>
+<tr>
+  <td><strong>Patroni</strong></td>
+  <td>:8008/metrics</td>
+  <td>patroni_running, patroni_master, patroni_xlog_location, patroni_replication_lag</td>
+</tr>
+</tbody>
+</table>
+
+<h3>10.2 Grafana Dashboards</h3>
+
+<table class="m">
+<thead><tr><th>#</th><th>Dashboard Name</th><th>Content</th><th>Audience</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>SBC Overview</strong></td><td>CPS, active sessions, ASR/ACD, error rate, top trunks</td><td>NOC / Admin</td></tr>
+<tr><td>2</td><td><strong>SIP Traffic Analysis</strong></td><td>Requests by method, responses by code, transaction duration, retransmissions</td><td>NOC</td></tr>
+<tr><td>3</td><td><strong>Media Quality (QoE)</strong></td><td>MOS, jitter, packet loss, codec distribution, RTPEngine sessions</td><td>NOC / L2</td></tr>
+<tr><td>4</td><td><strong>Trunk Performance</strong></td><td>Per-trunk CPS, ASR, ACD, failure breakdown, capacity utilization</td><td>Operations</td></tr>
+<tr><td>5</td><td><strong>PostgreSQL Health</strong></td><td>Connections, query duration, replication lag, table sizes, vacuum stats</td><td>DBA / DevOps</td></tr>
+<tr><td>6</td><td><strong>Redis Health</strong></td><td>Memory, hit ratio, connected clients, command latency</td><td>DevOps</td></tr>
+<tr><td>7</td><td><strong>Go Engine Performance</strong></td><td>API latency (p50/p95/p99), goroutines, GC pause, memory, error rates</td><td>Dev / DevOps</td></tr>
+<tr><td>8</td><td><strong>Authorization Metrics</strong></td><td>Casbin evaluations/sec, latency, denial rate, license gate blocks</td><td>Security</td></tr>
+<tr><td>9</td><td><strong>Multi-Site Status</strong></td><td>Site connectivity, sync status, CDR backlog, per-site CPS</td><td>Admin</td></tr>
+<tr><td>10</td><td><strong>Infrastructure</strong></td><td>CPU, memory, disk, network per container. Docker health.</td><td>DevOps</td></tr>
+<tr><td>11</td><td><strong>CDR Processing</strong></td><td>CDR rate, queue depth, partition sizes, oldest unprocessed CDR</td><td>Billing / DevOps</td></tr>
+<tr><td>12</td><td><strong>Tenant Overview (SaaS)</strong></td><td>Per-tenant CPS, active sessions, feature usage, license status</td><td>Platform Admin</td></tr>
+</tbody>
+</table>
+
+<h3>10.3 Alerting Rules</h3>
+
+<table class="m">
+<thead><tr><th>Alert</th><th>Condition</th><th>Severity</th><th>Notify</th></tr></thead>
+<tbody>
+<tr><td>SBC Down</td><td>opensips_up == 0 for 30s</td><td class="r">Critical</td><td>PagerDuty + Slack</td></tr>
+<tr><td>High CPS</td><td>hypertel_cps_current &gt; 90% capacity for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>Low ASR</td><td>ASR &lt; 40% for 10m</td><td class="am">Warning</td><td>Slack + Email</td></tr>
+<tr><td>DB Replication Lag</td><td>pg_replication_lag_seconds &gt; 5</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>DB Replication Lag Critical</td><td>pg_replication_lag_seconds &gt; 30</td><td class="r">Critical</td><td>PagerDuty</td></tr>
+<tr><td>PostgreSQL Down</td><td>pg_up == 0 for 30s</td><td class="r">Critical</td><td>PagerDuty</td></tr>
+<tr><td>Patroni Failover</td><td>patroni_master changed</td><td class="am">Warning</td><td>Slack + Email</td></tr>
+<tr><td>Redis Down</td><td>redis_up == 0 for 30s</td><td class="r">Critical</td><td>PagerDuty</td></tr>
+<tr><td>Redis Memory High</td><td>redis_used_memory &gt; 80% maxmemory</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>CDR Queue Backlog</td><td>hypertel_cdr_queue_depth &gt; 10000 for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>API Latency</td><td>p99 &gt; 500ms for 5m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>Certificate Expiry</td><td>TLS cert expires in &lt; 14 days</td><td class="am">Warning</td><td>Email</td></tr>
+<tr><td>Disk Space</td><td>&gt; 85% utilization</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>Disk Space Critical</td><td>&gt; 95% utilization</td><td class="r">Critical</td><td>PagerDuty</td></tr>
+<tr><td>License Expiry</td><td>License expires in &lt; 7 days</td><td class="am">Warning</td><td>Email + Portal alert</td></tr>
+<tr><td>Site Agent Disconnected</td><td>site_agent_connected == 0 for 2m</td><td class="r">Critical</td><td>PagerDuty + Slack</td></tr>
+<tr><td>MOS Below Threshold</td><td>avg MOS &lt; 3.5 for 10m</td><td class="am">Warning</td><td>Slack</td></tr>
+<tr><td>Auth Failure Spike</td><td>&gt; 50 failed logins in 5m</td><td class="am">Warning</td><td>Slack + Security team</td></tr>
+</tbody>
+</table>
+
+<h3>10.4 SIP-Specific Monitoring — Homer/heplify</h3>
+
+<pre class="d">
+<span class="h">HOMER SIP CAPTURE ARCHITECTURE</span>
+══════════════════════════════
+
+  ┌──────────┐    HEP/UDP     ┌──────────┐    PostgreSQL    ┌──────────┐
+  │ OpenSIPS │──────────────►│  heplify  │──────────────►│  Homer   │
+  │ (hep_mi) │    :9060       │  server   │                 │  Web UI  │
+  └──────────┘                └──────────┘                 └──────────┘
+
+  OpenSIPS hep module sends SIP messages via HEP protocol to heplify-server.
+  heplify-server stores in PostgreSQL (separate from SBC DB).
+  Homer Web UI provides:
+    • SIP call flow / ladder diagrams
+    • SIP message search by Call-ID, From, To, timestamp
+    • Call quality metrics correlation
+    • Alerting on SIP error patterns
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s11">11. Database Operations</h2>
+
+<h3>11.1 Schema Migration — goose</h3>
+
+<pre class="d">
+<span class="h">MIGRATION TOOL: pressly/goose v3</span>
+════════════════════════════════
+
+<span class="g">Why goose over golang-migrate:</span>
+  • Go-native (embedded in hypertel-engine binary)
+  • SQL migrations (not Go code migrations) — auditable
+  • Transaction-safe by default
+  • No external binary required
+
+<span class="g">Migration file naming:</span>
+  migrations/
+  ├── 00001_init_core_tables.sql
+  ├── 00002_routing_tables.sql
+  ├── 00003_cdr_partitioning.sql
+  ├── 00004_interconnect_tables.sql
+  ├── 00005_recording_tables.sql
+  ├── 00006_multisite_tables.sql
+  ├── 00007_platform_tables.sql
+  ├── 00008_ai_tables.sql
+  ├── 00009_rls_policies.sql
+  ├── 00010_initial_seed_data.sql
+  └── ...
+
+<span class="g">Migration execution:</span>
+  # Embedded in Go engine startup
+  hypertel-engine --migrate up        # Apply all pending
+  hypertel-engine --migrate up-by-one  # Apply one migration
+  hypertel-engine --migrate status     # Show migration status
+  hypertel-engine --migrate down       # Rollback last (dev only)
+
+<span class="g">Production rules:</span>
+  • Migrations are <span class="w">forward-only</span> in production
+  • Every migration must be <span class="w">backward-compatible</span> with the previous binary version
+  • Column additions: add nullable column → deploy new code → backfill → add NOT NULL
+  • Column removals: stop reading → deploy → remove column in next release
+  • Index creation: use CONCURRENTLY to avoid table locks
+  • Table renames: create view with old name → deploy → drop view in next release
+</pre>
+
+<h3>11.2 Backup Strategy — pgBackRest</h3>
+
+<pre class="d">
+<span class="h">BACKUP STRATEGY</span>
+════════════════
+
+<span class="w">pgBackRest Configuration:</span>
+  [global]
+  repo1-type=posix
+  repo1-path=/var/lib/hypertel/backup
+  repo1-retention-full=4           # Keep 4 full backups
+  repo1-retention-diff=14          # Keep 14 differential
+  archive-async=y
+  compress-type=zst
+  compress-level=3
+  process-max=4
+
+  [hypertel]
+  pg1-path=/var/lib/hypertel/postgresql/data
+
+<span class="w">Backup Schedule:</span>
+  ┌───────────────────────────────────────────┐
+  │  Full backup:   Every Sunday 02:00 UTC    │
+  │  Diff backup:   Every day 02:00 UTC       │
+  │  WAL archiving: Continuous (every segment) │
+  │  Retention:     Full: 4 weeks             │
+  │                 Diff: 14 days             │
+  │                 WAL: 30 days              │
+  └───────────────────────────────────────────┘
+
+<span class="w">Point-in-Time Recovery (PITR):</span>
+  # Restore to specific timestamp
+  pgbackrest restore --type=time \
+    --target="2026-12-28 10:30:00+00" \
+    --target-action=promote \
+    --stanza=hypertel
+
+<span class="w">Backup Verification:</span>
+  • Weekly: automated restore test to standby server
+  • Monthly: full recovery drill (documented in DR runbook)
+  • Every backup: checksum verification
+  • Alerting: backup_last_success_timestamp_seconds (Prometheus)
+</pre>
+
+<h3>11.3 Partition Management</h3>
+
+<pre class="d">
+<span class="h">CDR TABLE PARTITIONING — pg_partman</span>
+════════════════════════════════════
+
+<span class="g">Configuration:</span>
+  SELECT partman.create_parent(
+    p_parent_table := 'public.cdrs',
+    p_control := 'created_at',
+    p_type := 'range',
+    p_interval := '1 month',
+    p_premake := 3,            -- Create 3 future partitions
+    p_start_partition := '2026-01-01'
+  );
+
+<span class="g">Automated maintenance (run via pg_cron):</span>
+  -- Create new partitions (daily at 01:00)
+  SELECT cron.schedule('partition-maintenance', '0 1 * * *',
+    $$SELECT partman.run_maintenance()$$
+  );
+
+  -- Drop old partitions (retention: 12 months for on-prem, 6 months for SaaS)
+  UPDATE partman.part_config
+  SET retention = '12 months',
+      retention_keep_table = false
+  WHERE parent_table = 'public.cdrs';
+
+<span class="g">Expected partition sizes:</span>
+  100 CPS deployment: ~260M CDRs/month → ~50GB/partition
+  500 CPS deployment: ~1.3B CDRs/month → ~250GB/partition
+  CDR archival: old partitions exported to Parquet before drop
+</pre>
+
+<h3>11.4 PostgreSQL Performance Tuning</h3>
+
+<pre class="d">
+<span class="h">postgresql.conf — PRODUCTION RECOMMENDATIONS</span>
+═════════════════════════════════════════════
+
+# Connection Management
+max_connections = 200                     # PgBouncer handles multiplexing
+superuser_reserved_connections = 5
+
+# Memory (for 16GB RAM server)
+shared_buffers = 4GB                      # 25% of RAM
+effective_cache_size = 12GB               # 75% of RAM
+work_mem = 32MB                           # Per-operation sort/hash memory
+maintenance_work_mem = 1GB                # For VACUUM, CREATE INDEX
+huge_pages = try
+
+# WAL
+wal_level = replica                       # Required for Patroni replication
+max_wal_size = 4GB
+min_wal_size = 1GB
+wal_compression = zstd
+wal_buffers = 64MB
+checkpoint_completion_target = 0.9
+
+# Replication (Patroni manages these)
+synchronous_commit = remote_apply         # Zero data loss
+max_wal_senders = 10
+wal_keep_size = 2GB
+
+# Query Planning
+random_page_cost = 1.1                    # SSD storage
+effective_io_concurrency = 200            # SSD storage
+default_statistics_target = 500           # Better query plans
+
+# Autovacuum (aggressive for high-write CDR tables)
+autovacuum_max_workers = 4
+autovacuum_naptime = 30s
+autovacuum_vacuum_cost_delay = 2ms
+autovacuum_vacuum_scale_factor = 0.01     # 1% threshold for large tables
+
+# Logging
+log_min_duration_statement = 200          # Log slow queries >200ms
+log_statement = none                      # Don't log all statements in production
+log_checkpoints = on
+log_lock_waits = on
+
+# Extensions
+shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s12">12. Security Hardening</h2>
+
+<h3>12.1 Network Segmentation</h3>
+
+<pre class="d">
+<span class="h">NETWORK ZONES AND FIREWALL RULES</span>
+════════════════════════════════
+
+<span class="w">Zone 1: SIP/Media (Public-facing)</span>
+  Allowed inbound:
+    SIP:   5060/udp, 5060/tcp, 5061/tcp  (from carrier IPs only, ACL)
+    RTP:   10000-60000/udp               (from anywhere, media addresses)
+  Allowed outbound:
+    SIP:   5060/udp, 5060/tcp, 5061/tcp  (to carrier IPs)
+    RTP:   10000-60000/udp               (to anywhere)
+
+<span class="w">Zone 2: Management (Restricted)</span>
+  Allowed inbound:
+    HTTPS: 443/tcp                       (from customer IP ranges)
+  Allowed outbound:
+    Nexus: 443/tcp                       (to license.hypertel.com)
+    NTP:   123/udp                       (time sync)
+
+<span class="w">Zone 3: Data (Internal only)</span>
+  NO external access
+  PostgreSQL: 5432/tcp                   (from app containers only)
+  Redis:      6379/tcp                   (from app containers only)
+  etcd:       2379-2380/tcp              (from Patroni + other etcd nodes)
+
+<span class="w">Zone 4: Monitoring (Internal only)</span>
+  NO external access (Grafana accessed via nginx reverse proxy)
+  Prometheus: 9090-9091/tcp              (internal scraping)
+  Grafana:    3001/tcp                   (via nginx proxy)
+  Loki:       3100/tcp                   (from Vector only)
+
+<span class="w">Inter-Server (HA pair):</span>
+  VRRP:       112/ip                     (keepalived, between peers only)
+  PostgreSQL: 5432/tcp                   (replication, between peers)
+  Redis:      6379/tcp                   (replication)
+  Redis:      26379/tcp                  (Sentinel)
+  etcd:       2379-2380/tcp              (cluster)
+  gRPC:       9001/tcp                   (site agent, mTLS)
+</pre>
+
+<h3>12.2 TLS Configuration</h3>
+
+<table class="m">
+<thead><tr><th>Connection</th><th>TLS Mode</th><th>Certificate</th><th>Min Version</th></tr></thead>
+<tbody>
+<tr><td>Browser → Nginx</td><td>TLS termination</td><td>Let's Encrypt or customer CA</td><td>TLS 1.2</td></tr>
+<tr><td>SIP clients → OpenSIPS</td><td>TLS (SIPS on 5061)</td><td>SIP TLS certificate</td><td>TLS 1.2</td></tr>
+<tr><td>Go Engine → PostgreSQL</td><td>verify-full</td><td>Internal CA</td><td>TLS 1.3</td></tr>
+<tr><td>Go Engine → Redis</td><td>TLS (stunnel or native)</td><td>Internal CA</td><td>TLS 1.3</td></tr>
+<tr><td>Go Engine → Zitadel</td><td>Internal HTTP (same Docker network)</td><td>N/A (internal)</td><td>N/A</td></tr>
+<tr><td>Site Agent ↔ Central</td><td>mTLS (mutual authentication)</td><td>Per-site client + server cert</td><td>TLS 1.3</td></tr>
+<tr><td>Patroni replication</td><td>verify-full</td><td>Internal CA</td><td>TLS 1.3</td></tr>
+<tr><td>etcd cluster</td><td>Peer TLS</td><td>Internal CA</td><td>TLS 1.3</td></tr>
+</tbody>
+</table>
+
+<h3>12.3 Secret Management</h3>
+
+<pre class="d">
+<span class="h">SECRET STORAGE AND ROTATION</span>
+═══════════════════════════
+
+<span class="w">On-Premises:</span>
+  • Secrets stored in ansible-vault encrypted files (AES-256)
+  • Deployed as Docker secrets or .env files with strict permissions (600)
+  • Database passwords: rotate every 90 days (Ansible playbook: rotate-secrets.yml)
+  • TLS certificates: auto-renewed via certbot/ACME
+  • License file: RSA-2048 signed, delivered via Nexus API
+
+<span class="w">SaaS:</span>
+  • Kubernetes Secrets (encrypted at rest with KMS)
+  • External Secrets Operator for integration with HashiCorp Vault
+  • Database passwords: Vault dynamic secrets (auto-rotated)
+  • TLS certificates: cert-manager with Let's Encrypt
+  • API keys: generated per machine user in Zitadel (JWT Profile)
+
+<span class="w">Secrets that must NEVER be in Git:</span>
+  • Database passwords
+  • Redis passwords
+  • Zitadel master key
+  • License signing keys
+  • TLS private keys
+  • Ansible vault password
+</pre>
+
+<h3>12.4 Container Security</h3>
+
+<pre class="d">
+<span class="h">CONTAINER HARDENING CHECKLIST</span>
+═════════════════════════════
+
+<span class="g">✓ Non-root execution:</span>
+  All containers run as non-root user (UID 1000)
+  Exception: keepalived (requires NET_ADMIN), rtpengine kernel module
+
+<span class="g">✓ Read-only filesystem:</span>
+  read_only: true for: hypertel-engine, portal, nginx, pgbouncer
+  Exception: containers that write data (PostgreSQL, Redis, Prometheus)
+
+<span class="g">✓ No new privileges:</span>
+  security_opt: [no-new-privileges:true] on all containers
+
+<span class="g">✓ Dropped capabilities:</span>
+  cap_drop: [ALL] on all containers
+  cap_add only where needed:
+    keepalived: NET_ADMIN, NET_BROADCAST
+    rtpengine: NET_ADMIN
+    opensips: NET_BIND_SERVICE (for port 5060)
+
+<span class="g">✓ Resource limits:</span>
+  All containers have CPU + memory limits (see Section 3)
+
+<span class="g">✓ Image security:</span>
+  Base images: distroless (Go), alpine (Nginx, Redis), bookworm-slim (OpenSIPS)
+  No package managers in production images
+  Trivy scan on every build (fail on CRITICAL)
+
+<span class="g">✓ Network isolation:</span>
+  Internal networks (data-net, monitoring-net) have internal: true
+  Only nginx exposes ports to the host
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s13">13. Scaling Strategy & Capacity Planning</h2>
+
+<h3>13.1 Capacity Planning Calculator</h3>
+
+<table class="m">
+<thead><tr><th>CPS Target</th><th>Concurrent Calls</th><th>CDRs/Month</th><th>OpenSIPS CPU</th><th>Go Engine CPU</th><th>PostgreSQL RAM</th><th>Redis RAM</th><th>Total Servers</th></tr></thead>
+<tbody>
+<tr><td><strong>50 CPS</strong></td><td>~750</td><td>~130M</td><td>2 cores</td><td>1 core</td><td>4GB</td><td>512MB</td><td>1 (dev) or 2 (HA)</td></tr>
+<tr><td><strong>100 CPS</strong></td><td>~1,500</td><td>~260M</td><td>4 cores</td><td>2 cores</td><td>8GB</td><td>1GB</td><td>2 (HA)</td></tr>
+<tr><td><strong>500 CPS</strong></td><td>~7,500</td><td>~1.3B</td><td>8 cores</td><td>4 cores</td><td>16GB</td><td>2GB</td><td>2 (HA) + read replica</td></tr>
+<tr><td><strong>1,000 CPS</strong></td><td>~15,000</td><td>~2.6B</td><td>16 cores</td><td>8 cores</td><td>32GB</td><td>4GB</td><td>4+ (clustered)</td></tr>
+<tr><td><strong>5,000 CPS</strong></td><td>~75,000</td><td>~13B</td><td>32 cores (multi-instance)</td><td>16 cores (multi-instance)</td><td>64GB</td><td>8GB</td><td>8+ (distributed)</td></tr>
+</tbody>
+</table>
+
+<div class="co co-a"><strong>Formula:</strong> Concurrent calls ≈ CPS × Average Call Duration (seconds). Assuming 15s ACD for wholesale, 180s ACD for retail. Table uses ~15s average. Adjust based on actual traffic profile.</div>
+
+<h3>13.2 Horizontal Scaling — What Scales How</h3>
+
+<table class="m">
+<thead><tr><th>Component</th><th>Scales?</th><th>How</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td><strong>OpenSIPS</strong></td><td class="g">Horizontal</td><td>DNS SRV load balancing or upstream SIP LB. Each instance handles independent calls. No shared state needed for new calls (dialog DB for failover).</td><td>CPS &gt; 500 per instance</td></tr>
+<tr><td><strong>RTPEngine</strong></td><td class="g">Horizontal</td><td>Multiple instances, OpenSIPS rtpengine module load-balances. Each instance handles independent media streams.</td><td>Concurrent streams &gt; 2,000 per instance</td></tr>
+<tr><td><strong>Go Engine</strong></td><td class="g">Horizontal</td><td>Stateless — add instances behind Nginx upstream. Any instance serves any request. Shared state in PostgreSQL + Redis.</td><td>API latency p99 &gt; 200ms</td></tr>
+<tr><td><strong>Portal (React)</strong></td><td class="g">Horizontal</td><td>Static files — serve from CDN or multiple Nginx instances.</td><td>Rarely needed (static files)</td></tr>
+<tr><td><strong>PostgreSQL</strong></td><td class="am">Read replicas</td><td>Add read replicas for query scaling. Write scaling via partitioning (CDR tables). Vertical scaling for write-heavy workloads.</td><td>Query latency p99 &gt; 100ms</td></tr>
+<tr><td><strong>Redis</strong></td><td class="am">Vertical first</td><td>Vertical scaling to 16GB+ before considering Redis Cluster (sharding). Most deployments fit in a single instance.</td><td>Memory &gt; 80% or commands/sec &gt; 100K</td></tr>
+<tr><td><strong>PgBouncer</strong></td><td class="g">Horizontal</td><td>Multiple PgBouncer instances. Each Go engine instance can have its own PgBouncer.</td><td>Client connections &gt; 2,000</td></tr>
+<tr><td><strong>Zitadel</strong></td><td class="am">Limited</td><td>Multiple instances against shared DB. Stateless request handling. Limited by DB write throughput for auth events.</td><td>Login throughput &gt; 100 logins/sec</td></tr>
+</tbody>
+</table>
+
+<h3>13.3 Load Testing Tools</h3>
+
+<table class="m">
+<thead><tr><th>Tool</th><th>Target</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>SIPp</strong></td><td>OpenSIPS (5060)</td><td>SIP call load generation. Scenarios: INVITE/BYE, REGISTER, OPTIONS flood, codec negotiation. Ramp from 10 CPS to target CPS.</td></tr>
+<tr><td><strong>k6 (Grafana)</strong></td><td>Go Engine API (9000)</td><td>HTTP API load testing. Scenarios: CRUD operations, CDR queries, config changes, concurrent user simulation.</td></tr>
+<tr><td><strong>pgbench</strong></td><td>PostgreSQL (5432)</td><td>Database throughput benchmarking. CDR insert rate, concurrent query performance.</td></tr>
+<tr><td><strong>redis-benchmark</strong></td><td>Redis (6379)</td><td>Redis operations throughput. GET/SET/PUBLISH latency at target operations/sec.</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s14">14. Disaster Recovery</h2>
+
+<h3>14.1 RTO / RPO Targets</h3>
+
+<table class="m">
+<thead><tr><th>Component</th><th>RTO (Recovery Time)</th><th>RPO (Data Loss)</th><th>Recovery Method</th></tr></thead>
+<tbody>
+<tr><td><strong>SIP Service (calls)</strong></td><td class="g">3-5 seconds</td><td class="g">Zero (stateless routing)</td><td>Automatic: keepalived VIP failover</td></tr>
+<tr><td><strong>API / Portal</strong></td><td class="g">10-30 seconds</td><td class="g">Zero (stateless)</td><td>Automatic: health check → restart</td></tr>
+<tr><td><strong>PostgreSQL</strong></td><td class="am">10-30 seconds (HA) / 1-4 hours (DR)</td><td class="g">Zero (sync replication)</td><td>Automatic: Patroni failover / Manual: pgBackRest restore</td></tr>
+<tr><td><strong>Redis</strong></td><td class="am">10-15 seconds</td><td class="am">~1 second</td><td>Automatic: Sentinel failover</td></tr>
+<tr><td><strong>Zitadel</strong></td><td class="am">30-60 seconds</td><td class="g">Zero (via DB)</td><td>Manual: start standby Zitadel</td></tr>
+<tr><td><strong>Full Site Loss</strong></td><td class="r">2-8 hours</td><td class="am">Last backup + WAL</td><td>Manual: provision new server, restore from backup</td></tr>
+<tr><td><strong>Full Site Loss (with DR site)</strong></td><td class="am">15-30 minutes</td><td class="g">Zero (streaming replication)</td><td>Semi-automatic: promote DR site, DNS failover</td></tr>
+</tbody>
+</table>
+
+<h3>14.2 DR Recovery Runbook</h3>
+
+<pre class="d">
+<span class="h">DISASTER RECOVERY RUNBOOK — FULL SITE LOSS</span>
+════════════════════════════════════════════
+
+<span class="w">Scenario: Server A and Server B are both unrecoverable</span>
+
+<span class="g">Step 1: Assess (5 minutes)</span>
+  □ Confirm both servers are down and unrecoverable
+  □ Check if DR site (warm standby) is available
+  □ Notify stakeholders (customer, management)
+  □ Open incident ticket
+
+<span class="g">Step 2: Provision new infrastructure (30-120 minutes)</span>
+  □ If DR site: skip to Step 3
+  □ If no DR site: provision new servers (bare metal or cloud)
+  □ Run: ansible-playbook -i inventory/disaster site.yml --tags common,docker
+
+<span class="g">Step 3: Restore database (30-60 minutes)</span>
+  □ Identify latest backup:
+    pgbackrest info --stanza=hypertel
+  □ Restore from backup:
+    pgbackrest restore --stanza=hypertel --type=time \
+      --target="LATEST AVAILABLE" --target-action=promote
+  □ Verify data integrity:
+    psql -c "SELECT count(*) FROM tenants"
+    psql -c "SELECT max(created_at) FROM cdrs"
+
+<span class="g">Step 4: Restore Redis (5 minutes)</span>
+  □ Redis recovers from AOF/RDB file (if available)
+  □ Or: Go engine repopulates cache on startup from PostgreSQL
+  □ Warm up route cache: hypertel-engine --warm-cache
+
+<span class="g">Step 5: Start services (10-15 minutes)</span>
+  □ docker compose -f docker-compose.prod.yml up -d
+  □ Wait for all health checks to pass
+  □ Verify OpenSIPS registers with carriers
+  □ Verify Go engine connects to PostgreSQL and Redis
+
+<span class="g">Step 6: DNS / IP failover (5-15 minutes)</span>
+  □ Update DNS records to point to new server IPs
+  □ Or: reassign elastic IP / floating IP
+  □ For SIP: update carrier-side trunk destination IPs
+  □ Wait for DNS propagation (TTL-dependent)
+
+<span class="g">Step 7: Verify (15 minutes)</span>
+  □ Make test call through SBC
+  □ Verify portal access and login
+  □ Check CDR recording
+  □ Check monitoring dashboards
+  □ Run: hypertel-engine --healthcheck-full
+
+<span class="g">Step 8: Post-incident (1-2 hours)</span>
+  □ Setup HA pair (Server B) for new primary
+  □ Configure replication
+  □ Verify backup schedule is running
+  □ Root cause analysis
+  □ Update runbook with lessons learned
+</pre>
+
+<h3>14.3 DR Testing Schedule</h3>
+
+<table class="m">
+<thead><tr><th>Test</th><th>Frequency</th><th>Duration</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td><strong>Backup restore verification</strong></td><td>Weekly (automated)</td><td>30 min</td><td>None (restore to test server)</td></tr>
+<tr><td><strong>Patroni failover test</strong></td><td>Monthly</td><td>5 min</td><td>10-30s service interruption</td></tr>
+<tr><td><strong>keepalived failover test</strong></td><td>Monthly</td><td>2 min</td><td>3-5s SIP service interruption</td></tr>
+<tr><td><strong>Full DR site promotion</strong></td><td>Quarterly</td><td>2 hours</td><td>Scheduled maintenance window</td></tr>
+<tr><td><strong>Full rebuild from backup</strong></td><td>Semi-annually</td><td>4 hours</td><td>Requires test infrastructure</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s15">15. Deployment Configurations Summary</h2>
+
+<h3>15.1 Deployment Profiles</h3>
+
+<table class="m">
+<thead><tr><th>Profile</th><th>Servers</th><th>Containers</th><th>Min Resources</th><th>CPS</th><th>Use Case</th></tr></thead>
+<tbody>
+<tr><td><strong>Dev</strong></td><td>1 (laptop)</td><td>12</td><td>8GB RAM, 4 CPU, 20GB</td><td>~10</td><td>Developer workstation</td></tr>
+<tr><td><strong>Small On-Prem</strong></td><td>1</td><td>14</td><td>16GB RAM, 8 CPU, 500GB</td><td>50-100</td><td>Small customer, no HA</td></tr>
+<tr><td><strong>Standard On-Prem HA</strong></td><td>2</td><td>18 per server</td><td>16GB RAM, 8 CPU, 500GB each</td><td>100-500</td><td>Vateen model</td></tr>
+<tr><td><strong>Large On-Prem HA</strong></td><td>4+</td><td>Distributed</td><td>32GB RAM, 16 CPU, 1TB each</td><td>500-2,000</td><td>Large carrier</td></tr>
+<tr><td><strong>Multi-Site</strong></td><td>2 per site × N sites</td><td>18 per site pair</td><td>16GB RAM, 8 CPU per server</td><td>100-500 per site</td><td>Vateen 3-site</td></tr>
+<tr><td><strong>SaaS (Kubernetes)</strong></td><td>6+ nodes</td><td>Auto-scaled</td><td>K8s cluster: 48+ CPU, 128+ GB</td><td>1,000+</td><td>Multi-tenant platform</td></tr>
+</tbody>
+</table>
+
+<h3>15.2 Upgrade Strategy — Zero-Downtime</h3>
+
+<pre class="d">
+<span class="h">ZERO-DOWNTIME UPGRADE PROCEDURE</span>
+════════════════════════════════
+
+<span class="w">Phase 1: Pre-flight (5 minutes)</span>
+  ansible-playbook upgrade.yml --tags preflight
+  • Verify current version and health
+  • Download new images to both servers
+  • Run migration dry-run: hypertel-engine --migrate status
+  • Verify disk space for rollback
+
+<span class="w">Phase 2: Database migration (1-5 minutes)</span>
+  ansible-playbook upgrade.yml --tags migrate
+  • Apply forward-compatible migrations
+  • Migrations are backward-compatible (old binary still works)
+  • No table locks (CONCURRENTLY for indexes)
+
+<span class="w">Phase 3: Rolling restart — Server B first (2-3 minutes)</span>
+  ansible-playbook upgrade.yml --tags rolling-restart --limit server-b
+  • Stop Go engine on Server B (graceful 30s drain)
+  • Pull and start new Go engine image
+  • Wait for health check pass
+  • Server A handles all traffic during this window
+
+<span class="w">Phase 4: Rolling restart — Server A (2-3 minutes)</span>
+  ansible-playbook upgrade.yml --tags rolling-restart --limit server-a
+  • Stop Go engine on Server A
+  • Pull and start new Go engine image
+  • Wait for health check pass
+  • Server B handles all traffic during this window
+
+<span class="w">Phase 5: OpenSIPS config reload (if needed, 0 seconds downtime)</span>
+  ansible-playbook upgrade.yml --tags opensips-reload
+  • Push new config template
+  • Run config compiler
+  • MI command: opensipsctl fifo cfg_reload
+  • Active calls: ZERO impact (dialog module maintains state)
+
+<span class="w">Phase 6: Portal update (0 seconds downtime)</span>
+  ansible-playbook upgrade.yml --tags portal
+  • Replace static files in portal container
+  • Browser loads new version on next page load
+
+<span class="w">Phase 7: Verification (5 minutes)</span>
+  ansible-playbook upgrade.yml --tags verify
+  • Health checks on all services
+  • Make test call through SBC
+  • Verify new version in /api/v1/health
+  • Check monitoring for anomalies
+
+<span class="a">Total upgrade time: ~15 minutes</span>
+<span class="a">Service interruption: ZERO (rolling restart + stateless design)</span>
+</pre>
+
+
+</div>
+</body>
+</html>

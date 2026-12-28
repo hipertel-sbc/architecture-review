@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Frontend Architecture</title>
+<meta name="claude:search" content="HyperTel SBC frontend architecture document. React TypeScript micro-frontend SPA with Vite Module Federation, 93 screens across 8 modules (M1-M8). App shell with data-driven dynamic menu, TanStack Query v5, Radix UI, Tailwind CSS dark theme, Zitadel OIDC PKCE authentication, Casbin RBAC authorization, WebSocket real-time updates, license-gated module loading, pnpm workspace, Playwright E2E testing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:90ch}
+p{color:var(--t2);margin-bottom:.85rem;font-size:.88rem;max-width:90ch}
+ul,ol{padding-left:1.25rem;margin-bottom:1rem}
+li{color:var(--t2);font-size:.85rem;padding:.15rem 0}
+li strong{color:var(--t)}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;font-family:var(--fm);font-size:.68rem;line-height:1.5;overflow-x:auto;color:var(--t2);margin:1rem 0;white-space:pre}
+pre.d .h{color:var(--a2)}pre.d .g{color:var(--g)}pre.d .a{color:var(--am)}pre.d .r{color:var(--r)}pre.d .p{color:var(--p)}pre.d .c{color:var(--c)}pre.d .o{color:var(--o)}pre.d .pk{color:var(--pk)}pre.d .w{color:#fff;font-weight:600}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.toc h3{margin-top:0;color:var(--t);font-size:.95rem}
+.toc ol{padding-left:1.25rem;columns:2;column-gap:2rem}
+.toc li{padding:.2rem 0}
+.toc a{color:var(--a2);text-decoration:none;font-size:.84rem}
+.toc a:hover{text-decoration:underline}
+table.m{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.78rem;display:block;overflow-x:auto}
+table.m th{background:var(--s2);color:var(--a2);text-align:left;padding:.5rem .6rem;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+table.m td{padding:.4rem .6rem;border-bottom:1px solid var(--b);color:var(--t2);vertical-align:top}
+table.m td:first-child{color:var(--t);font-weight:500;white-space:nowrap}
+.co{background:var(--s2);border-left:3px solid var(--a);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.88rem}
+.co strong{color:#fff}
+.co.co-g{border-color:var(--g)}.co.co-a{border-color:var(--am)}.co.co-r{border-color:var(--r)}.co.co-c{border-color:var(--c)}.co.co-p{border-color:var(--p)}.co.co-pk{border-color:var(--pk)}
+code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--c)}
+.badge{display:inline-block;font-size:.58rem;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
+.b-g{background:var(--gb);color:var(--g)}.b-a{background:var(--ab);color:var(--am)}.b-p{background:var(--pb);color:var(--p)}.b-c{background:var(--cb);color:var(--c)}.b-pk{background:var(--pkb);color:var(--pk)}.b-o{background:var(--ob);color:var(--o)}.b-r{background:var(--rb);color:var(--r)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.25rem;margin:1.25rem 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem}
+.svc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.5rem;margin:1.5rem 0}
+.svc-head{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.svc-num{background:var(--a3);color:#fff;width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex-shrink:0}
+.svc-title{font-size:1.05rem;font-weight:700;color:#fff}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.75rem 0}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}.card-grid{grid-template-columns:1fr}pre.d{font-size:.6rem;padding:.75rem}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Frontend Architecture</h1>
+<p class="sub">Complete blueprint for the React/TypeScript micro-frontend portal. Covers Vite Module Federation, app shell design, data-driven dynamic menu system, all 93 screens mapped to 8 module packages, TanStack Query v5 state management, Radix UI + Tailwind component library, Zitadel OIDC authentication, Casbin-based authorization in UI, WebSocket real-time updates, license-gated module loading, testing strategy, build/deployment pipeline, and feature toggle architecture. This is the definitive frontend development reference — all decisions are final.</p>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#s1">Architecture Overview</a></li>
+<li><a href="#s2">Module Federation Configuration</a></li>
+<li><a href="#s3">App Shell Architecture</a></li>
+<li><a href="#s4">Data-Driven Dynamic Menu System</a></li>
+<li><a href="#s5">Screen-to-Module Mapping (All 93 Screens)</a></li>
+<li><a href="#s6">State Management</a></li>
+<li><a href="#s7">Component Library &amp; Design System</a></li>
+<li><a href="#s8">Authentication &amp; Authorization in UI</a></li>
+<li><a href="#s9">Real-Time Updates (WebSocket)</a></li>
+<li><a href="#s10">Testing Strategy Per Module</a></li>
+<li><a href="#s11">Build &amp; Deployment</a></li>
+<li><a href="#s12">Feature Toggle &amp; License Gating</a></li>
+<li><a href="#s13">TypeScript Interface Definitions</a></li>
+<li><a href="#s14">Error Handling, Logging &amp; Observability</a></li>
+</ol>
+</div>
+
+
+<!-- ================================================================ -->
+<h2 id="s1">1. Architecture Overview</h2>
+
+<div class="co co-g">
+<strong>Architecture principle:</strong> Micro-frontend SPA built with Vite Module Federation. A thin App Shell hosts 8 independently-deployable module packages (one per M1-M8), plus a shared component library. Modules are loaded dynamically based on the tenant's license — unlicensed modules are never downloaded. The shell owns routing, layout, authentication (Zitadel OIDC PKCE), WebSocket connection, and global contexts (auth, license, notifications). All server state is managed via TanStack Query v5 — no Redux.
+</div>
+
+<pre class="d">
+<span class="h">FRONTEND ARCHITECTURE — HIGH-LEVEL OVERVIEW</span>
+═════════════════════════════════════════════
+
+                    ┌──────────────────────────────────────────────────────────────────┐
+                    │                        <span class="o">Nginx (Reverse Proxy)</span>                     │
+                    │   /            → Portal static files (Vite output)              │
+                    │   /api/v1/*    → Go Engine :8080                                │
+                    │   /ws          → Go Engine WebSocket                            │
+                    │   /auth/*      → Zitadel :8080                                  │
+                    └────────────────────────────┬─────────────────────────────────────┘
+                                                 │
+                    ┌────────────────────────────▼─────────────────────────────────────┐
+                    │                    <span class="pk">HyperTel Portal SPA</span>                          │
+                    │                                                                  │
+                    │  ┌──────────────────────────────────────────────────────────────┐ │
+                    │  │                    <span class="w">App Shell (Host)</span>                        │ │
+                    │  │  React Router v6 ─── Layout (Sidebar + Topbar + Content)    │ │
+                    │  │  Zitadel OIDC PKCE ─── WebSocket Provider                   │ │
+                    │  │  Auth Context ─── License Context ─── Theme Context         │ │
+                    │  │  Notification Bell ─── Global Error Boundary                │ │
+                    │  └──────────────────────────┬───────────────────────────────────┘ │
+                    │                              │                                    │
+                    │  ┌──────────┬───────────┬────▼──────┬───────────┬──────────────┐ │
+                    │  │ <span class="g">core-sbc</span> │ <span class="c">routing</span>   │ <span class="p">interconn</span> │ <span class="o">financial</span> │  <span class="a">shared</span>      │ │
+                    │  │  (M1)    │  (M2)     │  (M3)     │  (M4)     │  components  │ │
+                    │  │  39 scr  │  18 scr   │  7 scr    │  5 scr    │  hooks       │ │
+                    │  └──────────┴───────────┴───────────┴───────────┘  utils        │ │
+                    │  ┌──────────┬───────────┬───────────┬───────────┐  types        │ │
+                    │  │ <span class="r">recording</span>│ <span class="a">multisite</span> │ <span class="pk">platform</span>  │ <span class="p">ai-ops</span>    │              │ │
+                    │  │  (M5)    │  (M6)     │  (M7)     │  (M8)     │              │ │
+                    │  │  4 scr   │  3 scr    │  11 scr   │  7 scr    │              │ │
+                    │  └──────────┴───────────┴───────────┴───────────┘              │ │
+                    │                                                                  │
+                    └──────────────────────────────────────────────────────────────────┘
+
+<span class="a">WHY MICRO-FRONTEND WITH MODULE FEDERATION:</span>
+  1. <span class="g">License-gated loading</span>  — Unlicensed modules never downloaded (saves bandwidth, hides code)
+  2. <span class="g">Independent deploy</span>    — M3 hotfix ships without touching M1
+  3. <span class="g">Team autonomy</span>         — Routing team owns M2 package end-to-end
+  4. <span class="g">Incremental adoption</span>  — New modules (M8: AI Ops) added without full rebuild
+  5. <span class="g">Code splitting</span>        — Each module is a separate Vite chunk, loaded on demand
+</pre>
+
+<h3>1.1 Technology Stack</h3>
+
+<table class="m">
+<thead><tr><th>Layer</th><th>Technology</th><th>Version</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>Framework</strong></td><td>React</td><td>18+</td><td>Component model, concurrent features</td></tr>
+<tr><td><strong>Language</strong></td><td>TypeScript</td><td>5.3+</td><td>Type safety, IDE support</td></tr>
+<tr><td><strong>Build</strong></td><td>Vite</td><td>5+</td><td>Fast dev server, optimized production builds</td></tr>
+<tr><td><strong>Module Federation</strong></td><td>@module-federation/vite</td><td>Latest</td><td>Micro-frontend runtime module sharing</td></tr>
+<tr><td><strong>Routing</strong></td><td>React Router</td><td>v6</td><td>File-system-like nested routing</td></tr>
+<tr><td><strong>Server State</strong></td><td>TanStack Query</td><td>v5</td><td>Server state, caching, background refetch</td></tr>
+<tr><td><strong>UI Primitives</strong></td><td>Radix UI</td><td>Latest</td><td>Accessible, unstyled headless components</td></tr>
+<tr><td><strong>Styling</strong></td><td>Tailwind CSS</td><td>v3</td><td>Utility-first CSS, dark mode only</td></tr>
+<tr><td><strong>Charts</strong></td><td>Recharts</td><td>Latest</td><td>Declarative React charting</td></tr>
+<tr><td><strong>Tables</strong></td><td>TanStack Table</td><td>v8</td><td>Headless table with server-side pagination</td></tr>
+<tr><td><strong>Forms</strong></td><td>React Hook Form + Zod</td><td>Latest</td><td>Performant forms with schema validation</td></tr>
+<tr><td><strong>Icons</strong></td><td>Lucide React</td><td>Latest</td><td>Consistent icon set (500+ icons)</td></tr>
+<tr><td><strong>Auth</strong></td><td>@zitadel/react</td><td>Latest</td><td>OIDC PKCE flow, token management</td></tr>
+<tr><td><strong>HTTP Client</strong></td><td>ky (fetch wrapper)</td><td>Latest</td><td>Lightweight, typed HTTP client</td></tr>
+<tr><td><strong>Testing</strong></td><td>Vitest + Testing Library + Playwright</td><td>Latest</td><td>Unit, integration, E2E</td></tr>
+<tr><td><strong>Package Manager</strong></td><td>pnpm</td><td>8+</td><td>Workspace management, fast installs</td></tr>
+<tr><td><strong>Linting</strong></td><td>ESLint + Prettier</td><td>Latest</td><td>Code quality and formatting</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 Backend Integration Summary</h3>
+
+<p>The portal communicates exclusively with a single Go binary (<code>hypertel-engine</code>) that exposes a REST API (prefix <code>/api/v1/</code>) and a WebSocket endpoint (<code>/ws</code>). The engine contains 17 internal services: RouteService, SessionService, RatingService, CDRService, StatService, ThresholdService, ResourceService, AttributeService, ConfigService, AuthService, GatewayService, SchedulerService, LicenseService, AuditService, NotificationService, RecordingService, and MultiSiteService. The frontend never interacts with individual services directly — all requests go through the unified API surface.</p>
+
+<table class="m">
+<thead><tr><th>API Prefix</th><th>Backend Service</th><th>Frontend Module</th></tr></thead>
+<tbody>
+<tr><td><strong>/api/v1/trunks</strong></td><td>GatewayService</td><td>M1 Core SBC</td></tr>
+<tr><td><strong>/api/v1/carriers</strong></td><td>GatewayService</td><td>M2 Routing</td></tr>
+<tr><td><strong>/api/v1/routes</strong></td><td>RouteService</td><td>M2 Routing</td></tr>
+<tr><td><strong>/api/v1/cdrs</strong></td><td>CDRService</td><td>M1 Core SBC / M4 Financial</td></tr>
+<tr><td><strong>/api/v1/sessions</strong></td><td>SessionService</td><td>M1 Core SBC</td></tr>
+<tr><td><strong>/api/v1/recordings</strong></td><td>RecordingService</td><td>M5 Recording</td></tr>
+<tr><td><strong>/api/v1/users</strong></td><td>AuthService</td><td>Shell (Auth)</td></tr>
+<tr><td><strong>/api/v1/settings</strong></td><td>ConfigService</td><td>M1 Core SBC</td></tr>
+<tr><td><strong>/api/v1/alarms</strong></td><td>ThresholdService</td><td>M1 Core SBC</td></tr>
+<tr><td><strong>/api/v1/audit</strong></td><td>AuditService</td><td>M1 Core SBC</td></tr>
+<tr><td><strong>/api/v1/license</strong></td><td>LicenseService</td><td>Shell (License)</td></tr>
+<tr><td><strong>/api/v1/sites</strong></td><td>MultiSiteService</td><td>M6 Multi-Site</td></tr>
+<tr><td><strong>/api/v1/vendors</strong></td><td>GatewayService</td><td>M3 Interconnect</td></tr>
+<tr><td><strong>/api/v1/rates</strong></td><td>RatingService</td><td>M3 Interconnect</td></tr>
+<tr><td><strong>/api/v1/dids</strong></td><td>RouteService</td><td>M2 Routing</td></tr>
+<tr><td><strong>/api/v1/reports</strong></td><td>SchedulerService</td><td>M1 / M4</td></tr>
+<tr><td><strong>/api/v1/notifications</strong></td><td>NotificationService</td><td>Shell / M2</td></tr>
+<tr><td><strong>/api/admin/tenants</strong></td><td>AuthService (admin)</td><td>M7 Platform</td></tr>
+<tr><td><strong>/api/admin/licenses</strong></td><td>LicenseService (admin)</td><td>M7 Platform</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================ -->
+<h2 id="s2">2. Module Federation Configuration</h2>
+
+<h3>2.1 Workspace Structure</h3>
+
+<pre class="d">
+<span class="h">PNPM WORKSPACE — MONOREPO STRUCTURE</span>
+════════════════════════════════════
+
+portal/
+├── <span class="g">pnpm-workspace.yaml</span>
+├── <span class="g">package.json</span>              <span class="a">workspace root — shared scripts + deps</span>
+├── <span class="g">tsconfig.base.json</span>        <span class="a">shared TypeScript config (paths, strict mode)</span>
+├── <span class="g">tailwind.config.ts</span>        <span class="a">shared Tailwind config (design tokens)</span>
+├── <span class="g">packages/</span>
+│   ├── <span class="pk">shell/</span>                <span class="a">App Shell — HOST (Vite Module Federation host)</span>
+│   │   ├── src/
+│   │   │   ├── App.tsx             <span class="a">Root component, providers, layout</span>
+│   │   │   ├── router.tsx          <span class="a">React Router config — dynamic route registration</span>
+│   │   │   ├── layout/
+│   │   │   │   ├── AppLayout.tsx   <span class="a">Sidebar + Topbar + Content area</span>
+│   │   │   │   ├── Sidebar.tsx     <span class="a">Data-driven menu (from /api/v1/menu)</span>
+│   │   │   │   └── Topbar.tsx      <span class="a">Search, notifications, user menu</span>
+│   │   │   ├── providers/
+│   │   │   │   ├── AuthProvider.tsx       <span class="a">Zitadel OIDC context</span>
+│   │   │   │   ├── LicenseProvider.tsx    <span class="a">License/feature gate context</span>
+│   │   │   │   ├── WebSocketProvider.tsx  <span class="a">WebSocket connection + subscriptions</span>
+│   │   │   │   ├── NotificationProvider.tsx
+│   │   │   │   └── ThemeProvider.tsx
+│   │   │   ├── guards/
+│   │   │   │   ├── RequireAuth.tsx        <span class="a">Route-level auth guard</span>
+│   │   │   │   ├── RequireRole.tsx        <span class="a">RBAC component guard</span>
+│   │   │   │   └── RequireFeature.tsx     <span class="a">License feature gate guard</span>
+│   │   │   └── bootstrap.tsx       <span class="a">Module federation bootstrap entry</span>
+│   │   ├── vite.config.ts          <span class="a">Host federation config</span>
+│   │   └── package.json
+│   │
+│   ├── <span class="g">core-sbc/</span>             <span class="a">M1: Core SBC — 39 screens (REMOTE)</span>
+│   │   ├── src/
+│   │   │   ├── routes.tsx          <span class="a">Module route definitions</span>
+│   │   │   ├── screens/            <span class="a">39 screen components</span>
+│   │   │   ├── components/         <span class="a">Module-specific components</span>
+│   │   │   └── hooks/              <span class="a">Module-specific hooks</span>
+│   │   ├── vite.config.ts          <span class="a">Remote federation config</span>
+│   │   └── package.json
+│   │
+│   ├── <span class="c">routing/</span>              <span class="a">M2: Routing Engine — 18 screens (REMOTE)</span>
+│   ├── <span class="p">interconnect/</span>         <span class="a">M3: Interconnect Management — 7 screens (REMOTE)</span>
+│   ├── <span class="o">financial/</span>            <span class="a">M4: Financial Analytics — 5 screens (REMOTE)</span>
+│   ├── <span class="r">recording/</span>            <span class="a">M5: Recording &amp; Compliance — 4 screens (REMOTE)</span>
+│   ├── <span class="a">multisite/</span>            <span class="a">M6: Multi-Site Federation — 3 screens (REMOTE)</span>
+│   ├── <span class="pk">platform/</span>             <span class="a">M7: Platform Management — 11 screens (REMOTE)</span>
+│   ├── <span class="p">ai-ops/</span>               <span class="a">M8: AI Operations — 7 screens (REMOTE)</span>
+│   │
+│   └── <span class="g">shared/</span>               <span class="a">Shared library — components, hooks, utils, types</span>
+│       ├── src/
+│       │   ├── components/         <span class="a">DataTable, FormField, StatCard, Chart, etc.</span>
+│       │   ├── hooks/              <span class="a">useAuth, useLicense, useWebSocket, etc.</span>
+│       │   ├── utils/              <span class="a">api client, formatters, validators</span>
+│       │   └── types/              <span class="a">TypeScript interfaces (API types)</span>
+│       └── package.json
+│
+├── <span class="g">e2e/</span>                      <span class="a">Playwright E2E tests (all modules)</span>
+│   ├── fixtures/
+│   ├── pages/                      <span class="a">Page object models per screen</span>
+│   └── specs/                      <span class="a">Test specs per module</span>
+└── <span class="g">.storybook/</span>               <span class="a">Storybook for shared component library</span>
+</pre>
+
+<h3>2.2 Vite Module Federation — Host Configuration (Shell)</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/vite.config.ts</span>
+
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+import { federation } from '@module-federation/vite';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    federation({
+      <span class="g">name: 'shell'</span>,
+      <span class="a">remotes: {
+        // Remotes loaded DYNAMICALLY based on license — not statically here.
+        // See dynamic loading in Section 2.4 below.
+      }</span>,
+      <span class="c">shared: {
+        'react':            { singleton: true, requiredVersion: '^18.0.0' },
+        'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
+        'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
+        '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
+        '@hypertel/shared': { singleton: true },
+      }</span>,
+    }),
+  ],
+  build: {
+    target: 'esnext',
+    minify: 'esbuild',
+  },
+});
+</pre>
+
+<h3>2.3 Vite Module Federation — Remote Configuration (Module)</h3>
+
+<pre class="d">
+<span class="h">// packages/core-sbc/vite.config.ts (example for M1)</span>
+
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+import { federation } from '@module-federation/vite';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    federation({
+      <span class="g">name: 'coreSbc'</span>,
+      <span class="a">filename: 'remoteEntry.js'</span>,
+      <span class="c">exposes: {
+        './routes': './src/routes.tsx',         // Route definitions
+        './screens': './src/screens/index.ts',  // Lazy screen exports
+      }</span>,
+      shared: {
+        'react':            { singleton: true, requiredVersion: '^18.0.0' },
+        'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
+        'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
+        '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
+        '@hypertel/shared': { singleton: true },
+      },
+    }),
+  ],
+  build: {
+    target: 'esnext',
+  },
+});
+</pre>
+
+<h3>2.4 Dynamic Module Loading Based on License</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/src/module-loader.ts</span>
+
+<span class="w">interface ModuleManifest {</span>
+  id: string;             <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
+  name: string;           <span class="a">// 'core-sbc' | 'routing' | ...</span>
+  remoteEntry: string;    <span class="a">// URL to remoteEntry.js</span>
+  scope: string;          <span class="a">// Module federation scope name</span>
+<span class="w">}</span>
+
+<span class="a">// Module registry — maps module IDs to their federation config</span>
+const MODULE_REGISTRY: Record&lt;string, ModuleManifest&gt; = {
+  M1: { id: 'M1', name: 'coreSbc',       remoteEntry: '/modules/core-sbc/remoteEntry.js',    scope: 'coreSbc' },
+  M2: { id: 'M2', name: 'routing',       remoteEntry: '/modules/routing/remoteEntry.js',     scope: 'routing' },
+  M3: { id: 'M3', name: 'interconnect',  remoteEntry: '/modules/interconnect/remoteEntry.js', scope: 'interconnect' },
+  M4: { id: 'M4', name: 'financial',     remoteEntry: '/modules/financial/remoteEntry.js',    scope: 'financial' },
+  M5: { id: 'M5', name: 'recording',     remoteEntry: '/modules/recording/remoteEntry.js',    scope: 'recording' },
+  M6: { id: 'M6', name: 'multisite',     remoteEntry: '/modules/multisite/remoteEntry.js',    scope: 'multisite' },
+  M7: { id: 'M7', name: 'platform',      remoteEntry: '/modules/platform/remoteEntry.js',     scope: 'platform' },
+  M8: { id: 'M8', name: 'aiOps',         remoteEntry: '/modules/ai-ops/remoteEntry.js',       scope: 'aiOps' },
+};
+
+<span class="g">/**
+ * Dynamically loads only the modules that are licensed for the current tenant.
+ * Called once at app bootstrap after license data is retrieved.
+ * Unlicensed modules are NEVER fetched — their remoteEntry.js is never requested.
+ */</span>
+export async function loadLicensedModules(licensedModules: string[]): Promise&lt;LoadedModule[]&gt; {
+  const modules = licensedModules
+    .filter(id =&gt; id in MODULE_REGISTRY)
+    .map(id =&gt; MODULE_REGISTRY[id]);
+
+  const loaded = await Promise.allSettled(
+    modules.map(async (mod) =&gt; {
+      <span class="a">// Dynamic import of remote entry</span>
+      const container = await loadRemoteEntry(mod.remoteEntry, mod.scope);
+      const routeModule = await container.get('./routes');
+      return { ...mod, routes: routeModule.default };
+    })
+  );
+
+  return loaded
+    .filter((r): r is PromiseFulfilledResult&lt;LoadedModule&gt; =&gt; r.status === 'fulfilled')
+    .map(r =&gt; r.value);
+}
+</pre>
+
+<h3>2.5 Fallback When Module Not Licensed</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/src/guards/RequireFeature.tsx</span>
+
+<span class="w">export function RequireFeature({ feature, children }: RequireFeatureProps) {</span>
+  const { isFeatureLicensed, edition } = useLicense();
+
+  if (!isFeatureLicensed(feature)) {
+    return (
+      &lt;UpgradePrompt
+        feature={feature}
+        currentEdition={edition}
+        requiredEdition={getRequiredEdition(feature)}
+        message={`This feature requires the ${getRequiredEdition(feature)} edition or the ${getAddOnName(feature)} add-on.`}
+      /&gt;
+    );
+  }
+
+  return &lt;&gt;{children}&lt;/&gt;;
+<span class="w">}</span>
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s3">3. App Shell Architecture</h2>
+
+<pre class="d">
+<span class="h">APP SHELL — COMPONENT HIERARCHY</span>
+═════════════════════════════════
+
+&lt;StrictMode&gt;
+  &lt;ErrorBoundary fallback={CrashPage}&gt;
+    &lt;QueryClientProvider client={queryClient}&gt;
+      &lt;<span class="g">AuthProvider</span> issuer={ZITADEL_URL} clientId={CLIENT_ID}&gt;
+        &lt;<span class="c">LicenseProvider</span>&gt;
+          &lt;<span class="p">WebSocketProvider</span> url={WS_URL}&gt;
+            &lt;<span class="o">NotificationProvider</span>&gt;
+              &lt;<span class="pk">ThemeProvider</span>&gt;
+                &lt;BrowserRouter&gt;
+                  &lt;<span class="w">AppLayout</span>&gt;
+                    ┌─────────────────────────────────────────────────┐
+                    │  <span class="a">Topbar</span>                                        │
+                    │  ┌─────────────────────────────────────────────┐│
+                    │  │ Logo │ GlobalSearch │ Alarms │ Notif │ User ││
+                    │  └─────────────────────────────────────────────┘│
+                    │                                                 │
+                    │  ┌──────────┐  ┌──────────────────────────────┐│
+                    │  │ <span class="pk">Sidebar</span>  │  │  <span class="g">Content Area</span>                ││
+                    │  │          │  │                              ││
+                    │  │ Menu     │  │  &lt;Outlet /&gt;                 ││
+                    │  │ items    │  │  (React Router renders      ││
+                    │  │ from     │  │   matched module screen)    ││
+                    │  │ API      │  │                              ││
+                    │  │          │  │                              ││
+                    │  │ Collapse │  │                              ││
+                    │  │ button   │  │                              ││
+                    │  └──────────┘  └──────────────────────────────┘│
+                    │                                                 │
+                    │  <span class="c">ImpersonationBanner</span> (shown when impersonating)  │
+                    └─────────────────────────────────────────────────┘
+                  &lt;/AppLayout&gt;
+                &lt;/BrowserRouter&gt;
+              &lt;/ThemeProvider&gt;
+            &lt;/NotificationProvider&gt;
+          &lt;/WebSocketProvider&gt;
+        &lt;/LicenseProvider&gt;
+      &lt;/AuthProvider&gt;
+    &lt;/QueryClientProvider&gt;
+  &lt;/ErrorBoundary&gt;
+&lt;/StrictMode&gt;
+</pre>
+
+<h3>3.1 Shell Responsibilities</h3>
+
+<table class="m">
+<thead><tr><th>Concern</th><th>Owner</th><th>Mechanism</th></tr></thead>
+<tbody>
+<tr><td><strong>Authentication</strong></td><td>AuthProvider</td><td>Zitadel OIDC PKCE flow, token refresh, logout</td></tr>
+<tr><td><strong>Authorization context</strong></td><td>AuthProvider</td><td>Extract roles/tenant/site from JWT claims</td></tr>
+<tr><td><strong>License data</strong></td><td>LicenseProvider</td><td>GET /api/v1/license, cache licensed features</td></tr>
+<tr><td><strong>Routing</strong></td><td>BrowserRouter</td><td>Nested routes, lazy-loaded module routes</td></tr>
+<tr><td><strong>Layout</strong></td><td>AppLayout</td><td>Sidebar + Topbar + Content, responsive collapse</td></tr>
+<tr><td><strong>Menu rendering</strong></td><td>Sidebar</td><td>Data-driven from GET /api/v1/menu (see Section 4)</td></tr>
+<tr><td><strong>WebSocket</strong></td><td>WebSocketProvider</td><td>Single WSS connection, channel subscriptions</td></tr>
+<tr><td><strong>Notifications</strong></td><td>NotificationProvider</td><td>Bell icon badge, toast queue, notification drawer</td></tr>
+<tr><td><strong>Theme</strong></td><td>ThemeProvider</td><td>Dark-only base, white-label color overrides</td></tr>
+<tr><td><strong>Global error handling</strong></td><td>ErrorBoundary</td><td>Catch render errors, show crash page</td></tr>
+<tr><td><strong>Impersonation banner</strong></td><td>AppLayout</td><td>Red banner when impersonating, "End Session" button</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 Bootstrap Sequence</h3>
+
+<pre class="d">
+<span class="h">APP BOOTSTRAP — FROM BROWSER LOAD TO INTERACTIVE</span>
+═════════════════════════════════════════════════
+
+<span class="w">Phase 1: Static Load (0-500ms)</span>
+  1. Browser fetches index.html from Nginx
+  2. CSS + JS chunks downloaded (shell is ~120KB gzipped)
+  3. React mounts, ErrorBoundary + QueryClientProvider initialized
+
+<span class="w">Phase 2: Authentication (500-1500ms)</span>
+  4. AuthProvider checks for existing session (cookie/localStorage)
+  5. If no session: redirect to Zitadel login page (OIDC PKCE)
+  6. If session exists: validate JWT, extract claims
+  7. If token expired: silent refresh via iframe
+
+<span class="w">Phase 3: License &amp; Menu (1500-2000ms)</span>
+  8. Parallel fetch: GET /api/v1/license + GET /api/v1/menu
+  9. LicenseProvider caches feature set
+  10. Menu data stored in context (drives sidebar rendering)
+
+<span class="w">Phase 4: Module Loading (2000-3000ms)</span>
+  11. loadLicensedModules() fetches remoteEntry.js for each licensed module
+  12. Route definitions extracted from each loaded module
+  13. React Router updated with merged route tree
+  14. <span class="g">App is interactive — user sees dashboard</span>
+
+<span class="w">Phase 5: Background Init (3000-5000ms)</span>
+  15. WebSocket connection established (wss://portal/ws)
+  16. Subscribe to channels: sessions, alarms, cdrs, notifications, config
+  17. Initial notification count fetched
+  18. Dashboard data streaming via WebSocket
+
+<span class="g">Total time to interactive: ~2-3 seconds (warm cache)</span>
+<span class="a">First contentful paint: ~800ms (shell renders loading skeleton)</span>
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s4">4. Data-Driven Dynamic Menu System</h2>
+
+<div class="co co-r">
+<strong>CRITICAL RULE:</strong> Nothing in the sidebar is static. Every menu item, group, icon, badge, and visibility state comes from the <code>/api/v1/menu</code> API endpoint. The menu is filtered server-side by the user's license, role, edition, and site scope. The frontend never hardcodes navigation — it renders whatever the API returns.
+</div>
+
+<h3>4.1 Menu API Contract</h3>
+
+<pre class="d">
+<span class="h">GET /api/v1/menu</span>
+<span class="a">Authorization: Bearer {jwt}</span>
+<span class="a">Response: 200 OK</span>
+
+<span class="w">interface MenuResponse {</span>
+  groups: MenuGroup[];
+<span class="w">}</span>
+
+<span class="w">interface MenuGroup {</span>
+  id:          string;                <span class="a">// 'home' | 'monitor' | 'interconnects' | ...</span>
+  label:       string;                <span class="a">// 'Home' | 'Monitor' | 'Interconnects' | ...</span>
+  icon:        string;                <span class="a">// Lucide icon name: 'home' | 'activity' | 'link' | ...</span>
+  order:       number;                <span class="a">// Sort order within sidebar</span>
+  module:      string;                <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
+  edition_tag?: string;               <span class="a">// 'Professional+' | 'Enterprise' | 'Add-on' | null</span>
+  items:       MenuItem[];
+<span class="w">}</span>
+
+<span class="w">interface MenuItem {</span>
+  id:            string;              <span class="a">// screen ID: 'S-01' | 'S-02' | ...</span>
+  label:         string;              <span class="a">// 'Platform Dashboard' | 'Live Sessions' | ...</span>
+  icon:          string;              <span class="a">// Lucide icon name</span>
+  path:          string;              <span class="a">// route path: '/dashboard' | '/monitor/sessions' | ...</span>
+  module:        string;              <span class="a">// 'M1' | 'M2' | ...</span>
+  feature_flag:  string;              <span class="a">// feature gate key (checked client-side too)</span>
+  children?:     MenuItem[];          <span class="a">// nested items (e.g., Carrier Detail under Carriers)</span>
+  badge_source?: string;              <span class="a">// WebSocket channel for live badge: 'alarms' | 'sessions' | null</span>
+  badge_key?:    string;              <span class="a">// key within badge_source data: 'active_count' | 'unread_count'</span>
+<span class="w">}</span>
+
+<span class="a">// Server-side filtering:
+// 1. User's license checked → unlicensed modules/features excluded
+// 2. User's Casbin roles checked → unauthorized screens excluded
+// 3. User's edition checked → Professional+ screens hidden for Essentials
+// 4. User's site scope checked → multi-site items scoped to allowed sites
+// Result: Frontend receives ONLY the menu items this user should see.</span>
+</pre>
+
+<h3>4.2 Navigation Groups</h3>
+
+<pre class="d">
+<span class="h">SIDEBAR NAVIGATION GROUPS — DATA FROM /api/v1/menu</span>
+═══════════════════════════════════════════════════
+
+<span class="w">Group</span>                  <span class="w">Module</span>  <span class="w">Screens</span>  <span class="w">Edition</span>           <span class="w">Icon</span>
+─────────────────────  ──────  ───────  ────────────────  ──────────────
+<span class="g">Home</span>                   M1      1        All Editions      home
+<span class="g">Monitor</span>                M1      7        All Editions      activity
+<span class="g">Interconnects</span>          M1      5        All Editions      link
+<span class="c">Routing Engine</span>         M2      7        Professional+     route
+<span class="g">Media</span>                  M1      5        All Editions      headphones
+<span class="g">Security</span>               M1      6        All Editions      shield
+<span class="g">SIP Processing</span>        M1      5        All Editions      code
+<span class="g">Configuration</span>          M1      5        All Editions      settings
+<span class="g">Reports</span>                M1      3        All Editions      bar-chart
+<span class="p">Carrier Operations</span>    M3/M4   12       Professional+     briefcase
+<span class="c">Enterprise Routing</span>    M2      9        Professional+     git-branch
+<span class="r">Recording</span>              M5      4        Add-on: REC       mic
+<span class="a">Multi-Site</span>             M6      3        Add-on: FED       globe
+<span class="pk">Platform Management</span>   M7      11       Platform Owner    server
+<span class="p">AI Operations</span>          M8      7        Add-on: AI        brain
+
+Total: 15 groups, 93 screens
+</pre>
+
+<h3>4.3 Sidebar Component</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/src/layout/Sidebar.tsx</span>
+
+export function Sidebar() {
+  const { data: menu } = useQuery({
+    queryKey: ['menu'],
+    queryFn: () =&gt; api.get('/api/v1/menu').json&lt;MenuResponse&gt;(),
+    staleTime: 5 * 60 * 1000,  <span class="a">// Menu rarely changes — cache 5 min</span>
+  });
+
+  const badges = useWebSocketBadges(); <span class="a">// Live badge counts from WebSocket</span>
+
+  return (
+    &lt;nav className="w-64 bg-surface-1 border-r border-border h-full overflow-y-auto"&gt;
+      {menu?.groups.map(group =&gt; (
+        &lt;MenuGroupComponent key={group.id} group={group} badges={badges} /&gt;
+      ))}
+    &lt;/nav&gt;
+  );
+}
+
+<span class="a">// Badges update in real-time via WebSocket:
+// - Alarms badge: count of active alarms → red circle
+// - Sessions badge: live session count → blue circle
+// - Notifications badge: unread notification count → orange dot</span>
+</pre>
+
+<h3>4.4 Menu Invalidation</h3>
+
+<pre class="d">
+<span class="a">Menu query is invalidated when:</span>
+  1. <span class="g">License changes</span>     → WebSocket event: config channel, license.changed
+  2. <span class="g">Role changes</span>        → WebSocket event: config channel, role.changed
+  3. <span class="g">Module toggled</span>      → WebSocket event: config channel, module.toggled
+  4. <span class="g">User impersonation</span>  → Impersonation start/end triggers full menu refetch
+  5. <span class="g">Manual refresh</span>      → User clicks "Refresh" or Ctrl+R
+
+queryClient.invalidateQueries({ queryKey: ['menu'] });
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s5">5. Screen-to-Module Mapping — All 93 Screens</h2>
+
+<div class="co">
+<strong>Complete mapping</strong> of every screen to its module package, route path, required permissions (Casbin resource + action), required license (edition or add-on), primary API endpoints, and WebSocket channels for real-time data.
+</div>
+
+<h3>5.1 M1: Core SBC (39 screens) — Package: <code>@hypertel/core-sbc</code></h3>
+
+<h4>Home (1 screen)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-01</strong></td><td>Platform Dashboard</td><td>/dashboard</td><td>dashboard:read</td><td>All Editions</td><td>/api/v1/sessions, /api/v1/stats</td><td>sessions, alarms</td></tr>
+</tbody>
+</table>
+
+<h4>Monitor (7 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-02</strong></td><td>Live Sessions</td><td>/monitor/sessions</td><td>session:read</td><td>All Editions</td><td>/api/v1/sessions</td><td>sessions</td></tr>
+<tr><td><strong>S-03</strong></td><td>SIP Trace / Ladder</td><td>/monitor/sip-trace</td><td>session:read</td><td>All Editions</td><td>/api/v1/sessions/:id/trace</td><td>sessions</td></tr>
+<tr><td><strong>S-04</strong></td><td>Quality Metrics (QoE)</td><td>/monitor/qoe</td><td>stats:read</td><td>All Editions</td><td>/api/v1/stats/qoe</td><td>sessions</td></tr>
+<tr><td><strong>S-05</strong></td><td>Alarms &amp; Events</td><td>/monitor/alarms</td><td>alarm:read</td><td>All Editions</td><td>/api/v1/alarms</td><td>alarms</td></tr>
+<tr><td><strong>S-06</strong></td><td>CDR Search</td><td>/monitor/cdrs</td><td>cdr:read</td><td>All Editions</td><td>/api/v1/cdrs</td><td>cdrs</td></tr>
+<tr><td><strong>S-07</strong></td><td>Registration Status</td><td>/monitor/registrations</td><td>registration:read</td><td>All Editions</td><td>/api/v1/registrations</td><td>—</td></tr>
+<tr><td><strong>S-08</strong></td><td>System Health</td><td>/monitor/health</td><td>system:read</td><td>All Editions</td><td>/api/v1/health</td><td>config</td></tr>
+</tbody>
+</table>
+
+<h4>Interconnects (5 screens — M1 portion)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-12</strong></td><td>SIP Trunks List</td><td>/interconnects/trunks</td><td>trunk:read</td><td>All Editions</td><td>/api/v1/trunks</td><td>config</td></tr>
+<tr><td><strong>S-13</strong></td><td>SIP Trunk Detail</td><td>/interconnects/trunks/:id</td><td>trunk:read</td><td>All Editions</td><td>/api/v1/trunks/:id</td><td>sessions</td></tr>
+<tr><td><strong>S-14</strong></td><td>Codec Groups</td><td>/interconnects/codec-groups</td><td>codec_group:read</td><td>All Editions</td><td>/api/v1/codec-groups</td><td>—</td></tr>
+<tr><td><strong>S-15</strong></td><td>Cause Code Mapping</td><td>/interconnects/cause-codes</td><td>cause_code:read</td><td>All Editions</td><td>/api/v1/cause-codes</td><td>—</td></tr>
+<tr><td><strong>S-16</strong></td><td>Registration (UAC)</td><td>/interconnects/registrations</td><td>registration:read</td><td>All Editions</td><td>/api/v1/registrations</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Media (5 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-24</strong></td><td>Media Realms List</td><td>/media/realms</td><td>media_realm:read</td><td>All Editions</td><td>/api/v1/media/realms</td><td>—</td></tr>
+<tr><td><strong>S-25</strong></td><td>Media Realm Detail</td><td>/media/realms/:id</td><td>media_realm:read</td><td>All Editions</td><td>/api/v1/media/realms/:id</td><td>—</td></tr>
+<tr><td><strong>S-26</strong></td><td>Codec Profiles &amp; Transcoding</td><td>/media/codec-profiles</td><td>codec_profile:read</td><td>All Editions</td><td>/api/v1/media/codec-profiles</td><td>—</td></tr>
+<tr><td><strong>S-27</strong></td><td>Recording Policy</td><td>/media/recording-policy</td><td>recording_policy:read</td><td>All Editions</td><td>/api/v1/media/recording-policy</td><td>—</td></tr>
+<tr><td><strong>S-28</strong></td><td>SRTP/DTLS Configuration</td><td>/media/srtp</td><td>security:read</td><td>All Editions</td><td>/api/v1/media/srtp</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Security (6 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-29</strong></td><td>TLS &amp; Certificate Mgmt</td><td>/security/certificates</td><td>certificate:read</td><td>All Editions</td><td>/api/v1/security/certificates</td><td>—</td></tr>
+<tr><td><strong>S-30</strong></td><td>IP Access Control</td><td>/security/ip-acl</td><td>ip_acl:read</td><td>All Editions</td><td>/api/v1/security/ip-acl</td><td>—</td></tr>
+<tr><td><strong>S-31</strong></td><td>DoS Protection</td><td>/security/dos</td><td>dos_protection:read</td><td>All Editions</td><td>/api/v1/security/dos</td><td>—</td></tr>
+<tr><td><strong>S-32</strong></td><td>Trust Tiers</td><td>/security/trust-tiers</td><td>trust_tier:read</td><td>All Editions</td><td>/api/v1/security/trust-tiers</td><td>—</td></tr>
+<tr><td><strong>S-33</strong></td><td>STIR/SHAKEN</td><td>/security/stir-shaken</td><td>stir_shaken:read</td><td>Professional+</td><td>/api/v1/security/stir-shaken</td><td>—</td></tr>
+<tr><td><strong>S-34</strong></td><td>Blacklists</td><td>/security/blacklists</td><td>blacklist:read</td><td>All Editions</td><td>/api/v1/security/blacklists</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>SIP Processing (5 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-35</strong></td><td>SIP Interfaces</td><td>/sip/interfaces</td><td>sip_interface:read</td><td>All Editions</td><td>/api/v1/sip/interfaces</td><td>—</td></tr>
+<tr><td><strong>S-36</strong></td><td>SIP Profiles</td><td>/sip/profiles</td><td>sip_profile:read</td><td>All Editions</td><td>/api/v1/sip/profiles</td><td>—</td></tr>
+<tr><td><strong>S-37</strong></td><td>Number Transformation</td><td>/sip/transforms</td><td>number_transform:read</td><td>All Editions</td><td>/api/v1/sip/transforms</td><td>—</td></tr>
+<tr><td><strong>S-38</strong></td><td>Header Manipulation</td><td>/sip/header-rules</td><td>header_rule:read</td><td>All Editions</td><td>/api/v1/sip/header-rules</td><td>—</td></tr>
+<tr><td><strong>S-39</strong></td><td>Message Rule Tables</td><td>/sip/rule-tables</td><td>message_rule:read</td><td>All Editions</td><td>/api/v1/sip/rule-tables</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Configuration (5 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-40</strong></td><td>System Properties</td><td>/config/system</td><td>system:read</td><td>All Editions</td><td>/api/v1/settings</td><td>config</td></tr>
+<tr><td><strong>S-41</strong></td><td>HA Cluster</td><td>/config/ha</td><td>ha:read</td><td>Add-on: HA</td><td>/api/v1/settings/ha</td><td>config</td></tr>
+<tr><td><strong>S-42</strong></td><td>Backup &amp; Restore</td><td>/config/backup</td><td>backup:read</td><td>All Editions</td><td>/api/v1/settings/backup</td><td>—</td></tr>
+<tr><td><strong>S-43</strong></td><td>Config Activation</td><td>/config/activation</td><td>config:read</td><td>All Editions</td><td>/api/v1/settings/activation</td><td>config</td></tr>
+<tr><td><strong>S-44</strong></td><td>Updates</td><td>/config/updates</td><td>system:read</td><td>All Editions</td><td>/api/v1/settings/updates</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Reports (3 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-45</strong></td><td>Traffic Reports</td><td>/reports/traffic</td><td>report:read</td><td>All Editions</td><td>/api/v1/reports/traffic</td><td>—</td></tr>
+<tr><td><strong>S-46</strong></td><td>Quality Reports</td><td>/reports/quality</td><td>report:read</td><td>All Editions</td><td>/api/v1/reports/quality</td><td>—</td></tr>
+<tr><td><strong>S-47</strong></td><td>Audit Log</td><td>/reports/audit</td><td>audit:read</td><td>All Editions</td><td>/api/v1/audit</td><td>—</td></tr>
+</tbody>
+</table>
+
+<p><strong>M1 Subtotal: 1 + 7 + 5 + 5 + 6 + 5 + 5 + 3 = 37 screens</strong> (plus 2 shared with M2 for Interconnects group: S-09 Carriers, S-10 Carrier Detail)</p>
+
+<h3>5.2 M2: C4 Routing Engine (18 screens) — Package: <code>@hypertel/routing</code></h3>
+
+<h4>Interconnects — M2 portion (3 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-09</strong></td><td>Carriers List</td><td>/interconnects/carriers</td><td>carrier:read</td><td>Professional+</td><td>/api/v1/carriers</td><td>—</td></tr>
+<tr><td><strong>S-10</strong></td><td>Carrier Detail</td><td>/interconnects/carriers/:id</td><td>carrier:read</td><td>Professional+</td><td>/api/v1/carriers/:id</td><td>sessions</td></tr>
+<tr><td><strong>S-11</strong></td><td>Create Interconnect Wizard</td><td>/interconnects/create</td><td>carrier:create</td><td>Professional+</td><td>/api/v1/carriers, /api/v1/trunks</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Routing Engine (7 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-17</strong></td><td>Route Plans List</td><td>/routing/plans</td><td>route_plan:read</td><td>Professional+</td><td>/api/v1/routes/plans</td><td>—</td></tr>
+<tr><td><strong>S-18</strong></td><td>Route Plan Detail</td><td>/routing/plans/:id</td><td>route_plan:read</td><td>Professional+</td><td>/api/v1/routes/plans/:id</td><td>—</td></tr>
+<tr><td><strong>S-19</strong></td><td>Number Plans</td><td>/routing/number-plans</td><td>number_plan:read</td><td>Professional+</td><td>/api/v1/routes/number-plans</td><td>—</td></tr>
+<tr><td><strong>S-20</strong></td><td>Failover Rules</td><td>/routing/failover</td><td>failover_rule:read</td><td>Professional+</td><td>/api/v1/routes/failover</td><td>—</td></tr>
+<tr><td><strong>S-21</strong></td><td>Time Schedules</td><td>/routing/schedules</td><td>time_schedule:read</td><td>Professional+</td><td>/api/v1/routes/schedules</td><td>—</td></tr>
+<tr><td><strong>S-22</strong></td><td>QoE Routing Rules</td><td>/routing/qoe-rules</td><td>qoe_rule:read</td><td>Enterprise</td><td>/api/v1/routes/qoe-rules</td><td>—</td></tr>
+<tr><td><strong>S-23</strong></td><td>Route Simulator</td><td>/routing/simulator</td><td>route_plan:read</td><td>Professional+</td><td>/api/v1/routes/simulate</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h4>Enterprise Routing (8 screens)</h4>
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-60</strong></td><td>DID Inventory</td><td>/routing/dids</td><td>did:read</td><td>Professional+</td><td>/api/v1/dids</td><td>—</td></tr>
+<tr><td><strong>S-61</strong></td><td>DID Groups</td><td>/routing/did-groups</td><td>did_group:read</td><td>Professional+</td><td>/api/v1/dids/groups</td><td>—</td></tr>
+<tr><td><strong>S-62</strong></td><td>Number Lists</td><td>/routing/number-lists</td><td>number_list:read</td><td>Professional+</td><td>/api/v1/routes/number-lists</td><td>—</td></tr>
+<tr><td><strong>S-63</strong></td><td>Inbound Rules</td><td>/routing/inbound</td><td>inbound_rule:read</td><td>Professional+</td><td>/api/v1/routes/inbound</td><td>—</td></tr>
+<tr><td><strong>S-64</strong></td><td>Rule Editor</td><td>/routing/inbound/:id/edit</td><td>inbound_rule:update</td><td>Professional+</td><td>/api/v1/routes/inbound/:id</td><td>—</td></tr>
+<tr><td><strong>S-65</strong></td><td>Schedules &amp; Holidays</td><td>/routing/holidays</td><td>schedule:read</td><td>Professional+</td><td>/api/v1/routes/holidays</td><td>—</td></tr>
+<tr><td><strong>S-66</strong></td><td>Announcements</td><td>/routing/announcements</td><td>announcement:read</td><td>Add-on: ANN</td><td>/api/v1/announcements</td><td>—</td></tr>
+<tr><td><strong>S-67</strong></td><td>Threshold Rules</td><td>/routing/thresholds</td><td>threshold:read</td><td>Professional+</td><td>/api/v1/alarms/rules</td><td>alarms</td></tr>
+<tr><td><strong>S-68</strong></td><td>Notification Channels</td><td>/routing/notifications</td><td>notification:read</td><td>Professional+</td><td>/api/v1/notifications/channels</td><td>—</td></tr>
+</tbody>
+</table>
+
+<p><strong>M2 Subtotal: 3 + 7 + 9 = 19 screens</strong> (Note: S-66 Announcements is an add-on screen within the M2 route space)</p>
+
+<h3>5.3 M3: Interconnect Management (7 screens) — Package: <code>@hypertel/interconnect</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-48</strong></td><td>Vendor Profiles</td><td>/carrier-ops/vendors</td><td>vendor:read</td><td>Professional+</td><td>/api/v1/vendors</td><td>—</td></tr>
+<tr><td><strong>S-49</strong></td><td>Vendor Scorecards</td><td>/carrier-ops/scorecards</td><td>vendor:read</td><td>Professional+</td><td>/api/v1/vendors/scorecards</td><td>sessions</td></tr>
+<tr><td><strong>S-50</strong></td><td>Rate Deck Manager</td><td>/carrier-ops/rate-decks</td><td>rate_deck:read</td><td>Professional+</td><td>/api/v1/rates</td><td>—</td></tr>
+<tr><td><strong>S-51</strong></td><td>Rate Comparison</td><td>/carrier-ops/rate-compare</td><td>rate_deck:read</td><td>Professional+</td><td>/api/v1/rates/compare</td><td>—</td></tr>
+<tr><td><strong>S-52</strong></td><td>CDR Reconciliation</td><td>/carrier-ops/reconciliation</td><td>reconciliation:read</td><td>Professional+</td><td>/api/v1/reconciliation</td><td>—</td></tr>
+<tr><td><strong>S-53</strong></td><td>Dispute Manager</td><td>/carrier-ops/disputes</td><td>dispute:read</td><td>Professional+</td><td>/api/v1/disputes</td><td>—</td></tr>
+<tr><td><strong>S-54</strong></td><td>Settlement Summary</td><td>/carrier-ops/settlements</td><td>settlement:read</td><td>Professional+</td><td>/api/v1/settlements</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3>5.4 M4: Financial Analytics (5 screens) — Package: <code>@hypertel/financial</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-55</strong></td><td>Revenue Dashboard</td><td>/financial/revenue</td><td>financial:read</td><td>Professional+</td><td>/api/v1/reports/revenue</td><td>cdrs</td></tr>
+<tr><td><strong>S-56</strong></td><td>Margin Analysis</td><td>/financial/margins</td><td>financial:read</td><td>Professional+</td><td>/api/v1/reports/margins</td><td>—</td></tr>
+<tr><td><strong>S-57</strong></td><td>Traffic Commitments</td><td>/financial/commitments</td><td>financial:read</td><td>Professional+</td><td>/api/v1/reports/commitments</td><td>—</td></tr>
+<tr><td><strong>S-58</strong></td><td>Customer Invoices</td><td>/financial/invoices</td><td>invoice:read</td><td>Professional+</td><td>/api/v1/invoices</td><td>—</td></tr>
+<tr><td><strong>S-59</strong></td><td>CDR Export &amp; Mediation</td><td>/financial/cdr-export</td><td>cdr:export</td><td>Professional+</td><td>/api/v1/cdrs/export</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3>5.5 M5: Recording &amp; Compliance (4 screens) — Package: <code>@hypertel/recording</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-R1</strong></td><td>Recording Config</td><td>/recording/config</td><td>recording:read</td><td>Add-on: REC</td><td>/api/v1/recordings/config</td><td>—</td></tr>
+<tr><td><strong>S-R2</strong></td><td>Recording Search</td><td>/recording/search</td><td>recording:read</td><td>Add-on: REC</td><td>/api/v1/recordings</td><td>—</td></tr>
+<tr><td><strong>S-R3</strong></td><td>Recording Playback</td><td>/recording/playback/:id</td><td>recording:read</td><td>Add-on: REC</td><td>/api/v1/recordings/:id</td><td>—</td></tr>
+<tr><td><strong>S-R4</strong></td><td>Retention Policies</td><td>/recording/retention</td><td>recording:read</td><td>Add-on: REC</td><td>/api/v1/recordings/retention</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3>5.6 M6: Multi-Site Federation (3 screens) — Package: <code>@hypertel/multisite</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-F1</strong></td><td>Peer Nodes</td><td>/multisite/peers</td><td>site:read</td><td>Add-on: FED</td><td>/api/v1/sites</td><td>config</td></tr>
+<tr><td><strong>S-F2</strong></td><td>Cross-Site Routing</td><td>/multisite/routing</td><td>site:read</td><td>Add-on: FED</td><td>/api/v1/sites/routes</td><td>—</td></tr>
+<tr><td><strong>S-F3</strong></td><td>Config Sync</td><td>/multisite/sync</td><td>site:read</td><td>Add-on: FED</td><td>/api/v1/sites/sync</td><td>config</td></tr>
+</tbody>
+</table>
+
+<h3>5.7 M7: Platform &amp; Tenant Management (11 screens) — Package: <code>@hypertel/platform</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-P01</strong></td><td>Business Dashboard</td><td>/platform/dashboard</td><td>platform:read</td><td>Platform Owner</td><td>/api/admin/stats</td><td>sessions</td></tr>
+<tr><td><strong>S-P02</strong></td><td>Tenant List</td><td>/platform/tenants</td><td>tenant:read</td><td>Platform Owner</td><td>/api/admin/tenants</td><td>—</td></tr>
+<tr><td><strong>S-P03</strong></td><td>Tenant Detail</td><td>/platform/tenants/:id</td><td>tenant:read</td><td>Platform Owner</td><td>/api/admin/tenants/:id</td><td>—</td></tr>
+<tr><td><strong>S-P04</strong></td><td>SBC Instances</td><td>/platform/instances</td><td>instance:read</td><td>Platform Owner</td><td>/api/admin/instances</td><td>config</td></tr>
+<tr><td><strong>S-P05</strong></td><td>Instance Detail</td><td>/platform/instances/:id</td><td>instance:read</td><td>Platform Owner</td><td>/api/admin/instances/:id</td><td>config</td></tr>
+<tr><td><strong>S-P06</strong></td><td>License Manager</td><td>/platform/licenses</td><td>license:read</td><td>Platform Owner</td><td>/api/admin/licenses</td><td>—</td></tr>
+<tr><td><strong>S-P07</strong></td><td>License Generator</td><td>/platform/licenses/generate</td><td>license:create</td><td>Platform Owner</td><td>/api/admin/licenses/generate</td><td>—</td></tr>
+<tr><td><strong>S-P08</strong></td><td>License Service</td><td>/platform/license-service</td><td>license:read</td><td>Platform Owner</td><td>/api/admin/licenses/service</td><td>—</td></tr>
+<tr><td><strong>S-P09</strong></td><td>Deployment Manager</td><td>/platform/deployments</td><td>deployment:read</td><td>Platform Owner</td><td>/api/admin/deployments</td><td>—</td></tr>
+<tr><td><strong>S-P10</strong></td><td>Subscription Manager</td><td>/platform/subscriptions</td><td>subscription:read</td><td>Platform Owner</td><td>/api/admin/subscriptions</td><td>—</td></tr>
+<tr><td><strong>S-P11</strong></td><td>White-Label Config</td><td>/platform/white-label</td><td>white_label:read</td><td>Add-on: WL</td><td>/api/admin/white-label</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3>5.8 M8: AI Operations (7 screens) — Package: <code>@hypertel/ai-ops</code></h3>
+
+<table class="m">
+<thead><tr><th>Screen ID</th><th>Screen Name</th><th>Route Path</th><th>Permission</th><th>License</th><th>Primary API</th><th>WS Channel</th></tr></thead>
+<tbody>
+<tr><td><strong>S-A01</strong></td><td>AI Assistant Config</td><td>/ai/config</td><td>ai:read</td><td>Add-on: AI</td><td>/api/v1/ai/config</td><td>—</td></tr>
+<tr><td><strong>S-A02</strong></td><td>AI Chat Interface</td><td>/ai/chat</td><td>ai:use</td><td>Add-on: AI</td><td>/api/v1/ai/chat</td><td>notifications</td></tr>
+<tr><td><strong>S-A03</strong></td><td>AI Agent Permissions</td><td>/ai/permissions</td><td>ai:admin</td><td>Add-on: AI</td><td>/api/v1/ai/permissions</td><td>—</td></tr>
+<tr><td><strong>S-A04</strong></td><td>AI Credit Management</td><td>/ai/credits</td><td>ai:admin</td><td>Add-on: AI</td><td>/api/v1/ai/credits</td><td>—</td></tr>
+<tr><td><strong>S-A05</strong></td><td>AI Model Integration</td><td>/ai/models</td><td>ai:admin</td><td>Add-on: AI</td><td>/api/v1/ai/models</td><td>—</td></tr>
+<tr><td><strong>S-A06</strong></td><td>AI Training &amp; Knowledge</td><td>/ai/knowledge</td><td>ai:admin</td><td>Add-on: AI</td><td>/api/v1/ai/knowledge</td><td>—</td></tr>
+<tr><td><strong>S-A07</strong></td><td>AI Audit Log</td><td>/ai/audit</td><td>ai:read</td><td>Add-on: AI</td><td>/api/v1/ai/audit</td><td>—</td></tr>
+</tbody>
+</table>
+
+<h3>5.9 Screen Count Verification</h3>
+
+<table class="m">
+<thead><tr><th>Module</th><th>Package</th><th>Screen Count</th><th>Screen IDs</th></tr></thead>
+<tbody>
+<tr><td><strong>M1</strong></td><td>@hypertel/core-sbc</td><td>37</td><td>S-01 to S-08, S-12 to S-16, S-24 to S-47</td></tr>
+<tr><td><strong>M2</strong></td><td>@hypertel/routing</td><td>19</td><td>S-09 to S-11, S-17 to S-23, S-60 to S-68</td></tr>
+<tr><td><strong>M3</strong></td><td>@hypertel/interconnect</td><td>7</td><td>S-48 to S-54</td></tr>
+<tr><td><strong>M4</strong></td><td>@hypertel/financial</td><td>5</td><td>S-55 to S-59</td></tr>
+<tr><td><strong>M5</strong></td><td>@hypertel/recording</td><td>4</td><td>S-R1 to S-R4</td></tr>
+<tr><td><strong>M6</strong></td><td>@hypertel/multisite</td><td>3</td><td>S-F1 to S-F3</td></tr>
+<tr><td><strong>M7</strong></td><td>@hypertel/platform</td><td>11</td><td>S-P01 to S-P11</td></tr>
+<tr><td><strong>M8</strong></td><td>@hypertel/ai-ops</td><td>7</td><td>S-A01 to S-A07</td></tr>
+<tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>93</strong></td><td>All screen IDs accounted for</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================ -->
+<h2 id="s6">6. State Management</h2>
+
+<div class="co co-g">
+<strong>No Redux.</strong> Server state is managed entirely by TanStack Query v5. Client-only state uses React Context (auth, license, theme, notifications). This eliminates boilerplate and provides built-in background refetch, cache invalidation, optimistic updates, and stale-while-revalidate patterns.
+</div>
+
+<h3>6.1 TanStack Query Configuration</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/src/query-client.ts</span>
+
+import { QueryClient } from '@tanstack/react-query';
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      <span class="g">staleTime: 30_000</span>,          <span class="a">// Data is fresh for 30 seconds</span>
+      <span class="g">gcTime: 5 * 60_000</span>,          <span class="a">// Garbage collect after 5 minutes</span>
+      <span class="g">retry: 2</span>,                     <span class="a">// Retry failed requests twice</span>
+      <span class="g">refetchOnWindowFocus: true</span>,   <span class="a">// Refresh when user returns to tab</span>
+      <span class="g">refetchOnReconnect: true</span>,     <span class="a">// Refresh on network reconnect</span>
+    },
+    mutations: {
+      <span class="g">retry: 0</span>,                     <span class="a">// Never auto-retry mutations</span>
+    },
+  },
+});
+</pre>
+
+<h3>6.2 Query Key Conventions</h3>
+
+<pre class="d">
+<span class="h">QUERY KEY NAMING CONVENTIONS</span>
+════════════════════════════
+
+<span class="w">Pattern:</span> [entity, ...params] or [entity, 'list', filters] or [entity, 'detail', id]
+
+<span class="g">Examples:</span>
+  ['trunks']                              → All trunks (list)
+  ['trunks', { page: 1, sort: 'name' }]  → Trunks with pagination/sort
+  ['trunks', trunkId]                     → Single trunk detail
+  ['trunks', trunkId, 'sessions']         → Sessions for a specific trunk
+
+  ['carriers']                            → All carriers
+  ['carriers', carrierId, 'qoe']          → QoE stats for a carrier
+  ['carriers', carrierId, 'rate-decks']   → Rate decks for a carrier
+
+  ['cdrs', { from, to, carrier, status }] → CDR search with filters
+  ['sessions']                            → Active sessions
+  ['alarms']                              → Active alarms
+  ['menu']                                → Sidebar menu data
+  ['license']                             → License/feature data
+  ['notifications', { unread: true }]     → Unread notifications
+
+<span class="a">Rule: Never use string concatenation. Always use structured arrays for
+easy invalidation with queryClient.invalidateQueries({ queryKey: ['trunks'] }).</span>
+</pre>
+
+<h3>6.3 Cache Invalidation via WebSocket</h3>
+
+<pre class="d">
+<span class="h">WEBSOCKET EVENT → QUERY CACHE INVALIDATION</span>
+════════════════════════════════════════════
+
+<span class="w">Mapping: WebSocket event types to TanStack Query invalidations</span>
+
+  <span class="g">sessions channel:</span>
+    session.started  → invalidateQueries(['sessions']), invalidateQueries(['dashboard'])
+    session.ended    → invalidateQueries(['sessions']), invalidateQueries(['dashboard'])
+
+  <span class="g">alarms channel:</span>
+    alarm.triggered  → invalidateQueries(['alarms']), setQueryData(['alarms', 'count'], +1)
+    alarm.cleared    → invalidateQueries(['alarms']), setQueryData(['alarms', 'count'], -1)
+
+  <span class="g">cdrs channel:</span>
+    cdr.processed    → invalidateQueries(['cdrs']), invalidateQueries(['stats'])
+
+  <span class="g">config channel:</span>
+    config.applied   → invalidateQueries(['trunks']), invalidateQueries(['routes'])
+    license.changed  → invalidateQueries(['license']), invalidateQueries(['menu'])
+    role.changed     → invalidateQueries(['menu']), invalidateQueries(['auth'])
+    module.toggled   → invalidateQueries(['menu']), invalidateQueries(['license'])
+
+  <span class="g">notifications channel:</span>
+    notification.new → invalidateQueries(['notifications']), increment badge count
+
+<span class="a">Implementation:</span>
+<span class="w">// packages/shell/src/providers/WebSocketProvider.tsx</span>
+useEffect(() =&gt; {
+  ws.on('message', (msg: WSMessage) =&gt; {
+    const handlers = INVALIDATION_MAP[msg.channel]?.[msg.event];
+    handlers?.forEach(queryKey =&gt; queryClient.invalidateQueries({ queryKey }));
+  });
+}, [ws, queryClient]);
+</pre>
+
+<h3>6.4 Optimistic Updates</h3>
+
+<pre class="d">
+<span class="h">// Example: Optimistic trunk status toggle</span>
+
+const toggleTrunkStatus = useMutation({
+  mutationFn: (trunkId: string) =&gt;
+    api.patch(`/api/v1/trunks/${trunkId}/toggle`).json&lt;SIPTrunk&gt;(),
+
+  <span class="g">onMutate: async (trunkId) =&gt; {</span>
+    <span class="a">// Cancel outgoing refetches</span>
+    await queryClient.cancelQueries({ queryKey: ['trunks'] });
+
+    <span class="a">// Snapshot previous value</span>
+    const previous = queryClient.getQueryData&lt;SIPTrunk[]&gt;(['trunks']);
+
+    <span class="a">// Optimistically update</span>
+    queryClient.setQueryData&lt;SIPTrunk[]&gt;(['trunks'], (old) =&gt;
+      old?.map(t =&gt; t.id === trunkId ? { ...t, enabled: !t.enabled } : t)
+    );
+
+    return { previous };
+  <span class="g">},</span>
+
+  <span class="r">onError: (err, trunkId, context) =&gt; {</span>
+    <span class="a">// Rollback on error</span>
+    queryClient.setQueryData(['trunks'], context?.previous);
+    toast.error('Failed to toggle trunk status');
+  <span class="r">},</span>
+
+  onSettled: () =&gt; {
+    queryClient.invalidateQueries({ queryKey: ['trunks'] });
+  },
+});
+</pre>
+
+<h3>6.5 React Context — Client-Only State</h3>
+
+<table class="m">
+<thead><tr><th>Context</th><th>State Shape</th><th>Purpose</th><th>Update Trigger</th></tr></thead>
+<tbody>
+<tr><td><strong>AuthContext</strong></td><td>user, roles, tenantId, impersonator, tokens</td><td>Current auth session</td><td>Login, logout, impersonation</td></tr>
+<tr><td><strong>LicenseContext</strong></td><td>edition, modules[], features[], limits</td><td>License/feature gates</td><td>License change (WS event)</td></tr>
+<tr><td><strong>ThemeContext</strong></td><td>colorOverrides, logo, favicon</td><td>White-label theming</td><td>White-label config change</td></tr>
+<tr><td><strong>NotificationContext</strong></td><td>unreadCount, toastQueue[]</td><td>Notification bell + toasts</td><td>WS notifications channel</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================ -->
+<h2 id="s7">7. Component Library &amp; Design System</h2>
+
+<div class="co co-p">
+<strong>Shared package:</strong> <code>@hypertel/shared</code>. All UI components built on <strong>Radix UI</strong> (accessible headless primitives) + <strong>Tailwind CSS</strong> (utility-first styling). <strong>Dark theme only</strong> — no light mode toggle. The design system uses the dark palette defined in the CSS custom properties at the top of this document.
+</div>
+
+<h3>7.1 Component Categories</h3>
+
+<pre class="d">
+<span class="h">SHARED COMPONENT LIBRARY — @hypertel/shared</span>
+═════════════════════════════════════════════
+
+<span class="w">LAYOUT COMPONENTS</span>
+├── <span class="g">Page</span>              — Standard page wrapper (title, breadcrumbs, actions bar)
+├── <span class="g">Card</span>              — Content card with header, body, footer
+├── <span class="g">Panel</span>             — Collapsible section within a page
+├── <span class="g">SplitPane</span>         — Two-panel layout (list + detail) with adjustable divider
+├── <span class="g">TabGroup</span>          — Tabbed content area (Radix Tabs)
+├── <span class="g">Drawer</span>            — Slide-in panel from right (Radix Dialog)
+└── <span class="g">EmptyState</span>        — Placeholder for empty lists/results
+
+<span class="w">DATA DISPLAY COMPONENTS</span>
+├── <span class="a">DataTable</span>         — Server-paginated, sortable, filterable table (TanStack Table v8)
+│   ├── Column definitions with TypeScript generics
+│   ├── Server-side pagination: page, pageSize, sortBy, sortDir
+│   ├── Server-side filtering: column filters sent as query params
+│   ├── Row selection (single/multi) with bulk actions
+│   ├── Column visibility toggle
+│   ├── Export button (CSV/Excel/PDF)
+│   └── Row click → detail drawer or navigate
+├── <span class="a">StatCard</span>          — KPI card (value, label, trend arrow, sparkline)
+├── <span class="a">Chart</span>             — Recharts wrapper (line, bar, area, pie) with consistent theme
+├── <span class="a">StatusBadge</span>       — Colored badge (up/down/degraded/warning)
+├── <span class="a">ProgressBar</span>       — Linear progress (capacity, usage meters)
+├── <span class="a">Timeline</span>          — Vertical timeline for event history
+├── <span class="a">LadderDiagram</span>     — SIP call flow visualization (S-03 specific)
+└── <span class="a">KeyValueGrid</span>     — Two-column key/value display for detail views
+
+<span class="w">FORM COMPONENTS</span>
+├── <span class="c">FormField</span>         — Label + input + error message wrapper (React Hook Form)
+├── <span class="c">TextInput</span>         — Standard text input with validation
+├── <span class="c">Select</span>            — Dropdown select (Radix Select)
+├── <span class="c">Combobox</span>          — Searchable select (Radix Popover + Command)
+├── <span class="c">DatePicker</span>        — Date/range picker
+├── <span class="c">DateRangePicker</span>   — Date range selector (CDR search, reports)
+├── <span class="c">Switch</span>            — Toggle switch (enabled/disabled)
+├── <span class="c">Checkbox</span>          — Checkbox with label
+├── <span class="c">RadioGroup</span>        — Radio button group
+├── <span class="c">FileUpload</span>        — File upload with drag &amp; drop (rate deck CSV, license file)
+├── <span class="c">CodeEditor</span>        — Monaco-style editor (SIP profile editing, number transforms)
+└── <span class="c">IPInput</span>           — IP address / CIDR input with validation
+
+<span class="w">FEEDBACK COMPONENTS</span>
+├── <span class="o">Toast</span>             — Toast notification (Radix Toast) — success/error/warning/info
+├── <span class="o">Alert</span>             — Inline alert banner (destructive action warnings)
+├── <span class="o">Dialog</span>            — Modal dialog (Radix Dialog) — confirm/prompt/form
+├── <span class="o">AlertDialog</span>       — Destructive action confirmation (delete trunk, etc.)
+├── <span class="o">Tooltip</span>           — Hover tooltip (Radix Tooltip)
+├── <span class="o">Popover</span>           — Click-triggered popover (Radix Popover)
+├── <span class="o">Skeleton</span>          — Loading skeleton placeholders
+├── <span class="o">Spinner</span>           — Loading spinner
+└── <span class="o">UpgradePrompt</span>     — License upgrade CTA (shown for unlicensed features)
+
+<span class="w">NAVIGATION COMPONENTS</span>
+├── <span class="pk">Breadcrumbs</span>       — Breadcrumb navigation (auto-generated from route)
+├── <span class="pk">CommandPalette</span>    — Cmd+K global search (screens, trunks, carriers, CDRs)
+└── <span class="pk">Stepper</span>           — Multi-step wizard (Create Interconnect, License Generator)
+</pre>
+
+<h3>7.2 DataTable — Server-Side Pagination</h3>
+
+<pre class="d">
+<span class="h">// DataTable usage example — SIP Trunks List</span>
+
+const columns: ColumnDef&lt;SIPTrunk&gt;[] = [
+  { accessorKey: 'name',       header: 'Trunk Name',  cell: TrunkNameCell },
+  { accessorKey: 'remote_ip',  header: 'Remote IP' },
+  { accessorKey: 'status',     header: 'Status',      cell: ({ row }) =&gt; &lt;StatusBadge status={row.original.status} /&gt; },
+  { accessorKey: 'sessions',   header: 'Active',      cell: ({ row }) =&gt; &lt;span&gt;{row.original.active_sessions}&lt;/span&gt; },
+  { accessorKey: 'carrier',    header: 'Carrier',     cell: ({ row }) =&gt; row.original.carrier?.name },
+  { accessorKey: 'asr',        header: 'ASR %' },
+  { accessorKey: 'acd',        header: 'ACD (s)' },
+];
+
+&lt;DataTable
+  columns={columns}
+  queryKey={['trunks']}
+  queryFn={(params) =&gt; api.get('/api/v1/trunks', { searchParams: params }).json()}
+  <span class="g">serverPagination</span>              <span class="a">// page, pageSize sent as query params</span>
+  <span class="g">serverSorting</span>                 <span class="a">// sortBy, sortDir sent as query params</span>
+  <span class="g">serverFiltering</span>               <span class="a">// column filter values sent as query params</span>
+  onRowClick={(row) =&gt; navigate(`/interconnects/trunks/${row.id}`)}
+  bulkActions={[
+    { label: 'Enable',  action: enableTrunks,  icon: 'check' },
+    { label: 'Disable', action: disableTrunks, icon: 'x' },
+    { label: 'Export',  action: exportTrunks,  icon: 'download' },
+  ]}
+  emptyState={&lt;EmptyState icon="link" message="No trunks configured" action="Create Trunk" /&gt;}
+/&gt;
+</pre>
+
+<h3>7.3 Tailwind Design Tokens</h3>
+
+<pre class="d">
+<span class="h">// tailwind.config.ts — shared design tokens</span>
+
+export default {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        background: '#06090f',
+        'surface-1': '#0d1117',
+        'surface-2': '#161b22',
+        'surface-3': '#1c2333',
+        border: '#21262d',
+        'border-2': '#30363d',
+        text: '#e6edf3',
+        'text-secondary': '#8b949e',
+        'text-muted': '#6e7681',
+        accent: '#58a6ff',
+        'accent-bright': '#79c0ff',
+        'accent-dark': '#388bfd',
+        success: '#3fb950',
+        warning: '#d29922',
+        error: '#f85149',
+        purple: '#bc8cff',
+        teal: '#39d2c0',
+        orange: '#f0883e',
+        pink: '#f472b6',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+      },
+    },
+  },
+};
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s8">8. Authentication &amp; Authorization in UI</h2>
+
+<h3>8.1 Zitadel OIDC PKCE Flow</h3>
+
+<pre class="d">
+<span class="h">AUTHENTICATION FLOW — OIDC PKCE WITH ZITADEL</span>
+══════════════════════════════════════════════
+
+  Browser                     App Shell              Zitadel                 Go Engine
+     │                           │                      │                       │
+  1. │── Navigate to portal ────►│                      │                       │
+     │                           │                      │                       │
+  2. │                           │── Check session ─────│                       │
+     │                           │   (localStorage)     │                       │
+     │                           │                      │                       │
+  3. │                           │── No session ────────│                       │
+     │                           │   Generate PKCE      │                       │
+     │                           │   code_verifier +    │                       │
+     │                           │   code_challenge     │                       │
+     │                           │                      │                       │
+  4. │◄── Redirect to Zitadel ──│                      │                       │
+     │   /oauth/v2/authorize     │                      │                       │
+     │   ?client_id=hypertel     │                      │                       │
+     │   &amp;response_type=code     │                      │                       │
+     │   &amp;code_challenge=...     │                      │                       │
+     │   &amp;scope=openid profile   │                      │                       │
+     │    email urn:zitadel:iam:  │                      │                       │
+     │    org:project:roles       │                      │                       │
+     │                           │                      │                       │
+  5. │── User enters credentials─────────────────────►│                       │
+     │                           │                      │── Validate credentials│
+     │                           │                      │── 2FA (if enabled)    │
+     │                           │                      │                       │
+  6. │◄── Redirect with code ────────────────────────│                       │
+     │   /callback?code=abc123   │                      │                       │
+     │                           │                      │                       │
+  7. │── Load callback ─────────►│                      │                       │
+     │                           │── POST /oauth/v2/    │                       │
+     │                           │   token              │                       │
+     │                           │   code=abc123        │                       │
+     │                           │   code_verifier=...  │                       │
+     │                           │                      │                       │
+  8. │                           │◄── JWT tokens ───────│                       │
+     │                           │   access_token       │                       │
+     │                           │   id_token           │                       │
+     │                           │   refresh_token      │                       │
+     │                           │                      │                       │
+  9. │                           │── Store tokens ──────│                       │
+     │                           │   (memory + secure   │                       │
+     │                           │    httpOnly cookie)   │                       │
+     │                           │                      │                       │
+ 10. │                           │── API requests with Bearer token ────────────►│
+     │                           │   Authorization: Bearer {access_token}       │
+     │                           │                      │                       │
+     │                           │                      │                       │
+<span class="a">TOKEN REFRESH (silent, background):</span>
+     │                           │── Every 4 min ───────│                       │
+     │                           │   POST /oauth/v2/    │                       │
+     │                           │   token              │                       │
+     │                           │   grant_type=        │                       │
+     │                           │   refresh_token      │                       │
+     │                           │◄── New tokens ───────│                       │
+</pre>
+
+<h3>8.2 JWT Claims Extraction</h3>
+
+<pre class="d">
+<span class="h">// JWT token payload (Zitadel-issued)</span>
+
+{
+  "sub":                           "u-101",
+  "iss":                           "https://auth.hypertel.com",
+  "aud":                           ["hypertel-portal"],
+  "exp":                           1703894400,
+  "urn:zitadel:iam:user:resourceowner:id":    "vateen-uuid",
+  "urn:zitadel:iam:user:resourceowner:name":  "Vateen Telecom",
+  <span class="g">"urn:zitadel:iam:org:project:roles"</span>: {
+    "operator": { "vateen-uuid": "vateen-uuid" }
+  },
+  <span class="a">"act"</span>: {                           <span class="a">// Present ONLY during impersonation</span>
+    "sub": "platform-admin-001"     <span class="a">// Who is impersonating</span>
+  }
+}
+</pre>
+
+<h3>8.3 useAuth() Hook</h3>
+
+<pre class="d">
+<span class="h">// packages/shared/src/hooks/useAuth.ts</span>
+
+<span class="w">interface AuthState {</span>
+  user: User | null;
+  tenantId: string;
+  tenantName: string;
+  roles: string[];                <span class="a">// ['operator'] or ['tenant-admin', 'operator', ...]</span>
+  isAuthenticated: boolean;
+  isImpersonating: boolean;
+  impersonator: string | null;
+  isMachine: boolean;
+
+  hasRole(role: string): boolean;
+  hasAnyRole(roles: string[]): boolean;
+  isAtLeast(role: string): boolean; <span class="a">// checks role hierarchy</span>
+
+  login(): void;
+  logout(): void;
+  getAccessToken(): string;
+<span class="w">}</span>
+
+export function useAuth(): AuthState { ... }
+</pre>
+
+<h3>8.4 Casbin RBAC Model (Backend Reference for Frontend Guards)</h3>
+
+<pre class="d">
+<span class="h">CASBIN PERM MODEL — DRIVES FRONTEND GUARDS</span>
+════════════════════════════════════════════
+
+<span class="w">[request_definition]</span>
+  r = sub, dom, obj, act
+
+<span class="w">[policy_definition]</span>
+  p = sub, dom, obj, act
+
+<span class="w">[role_definition]</span>
+  g  = _, _, _     <span class="a">// user → role within tenant (domain)</span>
+  g2 = _, _        <span class="a">// role hierarchy</span>
+
+<span class="w">[matchers]</span>
+  g(r.sub, p.sub, r.dom) &amp;&amp; r.dom == p.dom &amp;&amp; keyMatch2(r.obj, p.obj) &amp;&amp; r.act == p.act
+  || g2(r.sub, "platform-admin")
+
+<span class="w">Role Hierarchy (g2):</span>
+  platform-admin  → tenant-admin  → brand-admin  → operator  → noc-operator  → billing-viewer  → viewer
+
+<span class="a">The frontend mirrors this hierarchy in RequireRole:</span>
+  &lt;RequireRole role="operator"&gt; allows operator, brand-admin, tenant-admin, platform-admin
+  &lt;RequireRole role="viewer"&gt;   allows ALL roles (everyone inherits from viewer)
+
+<span class="w">Authorization Pipeline (4 layers, server-side):</span>
+  1. JWT validation (Zitadel) — extracts sub, tenant_id, roles, impersonator
+  2. License gate check — feature must be licensed
+  3. Casbin policy evaluation — RBAC-with-domains
+  4. Site-scoping + impersonation checks
+
+<span class="a">Total authz overhead: &lt; 0.4ms (all in-process, no network calls)</span>
+</pre>
+
+<h3>8.5 RequireRole and RequireFeature Components</h3>
+
+<pre class="d">
+<span class="h">// Route-level protection</span>
+&lt;Route path="/config/system" element={
+  <span class="g">&lt;RequireRole role="operator"&gt;</span>
+    <span class="c">&lt;RequireFeature feature="M1_SYSTEM_CONFIG"&gt;</span>
+      &lt;SystemPropertiesScreen /&gt;
+    <span class="c">&lt;/RequireFeature&gt;</span>
+  <span class="g">&lt;/RequireRole&gt;</span>
+} /&gt;
+
+<span class="h">// Inline protection (hide buttons/actions)</span>
+&lt;RequireRole role="operator" fallback={null}&gt;
+  &lt;Button onClick={handleDelete}&gt;Delete Trunk&lt;/Button&gt;
+&lt;/RequireRole&gt;
+
+<span class="h">// Role hierarchy (highest to lowest):</span>
+  platform-admin &gt; tenant-admin &gt; brand-admin &gt; operator &gt; noc-operator &gt; billing-viewer &gt; viewer
+
+<span class="h">// RequireRole checks hierarchy: role="operator" allows operator, brand-admin, tenant-admin, platform-admin</span>
+</pre>
+
+<h3>8.6 Impersonation Mode UI</h3>
+
+<pre class="d">
+<span class="h">IMPERSONATION BANNER</span>
+═════════════════════
+
+When a platform-admin or tenant-admin is impersonating another user,
+a prominent red banner appears at the top of the portal:
+
+  ┌────────────────────────────────────────────────────────────────────────┐
+  │  <span class="r">⚠ IMPERSONATION MODE</span>  You are viewing as <span class="w">john.doe@vateen.com</span>         │
+  │  (operator role). Actions are logged.  [<span class="a">End Impersonation</span>]            │
+  └────────────────────────────────────────────────────────────────────────┘
+
+<span class="a">Restrictions during impersonation:</span>
+  - Cannot modify security settings (TLS certs, IP ACLs, DoS protection)
+  - Cannot modify user/role assignments
+  - Cannot modify license settings
+  - All actions are logged with impersonator_id in AuditService
+
+<span class="a">Multi-tenant isolation (3 layers):</span>
+  1. Identity: Zitadel organizations — users belong to one org
+  2. Authorization: Casbin domains — policies scoped to tenant
+  3. Data: PostgreSQL Row-Level Security — tenant_id filter on all queries
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s9">9. Real-Time Updates (WebSocket)</h2>
+
+<h3>9.1 WebSocket Connection Architecture</h3>
+
+<pre class="d">
+<span class="h">WEBSOCKET ARCHITECTURE — REAL-TIME DATA FLOW</span>
+═════════════════════════════════════════════
+
+  Browser                  Nginx                   Go Engine (hypertel-engine)
+     │                       │                          │
+     │── WSS connect ───────►│── Upgrade ──────────────►│
+     │   wss://portal/ws     │   WebSocket              │
+     │   ?token={jwt}        │                          │── Validate JWT
+     │                       │                          │── Extract tenant_id
+     │                       │                          │── Create session
+     │                       │                          │
+     │◄── Connected ─────────│◄─────────────────────────│
+     │                       │                          │
+     │── Subscribe ─────────►│────────────────────────►│
+     │   { action: "subscribe",                        │── Register channels:
+     │     channels: [                                 │   sessions, alarms,
+     │       "sessions",                               │   cdrs, notifications,
+     │       "alarms",                                 │   config
+     │       "cdrs",                                   │
+     │       "notifications",                          │
+     │       "config"                                  │
+     │     ]                                           │
+     │   }                                             │
+     │                       │                          │
+     │◄── Events (stream) ──│◄─────────────────────────│
+     │   { channel: "sessions",                        │
+     │     event: "session.started",                   │
+     │     data: { session_id, caller, callee, ... } } │
+     │                       │                          │
+     │── Pong (heartbeat) ──►│────────────────────────►│  (every 30s)
+     │                       │                          │  (timeout: 10s)
+     │                       │                          │
+
+<span class="a">Reconnection strategy:</span> exponential backoff — 1s, 2s, 4s, 8s, max 30s
+<span class="a">Max retries:</span> unlimited (keep trying as long as app is open)
+</pre>
+
+<h3>9.2 WebSocket Provider</h3>
+
+<pre class="d">
+<span class="h">// packages/shell/src/providers/WebSocketProvider.tsx</span>
+
+<span class="w">interface WebSocketState {</span>
+  status: 'connecting' | 'connected' | 'disconnected' | 'error';
+  subscribe(channel: string): void;
+  unsubscribe(channel: string): void;
+  on(event: string, handler: (data: any) =&gt; void): () =&gt; void;
+<span class="w">}</span>
+
+export function WebSocketProvider({ url, children }: Props) {
+  const { getAccessToken } = useAuth();
+  const wsRef = useRef&lt;WebSocket&gt;();
+  const [status, setStatus] = useState&lt;'connecting' | ...&gt;('connecting');
+
+  useEffect(() =&gt; {
+    <span class="a">// Connect with JWT auth</span>
+    const ws = new WebSocket(`${url}?token=${getAccessToken()}`);
+
+    ws.onopen = () =&gt; {
+      setStatus('connected');
+      <span class="a">// Subscribe to default channels</span>
+      ws.send(JSON.stringify({
+        action: 'subscribe',
+        channels: ['sessions', 'alarms', 'cdrs', 'notifications', 'config'],
+      }));
+    };
+
+    ws.onmessage = (evt) =&gt; {
+      const msg: WSMessage = JSON.parse(evt.data);
+      <span class="a">// Dispatch to registered handlers</span>
+      dispatch(msg.channel, msg.event, msg.data);
+    };
+
+    ws.onclose = () =&gt; {
+      setStatus('disconnected');
+      <span class="a">// Reconnect with exponential backoff: 1s, 2s, 4s, 8s, max 30s</span>
+      scheduleReconnect();
+    };
+
+    wsRef.current = ws;
+    return () =&gt; ws.close();
+  }, [url, getAccessToken]);
+
+  <span class="a">// Heartbeat: respond to server ping within 10s</span>
+  useInterval(() =&gt; {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ action: 'pong' }));
+    }
+  }, 30_000);
+
+  return &lt;WSContext.Provider value={{ status, subscribe, unsubscribe, on }}&gt;{children}&lt;/WSContext.Provider&gt;;
+}
+</pre>
+
+<h3>9.3 WebSocket Event to Query Invalidation Map</h3>
+
+<pre class="d">
+<span class="h">COMPLETE EVENT → INVALIDATION MAPPING</span>
+══════════════════════════════════════
+
+<span class="w">Channel: sessions</span>
+  ┌─────────────────────┬──────────────────────────────────────────────────────┐
+  │ session.started     │ invalidate: ['sessions'], ['dashboard'], ['stats']  │
+  │ session.ended       │ invalidate: ['sessions'], ['dashboard'], ['stats']  │
+  │ session.terminated  │ invalidate: ['sessions'], toast: "Session terminated"│
+  └─────────────────────┴──────────────────────────────────────────────────────┘
+
+<span class="w">Channel: alarms</span>
+  ┌─────────────────────┬──────────────────────────────────────────────────────┐
+  │ alarm.triggered     │ invalidate: ['alarms'], toast: alarm summary (red)  │
+  │ alarm.cleared       │ invalidate: ['alarms'], toast: "Alarm cleared"      │
+  │ alarm.acknowledged  │ invalidate: ['alarms']                              │
+  └─────────────────────┴──────────────────────────────────────────────────────┘
+
+<span class="w">Channel: cdrs</span>
+  ┌─────────────────────┬──────────────────────────────────────────────────────┐
+  │ cdr.processed       │ invalidate: ['cdrs'], ['stats'], ['dashboard']      │
+  └─────────────────────┴──────────────────────────────────────────────────────┘
+
+<span class="w">Channel: config</span>
+  ┌─────────────────────┬──────────────────────────────────────────────────────┐
+  │ config.applied      │ invalidate: ['trunks'], ['routes'], ['config']      │
+  │ license.changed     │ invalidate: ['license'], ['menu'], reload modules   │
+  │ role.changed        │ invalidate: ['menu'], ['auth']                      │
+  │ module.toggled      │ invalidate: ['menu'], ['license'], reload modules   │
+  └─────────────────────┴──────────────────────────────────────────────────────┘
+
+<span class="w">Channel: notifications</span>
+  ┌─────────────────────┬──────────────────────────────────────────────────────┐
+  │ notification.new    │ invalidate: ['notifications'], increment bell badge │
+  └─────────────────────┴──────────────────────────────────────────────────────┘
+</pre>
+
+<h3>9.4 Live Dashboard (S-01)</h3>
+
+<pre class="d">
+<span class="h">LIVE DASHBOARD — REAL-TIME DATA FLOW</span>
+════════════════════════════════════
+
+The Platform Dashboard (S-01) renders entirely from real-time data:
+
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  <span class="w">Platform Dashboard</span>                                             │
+  │                                                                 │
+  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐          │
+  │  │ <span class="g">Sessions</span> │ │ <span class="c">CPS</span>      │ │ <span class="a">ASR %</span>    │ │ <span class="r">Alarms</span>   │ StatCards  │
+  │  │ 142      │ │ 23       │ │ 67.3%    │ │ 2 active │ (WS live)│
+  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘          │
+  │                                                                 │
+  │  ┌──────────────────────────────┐ ┌───────────────────────────┐│
+  │  │ <span class="g">Sessions Over Time</span>            │ │ <span class="a">Top 5 Carriers by Volume</span> ││
+  │  │ (area chart, 24h, 5min res) │ │ (bar chart, live)         ││
+  │  └──────────────────────────────┘ └───────────────────────────┘│
+  │                                                                 │
+  │  ┌──────────────────────────────┐ ┌───────────────────────────┐│
+  │  │ <span class="c">Trunk Status Summary</span>         │ │ <span class="r">Active Alarms</span>             ││
+  │  │ 12 up / 2 down / 1 degraded │ │ table, sortable, ack btn  ││
+  │  └──────────────────────────────┘ └───────────────────────────┘│
+  └─────────────────────────────────────────────────────────────────┘
+
+Data sources:
+  - StatCards: WebSocket sessions channel (session.started / session.ended)
+  - Charts: TanStack Query (GET /api/v1/stats) + WS invalidation
+  - Trunk status: TanStack Query + WS config channel
+  - Alarms: TanStack Query + WS alarms channel
+</pre>
+
+<h3>9.5 Notification Bell &amp; Alarm Toasts</h3>
+
+<pre class="d">
+<span class="a">Notification Bell (Topbar):</span>
+  - Shows unread count badge (orange dot + number)
+  - Click opens notification drawer (slide-in from right)
+  - Marks notifications as read on view
+  - Groups by: Alarms, System, User
+
+<span class="r">Alarm Toasts:</span>
+  - alarm.triggered → Red toast with alarm severity, carrier name, metric value
+  - Auto-dismiss: 10 seconds for warnings, persistent for critical
+  - Click toast → navigate to Alarms &amp; Events (S-05)
+  - Maximum 3 visible toasts at once (queue overflow)
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s10">10. Testing Strategy Per Module</h2>
+
+<div class="co co-a">
+<strong>Three-tier testing:</strong> Unit tests (Vitest + Testing Library) for components and hooks. Integration tests (MSW for API mocking) for screen-level behavior. E2E tests (Playwright) for critical user journeys across the full stack.
+</div>
+
+<h3>10.1 Testing Infrastructure</h3>
+
+<table class="m">
+<thead><tr><th>Level</th><th>Tool</th><th>Target</th><th>Coverage Goal</th><th>Run Time</th></tr></thead>
+<tbody>
+<tr><td><strong>Unit</strong></td><td>Vitest + React Testing Library</td><td>Components, hooks, utils</td><td>80%+ statements</td><td>&lt; 60s per module</td></tr>
+<tr><td><strong>Integration</strong></td><td>Vitest + MSW (Mock Service Worker)</td><td>Screen components, API flows, auth</td><td>All CRUD paths</td><td>&lt; 120s per module</td></tr>
+<tr><td><strong>E2E</strong></td><td>Playwright</td><td>Critical user journeys</td><td>All 93 screens smoke tested</td><td>&lt; 20 min total</td></tr>
+<tr><td><strong>Visual</strong></td><td>Storybook + Chromatic</td><td>Shared component library</td><td>All shared components</td><td>&lt; 5 min</td></tr>
+</tbody>
+</table>
+
+<h3>10.2 Per-Module Test Plans</h3>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M1</div><div class="svc-title">Core SBC (39 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Dashboard StatCard renders correct values from props</li>
+<li>AlarmBadge shows correct severity color</li>
+<li>CDR search filters encode as correct query params</li>
+<li>SIP ladder diagram renders SVG correctly</li>
+<li>QoE gauge component maps values to colors</li>
+<li>IP address input validates CIDR notation</li>
+<li>Certificate expiry warning computes days correctly</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Dashboard loads with live stats (MSW mock)</li>
+<li>Live Sessions table updates on WebSocket event</li>
+<li>CDR search: date range + carrier filter + export CSV</li>
+<li>Alarm acknowledge → API call → list updates</li>
+<li>Trunk CRUD: create → edit → enable/disable → delete</li>
+<li>Backup create → download → restore</li>
+<li>Audit log: search + filter + export</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M2</div><div class="svc-title">Routing Engine (18 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Route plan tree component renders nested rules</li>
+<li>Number plan prefix matcher validates patterns</li>
+<li>Time schedule visual calendar renders correctly</li>
+<li>QoE routing threshold slider computes ranges</li>
+<li>Route simulator result card displays destinations</li>
+<li>DID import CSV parser validates column mapping</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Create Interconnect Wizard: carrier + trunk + route plan (multi-step)</li>
+<li>Route plan CRUD with prefix rules</li>
+<li>Route simulator: input number → see routing decision</li>
+<li>DID inventory: bulk import CSV → verify count</li>
+<li>Failover rules: set priority → verify order</li>
+<li>Threshold rules: create rule → trigger alarm (via MSW)</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M3</div><div class="svc-title">Interconnect Management (7 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Rate deck table renders large datasets (10K+ rows)</li>
+<li>Rate comparison diff highlights price changes</li>
+<li>Dispute status badge shows correct state</li>
+<li>Settlement currency formatting</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Rate deck upload: CSV file → preview → activate</li>
+<li>Rate comparison: select 2 decks → view diff</li>
+<li>CDR reconciliation: upload vendor file → match</li>
+<li>Dispute: create → update → resolve</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M4</div><div class="svc-title">Financial Analytics (5 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Revenue chart renders with correct currency</li>
+<li>Margin percentage calculation</li>
+<li>Commitment tracker progress bar</li>
+<li>Invoice status badge</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Revenue dashboard: date range → chart + table</li>
+<li>Margin analysis: carrier comparison view</li>
+<li>CDR export: filter → export → download</li>
+<li>Invoice: generate → preview → download PDF</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M5</div><div class="svc-title">Recording &amp; Compliance (4 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Audio player component controls</li>
+<li>Recording policy rule builder</li>
+<li>Retention policy date calculator</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Recording search: date + caller → results → playback</li>
+<li>Recording policy: create selective rule</li>
+<li>Legal hold: set → verify no auto-delete</li>
+<li>License gate: unlicensed → UpgradePrompt shown</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M6</div><div class="svc-title">Multi-Site Federation (3 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Site health indicator renders correct status</li>
+<li>Config sync version comparison</li>
+<li>Cross-site route table renders site labels</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Peer nodes: view status → trigger sync</li>
+<li>Cross-site route: create → verify propagation</li>
+<li>License gate: unlicensed → UpgradePrompt</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M7</div><div class="svc-title">Platform Management (11 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Tenant list card renders MRR, session count</li>
+<li>License generator form validates edition + modules</li>
+<li>Instance health sparkline chart</li>
+<li>Deployment status state machine</li>
+<li>White-label color picker updates preview</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>Tenant CRUD: create → configure → activate</li>
+<li>License generator: select edition → generate → download</li>
+<li>Instance provisioning: create → monitor deploy</li>
+<li>Subscription: create → update plan → cancel</li>
+<li>RBAC: platform-admin role required</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="svc">
+<div class="svc-head"><div class="svc-num">M8</div><div class="svc-title">AI Operations (7 screens)</div></div>
+<div class="grid-2">
+<div>
+<h4>Unit Tests</h4>
+<ul>
+<li>Chat message renders Markdown, code blocks</li>
+<li>Credit usage meter calculates remaining</li>
+<li>Permission approval gate shows pending badge</li>
+<li>Model selection dropdown renders available models</li>
+</ul>
+</div>
+<div>
+<h4>Integration + E2E Tests</h4>
+<ul>
+<li>AI chat: send message → streaming response</li>
+<li>AI permissions: request → approve → execute</li>
+<li>Credit management: view usage → set limit</li>
+<li>Knowledge base: upload doc → verify indexed</li>
+<li>AI audit log: filter by action type</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h3>10.3 Cross-Cutting Test Cases</h3>
+
+<table class="m">
+<thead><tr><th>Category</th><th>Test Case</th><th>Level</th></tr></thead>
+<tbody>
+<tr><td><strong>License gating</strong></td><td>Essentials user navigates to M3 screen → sees UpgradePrompt</td><td>E2E</td></tr>
+<tr><td><strong>License gating</strong></td><td>License upgrade → new menu items appear without page reload</td><td>E2E</td></tr>
+<tr><td><strong>RBAC</strong></td><td>Viewer cannot see "Delete" button on trunk list</td><td>Integration</td></tr>
+<tr><td><strong>RBAC</strong></td><td>Operator can create trunk, noc-operator cannot</td><td>E2E</td></tr>
+<tr><td><strong>Real-time</strong></td><td>New alarm → toast appears + alarm count badge increments</td><td>Integration</td></tr>
+<tr><td><strong>Real-time</strong></td><td>Session count on dashboard updates within 5s of call start</td><td>E2E</td></tr>
+<tr><td><strong>Forms</strong></td><td>Trunk creation form validates: required fields, IP format, port range</td><td>Unit</td></tr>
+<tr><td><strong>Export</strong></td><td>CDR search → Export CSV → file contains filtered results</td><td>E2E</td></tr>
+<tr><td><strong>Pagination</strong></td><td>CDR table: page 1 → page 2 → sort → filter → page 1</td><td>Integration</td></tr>
+<tr><td><strong>Error handling</strong></td><td>API 500 → error toast → retry button → success</td><td>Integration</td></tr>
+<tr><td><strong>Impersonation</strong></td><td>Admin impersonates viewer → sees restricted view + banner</td><td>E2E</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================ -->
+<h2 id="s11">11. Build &amp; Deployment</h2>
+
+<h3>11.1 pnpm Workspace Scripts</h3>
+
+<pre class="d">
+<span class="h">// Root package.json — workspace scripts</span>
+
+{
+  "scripts": {
+    <span class="g">"dev"</span>:           "pnpm -r --parallel dev",             <span class="a">// Start all packages in dev mode</span>
+    <span class="g">"dev:shell"</span>:     "pnpm --filter shell dev",             <span class="a">// Start only shell</span>
+    <span class="g">"dev:core"</span>:      "pnpm --filter core-sbc dev",          <span class="a">// Start only M1</span>
+
+    <span class="a">"build"</span>:         "pnpm -r build",                       <span class="a">// Build all packages</span>
+    <span class="a">"build:shell"</span>:   "pnpm --filter shell build",
+    <span class="a">"build:modules"</span>: "pnpm --filter './packages/!(shell|shared)' build",
+
+    <span class="c">"test"</span>:          "pnpm -r test",                        <span class="a">// Run all tests</span>
+    <span class="c">"test:unit"</span>:     "pnpm -r test:unit",
+    <span class="c">"test:e2e"</span>:      "pnpm --filter e2e test",
+
+    <span class="o">"lint"</span>:          "pnpm -r lint",
+    <span class="o">"typecheck"</span>:     "pnpm -r typecheck",
+    <span class="o">"format"</span>:        "prettier --write .",
+
+    <span class="p">"storybook"</span>:     "pnpm --filter shared storybook"
+  }
+}
+</pre>
+
+<h3>11.2 Build Architecture</h3>
+
+<pre class="d">
+<span class="h">BUILD OUTPUT — INDEPENDENT MODULE BUNDLES</span>
+═════════════════════════════════════════
+
+<span class="w">pnpm build produces:</span>
+
+  dist/
+  ├── index.html                   <span class="a">← Shell entry point</span>
+  ├── assets/
+  │   ├── shell-[hash].js          <span class="a">← Shell bundle (~120KB gz)</span>
+  │   ├── shell-[hash].css         <span class="a">← Shell styles (~15KB gz)</span>
+  │   └── vendor-[hash].js         <span class="a">← React, React-DOM, shared deps (~80KB gz)</span>
+  │
+  └── modules/
+      ├── core-sbc/
+      │   ├── remoteEntry.js       <span class="a">← M1 federation manifest</span>
+      │   └── assets/
+      │       └── core-sbc-[hash].js  <span class="a">← M1 bundle (~200KB gz)</span>
+      ├── routing/
+      │   ├── remoteEntry.js       <span class="a">← M2 federation manifest</span>
+      │   └── assets/
+      │       └── routing-[hash].js   <span class="a">← M2 bundle (~150KB gz)</span>
+      ├── interconnect/            <span class="a">← M3 (~80KB gz)</span>
+      ├── financial/               <span class="a">← M4 (~60KB gz)</span>
+      ├── recording/               <span class="a">← M5 (~40KB gz)</span>
+      ├── multisite/               <span class="a">← M6 (~30KB gz)</span>
+      ├── platform/                <span class="a">← M7 (~100KB gz)</span>
+      └── ai-ops/                  <span class="a">← M8 (~50KB gz)</span>
+
+<span class="a">Independent deploys:</span>
+  - Updating M3 (interconnect) = replace modules/interconnect/ folder only
+  - Shell and other modules untouched
+  - Browser cache busted via content hash in filenames
+  - remoteEntry.js is never cached (Cache-Control: no-cache)
+</pre>
+
+<h3>11.3 CI/CD Pipeline</h3>
+
+<pre class="d">
+<span class="h">CI/CD PIPELINE — GITHUB ACTIONS</span>
+═══════════════════════════════
+
+<span class="w">On Pull Request:</span>
+  ┌────────┐    ┌──────────┐    ┌───────────┐    ┌──────────┐
+  │  Lint  ├───►│Typecheck ├───►│ Unit Test ├───►│  Build   │
+  │ ESLint │    │   tsc    │    │  Vitest   │    │  Vite    │
+  └────────┘    └──────────┘    └───────────┘    └──────────┘
+                                                       │
+                                                       ▼
+                                                 ┌──────────┐
+                                                 │  E2E     │
+                                                 │Playwright │
+                                                 └──────────┘
+
+<span class="w">On Merge to Main:</span>
+  ┌────────────┐    ┌────────────┐    ┌──────────────┐    ┌──────────┐
+  │   Build    ├───►│   Docker   ├───►│   Push to    ├───►│  Deploy  │
+  │  All Pkgs  │    │   Image    │    │   Registry   │    │ Staging  │
+  └────────────┘    └────────────┘    └──────────────┘    └──────────┘
+                                                               │
+                                                               ▼
+                                                         ┌──────────┐
+                                                         │   Smoke  │
+                                                         │  Tests   │
+                                                         └──────────┘
+                                                               │
+                                                               ▼ (manual gate)
+                                                         ┌──────────┐
+                                                         │  Deploy  │
+                                                         │   Prod   │
+                                                         └──────────┘
+
+<span class="a">Module-level CI:</span>
+  - Changed files detection → only build/test affected modules
+  - Shared package change → triggers ALL module builds
+  - Shell change → triggers shell build only
+  - Module M3 change → triggers M3 build + E2E for M3 screens only
+</pre>
+
+<h3>11.4 Docker Image (Nginx Static Serving)</h3>
+
+<pre class="d">
+<span class="h"># Dockerfile.portal — Multi-stage build</span>
+
+<span class="a"># Stage 1: Build</span>
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages/ ./packages/
+RUN corepack enable pnpm &amp;&amp; pnpm install --frozen-lockfile
+RUN pnpm build
+
+<span class="a"># Stage 2: Serve</span>
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY deploy/nginx/portal.conf /etc/nginx/conf.d/default.conf
+
+<span class="a"># Runtime env injection (Vite env vars baked at build time — override at runtime)</span>
+COPY deploy/scripts/inject-env.sh /docker-entrypoint.d/40-inject-env.sh
+RUN chmod +x /docker-entrypoint.d/40-inject-env.sh
+
+EXPOSE 3000
+
+<span class="a"># inject-env.sh replaces __VITE_API_URL__, __VITE_WS_URL__, __VITE_ZITADEL_URL__
+# placeholders in the built JS with runtime environment variables.
+# This allows the same Docker image to be used in dev, staging, and production.</span>
+</pre>
+
+<h3>11.5 Runtime Environment Injection</h3>
+
+<pre class="d">
+<span class="h">// inject-env.sh — Runs at container startup</span>
+
+#!/bin/sh
+<span class="a"># Replace build-time placeholders with runtime environment variables</span>
+find /usr/share/nginx/html -name '*.js' -exec sed -i \
+  -e "s|__VITE_API_URL__|${VITE_API_URL}|g" \
+  -e "s|__VITE_WS_URL__|${VITE_WS_URL}|g" \
+  -e "s|__VITE_ZITADEL_URL__|${VITE_ZITADEL_URL}|g" \
+  -e "s|__VITE_ZITADEL_CLIENT_ID__|${VITE_ZITADEL_CLIENT_ID}|g" \
+  {} \;
+
+<span class="a"># Docker run example:</span>
+docker run -d \
+  -e VITE_API_URL=https://api.customer.hypertel.com \
+  -e VITE_WS_URL=wss://api.customer.hypertel.com/ws \
+  -e VITE_ZITADEL_URL=https://auth.customer.hypertel.com \
+  -e VITE_ZITADEL_CLIENT_ID=hypertel-portal-prod \
+  hypertel/portal:2.1.0
+</pre>
+
+<h3>11.6 Deployment Topologies</h3>
+
+<pre class="d">
+<span class="h">DEPLOYMENT TOPOLOGIES</span>
+═════════════════════
+
+<span class="w">On-Premises (Single Server):</span>
+  ┌───────────────────────────────────────────┐
+  │  Linux Server                             │
+  │  ┌─────────┐  ┌──────────────────────┐   │
+  │  │  Nginx   │  │   hypertel-engine    │   │
+  │  │  :443    ├──►   :8080 (REST+WS)   │   │
+  │  │  Portal  │  │   PostgreSQL :5432   │   │
+  │  │  static  │  │   Zitadel   :8081   │   │
+  │  └─────────┘  └──────────────────────┘   │
+  └───────────────────────────────────────────┘
+
+<span class="w">SaaS (Multi-Tenant, CDN):</span>
+  Users → CDN Edge → Origin (K8s cluster)
+  ┌────────────────┐    ┌──────────────────────────┐
+  │ Cloudflare CDN │    │  Kubernetes Cluster       │
+  │ Static assets  ├───►│  ┌────────────────────┐  │
+  │ (edge cached)  │    │  │ Portal Pod (Nginx)  │  │
+  └────────────────┘    │  └────────┬───────────┘  │
+                        │           │               │
+                        │  ┌────────▼───────────┐  │
+                        │  │ Engine Pod (Go)     │  │
+                        │  │ + PostgreSQL (RDS)  │  │
+                        │  │ + Zitadel (managed) │  │
+                        │  └────────────────────┘  │
+                        └──────────────────────────┘
+
+<span class="w">Rate Limiting (3 tiers):</span>
+  - Global:     10,000 req/sec across all tenants
+  - Per-Tenant: 100-2,000 req/min (varies by edition)
+  - Per-User:   60 req/min (human), 300 req/min (API key)
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s12">12. Feature Toggle &amp; License Gating</h2>
+
+<h3>12.1 License Verification</h3>
+
+<pre class="d">
+<span class="h">LICENSE VERIFICATION — TWO MODES</span>
+═════════════════════════════════
+
+<span class="w">On-Premises:</span>
+  - RSA-signed license file uploaded to engine
+  - Engine validates signature + expiry at startup
+  - Frontend fetches GET /api/v1/license → cached in LicenseContext
+  - License file contains: edition, modules[], features[], limits, expiry
+  - Offline capable — no external calls needed
+
+<span class="w">SaaS:</span>
+  - Nexus License API validates in real-time
+  - Engine calls Nexus on startup + every 60 minutes
+  - Frontend fetches GET /api/v1/license (same interface)
+  - Nexus manages billing, upgrades, downgrades
+
+<span class="w">72-Hour Grace Period:</span>
+  - If license expires, all features continue for 72 hours
+  - isDegraded flag set to true in LicenseContext
+  - Yellow warning banner: "License expired. Renew within 72 hours."
+  - After 72 hours: read-only mode (no mutations)
+</pre>
+
+<h3>12.2 useLicense() Hook</h3>
+
+<pre class="d">
+<span class="h">// packages/shared/src/hooks/useLicense.ts</span>
+
+<span class="w">interface LicenseState {</span>
+  edition: 'essentials' | 'professional' | 'enterprise';
+  modules: string[];              <span class="a">// ['M1', 'M2'] or ['M1', 'M2', 'M3', 'M4']</span>
+  features: string[];             <span class="a">// ['SSO_OIDC', 'RECORDING', 'MULTI_SITE', ...]</span>
+  addons: string[];               <span class="a">// ['HT-ADD-REC', 'HT-ADD-AI', ...]</span>
+  limits: {
+    maxSessions: number;
+    maxUsers: number;
+    maxTrunks: number;
+    maxSites: number;
+  };
+  expiresAt: Date;
+  isValid: boolean;
+  isDegraded: boolean;            <span class="a">// In 72h grace period</span>
+
+  isModuleLicensed(moduleId: string): boolean;
+  isFeatureLicensed(feature: string): boolean;
+  isAddOnLicensed(sku: string): boolean;
+  getRequiredEdition(feature: string): string;
+<span class="w">}</span>
+
+export function useLicense(): LicenseState {
+  const { data } = useQuery({
+    queryKey: ['license'],
+    queryFn: () =&gt; api.get('/api/v1/license').json&lt;LicenseResponse&gt;(),
+    staleTime: 60_000,          <span class="a">// License data changes rarely — 1 min cache</span>
+    refetchOnWindowFocus: false,
+  });
+
+  <span class="a">// WebSocket invalidation handles real-time license changes</span>
+  return useMemo(() =&gt; ({
+    edition: data?.edition ?? 'essentials',
+    modules: data?.modules ?? ['M1'],
+    features: data?.features ?? [],
+    addons: data?.addons ?? [],
+    limits: data?.limits ?? { maxSessions: 50, maxUsers: 5, maxTrunks: 5, maxSites: 1 },
+    expiresAt: new Date(data?.expires_at ?? 0),
+    isValid: data?.is_valid ?? false,
+    isDegraded: data?.is_degraded ?? false,
+
+    isModuleLicensed: (id: string) =&gt; data?.modules?.includes(id) ?? false,
+    isFeatureLicensed: (f: string) =&gt; data?.features?.includes(f) ?? false,
+    isAddOnLicensed: (sku: string) =&gt; data?.addons?.includes(sku) ?? false,
+    getRequiredEdition: (f: string) =&gt; FEATURE_EDITION_MAP[f] ?? 'enterprise',
+  }), [data]);
+}
+</pre>
+
+<h3>12.3 Feature Registry</h3>
+
+<pre class="d">
+<span class="h">FEATURE REGISTRY — ROUTE TO FEATURE MAPPING</span>
+═════════════════════════════════════════════
+
+<span class="w">// packages/shared/src/config/feature-registry.ts</span>
+
+export const FEATURE_REGISTRY: Record&lt;string, FeatureGate&gt; = {
+  <span class="a">// M1 — Core SBC (always licensed)</span>
+  '/dashboard':              { feature: 'CORE_DASHBOARD',      module: 'M1', edition: 'essentials' },
+  '/monitor/sessions':       { feature: 'CORE_SESSIONS',       module: 'M1', edition: 'essentials' },
+  '/monitor/alarms':         { feature: 'CORE_ALARMS',         module: 'M1', edition: 'essentials' },
+  '/monitor/cdrs':           { feature: 'CORE_CDR_SEARCH',     module: 'M1', edition: 'essentials' },
+  '/interconnects/trunks':   { feature: 'CORE_TRUNKS',         module: 'M1', edition: 'essentials' },
+  '/security/certificates':  { feature: 'CORE_CERTIFICATES',   module: 'M1', edition: 'essentials' },
+  ...
+
+  <span class="c">// M2 — Routing Engine</span>
+  '/routing/plans':          { feature: 'M2_ROUTE_PLANS',      module: 'M2', edition: 'professional' },
+  '/routing/simulator':      { feature: 'M2_ROUTE_SIMULATOR',  module: 'M2', edition: 'professional' },
+  '/routing/qoe-rules':      { feature: 'M2_QOE_ROUTING',      module: 'M2', edition: 'enterprise' },
+  ...
+
+  <span class="p">// M3 — Interconnect Management</span>
+  '/carrier-ops/rate-decks':  { feature: 'M3_RATE_DECKS',      module: 'M3', edition: 'professional' },
+  '/carrier-ops/vendors':     { feature: 'M3_VENDOR_MGMT',     module: 'M3', edition: 'professional' },
+  ...
+
+  <span class="r">// M5 — Recording (Add-on)</span>
+  '/recording/search':       { feature: 'RECORDING_ADDON',     module: 'M5', addon: 'HT-ADD-REC' },
+  '/recording/config':       { feature: 'RECORDING_ADDON',     module: 'M5', addon: 'HT-ADD-REC' },
+  ...
+
+  <span class="a">// M6 — Multi-Site (Add-on)</span>
+  '/multisite/peers':        { feature: 'MULTI_SITE_ADDON',    module: 'M6', addon: 'HT-ADD-FED' },
+  ...
+
+  <span class="pk">// M7 — Platform (Platform Owner only)</span>
+  '/platform/tenants':       { feature: 'M7_TENANT_MGMT',     module: 'M7', edition: 'enterprise', role: 'platform-admin' },
+  '/platform/licenses':      { feature: 'M7_LICENSE_MGMT',    module: 'M7', edition: 'enterprise', role: 'platform-admin' },
+  ...
+
+  <span class="p">// M8 — AI Operations (Add-on)</span>
+  '/ai/chat':                { feature: 'AI_OPS_ADDON',        module: 'M8', addon: 'HT-ADD-AI' },
+  '/ai/config':              { feature: 'AI_OPS_ADDON',        module: 'M8', addon: 'HT-ADD-AI' },
+  ...
+};
+
+<span class="a">// Feature-to-module mapping (backend authorization reference):
+//   /api/v1/trunks     → M3_TRUNK_MANAGEMENT
+//   /api/v1/routes     → M4_ROUTING_ENGINE
+//   /api/v1/recordings → RECORDING_ADDON
+//   /api/v1/sites      → MULTI_SITE_MANAGEMENT</span>
+</pre>
+
+<h3>12.4 Edition-Aware UI</h3>
+
+<pre class="d">
+<span class="h">EDITION BEHAVIOR MATRIX</span>
+═══════════════════════
+
+<span class="w">Essentials ($500/mo, up to 50 sessions):</span>
+  ├── Dashboard: simplified (no revenue/margin cards)
+  ├── Menu: 7 nav groups visible (Home, Monitor, Interconnects, Media, Security, SIP, Config)
+  ├── Carriers: basic list, no QoE-based routing
+  ├── Reports: traffic + quality only (no financial)
+  ├── Routing: basic LCR, no time schedules, no failover
+  ├── 21 Core features always on
+  └── ~42 screens accessible
+
+<span class="w">Professional ($2,000/mo, up to 500 sessions):</span>
+  ├── Dashboard: full (with revenue/margin StatCards)
+  ├── Menu: 10 nav groups (adds Routing Engine, Carrier Operations, Enterprise Routing)
+  ├── All Essentials features +
+  ├── Full routing engine: LCR, failover, time schedules, DID, inbound rules
+  ├── Carrier operations: vendors, rate decks, reconciliation, disputes
+  ├── Financial analytics: revenue, margins, commitments, invoices
+  └── ~74 screens accessible
+
+<span class="w">Enterprise ($5,000/mo, up to 5,000 sessions):</span>
+  ├── Dashboard: full + per-site views
+  ├── Menu: all nav groups
+  ├── All Professional features +
+  ├── QoE routing rules
+  ├── Platform management (M7) with tenant/instance control
+  ├── STIR/SHAKEN
+  └── ~86 screens accessible (remaining 7 require add-ons)
+
+<span class="a">Add-ons (any edition meeting minimum):</span>
+  ├── Recording &amp; Compliance (M5):   +4 screens, $500/mo + $0.50/session
+  ├── Multi-Site Federation (M6):    +3 screens, $1,000/mo per site
+  ├── AI Operations (M8):           +7 screens, $2,000/mo + per-token
+  ├── Announcements:                +1 screen (S-66)
+  ├── White-Label:                  +1 screen (S-P11), $1,000/mo
+  └── HA Cluster:                   +1 screen (S-41), $1,000/mo
+</pre>
+
+<h3>12.5 Upgrade Prompts</h3>
+
+<pre class="d">
+<span class="h">UPGRADE PROMPT — SHOWN FOR UNLICENSED FEATURES</span>
+════════════════════════════════════════════════
+
+When a user navigates to a route that maps to an unlicensed feature,
+the UpgradePrompt component renders in place of the screen content:
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │                                                                  │
+  │   <span class="p">╔═══════════════════════════════════════════════════════╗</span>     │
+  │   <span class="p">║</span>                                                       <span class="p">║</span>     │
+  │   <span class="p">║</span>  <span class="w">Recording &amp; Compliance</span>                              <span class="p">║</span>     │
+  │   <span class="p">║</span>                                                       <span class="p">║</span>     │
+  │   <span class="p">║</span>  Record, search, and play back calls for compliance.  <span class="p">║</span>     │
+  │   <span class="p">║</span>  Includes SIPREC integration, selective recording     <span class="p">║</span>     │
+  │   <span class="p">║</span>  rules, legal hold, and retention policies.            <span class="p">║</span>     │
+  │   <span class="p">║</span>                                                       <span class="p">║</span>     │
+  │   <span class="p">║</span>  <span class="a">Your edition:</span> Professional                           <span class="p">║</span>     │
+  │   <span class="p">║</span>  <span class="a">Required:</span>     Recording &amp; Compliance Add-on          <span class="p">║</span>     │
+  │   <span class="p">║</span>  <span class="a">Price:</span>        $500/mo + $0.50/session                <span class="p">║</span>     │
+  │   <span class="p">║</span>                                                       <span class="p">║</span>     │
+  │   <span class="p">║</span>  [<span class="g"> Contact Sales </span>]  [<span class="a"> Learn More </span>]                    <span class="p">║</span>     │
+  │   <span class="p">║</span>                                                       <span class="p">║</span>     │
+  │   <span class="p">╚═══════════════════════════════════════════════════════╝</span>     │
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s13">13. TypeScript Interface Definitions</h2>
+
+<h3>13.1 Core API Types</h3>
+
+<pre class="d">
+<span class="h">// packages/shared/src/types/api.ts</span>
+
+<span class="a">// ─── Pagination ─────────────────────────────────────────────</span>
+<span class="w">interface PaginatedResponse&lt;T&gt; {</span>
+  data:        T[];
+  total:       number;
+  page:        number;
+  page_size:   number;
+  total_pages: number;
+<span class="w">}</span>
+
+<span class="w">interface PaginationParams {</span>
+  page:      number;
+  page_size: number;
+  sort_by?:  string;
+  sort_dir?: 'asc' | 'desc';
+<span class="w">}</span>
+
+<span class="a">// ─── Auth ───────────────────────────────────────────────────</span>
+<span class="w">interface User {</span>
+  id:          string;
+  email:       string;
+  first_name:  string;
+  last_name:   string;
+  roles:       string[];
+  tenant_id:   string;
+  is_active:   boolean;
+  is_machine:  boolean;
+  last_login:  string;        <span class="a">// ISO 8601</span>
+  created_at:  string;
+<span class="w">}</span>
+
+<span class="w">interface AuthContext {</span>
+  user:          User;
+  tenant_id:     string;
+  tenant_name:   string;
+  roles:         string[];
+  impersonator?: string;
+  site_scope:    string[];
+  features:      string[];
+<span class="w">}</span>
+
+<span class="a">// ─── License ────────────────────────────────────────────────</span>
+<span class="w">interface LicenseResponse {</span>
+  license_id:   string;
+  tenant_id:    string;
+  edition:      'essentials' | 'professional' | 'enterprise';
+  modules:      string[];
+  features:     string[];
+  addons:       string[];
+  limits: {
+    max_sessions: number;
+    max_users:    number;
+    max_trunks:   number;
+    max_sites:    number;
+  };
+  expires_at:   string;
+  is_valid:     boolean;
+  is_degraded:  boolean;
+<span class="w">}</span>
+
+<span class="a">// ─── Module Federation ──────────────────────────────────────</span>
+<span class="w">interface ModuleFederationConfig {</span>
+  id:          string;        <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
+  name:        string;        <span class="a">// federation scope name</span>
+  remoteEntry: string;        <span class="a">// URL to remoteEntry.js</span>
+  scope:       string;        <span class="a">// module scope name</span>
+<span class="w">}</span>
+
+<span class="w">interface LoadedModule extends ModuleFederationConfig {</span>
+  routes: RouteObject[];      <span class="a">// React Router route definitions from the module</span>
+<span class="w">}</span>
+
+<span class="a">// ─── SIP Trunk ──────────────────────────────────────────────</span>
+<span class="w">interface SIPTrunk {</span>
+  id:              string;
+  name:            string;
+  carrier_id:      string;
+  carrier?:        Carrier;
+  remote_ip:       string;
+  remote_port:     number;
+  transport:       'UDP' | 'TCP' | 'TLS';
+  enabled:         boolean;
+  status:          'up' | 'down' | 'degraded' | 'unknown';
+  max_sessions:    number;
+  cps_limit:       number;
+  active_sessions: number;
+  codec_group_id:  string;
+  sip_profile_id:  string;
+  media_realm_id:  string;
+  number_transforms: NumberTransform[];
+  created_at:      string;
+  updated_at:      string;
+<span class="w">}</span>
+
+<span class="a">// ─── Carrier ────────────────────────────────────────────────</span>
+<span class="w">interface Carrier {</span>
+  id:          string;
+  name:        string;
+  status:      'active' | 'inactive' | 'suspended';
+  trunks:      SIPTrunk[];
+  qoe:         CarrierQoE;
+  created_at:  string;
+<span class="w">}</span>
+
+<span class="w">interface CarrierQoE {</span>
+  asr:          number;       <span class="a">// Answer-Seizure Ratio (%)</span>
+  acd:          number;       <span class="a">// Average Call Duration (seconds)</span>
+  ner:          number;       <span class="a">// Network Effectiveness Ratio (%)</span>
+  pdd:          number;       <span class="a">// Post-Dial Delay (ms)</span>
+  mos:          number;       <span class="a">// Mean Opinion Score (1.0-5.0)</span>
+  jitter:       number;       <span class="a">// ms</span>
+  packet_loss:  number;       <span class="a">// %</span>
+  total_calls:  number;
+  answered:     number;
+  failed:       number;
+  computed_at:  string;
+<span class="w">}</span>
+
+<span class="a">// ─── CDR ────────────────────────────────────────────────────</span>
+<span class="w">interface CDR {</span>
+  id:              string;
+  call_id:         string;
+  caller:          string;
+  callee:          string;
+  start_time:      string;
+  end_time:        string;
+  duration:        number;       <span class="a">// seconds</span>
+  disposition:     'answered' | 'busy' | 'no_answer' | 'failed' | 'cancelled';
+  sip_code:        number;
+  carrier_id:      string;
+  carrier_name:    string;
+  trunk_id:        string;
+  trunk_name:      string;
+  route_plan_id:   string;
+  buy_rate:        number;
+  sell_rate:       number;
+  buy_cost:        number;
+  sell_revenue:    number;
+  margin:          number;
+  margin_pct:      number;
+<span class="w">}</span>
+
+<span class="a">// ─── Alarm ──────────────────────────────────────────────────</span>
+<span class="w">interface Alarm {</span>
+  id:            string;
+  severity:      'critical' | 'major' | 'minor' | 'warning';
+  status:        'active' | 'acknowledged' | 'cleared';
+  rule_id:       string;
+  rule_name:     string;
+  carrier_id?:   string;
+  carrier_name?: string;
+  trunk_id?:     string;
+  trunk_name?:   string;
+  metric:        string;       <span class="a">// 'asr' | 'acd' | 'pdd' | 'cps' | 'sessions'</span>
+  threshold:     number;
+  current_value: number;
+  message:       string;
+  triggered_at:  string;
+  acknowledged_at?: string;
+  acknowledged_by?: string;
+<span class="w">}</span>
+
+<span class="a">// ─── WebSocket ──────────────────────────────────────────────</span>
+<span class="w">interface WSMessage {</span>
+  channel: 'sessions' | 'alarms' | 'cdrs' | 'config' | 'notifications';
+  event:   string;
+  data:    Record&lt;string, unknown&gt;;
+<span class="w">}</span>
+
+<span class="w">interface WSSubscribeMessage {</span>
+  action: 'subscribe' | 'unsubscribe';
+  channels: string[];
+<span class="w">}</span>
+
+<span class="a">// ─── Menu ───────────────────────────────────────────────────</span>
+<span class="w">interface MenuResponse {</span>
+  groups: MenuGroup[];
+<span class="w">}</span>
+
+<span class="w">interface MenuGroup {</span>
+  id:           string;
+  label:        string;
+  icon:         string;
+  order:        number;
+  module:       string;
+  edition_tag?: string;
+  items:        MenuItem[];
+<span class="w">}</span>
+
+<span class="w">interface MenuItem {</span>
+  id:            string;
+  label:         string;
+  icon:          string;
+  path:          string;
+  module:        string;
+  feature_flag:  string;
+  children?:     MenuItem[];
+  badge_source?: string;
+  badge_key?:    string;
+<span class="w">}</span>
+
+<span class="a">// ─── Feature Gate ───────────────────────────────────────────</span>
+<span class="w">interface FeatureGate {</span>
+  feature:  string;             <span class="a">// feature flag key</span>
+  module:   string;             <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
+  edition:  'essentials' | 'professional' | 'enterprise';
+  addon?:   string;             <span class="a">// add-on SKU if required</span>
+  role?:    string;             <span class="a">// minimum role if restricted</span>
+<span class="w">}</span>
+
+<span class="a">// ─── Audit ──────────────────────────────────────────────────</span>
+<span class="w">interface AuditEvent {</span>
+  id:            string;
+  timestamp:     string;
+  tenant_id:     string;
+  user_id:       string;
+  user_email:    string;
+  impersonator?: string;
+  action:        'create' | 'update' | 'delete' | 'login' | 'logout' | 'impersonate';
+  resource_type: string;
+  resource_id:   string;
+  resource_name: string;
+  changes:       Record&lt;string, { old: unknown; new: unknown }&gt;;
+  source_ip:     string;
+  user_agent:    string;
+  result:        'success' | 'denied' | 'error';
+<span class="w">}</span>
+
+<span class="a">// ─── Route Plan ─────────────────────────────────────────────</span>
+<span class="w">interface RoutePlan {</span>
+  id:          string;
+  name:        string;
+  type:        'lcr' | 'failover' | 'round-robin' | 'weighted' | 'qoe';
+  rules:       RouteRule[];
+  is_active:   boolean;
+  created_at:  string;
+  updated_at:  string;
+<span class="w">}</span>
+
+<span class="w">interface RouteRule {</span>
+  id:          string;
+  priority:    number;
+  prefix:      string;
+  carrier_id:  string;
+  trunk_id?:   string;
+  weight?:     number;
+  schedule_id?:string;
+  conditions:  RouteCondition[];
+<span class="w">}</span>
+
+<span class="w">interface RouteCondition {</span>
+  field:    'time' | 'day' | 'asr' | 'acd' | 'pdd' | 'mos';
+  operator: 'gt' | 'lt' | 'eq' | 'gte' | 'lte' | 'between';
+  value:    number | [number, number];
+<span class="w">}</span>
+
+<span class="a">// ─── Recording ──────────────────────────────────────────────</span>
+<span class="w">interface Recording {</span>
+  id:          string;
+  call_id:     string;
+  caller:      string;
+  callee:      string;
+  start_time:  string;
+  duration:    number;
+  file_size:   number;
+  storage_path: string;
+  format:      'wav' | 'mp3' | 'opus';
+  legal_hold:  boolean;
+  retention_until: string;
+<span class="w">}</span>
+
+<span class="a">// ─── Tenant (Platform Management) ───────────────────────────</span>
+<span class="w">interface Tenant {</span>
+  id:          string;
+  name:        string;
+  domain:      string;
+  edition:     'essentials' | 'professional' | 'enterprise';
+  status:      'active' | 'suspended' | 'trial' | 'cancelled';
+  mrr:         number;
+  sessions:    number;
+  max_sessions:number;
+  users:       number;
+  created_at:  string;
+<span class="w">}</span>
+</pre>
+
+
+<!-- ================================================================ -->
+<h2 id="s14">14. Error Handling, Logging &amp; Observability</h2>
+
+<h3>14.1 Error Handling Strategy</h3>
+
+<pre class="d">
+<span class="h">ERROR HANDLING — LAYER BY LAYER</span>
+═══════════════════════════════
+
+<span class="w">Layer 1: Global Error Boundary (React)</span>
+  — Catches render errors in any component
+  — Shows crash page with "Reload" button
+  — Reports error to observability endpoint
+
+<span class="w">Layer 2: TanStack Query Error Handling</span>
+  — API 401 → Redirect to login (token expired)
+  — API 403 → Toast: "Permission denied" or UpgradePrompt
+  — API 404 → Navigate to 404 page
+  — API 422 → Form-level validation errors
+  — API 429 → Toast: "Rate limited, please wait" + Retry-After header
+  — API 500 → Toast: "Server error, retrying..." (auto-retry 2x)
+  — Network error → Toast: "Connection lost" + auto-retry
+
+<span class="w">Layer 3: Module Federation Error</span>
+  — Remote module fails to load → Show module-level error card
+  — "Module unavailable. Please refresh or contact support."
+  — Does NOT crash the shell — other modules continue to work
+
+<span class="w">Layer 4: WebSocket Error</span>
+  — Disconnect → Show "Reconnecting..." indicator in topbar
+  — Reconnect with exponential backoff (1s, 2s, 4s, 8s, max 30s)
+  — After 5 failed reconnects → Toast: "Real-time updates unavailable"
+  — Data still accessible via REST API (graceful degradation)
+</pre>
+
+<h3>14.2 API Client with Interceptors</h3>
+
+<pre class="d">
+<span class="h">// packages/shared/src/utils/api-client.ts</span>
+
+import ky from 'ky';
+
+export const api = ky.create({
+  prefixUrl: import.meta.env.VITE_API_URL,
+  timeout: 30_000,
+  hooks: {
+    beforeRequest: [
+      (request) =&gt; {
+        <span class="a">// Inject JWT token</span>
+        const token = getAccessToken();
+        if (token) {
+          request.headers.set('Authorization', `Bearer ${token}`);
+        }
+      },
+    ],
+    afterResponse: [
+      async (request, options, response) =&gt; {
+        if (response.status === 401) {
+          <span class="a">// Token expired — try refresh</span>
+          const refreshed = await refreshToken();
+          if (refreshed) {
+            <span class="a">// Retry original request with new token</span>
+            return ky(request, { ...options, headers: { Authorization: `Bearer ${refreshed}` } });
+          }
+          <span class="a">// Refresh failed — redirect to login</span>
+          redirectToLogin();
+        }
+      },
+    ],
+    beforeError: [
+      async (error) =&gt; {
+        const { response } = error;
+        if (response) {
+          const body = await response.json().catch(() =&gt; ({}));
+          error.message = body.message || error.message;
+          (error as any).code = body.code;
+          (error as any).details = body.details;
+        }
+        return error;
+      },
+    ],
+  },
+});
+</pre>
+
+<h3>14.3 Frontend Observability</h3>
+
+<pre class="d">
+<span class="h">OBSERVABILITY STACK</span>
+════════════════════
+
+<span class="w">Performance Monitoring:</span>
+  - Web Vitals (LCP, FID, CLS, TTFB) collected via web-vitals library
+  - Reported to /api/v1/telemetry/vitals endpoint
+  - Tracked per module (which module is slow?)
+  - Alerting: LCP &gt; 2.5s, CLS &gt; 0.1
+
+<span class="w">Error Reporting:</span>
+  - Unhandled errors + promise rejections captured
+  - Stack traces with source maps (uploaded to error service)
+  - User context (tenant, role, screen) attached
+  - Rate-limited: max 10 errors/minute per user
+
+<span class="w">Usage Analytics:</span>
+  - Screen views tracked (which screens are used most?)
+  - Feature usage tracked (which features are ignored?)
+  - License upgrade prompt views (conversion tracking)
+  - All analytics data stays within the HyperTel platform (no third-party)
+
+<span class="w">Module Load Metrics:</span>
+  - remoteEntry.js load time per module
+  - Module init time (from load to first render)
+  - Failed module loads tracked + alerted
+  - Helps identify slow or broken module deploys
+</pre>
+
+
+</div>
+</body>
+</html>

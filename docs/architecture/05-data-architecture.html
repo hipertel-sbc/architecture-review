@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Finalized Architecture & Data Architecture</title>
+<meta name="claude:search" content="Definitive HyperTel SBC architecture with OpenSIPS, RTPEngine, Go routing engine, React portal. Complete PostgreSQL schema for all 8 modules (80+ tables), Redis real-time data structures, data flow diagrams for call setup, CDR processing, config changes, QoE routing, recording, and license validation. Multi-tenant isolation with RLS, CDR partitioning, rate deck optimization, entity relationship diagrams, and performance scaling strategies.">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:90ch}
+p{color:var(--t2);margin-bottom:.85rem;font-size:.88rem;max-width:90ch}
+ul,ol{padding-left:1.25rem;margin-bottom:1rem}
+li{color:var(--t2);font-size:.85rem;padding:.15rem 0}
+li strong{color:var(--t)}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;font-family:var(--fm);font-size:.68rem;line-height:1.5;overflow-x:auto;color:var(--t2);margin:1rem 0;white-space:pre}
+pre.d .h{color:var(--a2)}pre.d .g{color:var(--g)}pre.d .a{color:var(--am)}pre.d .r{color:var(--r)}pre.d .p{color:var(--p)}pre.d .c{color:var(--c)}pre.d .o{color:var(--o)}pre.d .pk{color:var(--pk)}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.toc h3{margin-top:0;color:var(--t);font-size:.95rem}
+.toc ol{padding-left:1.25rem;columns:2;column-gap:2rem}
+.toc li{padding:.2rem 0}
+.toc a{color:var(--a2);text-decoration:none;font-size:.84rem}
+.toc a:hover{text-decoration:underline}
+table.m{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.78rem;display:block;overflow-x:auto}
+table.m th{background:var(--s2);color:var(--a2);text-align:left;padding:.5rem .6rem;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+table.m td{padding:.4rem .6rem;border-bottom:1px solid var(--b);color:var(--t2);vertical-align:top}
+table.m td:first-child{color:var(--t);font-weight:500;white-space:nowrap}
+.co{background:var(--s2);border-left:3px solid var(--a);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.88rem}
+.co strong{color:#fff}
+.co.co-g{border-color:var(--g)}.co.co-a{border-color:var(--am)}.co.co-r{border-color:var(--r)}.co.co-c{border-color:var(--c)}.co.co-p{border-color:var(--p)}.co.co-pk{border-color:var(--pk)}
+code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--c)}
+.badge{display:inline-block;font-size:.58rem;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
+.b-g{background:var(--gb);color:var(--g)}.b-a{background:var(--ab);color:var(--am)}.b-p{background:var(--pb);color:var(--p)}.b-c{background:var(--cb);color:var(--c)}.b-pk{background:var(--pkb);color:var(--pk)}.b-o{background:var(--ob);color:var(--o)}.b-r{background:var(--rb);color:var(--r)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin:1.25rem 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem}
+@media(max-width:700px){body{padding:1rem}.toc ol{columns:1}.card-grid{grid-template-columns:1fr}pre.d{font-size:.6rem;padding:.75rem}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Finalized Architecture & Data Architecture</h1>
+<p class="sub">Definitive reference for SBC development. Covers the finalized component stack (OpenSIPS + RTPEngine + Go + React), complete PostgreSQL schema (80+ tables across 8 modules), Redis real-time data structures, data flow diagrams, entity relationships, multi-tenant isolation, and performance scaling. This supersedes all prior architecture documents.</p>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#s1">Finalized Component Architecture</a></li>
+<li><a href="#s2">Go Routing Engine Architecture</a></li>
+<li><a href="#s3">PostgreSQL Schema — All 8 Modules</a></li>
+<li><a href="#s4">Redis Real-Time Data Architecture</a></li>
+<li><a href="#s5">Data Flow Diagrams</a></li>
+<li><a href="#s6">Entity Relationship Diagram</a></li>
+<li><a href="#s7">Multi-Tenant Data Isolation</a></li>
+<li><a href="#s8">Performance & Scaling</a></li>
+</ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s1">1. Finalized Component Architecture</h2>
+
+<div class="co co-g">
+<strong>Architecture decisions finalized:</strong> OpenSIPS as the sole SIP engine (B2BUA + proxy). No Kamailio. No FreeSWITCH. RTPEngine for all media operations including recording and announcements. Go compiled binary for routing logic and management API, communicating with OpenSIPS via its MI (Management Interface) REST endpoint.
+</div>
+
+<pre class="d">
+<span class="h">HYPERTEL SBC — FINALIZED COMPONENT ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+                               EXTERNAL NETWORK
+═══════════════════════════════════════════════════════════════════════════════════
+   Carriers            Customers           WebRTC Browsers       API Clients
+   (SIP/RTP)           (SIP/RTP)           (WSS/DTLS-SRTP)       (HTTPS)
+      │                   │                      │                    │
+      │ :5060 UDP/TCP     │ :5080-5090           │ :443 WSS          │ :8443 HTTPS
+      │ :5061 TLS         │ :5061 TLS            │                   │
+      ▼                   ▼                      ▼                   ▼
+┌─────────────────────────────────────────────────────────────┐  ┌──────────────────┐
+│                                                             │  │                  │
+│                       <span class="g">OPENSIPS 3.5+</span>                        │  │  <span class="pk">NGINX / CADDY</span>    │
+│                     <span class="g">[ Open Source — GPLv2 ]</span>                │  │  <span class="g">[ Open Source ]</span>  │
+│                                                             │  │                  │
+│  SIP Signaling Engine — B2BUA + Stateful Proxy              │  │  Reverse Proxy   │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────────┐  │  │  TLS termination │
+│  │ b2b_logic│ │ topology │ │ registrar│ │ rest_client   │  │  │  → Go API :8080  │
+│  │ b2b_sca  │ │ _hiding  │ │ auth     │ │ (→ Go Engine) │  │  │  → React :3000   │
+│  │ dialog   │ │ nathelp  │ │ usrloc   │ │               │  │  │                  │
+│  │ CALL MGT │ │ TOPOLOGY │ │ REGISTER │ │ ROUTE LOOKUP  │  │  └────────┬─────────┘
+│  └──────────┘ └──────────┘ └──────────┘ └───────────────┘  │           │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────────┐  │           │
+│  │ pike     │ │ tls_mgm  │ │ siprec   │ │ acc           │  │           │
+│  │ ratelimit│ │ proto_tls│ │ media_ex │ │ (CDR → Redis) │  │           │
+│  │ SECURITY │ │ ENCRYPT  │ │ RECORD   │ │ ACCOUNTING    │  │           │
+│  └──────────┘ └──────────┘ └──────────┘ └───────────────┘  │           │
+│                                                             │           │
+│  <span class="a">MI (Management Interface) :8888/mi</span> — HTTP JSON-RPC         │           │
+│  Go routing engine calls this for reload, stats, control    │           │
+│                                                             │           │
+│  Talks to:                                                  │           │
+│  → <span class="p">RTPEngine</span> (rtpengine module, ng control :2223 UDP)       │           │
+│  → <span class="c">Redis</span> (cachedb_redis for usrloc, dialog, ratelimit)     │           │
+│  → <span class="pk">Go Engine</span> (rest_client for routing decisions :8080)      │           │
+│  → <span class="o">Homer</span> (siptrace module, HEP :9060 UDP)                  │           │
+│                                                             │           │
+└──────────┬──────────────────────────────────────────────────┘           │
+           │ ng control (:2223 UDP)                                       │
+           ▼                                                              │
+┌──────────────────────────────┐                                          │
+│                              │                                          │
+│         <span class="g">RTPENGINE</span>            │                                          │
+│      <span class="g">[ Open Source — GPLv3 ]</span>  │                                          │
+│                              │                                          │
+│  Media Plane Engine          │                                          │
+│  ┌────────────────────────┐  │                                          │
+│  │ Kernel-mode RTP relay  │  │                                          │
+│  │ (iptables/nftables)    │  │                                          │
+│  ├────────────────────────┤  │                                          │
+│  │ SRTP ↔ RTP bridging    │  │                                          │
+│  │ DTLS-SRTP (WebRTC)     │  │                                          │
+│  │ ICE / ICE-lite         │  │                                          │
+│  │ Transcoding (G.711,    │  │                                          │
+│  │   G.729, Opus, AMR)    │  │                                          │
+│  │ T.38 fax relay         │  │                                          │
+│  │ DTMF conversion        │  │                                          │
+│  │ Media forking (SIPREC) │  │                                          │
+│  │ Play audio / announce  │  │                                          │
+│  │ Built-in recording     │  │                                          │
+│  └────────────────────────┘  │                                          │
+│  Ports: 20000-60000 UDP      │                                          │
+│  Named interfaces per realm  │                                          │
+│                              │                                          │
+└──────────────────────────────┘                                          │
+                                                                          │
+══════════════════════════════════════════════════════════════════════════════
+                   <span class="pk">HYPERTEL MANAGEMENT PLATFORM — WE BUILD ALL OF THIS</span>
+══════════════════════════════════════════════════════════════════════════════
+                                                                          │
+┌─────────────────────────────────────────────────────────────────────────┐│
+│                                                                         ││
+│   <span class="pk">HYPERTEL ENGINE — Go Compiled Binary</span>                                 ││
+│   Management API + Routing Engine + CDR Processor                       │◄┘
+│                                                                         │
+│   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌────────────┐ │
+│   │ REST API      │ │ Routing Svc   │ │ CDR Processor │ │ Config Gen │ │
+│   │ :8080         │ │               │ │               │ │            │ │
+│   │ /api/v1/*     │ │ Called by     │ │ Redis RPOP    │ │ Generates  │ │
+│   │ Carrier CRUD  │ │ OpenSIPS via  │ │ → normalize   │ │ opensips   │ │
+│   │ Routing CRUD  │ │ rest_client   │ │ → rate        │ │ .cfg       │ │
+│   │ Tenant CRUD   │ │ for every     │ │ → enrich      │ │ → triggers │ │
+│   │ License CRUD  │ │ INVITE        │ │ → PostgreSQL  │ │ MI reload  │ │
+│   │ CDR queries   │ │               │ │ → ClickHouse  │ │            │ │
+│   └───────────────┘ └───────────────┘ └───────────────┘ └────────────┘ │
+│   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌────────────┐ │
+│   │ License Svc   │ │ QoE Collector │ │ Recon Engine  │ │ AI Gateway │ │
+│   │               │ │               │ │               │ │            │ │
+│   │ Validation    │ │ RTCP metrics  │ │ Vendor CDR    │ │ Claude API │ │
+│   │ Heartbeat     │ │ → Redis avgs  │ │ matching      │ │ Copilot    │ │
+│   │ Feature gates │ │ → QoE rules   │ │ Settlement    │ │ MCP server │ │
+│   │ Grace period  │ │ → Carrier dis │ │ Disputes      │ │            │ │
+│   └───────────────┘ └───────────────┘ └───────────────┘ └────────────┘ │
+│                                                                         │
+│   Talks to:                                                             │
+│   → <span class="c">Redis</span> (config cache, state, pub/sub, CDR queue)                   │
+│   → <span class="p">PostgreSQL</span> (persistent storage, all 80+ tables)                    │
+│   → <span class="a">OpenSIPS MI</span> (:8888 — reload, stats, session control)              │
+│   → <span class="g">RTPEngine</span> (ng protocol — stats, recording control)                │
+│   → <span class="o">ClickHouse</span> (optional — CDR analytics insert)                      │
+│   → <span class="pk">Claude API</span> (AI copilot, autonomous agents)                        │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│   <span class="pk">PORTAL — React + TypeScript Web Application</span>                         │
+│                                                                         │
+│   94 screens across 8 modules                                           │
+│   TanStack Query for API calls → Go Engine REST API                     │
+│   WebSocket for real-time updates (live sessions, alarms)               │
+│   Role-based UI gating per edition + feature toggle                     │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+══════════════════════════════════════════════════════════════════════════════
+                        DATA & MONITORING LAYER
+══════════════════════════════════════════════════════════════════════════════
+
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│              │  │              │  │              │  │              │
+│  <span class="c">REDIS 7+</span>    │  │ <span class="p">POSTGRESQL</span>  │  │  <span class="o">HOMER 10</span>   │  │ <span class="a">PROMETHEUS</span>  │
+│  <span class="g">[ OSS ]</span>     │  │  <span class="g">16+</span>        │  │  <span class="g">[ OSS ]</span>    │  │  <span class="g">[ OSS ]</span>    │
+│              │  │  <span class="g">[ OSS ]</span>    │  │              │  │              │
+│ Config cache │  │              │  │ SIP capture  │  │ Metrics      │
+│ State engine │  │ 80+ tables   │  │ HEP protocol │  │ collection   │
+│ Pub/sub bus  │  │ CDR storage  │  │ Call trace   │  │              │
+│ CPS counters │  │ All config   │  │ Ladder diag  │  │  ┌────────┐ │
+│ CC counters  │  │ Routing DB   │  │              │  │  │<span class="a">GRAFANA</span> │ │
+│ CDR queue    │  │ Tenant data  │  │              │  │  │<span class="g">[ OSS ]</span> │ │
+│ QoE metrics  │  │ Rate tables  │  │              │  │  │Dashbrd │ │
+│              │  │ Partitioned  │  │              │  │  └────────┘ │
+│ Port :6379   │  │ Port :5432   │  │ Port :9060   │  │ Port :9090  │
+└──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+
+                  ┌──────────────┐
+                  │              │
+                  │ <span class="o">CLICKHOUSE</span>  │
+                  │  <span class="g">[ OSS ]</span>    │
+                  │ (Optional)   │
+                  │              │
+                  │ CDR analytic │
+                  │ queries      │
+                  │ Columnar     │
+                  │ Port :8123   │
+                  └──────────────┘
+</pre>
+
+<h3>1.1 Component Responsibility Matrix</h3>
+<table class="m">
+<thead><tr><th>Component</th><th>Type</th><th>Language</th><th>Responsibility</th><th>Ports</th><th>Talks To</th></tr></thead>
+<tbody>
+<tr><td><strong>OpenSIPS 3.5+</strong></td><td>Open Source</td><td>C</td><td>SIP signaling: B2BUA, proxy, registrar, topology hiding, security, accounting</td><td>5060-5090, 5061, 443(WSS), 8888(MI)</td><td>RTPEngine, Redis, Go Engine, Homer</td></tr>
+<tr><td><strong>RTPEngine</strong></td><td>Open Source</td><td>C</td><td>Media: RTP relay (kernel-mode), transcoding, SRTP, recording, announcements</td><td>2223(ng), 20000-60000(RTP)</td><td>OpenSIPS (control), disk (recordings)</td></tr>
+<tr><td><strong>HyperTel Engine</strong></td><td>Custom</td><td>Go</td><td>REST API, routing decisions, CDR processing, config gen, license, QoE, AI</td><td>8080(REST), 9090(gRPC internal)</td><td>PostgreSQL, Redis, OpenSIPS MI, RTPEngine, ClickHouse, Claude API</td></tr>
+<tr><td><strong>Portal</strong></td><td>Custom</td><td>React/TS</td><td>Web UI: 94 screens, real-time dashboards, config management</td><td>3000(dev), served via Nginx</td><td>Go Engine REST API only</td></tr>
+<tr><td><strong>PostgreSQL 16+</strong></td><td>Open Source</td><td>C</td><td>Persistent storage: 80+ tables, CDR history, config, tenants, routing</td><td>5432</td><td>Go Engine</td></tr>
+<tr><td><strong>Redis 7+</strong></td><td>Open Source</td><td>C</td><td>Real-time: config cache, session state, counters, pub/sub, CDR queue</td><td>6379</td><td>OpenSIPS, Go Engine</td></tr>
+<tr><td><strong>Homer + HEPlify</strong></td><td>Open Source</td><td>Go/React</td><td>SIP capture, call trace, ladder diagrams</td><td>9060(HEP)</td><td>OpenSIPS (HEP sender)</td></tr>
+<tr><td><strong>Prometheus + Grafana</strong></td><td>Open Source</td><td>Go</td><td>Metrics collection, dashboards, alerting</td><td>9090, 3001</td><td>Go Engine (exporter), OpenSIPS (exporter)</td></tr>
+<tr><td><strong>ClickHouse</strong></td><td>Open Source</td><td>C++</td><td>Optional: columnar CDR analytics for large-scale reporting</td><td>8123, 9000</td><td>Go Engine (insert)</td></tr>
+<tr><td><strong>Nginx / Caddy</strong></td><td>Open Source</td><td>C/Go</td><td>Reverse proxy, TLS termination, static file serving</td><td>443, 8443</td><td>Go Engine, React Portal</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s2">2. Go Routing Engine Architecture</h2>
+
+<pre class="d">
+<span class="h">GO ENGINE — INTERNAL ARCHITECTURE</span>
+═══════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        <span class="pk">cmd/hypertel-engine/main.go</span>                      │
+│   Single binary — starts all services based on config flags             │
+└─────────────────┬──────────────┬──────────────┬────────────────────────┘
+                  │              │              │
+   ┌──────────────▼───┐  ┌──────▼──────┐  ┌───▼─────────────────────────┐
+   │ <span class="a">HTTP Server</span>      │  │ <span class="p">gRPC Svc</span>   │  │ <span class="c">Background Workers</span>          │
+   │ :8080            │  │ :9090       │  │                              │
+   │                  │  │ (internal)  │  │ CDR Processor (Redis RPOP)   │
+   │ chi router       │  │             │  │ QoE Collector (RTCP → Redis) │
+   │ JWT + API key    │  │ Config sync │  │ License Heartbeat checker    │
+   │ middleware       │  │ between HA  │  │ Rate deck scheduler          │
+   │ RBAC middleware  │  │ nodes       │  │ Retention policy executor    │
+   │ Tenant isolation │  │             │  │ Recon batch runner           │
+   │ Rate limiting    │  │             │  │ Prometheus exporter          │
+   └──────────┬───────┘  └─────────────┘  └──────────────────────────────┘
+              │
+   ┌──────────▼─────────────────────────────────────────────────────────┐
+   │                       <span class="a">HANDLER LAYER</span> (internal/api/)               │
+   │                                                                     │
+   │  carriers.go      routes.go       cdrs.go        tenants.go        │
+   │  trunks.go        qoe.go          recordings.go  licenses.go       │
+   │  media.go         dids.go         vendors.go     ai.go             │
+   │  security.go      transforms.go   invoices.go    system.go         │
+   │                                                                     │
+   │  Each handler: parse request → call service → return JSON           │
+   └──────────┬─────────────────────────────────────────────────────────┘
+              │
+   ┌──────────▼─────────────────────────────────────────────────────────┐
+   │                       <span class="g">SERVICE LAYER</span> (internal/service/)            │
+   │                                                                     │
+   │  carrier_svc.go    routing_svc.go    cdr_svc.go     tenant_svc.go  │
+   │  trunk_svc.go      qoe_svc.go        recon_svc.go   license_svc.go │
+   │  media_svc.go      did_svc.go        vendor_svc.go  ai_svc.go      │
+   │  security_svc.go   transform_svc.go  invoice_svc.go config_svc.go  │
+   │                                                                     │
+   │  Business logic: validation, orchestration, event emission          │
+   │  <span class="a">config_svc.go</span> — generates OpenSIPS .cfg and triggers MI reload    │
+   └────┬──────────────┬──────────────┬──────────────────────────────────┘
+        │              │              │
+   ┌────▼────┐    ┌────▼────┐    ┌───▼──────┐
+   │ <span class="p">Repo</span>    │    │ <span class="c">Cache</span>   │    │ <span class="o">MI Client</span>│
+   │ Layer   │    │ Layer   │    │          │
+   │         │    │         │    │ OpenSIPS │
+   │ internal│    │ internal│    │ :8888/mi │
+   │ /db/    │    │ /cache/ │    │          │
+   │ repo/   │    │         │    │ Reload   │
+   │         │    │ Redis   │    │ Stats    │
+   │ Postgre │    │ get/set │    │ Sessions │
+   │ SQL     │    │ pub/sub │    │ Control  │
+   └─────────┘    └─────────┘    └──────────┘
+
+<span class="h">OPENSIPS ↔ GO ENGINE COMMUNICATION</span>
+════════════════════════════════════
+
+<span class="g">1. ROUTING DECISION (every INVITE):</span>
+   OpenSIPS (rest_client module) → HTTP GET :8080/api/internal/route
+   Request:  { caller, callee, src_trunk_id, tenant_id }
+   Response: { dst_carriers: [{id, ip, port, weight}], transforms: [...] }
+   Latency target: &lt;5ms p99
+
+<span class="g">2. CONFIG RELOAD (on change):</span>
+   Go Engine → HTTP POST :8888/mi/reload_routes
+   Go Engine → HTTP POST :8888/mi/address_reload
+   Go Engine → HTTP POST :8888/mi/dr_reload
+   Triggered after any config change persisted to PostgreSQL + Redis
+
+<span class="g">3. RUNTIME STATS:</span>
+   Go Engine → HTTP GET :8888/mi/get_statistics
+   Go Engine → HTTP GET :8888/mi/dlg_list (active dialogs)
+   Polled every 5s for dashboard and QoE
+
+<span class="g">4. SESSION CONTROL:</span>
+   Go Engine → HTTP POST :8888/mi/dlg_end_dlg (terminate call)
+   Go Engine → HTTP POST :8888/mi/t_uac_dlg (send SIP message)
+
+<span class="g">5. CDR EMISSION:</span>
+   OpenSIPS (acc module) → Redis LPUSH acc:cdrs (JSON CDR)
+   Go CDR Processor → Redis RPOP acc:cdrs → process → PostgreSQL INSERT
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s3">3. PostgreSQL Schema — All 8 Modules (80+ Tables)</h2>
+
+<div class="co co-a">
+<strong>Schema conventions:</strong> Every table has <code>id UUID PRIMARY KEY DEFAULT gen_random_uuid()</code>, <code>tenant_id UUID NOT NULL REFERENCES tenants(id)</code> (except the tenants table itself and system-level tables), <code>created_at TIMESTAMPTZ DEFAULT now()</code>, <code>updated_at TIMESTAMPTZ DEFAULT now()</code>. All tables use Row Level Security (RLS) keyed on <code>tenant_id</code>. Columns shown below omit these common columns for brevity.
+</div>
+
+<h3>3.1 M1 — Core SBC Tables (20 tables)</h3>
+
+<pre class="d">
+<span class="h">── SIP INTERFACES ──</span>
+<span class="g">sip_interfaces</span>
+  name             VARCHAR(64) NOT NULL
+  protocol         VARCHAR(8)  NOT NULL  -- udp, tcp, tls, wss
+  listen_ip        INET        NOT NULL
+  listen_port      INTEGER     NOT NULL DEFAULT 5060
+  advertised_ip    INET
+  advertised_port  INTEGER
+  enabled          BOOLEAN     DEFAULT true
+  dscp             INTEGER     DEFAULT 0
+  tls_profile_id   UUID REFERENCES tls_certificates(id)
+  INDEX: (tenant_id, protocol)
+  UNIQUE: (tenant_id, listen_ip, listen_port, protocol)
+
+<span class="h">── SIP TRUNKS ──</span>
+<span class="g">sip_trunks</span>
+  name              VARCHAR(128) NOT NULL
+  carrier_id        UUID REFERENCES carriers(id)
+  direction         VARCHAR(8)  -- inbound, outbound, both
+  transport         VARCHAR(8)  DEFAULT 'udp'
+  remote_hosts      JSONB       NOT NULL  -- [{ip, port, weight, priority}]
+  auth_mode         VARCHAR(16) -- none, ip, digest, ip+digest
+  auth_username     VARCHAR(128)
+  auth_password_enc BYTEA                 -- AES-256 encrypted
+  auth_realm        VARCHAR(128)
+  max_sessions      INTEGER     DEFAULT 0 -- 0 = unlimited
+  cps_limit         INTEGER     DEFAULT 0
+  codec_group_id    UUID REFERENCES codec_groups(id)
+  media_realm_id    UUID REFERENCES media_realms(id)
+  sip_profile_id    UUID REFERENCES sip_profiles(id)
+  sip_interface_id  UUID REFERENCES sip_interfaces(id)
+  options_ping      BOOLEAN     DEFAULT true
+  ping_interval_sec INTEGER     DEFAULT 30
+  ping_max_fail     INTEGER     DEFAULT 3
+  status            VARCHAR(16) DEFAULT 'active' -- active, draining, disabled
+  drain_timeout_sec INTEGER     DEFAULT 300
+  enabled           BOOLEAN     DEFAULT true
+  metadata          JSONB                 -- arbitrary key-value tags
+  INDEX: (tenant_id, carrier_id), (tenant_id, status)
+
+<span class="h">── CODEC GROUPS ──</span>
+<span class="g">codec_groups</span>
+  name             VARCHAR(64) NOT NULL
+  description      TEXT
+
+<span class="g">codec_group_entries</span>
+  codec_group_id   UUID NOT NULL REFERENCES codec_groups(id) ON DELETE CASCADE
+  codec_name       VARCHAR(32) NOT NULL  -- g711u, g711a, g729, opus, amr, g722
+  priority         INTEGER     NOT NULL
+  ptime            INTEGER     DEFAULT 20
+  enabled          BOOLEAN     DEFAULT true
+  INDEX: (codec_group_id, priority)
+
+<span class="h">── MEDIA REALMS ──</span>
+<span class="g">media_realms</span>
+  name             VARCHAR(64) NOT NULL
+  description      TEXT
+  rtp_ip           INET        NOT NULL
+  rtp_port_min     INTEGER     DEFAULT 20000
+  rtp_port_max     INTEGER     DEFAULT 60000
+  dscp             INTEGER     DEFAULT 46  -- EF
+  rtpengine_set    INTEGER     DEFAULT 0   -- RTPEngine set ID
+  INDEX: (tenant_id)
+
+<span class="h">── TLS / CERTIFICATES ──</span>
+<span class="g">tls_certificates</span>
+  name             VARCHAR(128) NOT NULL
+  cert_type        VARCHAR(16)  -- server, client, ca
+  common_name      VARCHAR(256)
+  issuer           VARCHAR(256)
+  not_before       TIMESTAMPTZ
+  not_after        TIMESTAMPTZ
+  certificate_pem  TEXT         NOT NULL
+  private_key_enc  BYTEA                   -- AES-256 encrypted
+  ca_chain_pem     TEXT
+  fingerprint_sha256 VARCHAR(64)
+  auto_renew       BOOLEAN      DEFAULT false
+  INDEX: (tenant_id, not_after)
+
+<span class="h">── SECURITY ──</span>
+<span class="g">ip_acls</span>
+  name             VARCHAR(64) NOT NULL
+  acl_type         VARCHAR(8)  -- allow, deny
+  scope            VARCHAR(16) -- global, trunk, interface
+  scope_ref_id     UUID                   -- FK to trunk or interface
+  ip_address       INET
+  ip_cidr          CIDR
+  description      TEXT
+  enabled          BOOLEAN     DEFAULT true
+  expires_at       TIMESTAMPTZ            -- NULL = permanent
+  source           VARCHAR(16) DEFAULT 'manual' -- manual, auto, dos
+  INDEX: (tenant_id, acl_type), (ip_address), (ip_cidr)
+
+<span class="g">dos_rules</span>
+  name             VARCHAR(64)  NOT NULL
+  rule_type        VARCHAR(32)  -- cps_limit, concurrent_limit, scan_detect
+  threshold        INTEGER      NOT NULL
+  window_sec       INTEGER      DEFAULT 1
+  action           VARCHAR(16)  -- block, throttle, alert
+  block_duration   INTEGER      DEFAULT 300  -- seconds
+  enabled          BOOLEAN      DEFAULT true
+  INDEX: (tenant_id, rule_type)
+
+<span class="g">trust_tiers</span>
+  name             VARCHAR(64)  NOT NULL
+  tier_level       INTEGER      NOT NULL  -- 0=denied, 1=untrusted, 2=trusted
+  auto_demote_asr  NUMERIC(5,2)           -- ASR % below which tier drops
+  auto_demote_window INTEGER              -- sample window minutes
+  INDEX: (tenant_id, tier_level)
+
+<span class="h">── SIP PROCESSING ──</span>
+<span class="g">sip_profiles</span>
+  name             VARCHAR(64) NOT NULL
+  profile_type     VARCHAR(16) -- custom, broadsoft, teams, cisco, avaya
+  settings         JSONB       NOT NULL   -- profile-specific settings
+  INDEX: (tenant_id)
+
+<span class="g">number_transforms</span>
+  name             VARCHAR(64) NOT NULL
+  direction        VARCHAR(8)  -- inbound, outbound, both
+  field_type       VARCHAR(32) -- caller, callee, rpid, pai, diversion, etc.
+  match_pattern    VARCHAR(256) NOT NULL  -- regex
+  replace_pattern  VARCHAR(256) NOT NULL
+  priority         INTEGER     DEFAULT 100
+  enabled          BOOLEAN     DEFAULT true
+  trunk_id         UUID REFERENCES sip_trunks(id)  -- NULL = global
+  INDEX: (tenant_id, direction, priority)
+
+<span class="g">header_rules</span>
+  name             VARCHAR(64)  NOT NULL
+  rule_table_id    UUID REFERENCES message_rule_tables(id)
+  direction        VARCHAR(8)   -- inbound, outbound
+  condition_header VARCHAR(128)
+  condition_op     VARCHAR(16)  -- equals, contains, regex, exists
+  condition_value  VARCHAR(256)
+  action           VARCHAR(16)  -- add, remove, modify, replace
+  header_name      VARCHAR(128) NOT NULL
+  header_value     VARCHAR(512)
+  priority         INTEGER      DEFAULT 100
+  enabled          BOOLEAN      DEFAULT true
+  INDEX: (rule_table_id, priority)
+
+<span class="g">message_rule_tables</span>
+  name             VARCHAR(64) NOT NULL
+  direction        VARCHAR(8)  -- inbound, outbound
+  trunk_id         UUID REFERENCES sip_trunks(id) -- NULL = global
+  INDEX: (tenant_id, direction)
+
+<span class="g">cause_code_maps</span>
+  name             VARCHAR(64) NOT NULL
+  sip_code         INTEGER     NOT NULL  -- 400-699
+  sip_reason       VARCHAR(128)
+  q850_code        INTEGER              -- 1-127
+  direction        VARCHAR(16) -- sip_to_q850, q850_to_sip
+  trunk_id         UUID REFERENCES sip_trunks(id) -- NULL = global
+  INDEX: (tenant_id, sip_code), (tenant_id, q850_code)
+
+<span class="h">── ADMINISTRATION ──</span>
+<span class="g">system_config</span>
+  config_key       VARCHAR(128) PRIMARY KEY
+  config_value     JSONB       NOT NULL
+  description      TEXT
+  -- No tenant_id — global config (e.g. hostname, NTP, SNMP)
+  -- Also per-tenant overrides stored in separate rows with tenant_id
+
+<span class="g">ha_cluster_config</span>
+  node_id          VARCHAR(64) NOT NULL
+  node_role        VARCHAR(16) -- primary, standby
+  peer_address     INET
+  sync_state       VARCHAR(16) -- synced, syncing, out_of_sync
+  last_heartbeat   TIMESTAMPTZ
+
+<span class="g">backups</span>
+  backup_name      VARCHAR(128)  NOT NULL
+  backup_type      VARCHAR(16)   -- manual, scheduled, pre_upgrade
+  file_path        VARCHAR(512)
+  file_size_bytes  BIGINT
+  config_snapshot  JSONB
+  status           VARCHAR(16)   -- completed, failed, in_progress
+  INDEX: (tenant_id, created_at DESC)
+
+<span class="g">audit_log</span>
+  user_id          UUID REFERENCES users(id)
+  action           VARCHAR(32)  NOT NULL  -- create, update, delete, login, logout
+  entity_type      VARCHAR(64)  NOT NULL  -- carrier, trunk, route_plan, etc.
+  entity_id        UUID
+  old_value        JSONB
+  new_value        JSONB
+  ip_address       INET
+  user_agent       VARCHAR(256)
+  INDEX: (tenant_id, created_at DESC), (entity_type, entity_id)
+  PARTITION BY RANGE (created_at)  -- monthly
+
+<span class="g">users</span>
+  email            VARCHAR(256) NOT NULL
+  password_hash    VARCHAR(256) NOT NULL
+  display_name     VARCHAR(128)
+  role_id          UUID REFERENCES user_roles(id)
+  status           VARCHAR(16)  DEFAULT 'active'
+  last_login       TIMESTAMPTZ
+  mfa_enabled      BOOLEAN      DEFAULT false
+  mfa_secret_enc   BYTEA
+  api_key_hash     VARCHAR(256)  -- hashed API key
+  UNIQUE: (tenant_id, email)
+
+<span class="g">user_roles</span>
+  name             VARCHAR(64)  NOT NULL  -- admin, operator, viewer, custom
+  permissions      JSONB        NOT NULL  -- {module: {read, write, delete}}
+  is_system        BOOLEAN      DEFAULT false  -- built-in roles
+  UNIQUE: (tenant_id, name)
+
+<span class="g">user_sessions</span>
+  user_id          UUID NOT NULL REFERENCES users(id)
+  token_hash       VARCHAR(256) NOT NULL
+  ip_address       INET
+  user_agent       VARCHAR(256)
+  expires_at       TIMESTAMPTZ NOT NULL
+  INDEX: (token_hash), (user_id)
+</pre>
+
+<h3>3.2 M2 — C4 Routing Engine Tables (19 tables)</h3>
+
+<pre class="d">
+<span class="h">── CARRIERS (the 87-field entity) ──</span>
+<span class="g">carriers</span>
+  name               VARCHAR(128) NOT NULL
+  carrier_type       VARCHAR(16)  -- vendor, customer, peer, internal
+  status             VARCHAR(16)  DEFAULT 'active' -- active, testing, disabled
+  trust_tier_id      UUID REFERENCES trust_tiers(id)
+  max_sessions       INTEGER      DEFAULT 0
+  cps_limit          INTEGER      DEFAULT 0
+  codec_group_id     UUID REFERENCES codec_groups(id)
+  media_realm_id     UUID REFERENCES media_realms(id)
+  sip_profile_id     UUID REFERENCES sip_profiles(id)
+  options_ping       BOOLEAN      DEFAULT true
+  ping_interval      INTEGER      DEFAULT 30
+  ping_max_fail      INTEGER      DEFAULT 3
+  drain_mode         BOOLEAN      DEFAULT false
+  drain_timeout      INTEGER      DEFAULT 300
+  metadata           JSONB                -- tags, notes, carrier-specific settings
+  UNIQUE: (tenant_id, name)
+
+<span class="g">carrier_contacts</span>
+  carrier_id         UUID NOT NULL REFERENCES carriers(id) ON DELETE CASCADE
+  contact_type       VARCHAR(16) -- signaling, media
+  ip_address         INET        NOT NULL
+  port               INTEGER     DEFAULT 5060
+  transport          VARCHAR(8)  DEFAULT 'udp'
+  priority           INTEGER     DEFAULT 1
+  weight             INTEGER     DEFAULT 100
+  enabled            BOOLEAN     DEFAULT true
+  INDEX: (carrier_id, priority)
+
+<span class="h">── ROUTE PLANS ──</span>
+<span class="g">route_plans</span>
+  name               VARCHAR(128) NOT NULL
+  strategy           VARCHAR(32)  NOT NULL -- lcr, priority, percentage, round_robin,
+                                           -- tiered, load_balance, quality, failover,
+                                           -- time_based, random
+  description        TEXT
+  enabled            BOOLEAN      DEFAULT true
+  UNIQUE: (tenant_id, name)
+
+<span class="g">route_plan_entries</span>
+  route_plan_id      UUID NOT NULL REFERENCES route_plans(id) ON DELETE CASCADE
+  carrier_id         UUID NOT NULL REFERENCES carriers(id)
+  priority           INTEGER      NOT NULL DEFAULT 1
+  weight             INTEGER      DEFAULT 100   -- for percentage/round_robin
+  time_schedule_id   UUID REFERENCES time_schedules(id)
+  enabled            BOOLEAN      DEFAULT true
+  INDEX: (route_plan_id, priority)
+
+<span class="g">number_plans</span>
+  name               VARCHAR(128) NOT NULL
+  UNIQUE: (tenant_id, name)
+
+<span class="g">number_plan_entries</span>
+  number_plan_id     UUID NOT NULL REFERENCES number_plans(id) ON DELETE CASCADE
+  prefix             VARCHAR(32)  NOT NULL   -- E.164 prefix, longest match
+  route_plan_id      UUID NOT NULL REFERENCES route_plans(id)
+  description        VARCHAR(128)
+  INDEX: (number_plan_id, prefix varchar_pattern_ops)
+  -- Use pg_trgm or custom prefix index for LPM queries
+
+<span class="g">failover_rules</span>
+  name               VARCHAR(64)   NOT NULL
+  route_plan_id      UUID REFERENCES route_plans(id)
+  cause_codes        INTEGER[]     NOT NULL   -- SIP codes that trigger failover
+  max_retries        INTEGER       DEFAULT 3
+  emergency_bypass   BOOLEAN       DEFAULT false
+  INDEX: (tenant_id)
+
+<span class="h">── TIME SCHEDULES ──</span>
+<span class="g">time_schedules</span>
+  name               VARCHAR(64)  NOT NULL
+  timezone           VARCHAR(64)  DEFAULT 'UTC'
+  weekly_grid        JSONB        NOT NULL  -- {mon: [{start:"09:00",end:"17:00"}], ...}
+  UNIQUE: (tenant_id, name)
+
+<span class="g">holidays</span>
+  schedule_id        UUID NOT NULL REFERENCES time_schedules(id) ON DELETE CASCADE
+  holiday_date       DATE         NOT NULL
+  name               VARCHAR(128)
+  recurring_yearly   BOOLEAN      DEFAULT false
+  INDEX: (schedule_id, holiday_date)
+
+<span class="h">── QoE ROUTING ──</span>
+<span class="g">qoe_rules</span>
+  name               VARCHAR(64)  NOT NULL
+  metric_type        VARCHAR(16)  NOT NULL  -- asr, mos, jitter, rtd, pdd
+  threshold          NUMERIC(10,4) NOT NULL
+  comparison         VARCHAR(4)   DEFAULT 'lt' -- lt, gt, eq
+  sample_size        INTEGER      DEFAULT 100
+  sample_window_min  INTEGER      DEFAULT 60
+  retry_timer_min    INTEGER      DEFAULT 30
+  action             VARCHAR(16)  DEFAULT 'disable' -- disable, deprioritize, alert
+  carrier_id         UUID REFERENCES carriers(id)   -- NULL = all carriers
+  enabled            BOOLEAN      DEFAULT true
+  INDEX: (tenant_id, metric_type)
+
+<span class="h">── RATE DECKS ──</span>
+<span class="g">rate_decks</span>
+  name               VARCHAR(128) NOT NULL
+  carrier_id         UUID REFERENCES carriers(id)
+  deck_type          VARCHAR(16)  -- buy, sell
+  currency           VARCHAR(3)   DEFAULT 'USD'
+  effective_date     DATE         NOT NULL
+  status             VARCHAR(16)  DEFAULT 'draft' -- draft, active, expired, scheduled
+  version            INTEGER      DEFAULT 1
+  total_prefixes     INTEGER      DEFAULT 0
+  INDEX: (tenant_id, carrier_id, effective_date DESC)
+
+<span class="g">rate_deck_entries</span>  <span class="a">-- MASSIVE TABLE: millions of rows per deck</span>
+  rate_deck_id       UUID NOT NULL REFERENCES rate_decks(id) ON DELETE CASCADE
+  prefix             VARCHAR(32)  NOT NULL
+  destination        VARCHAR(128) NOT NULL
+  rate_per_min       NUMERIC(12,6) NOT NULL
+  connection_fee     NUMERIC(10,4) DEFAULT 0
+  min_duration_sec   INTEGER       DEFAULT 0
+  increment_sec      INTEGER       DEFAULT 6  -- billing increment
+  INDEX: (rate_deck_id, prefix varchar_pattern_ops)
+  -- Partitioned by rate_deck_id HASH for large decks
+
+<span class="h">── DID MANAGEMENT ──</span>
+<span class="g">dids</span>
+  number             VARCHAR(32)  NOT NULL  -- E.164
+  did_group_id       UUID REFERENCES did_groups(id)
+  status             VARCHAR(16)  DEFAULT 'available' -- available, assigned, reserved
+  carrier_id         UUID REFERENCES carriers(id)     -- originating carrier
+  tags               JSONB                             -- key-value metadata
+  UNIQUE: (tenant_id, number)
+
+<span class="g">did_groups</span>
+  name               VARCHAR(64)  NOT NULL
+  description        TEXT
+  UNIQUE: (tenant_id, name)
+
+<span class="g">number_lists</span>
+  name               VARCHAR(64)  NOT NULL
+  list_type          VARCHAR(16)  -- vip, blocked, partner, custom
+  UNIQUE: (tenant_id, name)
+
+<span class="g">number_list_entries</span>
+  number_list_id     UUID NOT NULL REFERENCES number_lists(id) ON DELETE CASCADE
+  number_pattern     VARCHAR(64)  NOT NULL  -- exact number or regex
+  match_type         VARCHAR(8)   DEFAULT 'exact' -- exact, prefix, regex
+  INDEX: (number_list_id)
+
+<span class="h">── INBOUND RULES ENGINE ──</span>
+<span class="g">inbound_rules</span>
+  name               VARCHAR(128) NOT NULL
+  priority           INTEGER      NOT NULL  -- lower = first match
+  enabled            BOOLEAN      DEFAULT true
+  INDEX: (tenant_id, priority)
+
+<span class="g">inbound_rule_conditions</span>
+  rule_id            UUID NOT NULL REFERENCES inbound_rules(id) ON DELETE CASCADE
+  condition_type     VARCHAR(32)  NOT NULL  -- did_match, caller_match, schedule,
+                                            -- holiday, concurrent, source_trunk,
+                                            -- sip_header, did_tag
+  operator           VARCHAR(16)  DEFAULT 'equals' -- equals, prefix, regex, in_list, gt, lt
+  value              VARCHAR(512) NOT NULL
+  ref_id             UUID                  -- FK to did_group, number_list, schedule, trunk
+  INDEX: (rule_id)
+
+<span class="g">inbound_rule_actions</span>
+  rule_id            UUID NOT NULL REFERENCES inbound_rules(id) ON DELETE CASCADE
+  action_type        VARCHAR(32)  NOT NULL  -- route, play_route, play_disconnect,
+                                            -- reject, notify
+  destination        VARCHAR(256)           -- IP/URI for route actions
+  sip_code           INTEGER               -- for reject action
+  sip_reason         VARCHAR(128)
+  announcement_id    UUID                   -- for play_* actions
+  caller_id_mode     VARCHAR(16)            -- passthrough, strip, replace
+  caller_id_value    VARCHAR(32)
+  INDEX: (rule_id)
+
+<span class="h">── THRESHOLDS & NOTIFICATIONS ──</span>
+<span class="g">threshold_rules</span>
+  name               VARCHAR(64)  NOT NULL
+  metric_type        VARCHAR(32)  NOT NULL  -- concurrent, cps, calls_hour, trunk_util,
+                                            -- dest_failure
+  scope              VARCHAR(16)  -- did, did_group, trunk, system
+  scope_ref_id       UUID
+  warning_level      INTEGER
+  critical_level     INTEGER
+  action             VARCHAR(16)  DEFAULT 'alert' -- alert, overflow, reject
+  notification_id    UUID REFERENCES notification_channels(id)
+  enabled            BOOLEAN      DEFAULT true
+  INDEX: (tenant_id, metric_type)
+
+<span class="g">notification_channels</span>
+  name               VARCHAR(64)  NOT NULL
+  channel_type       VARCHAR(16)  NOT NULL  -- webhook, email, snmp, syslog, dashboard
+  config             JSONB        NOT NULL  -- {url, auth_header, email, host, port, ...}
+  retry_count        INTEGER      DEFAULT 3
+  retry_interval_sec INTEGER      DEFAULT 60
+  enabled            BOOLEAN      DEFAULT true
+  INDEX: (tenant_id, channel_type)
+
+<span class="g">notification_log</span>
+  channel_id         UUID REFERENCES notification_channels(id)
+  event_type         VARCHAR(64)
+  payload            JSONB
+  status             VARCHAR(16)  -- sent, failed, retrying
+  attempts           INTEGER      DEFAULT 0
+  last_error         TEXT
+  INDEX: (tenant_id, created_at DESC)
+  PARTITION BY RANGE (created_at)  -- monthly
+</pre>
+
+<h3>3.3 CDR Table — The Critical High-Volume Table</h3>
+
+<pre class="d">
+<span class="r">── CDRs — PARTITIONED BY MONTH ──</span>
+<span class="g">cdrs</span>  <span class="r">PARTITIONED BY RANGE (start_time)</span>
+  id                 UUID        DEFAULT gen_random_uuid()
+  tenant_id          UUID        NOT NULL
+  call_id            VARCHAR(256) NOT NULL
+  start_time         TIMESTAMPTZ NOT NULL
+  setup_time         TIMESTAMPTZ          -- time of first provisional
+  answer_time        TIMESTAMPTZ          -- NULL if not answered
+  end_time           TIMESTAMPTZ NOT NULL
+  duration_sec       INTEGER     DEFAULT 0
+  pdd_ms             INTEGER              -- post-dial delay
+  caller             VARCHAR(64) NOT NULL
+  caller_display     VARCHAR(128)
+  callee             VARCHAR(64) NOT NULL
+  src_trunk_id       UUID
+  dst_trunk_id       UUID
+  src_carrier_id     UUID
+  dst_carrier_id     UUID
+  src_ip             INET
+  dst_ip             INET
+  disconnect_code    INTEGER     NOT NULL  -- SIP final response
+  disconnect_reason  VARCHAR(128)
+  disconnect_side    VARCHAR(8)            -- caller, callee, system
+  q850_code          INTEGER
+  codec_in           VARCHAR(32)
+  codec_out          VARCHAR(32)
+  <span class="c">-- Quality metrics (from RTCP)</span>
+  mos                NUMERIC(3,1)
+  jitter_ms          NUMERIC(8,2)
+  packet_loss_pct    NUMERIC(5,2)
+  rtd_ms             NUMERIC(8,2)         -- round-trip delay
+  <span class="c">-- Financial (from rating engine)</span>
+  buy_rate_per_min   NUMERIC(12,6)
+  sell_rate_per_min  NUMERIC(12,6)
+  buy_cost           NUMERIC(12,6)
+  sell_revenue       NUMERIC(12,6)
+  margin             NUMERIC(12,6)
+  currency           VARCHAR(3)  DEFAULT 'USD'
+  rate_deck_id       UUID
+  <span class="c">-- Routing metadata</span>
+  route_plan_id      UUID
+  number_plan_id     UUID
+  carrier_chain      JSONB                -- [{carrier_id, result_code, latency_ms}]
+  failover_count     INTEGER     DEFAULT 0
+  <span class="c">-- Recording</span>
+  recording_id       UUID
+  recorded           BOOLEAN     DEFAULT false
+  <span class="c">-- Classification</span>
+  call_type          VARCHAR(16) DEFAULT 'voice' -- voice, fax, video
+  direction          VARCHAR(8)                  -- inbound, outbound, transit
+
+  <span class="a">PRIMARY KEY: (id, start_time)</span>  -- must include partition key
+  INDEX: (tenant_id, start_time DESC)
+  INDEX: (call_id)
+  INDEX: (caller)
+  INDEX: (callee)
+  INDEX: (src_carrier_id, start_time DESC)
+  INDEX: (dst_carrier_id, start_time DESC)
+  INDEX: (disconnect_code) WHERE disconnect_code >= 400
+
+<span class="a">  -- Auto-create monthly partitions:</span>
+<span class="a">  -- cdrs_2026_12, cdrs_2027_01, cdrs_2027_02, ...</span>
+<span class="a">  -- Managed by pg_partman extension or Go background worker</span>
+<span class="a">  -- Retention: DROP partition after configurable months (default 24)</span>
+</pre>
+
+<h3>3.4 M3 — Interconnect Management (9 tables)</h3>
+
+<pre class="d">
+<span class="g">vendors</span>
+  name               VARCHAR(128) NOT NULL
+  vendor_type        VARCHAR(16)  -- origination, termination, both
+  lifecycle_phase    VARCHAR(16)  DEFAULT 'evaluate' -- evaluate, negotiate, contract,
+                                                      -- onboard, test, active, review,
+                                                      -- renegotiate, decommission
+  payment_terms      VARCHAR(32)  DEFAULT 'net30'
+  settlement_cadence VARCHAR(16)  DEFAULT 'monthly'
+  min_commitment_min INTEGER      DEFAULT 0           -- monthly minutes committed
+  currency           VARCHAR(3)   DEFAULT 'USD'
+  carrier_id         UUID REFERENCES carriers(id)     -- linked carrier entity
+  UNIQUE: (tenant_id, name)
+
+<span class="g">vendor_contacts</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id) ON DELETE CASCADE
+  contact_type       VARCHAR(16) NOT NULL -- noc, billing, escalation, sales
+  name               VARCHAR(128)
+  email              VARCHAR(256)
+  phone              VARCHAR(32)
+  is_primary         BOOLEAN     DEFAULT false
+  INDEX: (vendor_id, contact_type)
+
+<span class="g">vendor_contracts</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id) ON DELETE CASCADE
+  contract_number    VARCHAR(64)
+  start_date         DATE        NOT NULL
+  end_date           DATE
+  auto_renew         BOOLEAN     DEFAULT false
+  renewal_notice_days INTEGER    DEFAULT 90
+  document_url       VARCHAR(512)
+  terms              JSONB                 -- structured contract terms
+  status             VARCHAR(16) DEFAULT 'active'
+  INDEX: (vendor_id, end_date)
+
+<span class="g">cdr_reconciliation_batches</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id)
+  period_start       DATE        NOT NULL
+  period_end         DATE        NOT NULL
+  our_cdr_count      INTEGER
+  their_cdr_count    INTEGER
+  matched_count      INTEGER
+  disputed_count     INTEGER
+  status             VARCHAR(16) DEFAULT 'pending' -- pending, processing, completed
+  vendor_file_path   VARCHAR(512)
+  INDEX: (tenant_id, vendor_id, period_start)
+
+<span class="g">cdr_reconciliation_results</span>
+  batch_id           UUID NOT NULL REFERENCES cdr_reconciliation_batches(id) ON DELETE CASCADE
+  our_cdr_id         UUID REFERENCES cdrs(id)
+  their_call_id      VARCHAR(256)
+  match_result       VARCHAR(32) NOT NULL -- matched, duration_dispute, rate_dispute,
+                                          -- missing_ours, missing_theirs
+  our_duration       INTEGER
+  their_duration     INTEGER
+  our_cost           NUMERIC(12,6)
+  their_cost         NUMERIC(12,6)
+  difference         NUMERIC(12,6)
+  INDEX: (batch_id, match_result)
+
+<span class="g">disputes</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id)
+  batch_id           UUID REFERENCES cdr_reconciliation_batches(id)
+  dispute_type       VARCHAR(32) -- duration, rate, missing, other
+  status             VARCHAR(16) DEFAULT 'open' -- open, review, resolved, closed
+  amount             NUMERIC(12,4)
+  currency           VARCHAR(3)  DEFAULT 'USD'
+  resolution_notes   TEXT
+  resolved_at        TIMESTAMPTZ
+  INDEX: (tenant_id, status)
+
+<span class="g">dispute_evidence</span>
+  dispute_id         UUID NOT NULL REFERENCES disputes(id) ON DELETE CASCADE
+  evidence_type      VARCHAR(16) -- cdr, file, note
+  cdr_id             UUID REFERENCES cdrs(id)
+  file_url           VARCHAR(512)
+  note               TEXT
+
+<span class="g">settlements</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id)
+  period_start       DATE        NOT NULL
+  period_end         DATE        NOT NULL
+  our_total          NUMERIC(14,4)
+  their_total        NUMERIC(14,4)
+  net_position       NUMERIC(14,4)       -- positive = they owe us
+  disputed_amount    NUMERIC(14,4)
+  payment_status     VARCHAR(16) DEFAULT 'pending' -- pending, approved, paid, overdue
+  invoice_number     VARCHAR(64)
+  paid_at            TIMESTAMPTZ
+  INDEX: (tenant_id, vendor_id, period_start)
+
+<span class="g">vendor_scorecards</span>  <span class="a">-- materialized view or cached aggregation</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id)
+  period             DATE        NOT NULL  -- month
+  total_minutes      NUMERIC(14,2)
+  total_calls        INTEGER
+  asr_pct            NUMERIC(5,2)
+  acd_sec            NUMERIC(8,2)
+  avg_mos            NUMERIC(3,1)
+  total_cost         NUMERIC(14,4)
+  total_revenue      NUMERIC(14,4)
+  avg_margin_pct     NUMERIC(5,2)
+  top_destinations   JSONB                -- [{dest, minutes, asr}]
+  INDEX: (vendor_id, period DESC)
+</pre>
+
+<h3>3.5 M4 — Financial Analytics (6 tables)</h3>
+
+<pre class="d">
+<span class="g">revenue_snapshots</span>  <span class="a">-- periodic aggregation, refreshed by background worker</span>
+  period             DATE        NOT NULL
+  granularity        VARCHAR(8)  -- hourly, daily, weekly, monthly
+  total_revenue      NUMERIC(14,4)
+  total_cost         NUMERIC(14,4)
+  total_margin       NUMERIC(14,4)
+  total_calls        INTEGER
+  total_minutes      NUMERIC(14,2)
+  avg_margin_pct     NUMERIC(5,2)
+  top_customers      JSONB
+  top_destinations   JSONB
+  top_vendors        JSONB
+  INDEX: (tenant_id, period DESC, granularity)
+
+<span class="g">traffic_commitments</span>
+  vendor_id          UUID NOT NULL REFERENCES vendors(id)
+  period_start       DATE        NOT NULL
+  period_end         DATE        NOT NULL
+  committed_minutes  NUMERIC(14,2) NOT NULL
+  actual_minutes     NUMERIC(14,2) DEFAULT 0
+  shortfall_minutes  NUMERIC(14,2) GENERATED ALWAYS AS
+                     (GREATEST(committed_minutes - actual_minutes, 0)) STORED
+  penalty_rate       NUMERIC(10,4)
+  penalty_amount     NUMERIC(12,4) GENERATED ALWAYS AS
+                     (GREATEST(committed_minutes - actual_minutes, 0) * penalty_rate) STORED
+  INDEX: (tenant_id, vendor_id, period_start)
+
+<span class="g">customer_invoices</span>
+  customer_carrier_id UUID REFERENCES carriers(id) -- customer carrier entity
+  invoice_number      VARCHAR(64)  NOT NULL
+  period_start        DATE         NOT NULL
+  period_end          DATE         NOT NULL
+  subtotal            NUMERIC(14,4)
+  tax_amount          NUMERIC(12,4) DEFAULT 0
+  total_amount        NUMERIC(14,4)
+  currency            VARCHAR(3)   DEFAULT 'USD'
+  status              VARCHAR(16)  DEFAULT 'draft' -- draft, sent, paid, overdue, void
+  template_id         UUID REFERENCES invoice_templates(id)
+  pdf_url             VARCHAR(512)
+  sent_at             TIMESTAMPTZ
+  paid_at             TIMESTAMPTZ
+  UNIQUE: (tenant_id, invoice_number)
+
+<span class="g">invoice_line_items</span>
+  invoice_id         UUID NOT NULL REFERENCES customer_invoices(id) ON DELETE CASCADE
+  description        VARCHAR(256) NOT NULL
+  destination        VARCHAR(128)
+  quantity_min       NUMERIC(14,2)
+  rate_per_min       NUMERIC(12,6)
+  amount             NUMERIC(14,4)
+  INDEX: (invoice_id)
+
+<span class="g">invoice_templates</span>
+  name               VARCHAR(64)  NOT NULL
+  logo_url           VARCHAR(512)
+  company_info       JSONB
+  terms_text         TEXT
+  footer_text        TEXT
+  INDEX: (tenant_id)
+
+<span class="g">cdr_export_configs</span>
+  name               VARCHAR(64)  NOT NULL
+  export_type        VARCHAR(16)  NOT NULL -- radius, csv_sftp, database, webhook
+  config             JSONB        NOT NULL -- type-specific: {server, port, secret} for RADIUS,
+                                           -- {host, path, username, key} for SFTP, etc.
+  field_mapping      JSONB                 -- {cdr_field: export_field} overrides
+  schedule           VARCHAR(32)           -- cron expression for batch, NULL for real-time
+  enabled            BOOLEAN      DEFAULT true
+  last_export_at     TIMESTAMPTZ
+  INDEX: (tenant_id, export_type)
+</pre>
+
+<h3>3.6 M5 — Recording & Compliance (5 tables)</h3>
+
+<pre class="d">
+<span class="g">recording_policies</span>
+  policy_type        VARCHAR(16) NOT NULL -- all, selective, disabled
+  storage_type       VARCHAR(16) DEFAULT 'local' -- local, s3, nfs, sftp
+  storage_config     JSONB                -- {bucket, path, credentials_enc}
+  format             VARCHAR(8)  DEFAULT 'wav' -- wav, mp3
+  pci_masking        BOOLEAN     DEFAULT false
+  INDEX: (tenant_id)
+
+<span class="g">recording_rules</span>
+  policy_id          UUID NOT NULL REFERENCES recording_policies(id) ON DELETE CASCADE
+  rule_type          VARCHAR(16) NOT NULL -- trunk, did_pattern, caller_pattern, schedule, random
+  match_value        VARCHAR(256)
+  schedule_id        UUID REFERENCES time_schedules(id)
+  random_pct         INTEGER              -- 1-100 for random sampling
+  priority           INTEGER     DEFAULT 100
+  enabled            BOOLEAN     DEFAULT true
+  INDEX: (policy_id, priority)
+
+<span class="g">recordings</span>
+  cdr_id             UUID                 -- REFERENCES cdrs(id) but not enforced across partitions
+  call_id            VARCHAR(256)
+  file_path          VARCHAR(512) NOT NULL
+  file_size_bytes    BIGINT
+  duration_sec       INTEGER
+  format             VARCHAR(8)
+  caller             VARCHAR(64)
+  callee             VARCHAR(64)
+  trunk_id           UUID
+  pci_masked         BOOLEAN     DEFAULT false
+  legal_hold         BOOLEAN     DEFAULT false
+  expires_at         TIMESTAMPTZ
+  INDEX: (tenant_id, created_at DESC), (call_id), (legal_hold) WHERE legal_hold = true
+
+<span class="g">retention_policies</span>
+  name               VARCHAR(64) NOT NULL
+  retention_days     INTEGER     NOT NULL DEFAULT 90
+  scope              VARCHAR(16) DEFAULT 'all' -- all, trunk, carrier
+  scope_ref_id       UUID
+  INDEX: (tenant_id)
+
+<span class="g">legal_holds</span>
+  recording_id       UUID NOT NULL REFERENCES recordings(id)
+  reason             TEXT        NOT NULL
+  held_by_user_id    UUID REFERENCES users(id)
+  released_at        TIMESTAMPTZ
+  INDEX: (tenant_id, released_at) WHERE released_at IS NULL
+</pre>
+
+<h3>3.7 M6 — Multi-Site Federation (3 tables)</h3>
+
+<pre class="d">
+<span class="g">peer_nodes</span>
+  name               VARCHAR(128) NOT NULL
+  peer_address       INET         NOT NULL
+  api_port           INTEGER      DEFAULT 8443
+  status             VARCHAR(16)  DEFAULT 'active' -- active, unreachable, disabled
+  tls_cert_id        UUID REFERENCES tls_certificates(id)
+  last_heartbeat     TIMESTAMPTZ
+  latency_ms         INTEGER
+  version            VARCHAR(32)
+  UNIQUE: (tenant_id, peer_address)
+
+<span class="g">cross_site_routes</span>
+  peer_node_id       UUID NOT NULL REFERENCES peer_nodes(id) ON DELETE CASCADE
+  route_plan_id      UUID NOT NULL REFERENCES route_plans(id)
+  preference         VARCHAR(16) DEFAULT 'local_first' -- local_first, cost_first, quality_first
+  failover_enabled   BOOLEAN     DEFAULT true
+  INDEX: (tenant_id)
+
+<span class="g">config_sync_jobs</span>
+  peer_node_id       UUID NOT NULL REFERENCES peer_nodes(id)
+  sync_direction     VARCHAR(8)  -- push, pull
+  sync_scope         VARCHAR(16) -- routes, rates, security, all
+  status             VARCHAR(16) DEFAULT 'pending' -- pending, syncing, completed, conflict, failed
+  conflict_details   JSONB
+  started_at         TIMESTAMPTZ
+  completed_at       TIMESTAMPTZ
+  INDEX: (tenant_id, created_at DESC)
+</pre>
+
+<h3>3.8 M7 — Platform & Tenant Management (9 tables)</h3>
+
+<pre class="d">
+<span class="g">tenants</span>  <span class="a">-- NO tenant_id on this table — this IS the tenant</span>
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid()
+  name               VARCHAR(128) NOT NULL
+  domain_namespace   VARCHAR(64)  NOT NULL UNIQUE
+  status             VARCHAR(16)  DEFAULT 'active' -- active, suspended, decommissioned
+  edition            VARCHAR(16)  NOT NULL  -- essentials, professional, enterprise
+  plan_id            UUID REFERENCES subscription_plans(id)
+  max_sessions       INTEGER      DEFAULT 100
+  max_instances      INTEGER      DEFAULT 1
+  contact_email      VARCHAR(256)
+  contact_phone      VARCHAR(32)
+  company_name       VARCHAR(256)
+  billing_address    JSONB
+  created_at         TIMESTAMPTZ  DEFAULT now()
+  updated_at         TIMESTAMPTZ  DEFAULT now()
+
+<span class="g">subscription_plans</span>  <span class="a">-- system-level, no tenant_id</span>
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid()
+  name               VARCHAR(64)  NOT NULL  -- Essentials, Professional, Enterprise
+  edition            VARCHAR(16)  NOT NULL
+  platform_fee       NUMERIC(10,2) NOT NULL  -- monthly platform fee
+  per_session_rate   NUMERIC(8,4) NOT NULL   -- per concurrent session per month
+  included_sessions  INTEGER      DEFAULT 0
+  modules_included   VARCHAR(16)[]           -- {M1, M2, M3, M4, ...}
+  features_included  JSONB                   -- specific feature overrides
+  active             BOOLEAN      DEFAULT true
+
+<span class="g">tenant_subscriptions</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id)
+  plan_id            UUID NOT NULL REFERENCES subscription_plans(id)
+  status             VARCHAR(16) DEFAULT 'active'  -- active, past_due, cancelled
+  started_at         TIMESTAMPTZ NOT NULL
+  current_period_start DATE
+  current_period_end   DATE
+  next_invoice_date  DATE
+  INDEX: (tenant_id, status)
+
+<span class="g">sbc_instances</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id)
+  instance_name      VARCHAR(128) NOT NULL
+  deployment_type    VARCHAR(16)  NOT NULL -- shared, dedicated, on_prem
+  status             VARCHAR(16)  DEFAULT 'provisioning' -- provisioning, active, draining,
+                                                          -- stopped, decommissioned
+  region             VARCHAR(32)
+  machine_fingerprint VARCHAR(256)         -- for on-prem binding
+  vm_spec            JSONB                 -- {cpu, memory, disk}
+  opensips_version   VARCHAR(16)
+  engine_version     VARCHAR(16)
+  public_ip          INET
+  private_ip         INET
+  last_heartbeat     TIMESTAMPTZ
+  session_count      INTEGER     DEFAULT 0
+  INDEX: (tenant_id, status)
+
+<span class="g">licenses</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id)
+  instance_id        UUID REFERENCES sbc_instances(id)
+  license_key        VARCHAR(512) NOT NULL   -- encrypted license blob
+  edition            VARCHAR(16)  NOT NULL
+  max_sessions       INTEGER     NOT NULL
+  modules_enabled    VARCHAR(16)[]
+  addons_enabled     VARCHAR(32)[]
+  valid_from         TIMESTAMPTZ NOT NULL
+  valid_until        TIMESTAMPTZ NOT NULL
+  grace_period_days  INTEGER     DEFAULT 30
+  status             VARCHAR(16) DEFAULT 'active' -- active, expired, revoked, grace
+  revoked_at         TIMESTAMPTZ
+  UNIQUE: (license_key)
+
+<span class="g">license_heartbeats</span>
+  license_id         UUID NOT NULL REFERENCES licenses(id)
+  instance_id        UUID NOT NULL REFERENCES sbc_instances(id)
+  heartbeat_time     TIMESTAMPTZ DEFAULT now()
+  session_count      INTEGER
+  feature_usage      JSONB       -- {module: active_count}
+  ip_address         INET
+  INDEX: (license_id, heartbeat_time DESC)
+  PARTITION BY RANGE (heartbeat_time)  -- monthly, retain 3 months
+
+<span class="g">billing_records</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id)
+  period_start       DATE        NOT NULL
+  period_end         DATE        NOT NULL
+  platform_fee       NUMERIC(10,2)
+  session_charges    NUMERIC(12,2)
+  addon_charges      NUMERIC(10,2)
+  total_amount       NUMERIC(14,2)
+  status             VARCHAR(16) DEFAULT 'pending' -- pending, invoiced, paid, failed
+  stripe_invoice_id  VARCHAR(128)
+  paid_at            TIMESTAMPTZ
+  INDEX: (tenant_id, period_start)
+
+<span class="g">white_label_configs</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id) UNIQUE
+  logo_url           VARCHAR(512)
+  primary_color      VARCHAR(7)  -- hex color
+  accent_color       VARCHAR(7)
+  custom_domain      VARCHAR(256)
+  cname_verified     BOOLEAN     DEFAULT false
+  tls_cert_id        UUID REFERENCES tls_certificates(id)
+  email_from_name    VARCHAR(128)
+  email_from_address VARCHAR(256)
+  custom_css         TEXT
+
+<span class="g">deployment_configs</span>
+  deployment_type    VARCHAR(16) NOT NULL -- shared_pool, dedicated_cloud, on_prem
+  region             VARCHAR(32)
+  max_tenants        INTEGER             -- for shared pools
+  session_capacity   INTEGER
+  vm_template        JSONB               -- {image, cpu, memory, disk}
+  network_config     JSONB               -- {vpc, subnet, security_group}
+  status             VARCHAR(16) DEFAULT 'active'
+  INDEX: (tenant_id, deployment_type)
+</pre>
+
+<h3>3.9 M8 — AI Operations (9 tables)</h3>
+
+<pre class="d">
+<span class="g">ai_configs</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id) UNIQUE
+  enabled            BOOLEAN     DEFAULT false
+  model_provider     VARCHAR(32) DEFAULT 'anthropic' -- anthropic, openai, custom
+  model_id           VARCHAR(64) DEFAULT 'claude-opus-5-5'
+  privacy_mode       BOOLEAN     DEFAULT false   -- don't log conversations
+  max_tokens_per_req INTEGER     DEFAULT 4096
+  rate_limit_rpm     INTEGER     DEFAULT 60      -- requests per minute
+
+<span class="g">ai_conversations</span>
+  user_id            UUID NOT NULL REFERENCES users(id)
+  title              VARCHAR(256)
+  screen_context     VARCHAR(64)         -- which screen the conversation started from
+  status             VARCHAR(16) DEFAULT 'active'
+  INDEX: (tenant_id, user_id, created_at DESC)
+
+<span class="g">ai_messages</span>
+  conversation_id    UUID NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE
+  role               VARCHAR(16) NOT NULL -- user, assistant, system, tool_use, tool_result
+  content            TEXT        NOT NULL
+  tool_calls         JSONB                -- [{tool_name, input, output}]
+  tokens_used        INTEGER
+  model_id           VARCHAR(64)
+  INDEX: (conversation_id, created_at)
+
+<span class="g">ai_permissions</span>
+  user_id            UUID NOT NULL REFERENCES users(id)
+  permission_tier    VARCHAR(16) DEFAULT 'read_only' -- full_access, read_only, custom
+  module_permissions JSONB                -- {M1: {read:true, write:false}, M2: ...}
+  require_approval   BOOLEAN     DEFAULT true  -- for write operations
+  UNIQUE: (tenant_id, user_id)
+
+<span class="g">ai_credits</span>
+  tenant_id          UUID NOT NULL REFERENCES tenants(id) UNIQUE
+  balance            NUMERIC(12,4) DEFAULT 0
+  monthly_allowance  NUMERIC(12,4) DEFAULT 0
+  rollover_enabled   BOOLEAN     DEFAULT false
+  last_reset_at      TIMESTAMPTZ
+
+<span class="g">ai_credit_transactions</span>
+  tenant_id          UUID NOT NULL
+  transaction_type   VARCHAR(16) NOT NULL -- usage, purchase, refund, monthly_reset
+  amount             NUMERIC(12,4) NOT NULL  -- negative = debit, positive = credit
+  balance_after      NUMERIC(12,4)
+  conversation_id    UUID REFERENCES ai_conversations(id)
+  description        VARCHAR(256)
+  INDEX: (tenant_id, created_at DESC)
+  PARTITION BY RANGE (created_at)  -- monthly
+
+<span class="g">ai_models</span>
+  name               VARCHAR(64)  NOT NULL
+  provider           VARCHAR(32)  NOT NULL -- anthropic, openai, azure, custom
+  model_id           VARCHAR(128) NOT NULL
+  api_endpoint       VARCHAR(512)
+  api_key_enc        BYTEA                 -- AES-256 encrypted
+  cost_per_1k_input  NUMERIC(8,4)
+  cost_per_1k_output NUMERIC(8,4)
+  max_context        INTEGER
+  enabled            BOOLEAN     DEFAULT true
+  INDEX: (tenant_id)
+
+<span class="g">ai_knowledge_base</span>
+  name               VARCHAR(128) NOT NULL
+  content_type       VARCHAR(16) -- document, url, faq
+  content            TEXT
+  file_url           VARCHAR(512)
+  embedding_status   VARCHAR(16) DEFAULT 'pending' -- pending, indexed, failed
+  INDEX: (tenant_id)
+
+<span class="g">ai_audit_log</span>
+  user_id            UUID REFERENCES users(id)
+  conversation_id    UUID REFERENCES ai_conversations(id)
+  action_type        VARCHAR(32) NOT NULL -- read_query, write_proposal, write_approved,
+                                          -- write_rejected, write_executed
+  entity_type        VARCHAR(64)
+  entity_id          UUID
+  proposed_change    JSONB
+  approval_user_id   UUID REFERENCES users(id)
+  INDEX: (tenant_id, created_at DESC)
+  PARTITION BY RANGE (created_at)  -- monthly
+</pre>
+
+<h3>3.10 Table Count Summary</h3>
+
+<table class="m">
+<thead><tr><th>Module</th><th>Tables</th><th>Partitioned</th><th>Key High-Volume Table</th></tr></thead>
+<tbody>
+<tr><td><strong>M1 Core SBC</strong></td><td>20</td><td>audit_log</td><td>audit_log — config change history</td></tr>
+<tr><td><strong>M2 Routing Engine</strong></td><td>19</td><td>notification_log</td><td>rate_deck_entries — millions of prefix/rate rows</td></tr>
+<tr><td><strong>CDRs (shared)</strong></td><td>1</td><td>cdrs (monthly)</td><td>cdrs — the highest-volume table in the system</td></tr>
+<tr><td><strong>M3 Interconnect</strong></td><td>9</td><td>—</td><td>cdr_reconciliation_results</td></tr>
+<tr><td><strong>M4 Financial</strong></td><td>6</td><td>—</td><td>invoice_line_items</td></tr>
+<tr><td><strong>M5 Recording</strong></td><td>5</td><td>—</td><td>recordings — metadata for stored audio</td></tr>
+<tr><td><strong>M6 Multi-Site</strong></td><td>3</td><td>—</td><td>config_sync_jobs</td></tr>
+<tr><td><strong>M7 Platform</strong></td><td>9</td><td>license_heartbeats</td><td>license_heartbeats — continuous check-ins</td></tr>
+<tr><td><strong>M8 AI</strong></td><td>9</td><td>ai_credit_transactions, ai_audit_log</td><td>ai_messages — conversation storage</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>81</strong></td><td><strong>6 partitioned</strong></td><td></td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s4">4. Redis Real-Time Data Architecture</h2>
+
+<pre class="d">
+<span class="h">REDIS KEY NAMING CONVENTION & DATA STRUCTURES</span>
+═══════════════════════════════════════════════
+
+<span class="a">Key Format: {scope}:{tenant_id}:{entity}:{entity_id}:{field}</span>
+
+<span class="h">── 1. CONFIG CACHE (Hash per entity) ──</span>
+
+  <span class="g">cfg:{tenant_id}:carrier:{carrier_id}</span>  HASH
+    name            → "Carrier Alpha"
+    status          → "active"
+    max_sessions    → "1000"
+    cps_limit       → "50"
+    contacts        → '[{"ip":"10.0.1.1","port":5060,"priority":1}]'
+    ... (full carrier config as hash fields)
+
+  <span class="g">cfg:{tenant_id}:trunk:{trunk_id}</span>  HASH
+    ... (full trunk config)
+
+  <span class="g">cfg:{tenant_id}:route_plan:{plan_id}</span>  HASH
+    strategy        → "lcr"
+    entries         → '[{carrier_id, priority, weight}]'
+
+  <span class="g">cfg:{tenant_id}:number_plan:{plan_id}:prefixes</span>  SORTED SET
+    Score = prefix length (for longest prefix match)
+    Member = "{prefix}:{route_plan_id}"
+    Example: ZADD ... 4 "1212:plan-uuid-123" 3 "121:plan-uuid-456"
+
+  <span class="g">cfg:{tenant_id}:rate_trie</span>  <span class="a">CUSTOM (Go in-memory)</span>
+    Rate deck prefixes loaded into Go in-memory trie for O(prefix_len) LPM
+    Redis stores serialized trie: SET cfg:{tenant_id}:rate_trie {binary}
+    Rebuilt on rate deck change, loaded into Go process memory at startup
+
+<span class="h">── 2. REAL-TIME SESSION STATE ──</span>
+
+  <span class="g">rt:{tenant_id}:sessions</span>  SORTED SET
+    Score = start_time (Unix timestamp)
+    Member = call_id
+    ZCARD = current concurrent call count
+
+  <span class="g">rt:{tenant_id}:trunk:{trunk_id}:sessions</span>  SORTED SET
+    Score = start_time
+    Member = call_id
+    ZCARD = concurrent calls on this trunk
+
+  <span class="g">rt:{tenant_id}:carrier:{carrier_id}:sessions</span>  SORTED SET
+    Score = start_time
+    Member = call_id
+
+<span class="h">── 3. CPS COUNTERS (Sliding Window) ──</span>
+
+  <span class="g">cps:{tenant_id}:global</span>  SORTED SET
+    Score = timestamp (microseconds)
+    Member = unique call attempt ID
+    Count CPS: ZCOUNT key (now - 1_000_000) now
+    Expire members: ZREMRANGEBYSCORE key 0 (now - 5_000_000)
+    TTL: 10 seconds auto-expire on key
+
+  <span class="g">cps:{tenant_id}:trunk:{trunk_id}</span>  SORTED SET
+    Same pattern per trunk
+
+  <span class="g">cps:{tenant_id}:carrier:{carrier_id}</span>  SORTED SET
+    Same pattern per carrier
+
+<span class="h">── 4. QoE METRICS (Rolling Averages) ──</span>
+
+  <span class="g">qoe:{tenant_id}:carrier:{carrier_id}:asr</span>  HASH
+    total_attempts  → "1523"
+    total_answered  → "1312"
+    window_start    → "1703980800"  (Unix timestamp)
+    -- ASR = total_answered / total_attempts * 100
+    -- Window reset every qoe_rule.sample_window_min
+
+  <span class="g">qoe:{tenant_id}:carrier:{carrier_id}:mos</span>  LIST (circular buffer)
+    Recent MOS values, LPUSH new, LTRIM to sample_size
+    Avg: sum(LRANGE 0 -1) / LLEN
+
+  <span class="g">qoe:{tenant_id}:carrier:{carrier_id}:disabled</span>  STRING
+    Value = retry_at (Unix timestamp when carrier re-enables)
+    TTL = qoe_rule.retry_timer_min * 60
+
+<span class="h">── 5. CDR QUEUE ──</span>
+
+  <span class="g">acc:cdrs</span>  LIST (global, not per-tenant)
+    OpenSIPS acc module → LPUSH JSON CDR
+    Go CDR Processor → RPOP (blocking BRPOP with timeout)
+    Format: {"tenant_id":"...","call_id":"...","start_time":"...","caller":"..."}
+
+<span class="h">── 6. PUB/SUB CHANNELS ──</span>
+
+  <span class="g">config:reload:{tenant_id}</span>  PUB/SUB
+    Published when: any config change persisted
+    Payload: {"entity":"carrier","id":"uuid","action":"update"}
+    Subscribers: OpenSIPS (via cachedb_redis), Go QoE collector
+
+  <span class="g">session:events:{tenant_id}</span>  PUB/SUB
+    Published when: call start/end
+    Payload: {"event":"start","call_id":"...","caller":"...","callee":"..."}
+    Subscribers: Portal WebSocket server for live session display
+
+  <span class="g">alarms:{tenant_id}</span>  PUB/SUB
+    Published when: threshold breach, carrier down, etc.
+    Subscribers: Portal WebSocket, notification worker
+
+<span class="h">── 7. LICENSE STATE ──</span>
+
+  <span class="g">lic:{tenant_id}:features</span>  SET
+    Members = enabled feature keys: "m1.sip.b2bua", "m2.routing.lcr", ...
+    Checked by Go Engine on every API request and routing decision
+
+  <span class="g">lic:{tenant_id}:limits</span>  HASH
+    max_sessions    → "1000"
+    edition         → "professional"
+    grace_until     → "1706572800"
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s5">5. Data Flow Diagrams</h2>
+
+<pre class="d">
+<span class="h">FLOW 1: CALL SETUP (SIP INVITE → Answer)</span>
+═════════════════════════════════════════
+
+  Carrier/Customer
+       │
+       │ SIP INVITE
+       ▼
+  ┌─────────────┐
+  │  <span class="g">OpenSIPS</span>   │ 1. pike/ratelimit check → Redis CPS counter
+  │             │ 2. ACL check → Redis cfg:{tid}:acls
+  │             │ 3. Topology hiding (topology_hiding module)
+  │             │ 4. <span class="pk">rest_client → GET :8080/api/internal/route</span>
+  └──────┬──────┘    sends: {caller, callee, src_trunk_id, tenant_id}
+         │
+         │ HTTP (< 5ms)
+         ▼
+  ┌─────────────┐
+  │  <span class="pk">Go Engine</span>  │ 5. Redis: check concurrent limits
+  │  Routing Svc│ 6. Redis: check CPS limits
+  │             │ 7. Redis: load route plan + carrier config (cached)
+  │             │ 8. Number plan prefix match (in-memory trie)
+  │             │ 9. Rate lookup (in-memory trie from rate_deck)
+  │             │ 10. QoE filter: skip disabled carriers (Redis qoe:*:disabled)
+  │             │ 11. Strategy: LCR/priority/percentage/quality
+  │             │ 12. Build carrier chain [{carrier, ip, port, weight}]
+  └──────┬──────┘ 13. Return JSON response to OpenSIPS
+         │
+         │ JSON: {dst_carriers: [...], transforms: [...]}
+         ▼
+  ┌─────────────┐
+  │  <span class="g">OpenSIPS</span>   │ 14. Apply number transforms
+  │             │ 15. Apply header manipulation rules
+  │             │ 16. <span class="p">rtpengine module → offer to RTPEngine</span>
+  │             │ 17. SIP INVITE → first carrier in chain
+  │             │ 18. If fail → next carrier (failover)
+  │             │ 19. On 200 OK: rtpengine answer
+  │             │ 20. acc module → Redis LPUSH CDR
+  └──────┬──────┘
+         │
+         │ ng control
+         ▼
+  ┌─────────────┐
+  │ <span class="p">RTPEngine</span>   │ 21. Allocate media ports
+  │             │ 22. SRTP ↔ RTP bridging if needed
+  │             │ 23. Codec negotiation / transcoding
+  │             │ 24. If recording: fork media stream
+  │             │ 25. Kernel-mode forwarding for RTP relay
+  └─────────────┘
+
+
+<span class="h">FLOW 2: CDR PROCESSING</span>
+═══════════════════════
+
+  OpenSIPS (acc module)
+       │
+       │ LPUSH acc:cdrs {JSON}
+       ▼
+  ┌─────────────┐
+  │   <span class="c">Redis</span>     │  CDR queue (LIST)
+  └──────┬──────┘
+         │ BRPOP (blocking)
+         ▼
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  <span class="pk">Go CDR Processor (background worker)</span>                         │
+  │                                                                 │
+  │  1. Parse JSON CDR from Redis                                   │
+  │  2. Normalize fields (E.164 numbers, timestamps)                │
+  │  3. Enrich: resolve trunk → carrier → vendor names              │
+  │  4. <span class="a">Rate:</span> look up buy/sell rates from rate deck                │
+  │     → Calculate cost, revenue, margin                           │
+  │  5. <span class="g">QoE:</span> extract MOS/jitter/loss from RTCP data               │
+  │     → Update Redis QoE rolling averages                         │
+  │  6. <span class="p">INSERT into PostgreSQL cdrs table</span>                          │
+  │  7. <span class="o">INSERT into ClickHouse (optional, for analytics)</span>            │
+  │  8. Check CDR export configs → fire RADIUS/webhook/CSV          │
+  │  9. Publish session:events:{tenant_id} for live dashboard       │
+  │                                                                 │
+  │  Throughput target: 10,000 CDRs/sec with batch inserts          │
+  └─────────────────────────────────────────────────────────────────┘
+
+
+<span class="h">FLOW 3: CONFIG CHANGE</span>
+══════════════════════
+
+  Portal (React)
+       │
+       │ PUT /api/v1/carriers/{id}
+       ▼
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  <span class="pk">Go Engine — API Handler</span>                                       │
+  │                                                                 │
+  │  1. Validate input (schema, business rules)                     │
+  │  2. RBAC check (user role + tenant isolation)                   │
+  │  3. License check (feature enabled?)                            │
+  │  4. <span class="p">BEGIN transaction</span>                                          │
+  │  5. <span class="p">UPDATE carriers SET ... WHERE id = $1 AND tenant_id = $2</span>   │
+  │  6. <span class="p">INSERT audit_log</span> (old_value, new_value, user, timestamp)    │
+  │  7. <span class="p">COMMIT</span>                                                      │
+  │  8. <span class="c">Redis: HSET cfg:{tid}:carrier:{id} ...</span> (update cache)      │
+  │  9. <span class="c">Redis: PUBLISH config:reload:{tid}</span> {"entity":"carrier",...}  │
+  │  10. <span class="g">If routing-affecting change:</span>                                │
+  │      → Config Generator regenerates OpenSIPS route snippets     │
+  │      → <span class="a">HTTP POST :8888/mi/dr_reload</span> (OpenSIPS MI)                │
+  │  11. Return 200 OK with updated entity                          │
+  └─────────────────────────────────────────────────────────────────┘
+
+
+<span class="h">FLOW 4: QoE-BASED ROUTE MANAGEMENT</span>
+════════════════════════════════════
+
+  RTPEngine (RTCP data)
+       │
+       │ Periodic RTCP reports
+       ▼
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  <span class="pk">Go QoE Collector (background worker, every 5s)</span>               │
+  │                                                                 │
+  │  1. <span class="a">Poll OpenSIPS MI :8888/mi/get_statistics</span>                   │
+  │     → Extract per-carrier ASR (from acc counters)               │
+  │  2. <span class="a">Poll RTPEngine stats</span> (ng protocol)                         │
+  │     → Extract per-session MOS, jitter, loss, RTD                │
+  │  3. <span class="c">Update Redis QoE counters:</span>                                 │
+  │     → HINCRBY qoe:{tid}:carrier:{cid}:asr total_attempts 1     │
+  │     → LPUSH qoe:{tid}:carrier:{cid}:mos {value}                │
+  │  4. <span class="r">Evaluate QoE rules:</span>                                       │
+  │     → For each carrier: check ASR/MOS/jitter against thresholds │
+  │     → If breached: SET qoe:{tid}:carrier:{cid}:disabled EX ttl │
+  │     → Fire alarm via PUBLISH alarms:{tid}                       │
+  │  5. <span class="g">Auto-recover:</span>                                              │
+  │     → When TTL expires on :disabled key, carrier auto-re-enables│
+  │     → Routing engine automatically includes it again            │
+  └─────────────────────────────────────────────────────────────────┘
+
+
+<span class="h">FLOW 5: RECORDING</span>
+═══════════════════
+
+  OpenSIPS (on INVITE, if recording policy matches)
+       │
+       │ rtpengine offer flags: "record-call=yes"
+       ▼
+  ┌─────────────┐
+  │ <span class="p">RTPEngine</span>   │  Fork media stream → write to disk
+  │             │  File: /recordings/{tenant_id}/{YYYY-MM}/{call_id}.wav
+  │             │  For SIPREC: send copy to external recording server
+  └──────┬──────┘
+         │ On call end
+         ▼
+  ┌─────────────┐
+  │  <span class="pk">Go Engine</span>  │  1. CDR processor sees recorded=true
+  │             │  2. INSERT recordings table (metadata)
+  │             │  3. Apply PCI masking if configured
+  │             │  4. Check retention policy → set expires_at
+  │             │  5. If external storage: queue upload to S3/NFS
+  └─────────────┘
+
+
+<span class="h">FLOW 6: LICENSE VALIDATION</span>
+══════════════════════════
+
+  SBC Instance boots
+       │
+       ▼
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  <span class="pk">Go License Service</span>                                             │
+  │                                                                 │
+  │  <span class="g">Online mode (cloud/dedicated):</span>                                 │
+  │  1. HTTP GET /api/v1/licenses/validate                          │
+  │  2. Go Engine verifies: RSA signature, expiry, machine fingerprint│
+  │  3. Returns: {edition, max_sessions, modules[], addons[]}       │
+  │  4. <span class="c">Redis: SET lic:{tid}:features {set of feature keys}</span>         │
+  │  5. <span class="c">Redis: HSET lic:{tid}:limits max_sessions 1000</span>              │
+  │  6. Heartbeat every 5 minutes → license_heartbeats table        │
+  │                                                                 │
+  │  <span class="a">Offline mode (on-prem, air-gapped):</span>                            │
+  │  1. Load /etc/hypertel/license.lic file                         │
+  │  2. AES-256 decrypt, RSA signature verify (embedded public key) │
+  │  3. Parse: edition, sessions, modules, expiry, machine binding  │
+  │  4. Machine fingerprint check (CPU serial + disk serial + MAC)  │
+  │  5. If expired: 30-day grace → degraded mode → features locked  │
+  │  6. Populate Redis same as online mode                          │
+  │                                                                 │
+  │  <span class="r">Feature gating at runtime:</span>                                     │
+  │  → API handlers check: SISMEMBER lic:{tid}:features {feature_key}│
+  │  → If not present: return 403 "Feature not licensed"            │
+  │  → OpenSIPS routing: Go engine checks before returning carriers │
+  │  → Portal: feature toggle metadata sent on login → UI hides nav │
+  └─────────────────────────────────────────────────────────────────┘
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s6">6. Entity Relationship Diagram</h2>
+
+<pre class="d">
+<span class="h">ENTITY RELATIONSHIP DIAGRAM — CORE ENTITIES</span>
+═════════════════════════════════════════════
+
+  ┌──────────────────────┐
+  │       <span class="o">TENANTS</span>         │
+  │ id PK                │
+  │ name                 │
+  │ edition              │
+  │ plan_id FK           │───────────┐
+  │ status               │           │
+  └───┬──────────┬───────┘           │
+      │          │                   │
+      │ 1:N      │ 1:N              │ N:1
+      │          │                   │
+      ▼          ▼                   ▼
+  ┌────────┐ ┌────────────┐  ┌────────────────┐
+  │<span class="p">SBC_INST</span>│ │  <span class="a">USERS</span>     │  │<span class="c">SUBSCR_PLANS</span>   │
+  │ANCES   │ │            │  │                │
+  │ id PK  │ │ id PK      │  │ id PK          │
+  │ tenant │ │ tenant_id  │  │ edition        │
+  │ _id FK │ │ role_id FK │  │ platform_fee   │
+  │ deploy │ │ email      │  │ per_session    │
+  │ _type  │ │            │  │ modules[]      │
+  └───┬────┘ └─────┬──────┘  └────────────────┘
+      │            │
+      │ 1:1        │ N:1
+      ▼            ▼
+  ┌────────┐ ┌────────────┐
+  │<span class="g">LICENSES</span>│ │ <span class="a">USER_ROLES</span> │
+  │        │ │            │
+  │ id PK  │ │ id PK      │
+  │ inst_id│ │ permissions│
+  │ edition│ │ JSONB      │
+  │ modules│ └────────────┘
+  └────────┘
+
+  ┌──────────────────────┐       ┌──────────────────────┐
+  │      <span class="g">CARRIERS</span>        │ 1:N   │   <span class="g">CARRIER_CONTACTS</span>   │
+  │ id PK               │──────▶│ carrier_id FK        │
+  │ tenant_id FK         │       │ ip_address           │
+  │ name                 │       │ port                 │
+  │ carrier_type         │       │ priority             │
+  │ status               │       └──────────────────────┘
+  │ max_sessions         │
+  │ codec_group_id FK    │──────▶ <span class="c">CODEC_GROUPS</span> → <span class="c">CODEC_GROUP_ENTRIES</span>
+  │ media_realm_id FK    │──────▶ <span class="c">MEDIA_REALMS</span>
+  │ sip_profile_id FK    │──────▶ <span class="c">SIP_PROFILES</span>
+  │ trust_tier_id FK     │──────▶ <span class="c">TRUST_TIERS</span>
+  └───┬──────────────────┘
+      │
+      │ 1:N                              1:N
+      ├──────────────────────────────────────────────────────────┐
+      │                                                          │
+      ▼                                                          ▼
+  ┌──────────────────────┐                             ┌───────────────────┐
+  │     <span class="a">SIP_TRUNKS</span>       │                             │  <span class="a">ROUTE_PLAN_ENTRIES</span>│
+  │ id PK               │                             │  route_plan_id FK │
+  │ carrier_id FK        │                             │  carrier_id FK    │
+  │ direction            │                             │  priority         │
+  │ remote_hosts JSONB   │                             │  weight           │
+  │ auth_mode            │                             └────────┬──────────┘
+  │ codec_group_id FK    │                                      │ N:1
+  │ media_realm_id FK    │                                      ▼
+  │ sip_interface_id FK  │──▶ <span class="c">SIP_INTERFACES</span>          ┌───────────────────┐
+  └──────────────────────┘                             │   <span class="a">ROUTE_PLANS</span>     │
+                                                       │ id PK             │
+                                                       │ strategy          │
+                                                       └────────┬──────────┘
+                                                                │ 1:N
+                                                                ▼
+                                                       ┌───────────────────┐
+                                                       │ <span class="a">NUMBER_PLAN_ENTRIES</span>│
+                                                       │ prefix            │
+                                                       │ route_plan_id FK  │
+                                                       └───────────────────┘
+  ┌──────────────────────┐
+  │       <span class="r">CDRs</span>           │  Partitioned by month
+  │ id PK               │
+  │ tenant_id            │
+  │ call_id              │
+  │ src_trunk_id FK      │──▶ SIP_TRUNKS
+  │ dst_trunk_id FK      │──▶ SIP_TRUNKS
+  │ src_carrier_id FK    │──▶ CARRIERS
+  │ dst_carrier_id FK    │──▶ CARRIERS
+  │ route_plan_id FK     │──▶ ROUTE_PLANS
+  │ rate_deck_id FK      │──▶ RATE_DECKS
+  │ recording_id FK      │──▶ RECORDINGS
+  │ caller / callee      │
+  │ duration / mos       │
+  │ buy_cost / sell_rev  │
+  │ carrier_chain JSONB  │
+  └──────────────────────┘
+
+  ┌──────────────────────┐       ┌──────────────────────┐
+  │      <span class="p">VENDORS</span>         │ 1:N   │  <span class="p">VENDOR_CONTRACTS</span>    │
+  │ id PK               │──────▶│ vendor_id FK         │
+  │ carrier_id FK        │──▶    │ start_date / end_date│
+  │ lifecycle_phase      │       └──────────────────────┘
+  │ payment_terms        │  1:N  ┌──────────────────────┐
+  │ min_commitment       │──────▶│  <span class="p">VENDOR_CONTACTS</span>    │
+  └──────────────────────┘       │ noc / billing / esc  │
+                                 └──────────────────────┘
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s7">7. Multi-Tenant Data Isolation</h2>
+
+<pre class="d">
+<span class="h">MULTI-TENANT ISOLATION — 4 LAYERS</span>
+═══════════════════════════════════
+
+<span class="g">LAYER 1: PostgreSQL Row Level Security (RLS)</span>
+──────────────────────────────────────────────
+
+  Every table with tenant_id has RLS enabled:
+
+  ALTER TABLE carriers ENABLE ROW LEVEL SECURITY;
+
+  CREATE POLICY tenant_isolation ON carriers
+    USING (tenant_id = current_setting('app.tenant_id')::uuid);
+
+  CREATE POLICY tenant_insert ON carriers
+    FOR INSERT
+    WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+
+  -- Go Engine sets tenant context on every connection:
+  SET app.tenant_id = '{tenant-uuid}';
+
+  -- Superuser bypass for platform management (M7):
+  CREATE ROLE platform_admin BYPASSRLS;
+
+<span class="g">LAYER 2: Go API Middleware</span>
+──────────────────────────
+
+  Every request goes through tenant isolation middleware:
+
+  func TenantMiddleware(next http.Handler) http.Handler {
+      return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+          tenantID := extractTenantFromJWT(r)       // from JWT claims
+          ctx := context.WithValue(r.Context(), "tenant_id", tenantID)
+
+          // Set PostgreSQL session variable
+          db.ExecContext(ctx, "SET app.tenant_id = $1", tenantID)
+
+          next.ServeHTTP(w, r.WithContext(ctx))
+      })
+  }
+
+  Every repository query includes WHERE tenant_id = $1 as defense-in-depth
+  (RLS is the safety net if code misses the WHERE clause)
+
+<span class="g">LAYER 3: Redis Key Namespacing</span>
+──────────────────────────────
+
+  Every Redis key includes tenant_id:
+  cfg:<span class="a">{tenant_id}</span>:carrier:{carrier_id}
+  rt:<span class="a">{tenant_id}</span>:sessions
+  cps:<span class="a">{tenant_id}</span>:global
+  qoe:<span class="a">{tenant_id}</span>:carrier:{carrier_id}:asr
+  lic:<span class="a">{tenant_id}</span>:features
+
+  Go Engine never constructs a Redis key without tenant_id prefix.
+  OpenSIPS uses tenant_id from SIP domain or authenticated user to
+  construct Redis lookups via cachedb_redis module.
+
+<span class="g">LAYER 4: OpenSIPS Routing Context</span>
+──────────────────────────────────
+
+  OpenSIPS determines tenant_id from:
+  1. Source IP → mapped to carrier → carrier.tenant_id
+  2. SIP domain (From header) → mapped to tenant.domain_namespace
+  3. Registration → usrloc binds AoR to tenant_id
+
+  Routing decision request to Go Engine includes tenant_id:
+  GET /api/internal/route?tenant_id={tid}&caller=...&callee=...
+
+  Go Engine returns only carriers belonging to that tenant.
+  No cross-tenant data leakage possible.
+</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s8">8. Performance & Scaling</h2>
+
+<pre class="d">
+<span class="h">PERFORMANCE ARCHITECTURE</span>
+════════════════════════
+
+<span class="g">1. CDR TABLE PARTITIONING</span>
+─────────────────────────
+  Strategy: RANGE on start_time, monthly partitions
+  Managed by: pg_partman extension (auto-create 3 months ahead)
+
+  CREATE TABLE cdrs (...) PARTITION BY RANGE (start_time);
+  SELECT partman.create_parent('public.cdrs', 'start_time', 'native', 'monthly');
+
+  Retention: configurable per tenant (default 24 months)
+  → DROP PARTITION cdrs_2025_01;  (instant, no vacuum needed)
+
+  At 10K calls/sec × 86400 sec/day = 864M CDRs/day
+  Monthly partition: ~26B rows → partition pruning eliminates 23/24 partitions
+
+<span class="g">2. RATE DECK OPTIMIZATION</span>
+──────────────────────────
+  Problem: Millions of prefix→rate rows, need sub-millisecond LPM lookup
+  Solution: In-memory prefix trie in Go process
+
+  On startup / rate deck change:
+  1. Load rate_deck_entries from PostgreSQL (or Redis serialized trie)
+  2. Build compressed prefix trie in Go memory
+  3. LPM lookup: O(prefix_length) — typically 5-15 character traversals
+  4. Result: carrier + rate in <100μs
+
+  Memory: ~500 bytes per prefix → 2M prefixes ≈ 1GB RAM
+  Rebuild time: ~2 seconds for 2M entries
+
+<span class="g">3. CONNECTION POOLING</span>
+──────────────────────
+  PgBouncer in front of PostgreSQL:
+  - Transaction mode (not session mode — allows RLS SET per transaction)
+  - Pool size: 50-100 connections
+  - Go Engine: max 25 connections per Go instance
+  - OpenSIPS: does not connect to PostgreSQL directly (uses Go Engine API)
+
+<span class="g">4. READ REPLICAS</span>
+─────────────────
+  PostgreSQL streaming replication:
+  - Primary: writes (CDR insert, config changes)
+  - Replica 1: CDR queries, traffic reports, quality reports (read-heavy)
+  - Replica 2: Reconciliation engine, invoice generation (batch processing)
+
+  Go Engine uses separate connection pools:
+  - db.Write → primary
+  - db.Read → replica (round-robin)
+  - db.Report → dedicated replica for heavy queries
+
+<span class="g">5. REDIS SCALING</span>
+─────────────────
+  Small deployment (< 1,000 sessions):
+  - Single Redis instance with RDB + AOF persistence
+
+  Medium deployment (1,000 - 10,000 sessions):
+  - Redis Sentinel (3 nodes) for automatic failover
+  - Separate Redis instance for CDR queue (write-heavy)
+
+  Large deployment (> 10,000 sessions):
+  - Redis Cluster (6+ nodes, 3 masters + 3 replicas)
+  - Hash slots distribute by tenant_id
+  - CDR queue on dedicated instance (not clustered — BRPOP doesn't shard)
+
+<span class="g">6. GO ENGINE HORIZONTAL SCALING</span>
+────────────────────────────────
+  Go Engine is stateless (all state in Redis/PostgreSQL):
+  - Multiple instances behind Nginx load balancer
+  - Sticky sessions not required
+  - Each instance: routing service + CDR processor + QoE collector
+  - Or split by role: API instances vs. worker instances
+
+  Rate trie loaded independently per instance (eventual consistency < 5s)
+  OpenSIPS rest_client round-robins across Go Engine instances
+
+<span class="g">7. OPENSIPS SCALING</span>
+────────────────────
+  Vertical: OpenSIPS handles 5,000-10,000 CPS on a single 8-core machine
+  Horizontal: DNS-based load balancing or Anycast IP
+  - Each OpenSIPS instance is stateless (dialog state in Redis)
+  - usrloc stored in Redis (cachedb_redis) for shared registration
+
+<span class="g">8. CLICKHOUSE FOR ANALYTICS</span>
+───────────────────────────
+  When CDR volume exceeds PostgreSQL query performance:
+  - Go CDR Processor dual-writes: PostgreSQL (operational) + ClickHouse (analytics)
+  - ClickHouse: columnar, compressed, 100x faster for aggregate queries
+  - Use for: revenue dashboards, traffic reports, margin analysis
+  - Retention: unlimited (ClickHouse handles billions of rows efficiently)
+  - PostgreSQL CDR retention can be shortened (6 months vs. 24)
+
+<span class="h">CAPACITY PLANNING REFERENCE</span>
+════════════════════════════
+
+  ┌────────────────────┬──────────────┬──────────────┬──────────────────┐
+  │ Scale              │ Essentials   │ Professional │ Enterprise       │
+  ├────────────────────┼──────────────┼──────────────┼──────────────────┤
+  │ Concurrent sessions│ 50-500       │ 500-2,000    │ 2,000-50,000     │
+  │ CPS                │ 5-50         │ 50-200       │ 200-5,000        │
+  │ CDRs/day           │ 50K-500K     │ 500K-5M      │ 5M-100M          │
+  │ Rate deck prefixes │ 10K-100K     │ 100K-1M      │ 1M-10M           │
+  ├────────────────────┼──────────────┼──────────────┼──────────────────┤
+  │ OpenSIPS           │ 1 instance   │ 1 instance   │ 2-4 instances    │
+  │ RTPEngine          │ 1 instance   │ 1-2 instances│ 2-8 instances    │
+  │ Go Engine          │ 1 instance   │ 2 instances  │ 4-8 instances    │
+  │ PostgreSQL         │ Single       │ Primary+1 rep│ Primary+2 rep    │
+  │ Redis              │ Single       │ Sentinel (3) │ Cluster (6+)     │
+  │ ClickHouse         │ Not needed   │ Optional     │ Recommended      │
+  ├────────────────────┼──────────────┼──────────────┼──────────────────┤
+  │ RAM (total)        │ 4GB          │ 16GB         │ 64-256GB         │
+  │ CPU (total)        │ 4 cores      │ 16 cores     │ 64-128 cores     │
+  │ Disk (CDR/month)   │ 5GB          │ 50GB         │ 500GB-5TB        │
+  └────────────────────┴──────────────┴──────────────┴──────────────────┘
+</pre>
+
+
+</div>
+</body>
+</html>

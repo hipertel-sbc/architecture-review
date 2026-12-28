@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC Platform</title>
+<meta name="claude:search" content="HyperTel SBC and Class 4 routing platform UI mockup. Light theme, professional telecom operations interface. Session border controller management, carrier interconnects, SIP signaling, media processing, call routing, live monitoring, SIP trace, CDR analysis. Designed for experienced telecom engineers and NOC managers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* HyperTel SBC — light professional telecom operations UI
+     Layout: slim sidebar + top header, warm neutral palette, easy on eyes */
+  --bg: #f5f6f8;
+  --bg-white: #ffffff;
+  --bg-hover: #f0f1f4;
+  --bg-subtle: #ecedf0;
+  --border: #e2e4e9;
+  --border-strong: #d1d4db;
+  --text: #1a1d23;
+  --text-secondary: #5a5f6b;
+  --text-muted: #8b8f9a;
+  --text-heading: #0f1115;
+
+  --blue: #2563eb;
+  --blue-light: #eff4ff;
+  --blue-hover: #1d4fd8;
+  --green: #059669;
+  --green-light: #ecfdf5;
+  --green-dark: #047857;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+  --cyan: #0891b2;
+  --cyan-light: #ecfeff;
+
+  --font: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', 'Menlo', monospace;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,.08);
+
+  --sidebar-w: 220px;
+  --header-h: 48px;
+  color-scheme: light;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+}
+
+/* ══════════ SIDEBAR ══════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-white);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0; height: 100%;
+}
+
+.sidebar-logo {
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  width: 28px; height: 28px;
+  background: var(--blue);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 11px; color: #fff;
+}
+
+.logo-text { font-weight: 700; font-size: 14px; color: var(--text-heading); letter-spacing: -0.02em; }
+.logo-sub { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+.nav-group { padding: 0 8px; margin-bottom: 2px; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted);
+  padding: 10px 10px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 6px;
+  cursor: pointer; color: var(--text-secondary);
+  font-size: 13px; font-weight: 450;
+  transition: all .12s;
+}
+
+.nav-item:hover { background: var(--bg-hover); color: var(--text); }
+
+.nav-item.active {
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.nav-icon { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; opacity: .7; }
+.nav-item.active .nav-icon { opacity: 1; }
+
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  padding: 1px 6px; border-radius: 10px;
+}
+
+.nav-badge.alert { background: var(--red-light); color: var(--red); }
+.nav-badge.info { background: var(--green-light); color: var(--green); }
+
+.sidebar-footer {
+  padding: 10px 12px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue-light); color: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 10px;
+}
+
+.user-name { font-size: 12px; font-weight: 600; }
+.user-role { font-size: 10px; color: var(--text-muted); }
+
+/* ══════════ MAIN ══════════ */
+.main { flex: 1; display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 0; }
+
+.header {
+  height: var(--header-h);
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px; flex-shrink: 0;
+}
+
+.bc { font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.bc-sep { color: var(--text-muted); font-size: 10px; }
+.bc-parent { color: var(--text-secondary); }
+.bc-current { color: var(--text-heading); font-weight: 600; }
+
+.spacer { flex: 1; }
+
+.search-box {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; width: 260px;
+}
+
+.search-box span { color: var(--text-muted); font-size: 12px; }
+
+.search-kbd {
+  font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+  background: var(--bg-white); padding: 1px 4px; border-radius: 3px;
+  border: 1px solid var(--border); margin-left: auto;
+}
+
+.h-btn {
+  width: 32px; height: 32px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg-white);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-secondary); font-size: 14px;
+  position: relative;
+}
+
+.h-btn:hover { background: var(--bg-hover); }
+
+.notif-dot {
+  position: absolute; top: 5px; right: 5px;
+  width: 6px; height: 6px; background: var(--red);
+  border-radius: 50%; border: 1.5px solid var(--bg-white);
+}
+
+/* ══════════ CONTENT ══════════ */
+.content { flex: 1; overflow-y: auto; padding: 20px; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.page-title { font-size: 18px; font-weight: 700; color: var(--text-heading); letter-spacing: -0.01em; }
+.page-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+.page-actions { display: flex; gap: 6px; }
+
+.btn {
+  padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 550;
+  cursor: pointer; border: 1px solid var(--border); background: var(--bg-white);
+  color: var(--text); display: flex; align-items: center; gap: 5px;
+  font-family: var(--font); transition: all .12s; box-shadow: var(--shadow-sm);
+}
+
+.btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+
+/* ══════════ KPI CARDS ══════════ */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+
+.kpi {
+  background: var(--bg-white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 16px;
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+
+.kpi::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+
+.kpi.k-blue::after { background: var(--blue); }
+.kpi.k-green::after { background: var(--green); }
+.kpi.k-amber::after { background: var(--amber); }
+.kpi.k-red::after { background: var(--red); }
+.kpi.k-purple::after { background: var(--purple); }
+.kpi.k-cyan::after { background: var(--cyan); }
+
+.kpi-label {
+  font-size: 11px; font-weight: 500; color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 24px; font-weight: 800; color: var(--text-heading);
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+
+.kpi-delta { font-size: 11px; font-weight: 500; margin-top: 3px; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+.kpi-delta.flat { color: var(--text-muted); }
+
+/* ══════════ PANELS ══════════ */
+.row { display: grid; gap: 12px; margin-bottom: 12px; }
+.row.r2 { grid-template-columns: 3fr 2fr; }
+.row.r2e { grid-template-columns: 1fr 1fr; }
+.row.r3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.card {
+  background: var(--bg-white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex; align-items: center; padding: 10px 14px;
+  border-bottom: 1px solid var(--border); gap: 8px;
+}
+
+.card-title { font-size: 13px; font-weight: 600; color: var(--text-heading); flex: 1; }
+.card-link { font-size: 11px; color: var(--blue); cursor: pointer; font-weight: 500; }
+.card-link:hover { text-decoration: underline; }
+.card-body { padding: 12px 14px; }
+.card-body.np { padding: 0; }
+
+/* ══════════ TABLE ══════════ */
+.t { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+.t th {
+  text-align: left; padding: 7px 12px; font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+  background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+
+.t td {
+  padding: 7px 12px; border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.t tr:last-child td { border-bottom: none; }
+.t tr:hover td { background: var(--bg-hover); }
+
+.mono { font-family: var(--mono); font-size: 11px; }
+
+/* ══════════ STATUS INDICATORS ══════════ */
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot.up { background: var(--green); }
+.dot.down { background: var(--red); }
+.dot.warn { background: var(--amber); }
+
+.tag {
+  display: inline-block; padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+}
+
+.tag-green { background: var(--green-light); color: var(--green-dark); }
+.tag-amber { background: var(--amber-light); color: var(--amber); }
+.tag-red { background: var(--red-light); color: var(--red); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-purple { background: var(--purple-light); color: var(--purple); }
+
+/* ══════════ ASR BAR ══════════ */
+.asr { display: flex; align-items: center; gap: 6px; }
+
+.asr-track { width: 50px; height: 4px; background: var(--bg-subtle); border-radius: 2px; overflow: hidden; }
+
+.asr-fill { height: 100%; border-radius: 2px; }
+.asr-fill.good { background: var(--green); }
+.asr-fill.mid { background: var(--amber); }
+.asr-fill.bad { background: var(--red); }
+
+/* ══════════ HEALTH MAP ══════════ */
+.health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
+
+.hc {
+  padding: 10px 6px; border-radius: var(--radius); text-align: center;
+  cursor: pointer; transition: transform .1s, box-shadow .1s;
+  border: 1px solid;
+}
+
+.hc:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+.hc.ok { background: var(--green-light); border-color: #bbf7d0; }
+.hc.mid { background: var(--amber-light); border-color: #fde68a; }
+.hc.bad { background: var(--red-light); border-color: #fecaca; }
+
+.hc-name { font-size: 10px; font-weight: 600; color: var(--text); }
+.hc-val { font-size: 15px; font-weight: 800; margin-top: 1px; }
+.hc.ok .hc-val { color: var(--green); }
+.hc.mid .hc-val { color: var(--amber); }
+.hc.bad .hc-val { color: var(--red); }
+
+/* ══════════ ALERT ══════════ */
+.alert {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: var(--radius); margin-bottom: 12px;
+  font-size: 12px; border: 1px solid;
+}
+
+.alert.a-warn { background: var(--amber-light); border-color: #fde68a; color: #92400e; }
+.alert.a-crit { background: var(--red-light); border-color: #fecaca; color: #991b1b; }
+
+.alert-icon { font-size: 14px; flex-shrink: 0; }
+.alert-text { flex: 1; }
+.alert-text strong { font-weight: 600; }
+.alert-time { font-size: 10px; opacity: .6; }
+
+/* ══════════ TIMELINE ══════════ */
+.tl-item { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.tl-item:last-child { border-bottom: none; }
+
+.tl-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.tl-dot.info { background: var(--blue); }
+.tl-dot.ok { background: var(--green); }
+.tl-dot.warn { background: var(--amber); }
+.tl-dot.err { background: var(--red); }
+
+.tl-text { font-size: 12px; color: var(--text); }
+.tl-time { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+/* ══════════ SIP LADDER ══════════ */
+.ladder {
+  background: var(--bg-white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.ladder-head {
+  display: flex; justify-content: space-around;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+
+.le { text-align: center; min-width: 110px; }
+.le-name { font-size: 11px; font-weight: 600; color: var(--text-heading); }
+.le-ip { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+
+.lm {
+  display: flex; align-items: center; padding: 3px 0; font-size: 11px;
+}
+
+.lm-time { font-family: var(--mono); font-size: 9px; color: var(--text-muted); width: 70px; text-align: right; padding-right: 6px; flex-shrink: 0; }
+
+.lm-arrow {
+  flex: 1; height: 20px; position: relative; margin: 0 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.lm-arrow::before {
+  content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+}
+
+.lm-arrow.r::before { background: var(--blue); }
+.lm-arrow.l::before { background: var(--green); }
+.lm-arrow.err::before { background: var(--red); }
+.lm-arrow.fo::before { background: var(--amber); }
+
+.lm-label {
+  position: relative; z-index: 1;
+  padding: 1px 8px; border-radius: 3px; font-size: 10px; font-weight: 600;
+  white-space: nowrap;
+}
+
+.lm-arrow.r .lm-label { background: var(--blue-light); color: var(--blue); }
+.lm-arrow.l .lm-label { background: var(--green-light); color: var(--green); }
+.lm-arrow.err .lm-label { background: var(--red-light); color: var(--red); }
+.lm-arrow.fo .lm-label { background: var(--amber-light); color: var(--amber); }
+
+.ladder-foot {
+  padding-top: 10px; border-top: 1px solid var(--border); margin-top: 14px;
+  font-size: 11px; color: var(--text-secondary); display: flex; gap: 20px;
+}
+
+/* ══════════ TABS ══════════ */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+
+.tab-item {
+  padding: 7px 12px; font-size: 12px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-item:hover { color: var(--text); }
+.tab-item.active { color: var(--blue); border-color: var(--blue); font-weight: 600; }
+
+/* ══════════ WIZARD ══════════ */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.3); z-index: 100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.overlay.active { display: flex; }
+
+.wizard {
+  background: var(--bg-white); border: 1px solid var(--border);
+  border-radius: 16px; width: 640px; max-height: 85vh;
+  overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.15);
+}
+
+.wiz-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.wiz-title { font-size: 16px; font-weight: 700; color: var(--text-heading); }
+.wiz-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+.wiz-steps {
+  display: flex; gap: 4px; padding: 12px 22px; border-bottom: 1px solid var(--border);
+}
+
+.ws {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 500; color: var(--text-muted); flex: 1;
+}
+
+.ws-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  background: var(--bg-subtle); color: var(--text-muted);
+}
+
+.ws.active { color: var(--blue); }
+.ws.active .ws-num { background: var(--blue); color: #fff; }
+.ws.done { color: var(--green); }
+.ws.done .ws-num { background: var(--green-light); color: var(--green); }
+
+.wiz-body { padding: 18px 22px; }
+
+.fg { margin-bottom: 14px; }
+.fl { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+
+.fi {
+  width: 100%; padding: 7px 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg-white);
+  color: var(--text); font-size: 13px; font-family: var(--font); outline: none;
+}
+
+.fi:focus { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-light); }
+
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.ai-hint {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px; border-radius: 6px;
+  background: var(--purple-light); border: 1px solid #ddd6fe;
+  color: var(--purple); font-size: 11px; margin-top: 6px;
+}
+
+.wiz-foot { display: flex; justify-content: space-between; padding: 14px 22px; border-top: 1px solid var(--border); }
+
+/* ══════════ VIEWS ══════════ */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ══════════ UX NOTE ══════════ */
+.ux {
+  margin: 16px 0; padding: 12px 16px;
+  background: var(--purple-light); border: 1px solid #ddd6fe;
+  border-radius: var(--radius-lg); font-size: 12px; color: #4c1d95;
+  position: relative;
+}
+
+.ux::before {
+  content: 'DESIGN NOTE'; position: absolute; top: -7px; left: 12px;
+  background: var(--bg); padding: 0 5px; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.06em; color: var(--purple);
+}
+
+.ux strong { color: var(--purple); }
+
+.ux ul { margin-top: 4px; padding-left: 14px; }
+.ux li { margin-bottom: 2px; font-size: 11px; }
+
+.ptag {
+  display: inline-block; padding: 1px 5px; border-radius: 3px;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+
+.ptag.exec { background: #fef3c7; color: #92400e; }
+.ptag.mgr { background: var(--blue-light); color: var(--blue); }
+.ptag.ops { background: var(--green-light); color: var(--green); }
+
+/* ══════════ FEATURE LIST ══════════ */
+.feat-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+
+.feat-cat {
+  background: var(--bg-white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+
+.feat-cat-head {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; color: var(--text-heading);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.feat-count {
+  font-size: 10px; font-weight: 600; padding: 1px 6px;
+  border-radius: 10px; background: var(--blue-light); color: var(--blue);
+}
+
+.feat-list { padding: 8px 14px; }
+
+.feat-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 0; font-size: 12px; color: var(--text-secondary);
+}
+
+.feat-item .fi-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--blue); flex-shrink: 0; opacity: .5;
+}
+
+/* ══════════ AI BAR ══════════ */
+.ai-bar {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  width: 540px; background: var(--bg-white);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.12); z-index: 50;
+  display: flex; align-items: center; padding: 5px 6px 5px 14px; gap: 6px;
+}
+
+.ai-bar .ai-icon { color: var(--purple); font-size: 15px; }
+
+.ai-bar input {
+  flex: 1; background: none; border: none; color: var(--text);
+  font-size: 12px; font-family: var(--font); outline: none;
+}
+
+.ai-bar input::placeholder { color: var(--text-muted); }
+
+.ai-bar .ai-go {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--blue); border: none; color: #fff;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+
+.ai-bar .ai-go:hover { background: var(--blue-hover); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">HT</div>
+    <div>
+      <div class="logo-text">HyperTel SBC</div>
+      <div class="logo-sub">Session Border Controller</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group">
+      <div class="nav-group-label">Monitor</div>
+      <div class="nav-item active" onclick="showView('dashboard')">
+        <span class="nav-icon">◉</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showView('livecalls')">
+        <span class="nav-icon">◎</span> Live Sessions
+        <span class="nav-badge info">847</span>
+      </div>
+      <div class="nav-item" onclick="showView('siptrace')">
+        <span class="nav-icon">⟐</span> SIP Trace
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">◫</span> Quality & Alarms
+        <span class="nav-badge alert">3</span>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Interconnects</div>
+      <div class="nav-item" onclick="showView('carriers')">
+        <span class="nav-icon">⇌</span> Carriers & Trunks
+      </div>
+      <div class="nav-item" onclick="showView('routing')">
+        <span class="nav-icon">⇥</span> Routing Engine
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⟡</span> Number Plans
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⊕</span> DIDs
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">SBC Config</div>
+      <div class="nav-item" onclick="showView('signaling')">
+        <span class="nav-icon">≡</span> SIP Signaling
+      </div>
+      <div class="nav-item" onclick="showView('media')">
+        <span class="nav-icon">▸</span> Media & Codecs
+      </div>
+      <div class="nav-item" onclick="showView('network')">
+        <span class="nav-icon">◈</span> Networking
+      </div>
+      <div class="nav-item" onclick="showView('security')">
+        <span class="nav-icon">⊛</span> Security
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Reports</div>
+      <div class="nav-item">
+        <span class="nav-icon">▤</span> CDR Search
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">◧</span> Traffic Analytics
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⊡</span> Quality Reports
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">System</div>
+      <div class="nav-item">
+        <span class="nav-icon">⊜</span> Users & Roles
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⊗</span> HA & Failover
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⚙</span> Administration
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">NM</div>
+    <div>
+      <div class="user-name">NOC Manager</div>
+      <div class="user-role">Operations</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+  <header class="header">
+    <div class="bc">
+      <span class="bc-parent">Monitor</span>
+      <span class="bc-sep">›</span>
+      <span class="bc-current" id="bc-page">Dashboard</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="search-box">
+      <span>⌕</span>
+      <span>Search carriers, calls, DIDs...</span>
+      <span class="search-kbd">⌘K</span>
+    </div>
+    <button class="h-btn">🔔<span class="notif-dot"></span></button>
+    <button class="h-btn">⚡</button>
+  </header>
+
+  <div class="content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Operations Dashboard</div>
+          <div class="page-sub">Platform health — <span style="font-family:var(--mono);font-size:11px">Dec 17, 2026 · 12:34 UTC</span></div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-sm">↻ Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="showWiz()">+ Add Carrier</button>
+        </div>
+      </div>
+
+      <div class="alert a-warn">
+        <span class="alert-icon">⚠</span>
+        <span class="alert-text"><strong>Carrier Degraded:</strong> Telia Finland ASR dropped to 34.2% — auto-failover to Telenor activated</span>
+        <span class="alert-time">3 min ago</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi k-blue"><div class="kpi-label">Active Sessions</div><div class="kpi-value">847</div><div class="kpi-delta up">↑ 12% vs avg</div></div>
+        <div class="kpi k-green"><div class="kpi-label">Platform ASR</div><div class="kpi-value">67.4%</div><div class="kpi-delta up">↑ 2.1% today</div></div>
+        <div class="kpi k-cyan"><div class="kpi-label">Avg ACD</div><div class="kpi-value">4:12</div><div class="kpi-delta flat">— steady</div></div>
+        <div class="kpi k-purple"><div class="kpi-label">Total CPS</div><div class="kpi-value">48.3</div><div class="kpi-delta up">↑ peak: 72</div></div>
+      </div>
+
+      <!-- Health Map -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head">
+          <div class="card-title">Carrier Health Map</div>
+          <span style="font-size:10px;color:var(--text-muted)">Click to drill down</span>
+          <div class="spacer"></div>
+          <span class="card-link">All Carriers →</span>
+        </div>
+        <div class="card-body">
+          <div class="health-grid">
+            <div class="hc ok"><div class="hc-name">AT&T</div><div class="hc-val">72%</div></div>
+            <div class="hc ok"><div class="hc-name">Lumen</div><div class="hc-val">68%</div></div>
+            <div class="hc mid"><div class="hc-name">Telia FI</div><div class="hc-val">34%</div></div>
+            <div class="hc ok"><div class="hc-name">Telenor</div><div class="hc-val">71%</div></div>
+            <div class="hc ok"><div class="hc-name">BICS</div><div class="hc-val">65%</div></div>
+            <div class="hc ok"><div class="hc-name">Tata</div><div class="hc-val">63%</div></div>
+            <div class="hc mid"><div class="hc-name">Bharti</div><div class="hc-val">48%</div></div>
+            <div class="hc ok"><div class="hc-name">IDT</div><div class="hc-val">69%</div></div>
+            <div class="hc ok"><div class="hc-name">Vonage</div><div class="hc-val">74%</div></div>
+            <div class="hc bad"><div class="hc-name">Etisalat</div><div class="hc-val">22%</div></div>
+            <div class="hc ok"><div class="hc-name">du UAE</div><div class="hc-val">61%</div></div>
+            <div class="hc ok"><div class="hc-name">Orange</div><div class="hc-val">70%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row r2">
+        <!-- Carrier Table -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Carrier Performance — Live</div>
+            <span class="card-link">View All →</span>
+          </div>
+          <div class="card-body np">
+            <table class="t">
+              <thead><tr><th>Carrier</th><th>Status</th><th>ASR</th><th>ACD</th><th>Active</th><th>CPS</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="dot up"></span><strong>AT&T Transit</strong></td>
+                  <td><span class="tag tag-green">UP</span></td>
+                  <td><div class="asr"><div class="asr-track"><div class="asr-fill good" style="width:72%"></div></div><span class="mono">72.1%</span></div></td>
+                  <td class="mono">4:32</td><td class="mono">142</td><td class="mono">12.4</td>
+                  <td><button class="btn btn-sm">⋯</button></td>
+                </tr>
+                <tr>
+                  <td><span class="dot up"></span><strong>Lumen Voice</strong></td>
+                  <td><span class="tag tag-green">UP</span></td>
+                  <td><div class="asr"><div class="asr-track"><div class="asr-fill good" style="width:68%"></div></div><span class="mono">68.3%</span></div></td>
+                  <td class="mono">3:48</td><td class="mono">98</td><td class="mono">8.7</td>
+                  <td><button class="btn btn-sm">⋯</button></td>
+                </tr>
+                <tr>
+                  <td><span class="dot warn"></span><strong>Telia Finland</strong></td>
+                  <td><span class="tag tag-amber">DEGRADED</span></td>
+                  <td><div class="asr"><div class="asr-track"><div class="asr-fill bad" style="width:34%"></div></div><span class="mono" style="color:var(--red)">34.2%</span></div></td>
+                  <td class="mono">1:12</td><td class="mono">23</td><td class="mono">3.1</td>
+                  <td><button class="btn btn-sm">⋯</button></td>
+                </tr>
+                <tr>
+                  <td><span class="dot up"></span><strong>BICS</strong></td>
+                  <td><span class="tag tag-green">UP</span></td>
+                  <td><div class="asr"><div class="asr-track"><div class="asr-fill good" style="width:65%"></div></div><span class="mono">65.4%</span></div></td>
+                  <td class="mono">5:11</td><td class="mono">187</td><td class="mono">15.2</td>
+                  <td><button class="btn btn-sm">⋯</button></td>
+                </tr>
+                <tr>
+                  <td><span class="dot down"></span><strong>Etisalat</strong></td>
+                  <td><span class="tag tag-red">DOWN</span></td>
+                  <td><div class="asr"><div class="asr-track"><div class="asr-fill bad" style="width:22%"></div></div><span class="mono" style="color:var(--red)">22.1%</span></div></td>
+                  <td class="mono">0:48</td><td class="mono">3</td><td class="mono">0.4</td>
+                  <td><button class="btn btn-sm">⋯</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Activity</div>
+            <span class="card-link">All →</span>
+          </div>
+          <div class="card-body">
+            <div class="tl-item"><div class="tl-dot err"></div><div><div class="tl-text"><strong>Auto-failover:</strong> Telia FI → Telenor (ASR &lt; 40%)</div><div class="tl-time">3 min ago · System</div></div></div>
+            <div class="tl-item"><div class="tl-dot warn"></div><div><div class="tl-text"><strong>Carrier down:</strong> Etisalat not responding to OPTIONS</div><div class="tl-time">12 min ago · System</div></div></div>
+            <div class="tl-item"><div class="tl-dot ok"></div><div><div class="tl-text"><strong>New trunk live:</strong> Orange France (TLS, 100 ch)</div><div class="tl-time">2 hours ago · Ahmed K.</div></div></div>
+            <div class="tl-item"><div class="tl-dot info"></div><div><div class="tl-text"><strong>Config change:</strong> BICS codec list updated (added G.722)</div><div class="tl-time">4 hours ago · System</div></div></div>
+            <div class="tl-item"><div class="tl-dot ok"></div><div><div class="tl-text"><strong>HA sync:</strong> Standby node synced — 0 config diff</div><div class="tl-time">6 hours ago · System</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary KPIs -->
+      <div class="kpi-row" style="grid-template-columns:repeat(6,1fr)">
+        <div class="kpi k-green"><div class="kpi-label">Carriers Online</div><div class="kpi-value" style="font-size:18px">18<span style="font-size:11px;color:var(--text-muted)">/20</span></div></div>
+        <div class="kpi k-blue"><div class="kpi-label">SIP Interfaces</div><div class="kpi-value" style="font-size:18px">4</div></div>
+        <div class="kpi k-cyan"><div class="kpi-label">Media Realms</div><div class="kpi-value" style="font-size:18px">3</div></div>
+        <div class="kpi k-purple"><div class="kpi-label">Routes Active</div><div class="kpi-value" style="font-size:18px">847</div></div>
+        <div class="kpi k-green"><div class="kpi-label">TLS Certs</div><div class="kpi-value" style="font-size:18px">OK</div></div>
+        <div class="kpi k-amber"><div class="kpi-label">HA Status</div><div class="kpi-value" style="font-size:18px">Active</div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ SIP TRACE ══════════ -->
+    <div class="view" id="view-siptrace">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SIP Trace</div>
+          <div class="page-sub">One-click SIP ladder — no Wireshark needed</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-sm">⊞ Export pcap</button>
+          <button class="btn btn-sm">📋 Share (topology hidden)</button>
+          <button class="btn btn-primary btn-sm">⟐ New Capture</button>
+        </div>
+      </div>
+
+      <div class="ladder">
+        <div class="ladder-head">
+          <div class="le"><div class="le-name">Caller</div><div class="le-ip">203.0.113.10:5060</div></div>
+          <div class="le"><div class="le-name">HyperTel SBC</div><div class="le-ip">198.51.100.1:5060</div></div>
+          <div class="le"><div class="le-name">Telia (Primary)</div><div class="le-ip">192.0.2.50:5060</div></div>
+          <div class="le"><div class="le-name">Telenor (Backup)</div><div class="le-ip">192.0.2.80:5060</div></div>
+        </div>
+        <div style="padding:0 50px">
+          <div class="lm"><span class="lm-time">12:34:01.123</span><div style="width:25%"><div class="lm-arrow r"><span class="lm-label">INVITE</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:01.125</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow r"><span class="lm-label">INVITE</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:01.340</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow err"><span class="lm-label">503 Unavailable</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:01.342</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow fo"><span class="lm-label">INVITE (failover)</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:01.890</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">100 Trying</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:02.100</span><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">180 Ringing</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:05.432</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">200 OK</span></div></div></div>
+          <div class="lm"><span class="lm-time">12:34:05.434</span><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">200 OK</span></div></div></div>
+        </div>
+        <div class="ladder-foot">
+          <span><strong>Call-ID:</strong> <span class="mono">a84b4c76e66710</span></span>
+          <span><strong>Duration:</strong> 4:32</span>
+          <span><strong>Result:</strong> <span style="color:var(--green);font-weight:600">Connected via failover</span></span>
+          <span><strong>Failover:</strong> <span style="color:var(--red)">503 from Telia</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CARRIERS ══════════ -->
+    <div class="view" id="view-carriers">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Carriers & Trunks</div>
+          <div class="page-sub">SIP interconnections — vendors and customers</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" onclick="showWiz()">+ Add Carrier</button>
+        </div>
+      </div>
+
+      <div class="ux">
+        <strong>3-Step Carrier Onboarding</strong> — AudioCodes requires 16 steps (IP Interface → Media Realm → SIP Interface → Proxy Set → IP Profile → IP Group → Classification → Routing). Oracle's session-agent has 87 fields. Ribbon needs Signaling Group + SIP Server Table + Media List + Transformation Table + Call Routing Table.
+        <ul>
+          <li><strong>HyperTel:</strong> 3 steps — Identity, Capacity, Routing. System auto-creates SIP interface, media realm, proxy. Advanced settings exist but are hidden.</li>
+          <li><span class="ptag ops">Operator</span> 90 seconds to add a carrier. <span class="ptag mgr">Manager</span> Approves before going live. <span class="ptag exec">Executive</span> Sees new carrier in health map instantly.</li>
+        </ul>
+      </div>
+
+      <!-- Carrier Cards -->
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-head">
+          <span class="dot up"></span>
+          <div class="card-title">AT&T Transit</div>
+          <span class="tag tag-purple">VENDOR</span>
+          <div class="spacer"></div>
+          <button class="btn btn-sm">⟐ Trace</button>
+          <button class="btn btn-sm">▤ CDRs</button>
+          <button class="btn btn-sm">⚙ Config</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border)">
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ASR</div><div style="font-size:17px;font-weight:800;color:var(--green)">72.1%</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ACD</div><div style="font-size:17px;font-weight:800;color:var(--blue)">4:32</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ACTIVE</div><div style="font-size:17px;font-weight:800;color:var(--blue)">142</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">CPS</div><div style="font-size:17px;font-weight:800;color:var(--blue)">12.4</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">CHANNELS</div><div style="font-size:17px;font-weight:800;color:var(--blue)">142/500</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">TRANSPORT</div><div style="font-size:17px;font-weight:800;color:var(--text-secondary)">TLS</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-head">
+          <span class="dot warn"></span>
+          <div class="card-title">Telia Finland</div>
+          <span class="tag tag-purple">VENDOR</span>
+          <span class="tag tag-amber" style="margin-left:4px">FAILOVER ACTIVE</span>
+          <div class="spacer"></div>
+          <button class="btn btn-sm" style="border-color:var(--amber);color:var(--amber)">⚠ Troubleshoot</button>
+          <button class="btn btn-sm">⟐ Trace</button>
+          <button class="btn btn-sm">⚙ Config</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border)">
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ASR</div><div style="font-size:17px;font-weight:800;color:var(--red)">34.2%</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ACD</div><div style="font-size:17px;font-weight:800;color:var(--amber)">1:12</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">ACTIVE</div><div style="font-size:17px;font-weight:800;color:var(--blue)">23</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">FAIL RATE</div><div style="font-size:17px;font-weight:800;color:var(--red)">65.8%</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">TOP ERROR</div><div style="font-size:17px;font-weight:800;color:var(--red)">503</div></div>
+          <div style="background:var(--bg-white);padding:10px 14px;text-align:center"><div style="font-size:10px;color:var(--text-muted)">TRANSPORT</div><div style="font-size:17px;font-weight:800;color:var(--text-secondary)">UDP</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ROUTING ══════════ -->
+    <div class="view" id="view-routing">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Routing Engine</div>
+          <div class="page-sub">LCR, quality-based, priority, failover — all in one engine</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-sm">⟐ Test Route</button>
+          <button class="btn btn-primary btn-sm">+ Add Route</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab-item active">Route Plans</div>
+        <div class="tab-item">Routing Rules</div>
+        <div class="tab-item">Failover Config</div>
+        <div class="tab-item">Auto-Quality Gates</div>
+        <div class="tab-item">Simulator</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Default Plan — International</div>
+          <span style="font-size:10px;color:var(--text-muted)">Strategy: LCR + Quality Gate</span>
+        </div>
+        <div class="card-body np">
+          <table class="t">
+            <thead><tr><th>#</th><th>Carrier</th><th>Strategy</th><th>ASR Gate</th><th>ACD Gate</th><th>Weight</th><th>Status</th><th>Win%</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="color:var(--blue);font-weight:700">1</td>
+                <td><span class="dot up"></span><strong>AT&T Transit</strong></td>
+                <td>LCR Primary</td>
+                <td class="mono">≥50%</td><td class="mono">≥2:00</td><td class="mono">40%</td>
+                <td><span class="tag tag-green">Active</span></td>
+                <td class="mono">38%</td>
+                <td><button class="btn btn-sm">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--blue);font-weight:700">2</td>
+                <td><span class="dot up"></span><strong>BICS</strong></td>
+                <td>LCR Secondary</td>
+                <td class="mono">≥45%</td><td class="mono">≥1:30</td><td class="mono">35%</td>
+                <td><span class="tag tag-green">Active</span></td>
+                <td class="mono">32%</td>
+                <td><button class="btn btn-sm">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--blue);font-weight:700">3</td>
+                <td><span class="dot warn"></span><strong>Telia Finland</strong></td>
+                <td>Quality Backup</td>
+                <td class="mono" style="color:var(--red)">≥50% FAIL</td><td class="mono">≥1:00</td><td class="mono">15%</td>
+                <td><span class="tag tag-amber">Auto-Off</span></td>
+                <td class="mono" style="color:var(--red)">0%</td>
+                <td><button class="btn btn-sm">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--blue);font-weight:700">4</td>
+                <td><span class="dot up"></span><strong>Telenor</strong></td>
+                <td>Failover</td>
+                <td class="mono">≥40%</td><td class="mono">≥1:00</td><td class="mono">10%</td>
+                <td><span class="tag tag-green">Active</span></td>
+                <td class="mono">30%</td>
+                <td><button class="btn btn-sm">⋯</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SBC: SIGNALING ══════════ -->
+    <div class="view" id="view-signaling">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SIP Signaling Configuration</div>
+          <div class="page-sub">SIP profiles, header manipulation, registration, protocol settings</div>
+        </div>
+      </div>
+
+      <div class="ux">
+        <strong>SBC Feature Scope — Pure SBC + Class 4</strong>. No billing, no rating. These are the exact feature categories that AudioCodes, Oracle, and Ribbon SBC provide. Ribbon's billing is a separate product (PSX doesn't do billing either).
+      </div>
+
+      <div class="feat-grid">
+        <div class="feat-cat">
+          <div class="feat-cat-head">SIP Signaling <span class="feat-count">18</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>B2BUA Mode (OpenSIPS)</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Proxy Mode</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP over UDP / TCP / TLS / WSS</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Registration (inbound + outbound)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Header Manipulation (regex rules)</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Profiles (timers, options per trunk)</div>
+            <div class="feat-item"><span class="fi-dot"></span>REFER / PRACK / UPDATE handling</div>
+            <div class="feat-item"><span class="fi-dot"></span>Topology Hiding</div>
+            <div class="feat-item"><span class="fi-dot"></span>STIR/SHAKEN</div>
+            <div class="feat-item"><span class="fi-dot"></span>Call Forking (up to 8 endpoints)</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Session Timers</div>
+            <div class="feat-item"><span class="fi-dot"></span>OPTIONS Keep-Alive</div>
+            <div class="feat-item"><span class="fi-dot"></span>Multi-Tenancy / Virtual SBC</div>
+            <div class="feat-item"><span class="fi-dot"></span>Message Conditions & Policies</div>
+            <div class="feat-item"><span class="fi-dot"></span>SDP Manipulation</div>
+            <div class="feat-item"><span class="fi-dot"></span>SUBSCRIBE/NOTIFY (MWI, Presence)</div>
+            <div class="feat-item"><span class="fi-dot"></span>INFO Method (DTMF relay)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Early Media handling</div>
+          </div>
+        </div>
+
+        <div class="feat-cat">
+          <div class="feat-cat-head">Media & Codecs <span class="feat-count">14</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>RTP Relay / Proxy (RTPEngine)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Transcoding (G.711/G.729/G.722/Opus)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Codec Negotiation & Filtering</div>
+            <div class="feat-item"><span class="fi-dot"></span>SRTP / DTLS-SRTP</div>
+            <div class="feat-item"><span class="fi-dot"></span>Media Anchoring (force through SBC)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Call Recording (built-in RTPEngine)</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIPREC Protocol (external SRS)</div>
+            <div class="feat-item"><span class="fi-dot"></span>DTMF Interworking (RFC2833/INFO/Inband)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Jitter Buffer (adaptive)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Silence Suppression / VAD</div>
+            <div class="feat-item"><span class="fi-dot"></span>Comfort Noise Generation</div>
+            <div class="feat-item"><span class="fi-dot"></span>ICE / STUN / TURN</div>
+            <div class="feat-item"><span class="fi-dot"></span>RTP/RTCP Statistics Collection</div>
+            <div class="feat-item"><span class="fi-dot"></span>T.38 Fax over IP</div>
+          </div>
+        </div>
+
+        <div class="feat-cat">
+          <div class="feat-cat-head">Routing Engine (Class 4) <span class="feat-count">16</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>LCR (Least Cost Routing)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Priority-Based Routing</div>
+            <div class="feat-item"><span class="fi-dot"></span>Quality-Based (ASR/MOS/Jitter thresholds)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Percentage / Weight-Based</div>
+            <div class="feat-item"><span class="fi-dot"></span>Time-of-Day Routing</div>
+            <div class="feat-item"><span class="fi-dot"></span>CLI-Based Routing (by CallerID)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Tiered Routing</div>
+            <div class="feat-item"><span class="fi-dot"></span>Round Robin</div>
+            <div class="feat-item"><span class="fi-dot"></span>Failover by SIP Cause Code</div>
+            <div class="feat-item"><span class="fi-dot"></span>Auto-Remove Poor Routes</div>
+            <div class="feat-item"><span class="fi-dot"></span>CPS Rate Limiting / CAC</div>
+            <div class="feat-item"><span class="fi-dot"></span>Concurrent Call Limits</div>
+            <div class="feat-item"><span class="fi-dot"></span>Dial Plan / Number Manipulation</div>
+            <div class="feat-item"><span class="fi-dot"></span>LRN / Number Portability</div>
+            <div class="feat-item"><span class="fi-dot"></span>Custom Routing Logic (Go engine)</div>
+            <div class="feat-item"><span class="fi-dot"></span>ASR+ Predictive Routing</div>
+          </div>
+        </div>
+
+        <div class="feat-cat">
+          <div class="feat-cat-head">Networking <span class="feat-count">10</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>Multi-homed IP Interfaces</div>
+            <div class="feat-item"><span class="fi-dot"></span>Runtime Interface Binding (sockets_mgm)</div>
+            <div class="feat-item"><span class="fi-dot"></span>VLANs / Ethernet Devices</div>
+            <div class="feat-item"><span class="fi-dot"></span>Static Routes</div>
+            <div class="feat-item"><span class="fi-dot"></span>Media Realms (RTP port ranges)</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Interfaces (listen addresses)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Bond Sockets (OpenSIPS 4.0)</div>
+            <div class="feat-item"><span class="fi-dot"></span>QoS / DiffServ / ToS</div>
+            <div class="feat-item"><span class="fi-dot"></span>NAT Traversal</div>
+            <div class="feat-item"><span class="fi-dot"></span>DNS (internal table + SRV)</div>
+          </div>
+        </div>
+
+        <div class="feat-cat">
+          <div class="feat-cat-head">Security <span class="feat-count">12</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>TLS 1.2 / 1.3</div>
+            <div class="feat-item"><span class="fi-dot"></span>Mutual TLS (mTLS)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Certificate Management (CA store)</div>
+            <div class="feat-item"><span class="fi-dot"></span>IP-Based ACLs / Firewall</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Rate Limiting / Anti-DoS</div>
+            <div class="feat-item"><span class="fi-dot"></span>Intrusion Detection (SIP IDS)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Digest Authentication</div>
+            <div class="feat-item"><span class="fi-dot"></span>IP + Digest Combo Auth</div>
+            <div class="feat-item"><span class="fi-dot"></span>RTP Block / Media ACL</div>
+            <div class="feat-item"><span class="fi-dot"></span>Geo-IP Blocking</div>
+            <div class="feat-item"><span class="fi-dot"></span>RBAC (Role-Based Access Control)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Two-Factor Authentication</div>
+          </div>
+        </div>
+
+        <div class="feat-cat">
+          <div class="feat-cat-head">Monitoring & Reports <span class="feat-count">12</span></div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="fi-dot"></span>Live Call Monitoring</div>
+            <div class="feat-item"><span class="fi-dot"></span>SIP Trace / Ladder Diagrams</div>
+            <div class="feat-item"><span class="fi-dot"></span>CDR Generation & Search</div>
+            <div class="feat-item"><span class="fi-dot"></span>Real-Time Dashboard</div>
+            <div class="feat-item"><span class="fi-dot"></span>ASR / ACD / ALOC Reports</div>
+            <div class="feat-item"><span class="fi-dot"></span>Per-Carrier Quality Reports</div>
+            <div class="feat-item"><span class="fi-dot"></span>Carrier Win Rate Analytics</div>
+            <div class="feat-item"><span class="fi-dot"></span>SNMP / Syslog</div>
+            <div class="feat-item"><span class="fi-dot"></span>Alarms & Notifications</div>
+            <div class="feat-item"><span class="fi-dot"></span>CDR Export (CSV/XLSX)</div>
+            <div class="feat-item"><span class="fi-dot"></span>Scheduled Reports (auto-email)</div>
+            <div class="feat-item"><span class="fi-dot"></span>CDR Anomaly Detection</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ux" style="margin-top:16px">
+        <strong>Total: 82 features across 6 categories</strong> — This is the pure SBC + Class 4 scope. No billing, no rating, no invoicing. Billing is a separate product that connects via API for balance checks and CDR forwarding.
+        <ul>
+          <li><strong>SBC (signaling + media + networking + security):</strong> 54 features — matches or exceeds AudioCodes, Oracle, Ribbon</li>
+          <li><strong>Class 4 (routing engine + monitoring):</strong> 28 features — matches ConnexCS, Kolmisoft, exceeds hardware SBCs</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ══════════ LIVE CALLS ══════════ -->
+    <div class="view" id="view-livecalls">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Live Sessions</div>
+          <div class="page-sub">Real-time active calls — auto-refreshes every second</div>
+        </div>
+      </div>
+
+      <div class="kpi-row" style="grid-template-columns:repeat(5,1fr)">
+        <div class="kpi k-blue"><div class="kpi-label">Active</div><div class="kpi-value" style="font-size:20px">847</div></div>
+        <div class="kpi k-green"><div class="kpi-label">Connecting</div><div class="kpi-value" style="font-size:20px">23</div></div>
+        <div class="kpi k-amber"><div class="kpi-label">Ringing</div><div class="kpi-value" style="font-size:20px">41</div></div>
+        <div class="kpi k-cyan"><div class="kpi-label">Peak Today</div><div class="kpi-value" style="font-size:20px">1,204</div></div>
+        <div class="kpi k-purple"><div class="kpi-label">Total Today</div><div class="kpi-value" style="font-size:20px">28.4K</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Active Sessions</div><span style="font-size:10px;color:var(--text-muted)">10 of 847</span></div>
+        <div class="card-body np">
+          <table class="t">
+            <thead><tr><th>Dir</th><th>From</th><th>To</th><th>Carrier</th><th>Duration</th><th>Codec</th><th>MOS</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-green">IN</span></td>
+                <td class="mono">+1-212-555-0142</td><td class="mono">+44-20-7946-0958</td>
+                <td>AT&T</td><td class="mono" style="color:var(--green)">04:32</td>
+                <td class="mono" style="font-size:10px">G.711a</td><td class="mono" style="color:var(--green)">4.3</td>
+                <td><button class="btn btn-sm">⟐</button></td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-blue">OUT</span></td>
+                <td class="mono">+44-7700-900123</td><td class="mono">+92-321-555-7890</td>
+                <td>BICS</td><td class="mono" style="color:var(--green)">01:17</td>
+                <td class="mono" style="font-size:10px">G.729</td><td class="mono" style="color:var(--green)">4.1</td>
+                <td><button class="btn btn-sm">⟐</button></td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-green">IN</span></td>
+                <td class="mono">+971-50-123-4567</td><td class="mono">+1-305-555-0199</td>
+                <td>Telenor</td><td class="mono" style="color:var(--green)">00:48</td>
+                <td class="mono" style="font-size:10px">G.711u</td><td class="mono" style="color:var(--amber)">3.6</td>
+                <td><button class="btn btn-sm">⟐</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ PLACEHOLDER VIEWS ══════════ -->
+    <div class="view" id="view-media">
+      <div class="page-title">Media & Codecs</div>
+      <div class="page-sub" style="margin-bottom:16px">Codec groups, media realms, transcoding, recording, SRTP profiles</div>
+      <div class="card"><div class="card-head"><div class="card-title">Codec Groups</div><button class="btn btn-primary btn-sm">+ Add Group</button></div>
+      <div class="card-body np"><table class="t"><thead><tr><th>Group</th><th>Codecs</th><th>Ptime</th><th>Used By</th><th></th></tr></thead><tbody>
+        <tr><td><strong>Default</strong></td><td class="mono">G.711a, G.711u, G.729, G.722</td><td class="mono">20ms</td><td>12 carriers</td><td><button class="btn btn-sm">Edit</button></td></tr>
+        <tr><td><strong>Wideband</strong></td><td class="mono">Opus, G.722, G.711a</td><td class="mono">20ms</td><td>3 carriers</td><td><button class="btn btn-sm">Edit</button></td></tr>
+        <tr><td><strong>Low-BW</strong></td><td class="mono">G.729, iLBC</td><td class="mono">30ms</td><td>2 carriers</td><td><button class="btn btn-sm">Edit</button></td></tr>
+      </tbody></table></div></div>
+    </div>
+
+    <div class="view" id="view-network">
+      <div class="page-title">Networking</div>
+      <div class="page-sub" style="margin-bottom:16px">IP interfaces, SIP listeners, media realms, static routes</div>
+      <div class="card"><div class="card-head"><div class="card-title">IP Interfaces</div><button class="btn btn-primary btn-sm">+ Add Interface</button></div>
+      <div class="card-body np"><table class="t"><thead><tr><th>Name</th><th>Type</th><th>IP Address</th><th>Protocol</th><th>Port</th><th>Status</th></tr></thead><tbody>
+        <tr><td><strong>wan-primary</strong></td><td><span class="tag tag-blue">SIP + Media</span></td><td class="mono">198.51.100.1</td><td>UDP+TCP+TLS</td><td class="mono">5060/5061</td><td><span class="tag tag-green">UP</span></td></tr>
+        <tr><td><strong>wan-secondary</strong></td><td><span class="tag tag-blue">SIP + Media</span></td><td class="mono">198.51.100.2</td><td>UDP+TCP</td><td class="mono">5060</td><td><span class="tag tag-green">UP</span></td></tr>
+        <tr><td><strong>mgmt</strong></td><td><span class="tag tag-purple">MGMT</span></td><td class="mono">10.0.1.100</td><td>HTTPS</td><td class="mono">443</td><td><span class="tag tag-green">UP</span></td></tr>
+      </tbody></table></div></div>
+    </div>
+
+    <div class="view" id="view-security">
+      <div class="page-title">Security</div>
+      <div class="page-sub" style="margin-bottom:16px">TLS, certificates, firewall ACLs, rate limiting, IDS</div>
+      <div class="tabs">
+        <div class="tab-item active">TLS Certificates</div>
+        <div class="tab-item">Firewall Rules</div>
+        <div class="tab-item">Rate Limiting</div>
+        <div class="tab-item">IDS / Anti-DoS</div>
+        <div class="tab-item">Access Control</div>
+      </div>
+      <div class="card"><div class="card-head"><div class="card-title">TLS Certificates</div><button class="btn btn-primary btn-sm">+ Upload Cert</button></div>
+      <div class="card-body np"><table class="t"><thead><tr><th>Name</th><th>Subject</th><th>Issuer</th><th>Expires</th><th>Status</th></tr></thead><tbody>
+        <tr><td><strong>wan-primary</strong></td><td class="mono">sbc.hypertel.io</td><td>Let's Encrypt R3</td><td class="mono">Mar 15, 2027</td><td><span class="tag tag-green">Valid</span></td></tr>
+        <tr><td><strong>wan-secondary</strong></td><td class="mono">sbc2.hypertel.io</td><td>DigiCert SHA2</td><td class="mono">Jun 30, 2027</td><td><span class="tag tag-green">Valid</span></td></tr>
+      </tbody></table></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ WIZARD ═══════════ -->
+<div class="overlay" id="wiz">
+  <div class="wizard">
+    <div class="wiz-head">
+      <div class="wiz-title">Add New Carrier</div>
+      <div class="wiz-desc">3 steps — system auto-configures SIP interface, media realm, proxy set</div>
+    </div>
+    <div class="wiz-steps">
+      <div class="ws active"><span class="ws-num">1</span>Identity & Auth</div>
+      <div class="ws"><span class="ws-num">2</span>Capacity & Media</div>
+      <div class="ws"><span class="ws-num">3</span>Routing</div>
+    </div>
+    <div class="wiz-body">
+      <div class="fr">
+        <div class="fg"><label class="fl">Carrier Name</label><input class="fi" placeholder="e.g., AT&T Transit"></div>
+        <div class="fg"><label class="fl">Type</label><select class="fi"><option>Vendor (Termination)</option><option>Vendor (Origination)</option><option>Customer</option><option>Bilateral</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">SIP Address</label><input class="fi" placeholder="IP or FQDN"></div>
+        <div class="fg"><label class="fl">Port</label><input class="fi" value="5060"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Transport</label><select class="fi"><option>UDP</option><option>TCP</option><option>TLS</option><option>WSS</option></select></div>
+        <div class="fg"><label class="fl">Auth Method</label><select class="fi"><option>IP-Based</option><option>Digest</option><option>IP + Digest</option><option>Mutual TLS</option></select></div>
+      </div>
+      <div class="ai-hint">
+        <span>✦</span>
+        <span><strong>AI:</strong> Detected "AT&T" — suggested: TLS, 500ch, G.711/G.729. <strong style="cursor:pointer;text-decoration:underline">Apply →</strong></span>
+      </div>
+    </div>
+    <div class="wiz-foot">
+      <button class="btn" onclick="hideWiz()">Cancel</button>
+      <button class="btn btn-primary">Next: Capacity & Media →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ AI BAR ═══════════ -->
+<div class="ai-bar">
+  <span class="ai-icon">✦</span>
+  <input placeholder="Ask: &quot;Why is Telia failing?&quot;, &quot;Show SIP trace for +44207946&quot;, &quot;Add route for 92 via BICS&quot;">
+  <button class="ai-go">→</button>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if (v) v.classList.add('active');
+  if (event?.currentTarget) event.currentTarget.classList.add('active');
+  const names = {dashboard:'Dashboard',carriers:'Carriers & Trunks',siptrace:'SIP Trace',routing:'Routing Engine',livecalls:'Live Sessions',signaling:'SIP Signaling',media:'Media & Codecs',network:'Networking',security:'Security'};
+  document.getElementById('bc-page').textContent = names[id] || id;
+}
+function showWiz() { document.getElementById('wiz').classList.add('active'); }
+function hideWiz() { document.getElementById('wiz').classList.remove('active'); }
+document.getElementById('wiz').addEventListener('click', e => { if (e.target === document.getElementById('wiz')) hideWiz(); });
+</script>
+
+</body>
+</html>

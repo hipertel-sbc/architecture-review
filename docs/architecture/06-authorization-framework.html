@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC Authorization Framework</title>
+<meta name="claude:search" content="Authorization framework evaluation for HyperTel SBC telecom platform. Compares Casbin, OPA, SpiceDB, OpenFGA, Cerbos, Ory Keto, and build-from-scratch approaches for Go-based multi-tenant RBAC authorization with sub-millisecond performance requirements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Authorization Framework Evaluation — HyperTel SBC
+   Palette: deep navy + warm white + signal accents
+   Display: Inter 600-700, Body: Inter 400-500, Code: JetBrains Mono
+   Layout: centered column with comparison tables and architecture diagrams */
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  padding: 0 16px;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 48px 0 80px; }
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 48px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 32px 0 12px;
+  color: var(--accent);
+  text-wrap: balance;
+}
+h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+p { margin: 0 0 12px; max-width: 68ch; }
+.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 32px; }
+.doc-version { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 24px; }
+ul, ol { margin: 0 0 16px 20px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+pre code { background: none; padding: 0; }
+strong { font-weight: 600; }
+
+/* Cards */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.card-header h4 { margin: 0; font-size: 1.05rem; }
+
+/* Decision box */
+.decision {
+  background: var(--accent-light);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 24px 0;
+}
+.decision h3 { color: var(--accent); margin: 0 0 12px; }
+.decision p:last-child { margin-bottom: 0; }
+
+/* Verdict badges */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge-rec { background: var(--green-bg); color: var(--green); }
+.badge-alt { background: var(--amber-bg); color: var(--amber); }
+.badge-rej { background: var(--red-bg); color: var(--red); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-weight: 600;
+  background: var(--bg-code);
+  position: sticky;
+  top: 0;
+  font-variant-numeric: tabular-nums;
+}
+td { font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: none; }
+
+/* Architecture diagrams */
+.arch-diagram {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Flow items */
+.flow-step {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+  align-items: flex-start;
+}
+.flow-num {
+  min-width: 28px;
+  height: 28px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.flow-content { flex: 1; }
+.flow-content p { margin-bottom: 4px; }
+
+/* Grid layouts */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Score bar */
+.score-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.score-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  max-width: 120px;
+}
+.score-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.score-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-width: 28px;
+}
+
+/* Pros/Cons */
+.pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+.pros li::marker { color: var(--green); content: "+ "; }
+.cons li::marker { color: var(--red); content: "− "; }
+.pros, .cons { padding: 0; margin: 0; list-style: none; }
+.pros li, .cons li { padding-left: 18px; position: relative; margin-bottom: 6px; }
+.pros li::before { content: "+"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+.cons li::before { content: "−"; position: absolute; left: 2px; color: var(--red); font-weight: 700; }
+@media (max-width: 500px) { .pros-cons { grid-template-columns: 1fr; } }
+
+/* TOC */
+.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 24px 0;
+}
+.toc h4 { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.toc ol { margin: 0; padding-left: 20px; }
+.toc li { margin-bottom: 4px; font-size: 0.9rem; }
+.toc a { color: var(--accent); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* Warning/Note callouts */
+.callout {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  margin: 16px 0;
+  border-left: 4px solid;
+}
+.callout-warn { background: var(--amber-bg); border-color: var(--amber); }
+.callout-info { background: var(--accent-light); border-color: var(--accent); }
+.callout-good { background: var(--green-bg); border-color: var(--green); }
+.callout p:last-child { margin-bottom: 0; }
+.callout-label { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>HyperTel SBC — Authorization Framework Evaluation</h1>
+<p class="subtitle">Architecture Decision Record: How authorization is managed in the Go routing engine and SBC Portal</p>
+<p class="doc-version">Document Version 1.0 — December 2026</p>
+
+<nav class="toc">
+<h4>Contents</h4>
+<ol>
+  <li><a href="#s1">Authorization Requirements</a></li>
+  <li><a href="#s2">Framework Candidates</a></li>
+  <li><a href="#s3">Detailed Evaluation</a></li>
+  <li><a href="#s4">Comparison Matrix</a></li>
+  <li><a href="#s5">Decision: Hybrid Casbin + Custom Go Middleware</a></li>
+  <li><a href="#s6">Architecture — Authorization Pipeline</a></li>
+  <li><a href="#s7">Casbin Model Definition</a></li>
+  <li><a href="#s8">Go Middleware Integration</a></li>
+  <li><a href="#s9">Policy Management &amp; Storage</a></li>
+  <li><a href="#s10">Authorization Flow — Request Lifecycle</a></li>
+  <li><a href="#s11">Multi-Tenant Isolation</a></li>
+  <li><a href="#s12">License-Based Feature Gates</a></li>
+  <li><a href="#s13">Impersonation Authorization</a></li>
+  <li><a href="#s14">Performance Architecture</a></li>
+  <li><a href="#s15">On-Prem vs SaaS Authorization</a></li>
+  <li><a href="#s16">Why Not the Others — Detailed Rejection Rationale</a></li>
+  <li><a href="#s17">Migration Path &amp; Escape Hatch</a></li>
+</ol>
+</nav>
+
+<!-- Section 1 -->
+<h2 id="s1">1. Authorization Requirements</h2>
+
+<p>The HyperTel SBC platform needs an authorization framework that handles every API request with sub-millisecond overhead. Identity and authentication are handled by Zitadel; this document covers what happens <em>after</em> the JWT is validated — determining whether the authenticated user is allowed to perform the requested action on the requested resource.</p>
+
+<h3>Functional Requirements</h3>
+<ul>
+  <li><strong>Hierarchical RBAC</strong> — 7+ roles in a strict hierarchy: <code>platform-admin → tenant-admin → brand-admin → operator → noc-operator → billing-viewer → viewer</code></li>
+  <li><strong>Resource-level permissions</strong> — "Can user X modify trunk Y in brand Z of tenant T?"</li>
+  <li><strong>Tenant isolation</strong> — Tenant A's admin must never see or modify Tenant B's resources, enforced at the authorization layer, not just the query layer</li>
+  <li><strong>Site-scoping</strong> — In multi-site deployments, some roles may be scoped to a specific site (e.g., NOC operator at site-riyadh only)</li>
+  <li><strong>License-based feature gates</strong> — Authorization must enforce that unlicensed features are blocked even if a role would normally grant access</li>
+  <li><strong>Impersonation controls</strong> — Platform admins can impersonate tenant users; tenant admins must not impersonate across tenants; impersonation must be logged and auditable</li>
+  <li><strong>API key (machine user) authorization</strong> — Trunk API credentials get scoped permissions, never full admin</li>
+</ul>
+
+<h3>Non-Functional Requirements</h3>
+<ul>
+  <li><strong>Sub-millisecond latency</strong> — Every API request goes through authorization; must not add visible latency to SIP-adjacent operations</li>
+  <li><strong>Go-native</strong> — Must integrate as a Go library or in-process component, not a separate service with network hops</li>
+  <li><strong>No vendor lock-in</strong> — Must be open source with a permissive license (Apache 2.0, MIT, BSD)</li>
+  <li><strong>Zitadel integration</strong> — Works alongside Zitadel JWTs; extracts tenant/role/scope claims from tokens</li>
+  <li><strong>Hot-reloadable</strong> — Policy changes apply without restart; must not affect active SIP sessions</li>
+  <li><strong>On-prem + SaaS</strong> — Same authorization framework works in both deployment models</li>
+</ul>
+
+<!-- Section 2 -->
+<h2 id="s2">2. Framework Candidates</h2>
+
+<p>Seven options were evaluated, covering the full spectrum from embedded libraries to external services to building from scratch.</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Framework</th><th>Type</th><th>Language</th><th>License</th><th>Deployment</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Apache Casbin v3</strong></td><td>Embedded library</td><td>Go (native)</td><td>Apache 2.0</td><td>In-process</td></tr>
+<tr><td><strong>OPA (Open Policy Agent)</strong></td><td>Embedded library / sidecar</td><td>Go (native)</td><td>Apache 2.0</td><td>In-process or sidecar</td></tr>
+<tr><td><strong>SpiceDB</strong></td><td>Zanzibar server</td><td>Go</td><td>Apache 2.0</td><td>Separate service</td></tr>
+<tr><td><strong>OpenFGA</strong></td><td>Zanzibar server</td><td>Go</td><td>Apache 2.0</td><td>Separate service (embeddable via pkg/server)</td></tr>
+<tr><td><strong>Cerbos</strong></td><td>Policy engine (PDP)</td><td>Go</td><td>Apache 2.0 (open); proprietary (embedded)</td><td>Sidecar or service; in-process is paid</td></tr>
+<tr><td><strong>Ory Keto</strong></td><td>Zanzibar server</td><td>Go</td><td>Apache 2.0</td><td>Separate service</td></tr>
+<tr><td><strong>Build from scratch</strong></td><td>Custom code</td><td>Go</td><td>Proprietary</td><td>In-process</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Section 3 -->
+<h2 id="s3">3. Detailed Evaluation</h2>
+
+<!-- Casbin -->
+<div class="card">
+<div class="card-header">
+  <h4>Apache Casbin v3</h4>
+  <span class="badge badge-rec">Recommended</span>
+</div>
+
+<p>Casbin is an authorization library that you embed directly into your Go binary. It evaluates access control decisions in-process with zero network overhead. It supports ACL, RBAC, RBAC-with-domains (multi-tenant), ABAC, and custom models through its PERM (Policy, Effect, Request, Matchers) metamodel.</p>
+
+<p><strong>Key facts:</strong></p>
+<ul>
+  <li>Go-native — the original implementation is in Go; v3.0.0 released December 2025</li>
+  <li>Apache Software Foundation incubation project — strong governance and community</li>
+  <li>RBAC-with-domains model maps directly to multi-tenant authorization: <code>g(user, role, tenant)</code></li>
+  <li>Filtered policy loading — load only one tenant's policies into memory, critical for SaaS scale</li>
+  <li><code>SyncedCachedEnforcer</code> — thread-safe enforcer with built-in result caching</li>
+  <li>PostgreSQL adapter available via GORM and Xorm adapters</li>
+  <li>Official benchmarks: ~0.03–0.10ms per Enforce() call for RBAC-with-domains (small policy sets)</li>
+  <li>Policy changes apply via <code>LoadPolicy()</code> or <code>LoadFilteredPolicy()</code> without process restart</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>True in-process — zero network latency</li>
+  <li>RBAC-with-domains is a perfect multi-tenant RBAC model</li>
+  <li>Mature (8+ years), Apache governance</li>
+  <li>Simple model DSL, easy to audit</li>
+  <li>Built-in caching and concurrent-safe enforcers</li>
+  <li>PostgreSQL storage adapter</li>
+  <li>Hot-reload without restart</li>
+  <li>Tiny memory footprint</li>
+</ul>
+<ul class="cons">
+  <li>No built-in audit logging — must implement separately</li>
+  <li>Filtered adapter support varies by adapter implementation</li>
+  <li>Not designed for relationship-based (ReBAC) patterns</li>
+  <li>Large policy sets (100K+ rules) can degrade without filtering</li>
+  <li>ABAC support is basic — complex attribute conditions need custom functions</li>
+</ul>
+</div>
+</div>
+
+<!-- OPA -->
+<div class="card">
+<div class="card-header">
+  <h4>Open Policy Agent (OPA)</h4>
+  <span class="badge badge-alt">Alternative</span>
+</div>
+
+<p>OPA is a general-purpose policy engine that can be embedded in Go via the <code>rego</code> package. It uses Rego, a declarative query language, to express policies. CNCF graduated project.</p>
+
+<ul>
+  <li>Embeddable in Go via <code>github.com/open-policy-agent/opa/v1/rego</code> package</li>
+  <li>Microsecond-level evaluation for simple RBAC policies when compiled</li>
+  <li>Extremely flexible — can express any policy logic including RBAC, ABAC, ReBAC</li>
+  <li>CNCF graduated — broad adoption in Kubernetes ecosystem</li>
+  <li>Partial evaluation and compilation for performance-critical paths</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>In-process Go embedding, no network hop</li>
+  <li>Unlimited policy flexibility</li>
+  <li>CNCF graduated — strong ecosystem</li>
+  <li>Can express complex attribute-based conditions</li>
+  <li>Built-in policy testing framework</li>
+</ul>
+<ul class="cons">
+  <li>Rego is a steep learning curve — unfamiliar DSL for most Go developers</li>
+  <li>Overkill for hierarchical RBAC — adds complexity without proportional benefit</li>
+  <li>No built-in multi-tenant concept — must model domains from scratch in Rego</li>
+  <li>Policy authoring is error-prone without specialized tooling</li>
+  <li>Debugging Rego policies is non-trivial</li>
+</ul>
+</div>
+</div>
+
+<!-- SpiceDB -->
+<div class="card">
+<div class="card-header">
+  <h4>SpiceDB (AuthZed)</h4>
+  <span class="badge badge-rej">Rejected</span>
+</div>
+
+<p>SpiceDB is a Zanzibar-inspired relationship-based authorization system. It models permissions as a graph of relationships between objects and subjects, then traverses the graph to answer "does subject X have permission Y on resource Z?"</p>
+
+<ul>
+  <li>Zanzibar-faithful — designed for social-graph-like permission models (Google Docs sharing, etc.)</li>
+  <li>Requires a separate server process — adds network latency to every authorization check</li>
+  <li>Schema defines object types and their relations; permissions derived from relation traversal</li>
+  <li>Strong consistency option via Google Spanner backend</li>
+  <li>Commercially backed by AuthZed</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>Excellent for complex relationship models</li>
+  <li>Consistency guarantees (Zookies)</li>
+  <li>Schema-first with built-in validation</li>
+</ul>
+<ul class="cons">
+  <li>Network hop on every check — cannot meet sub-millisecond target</li>
+  <li>Zanzibar model is conceptual overkill for hierarchical RBAC</li>
+  <li>Additional infrastructure to operate (server, database, monitoring)</li>
+  <li>Schema language is another DSL to learn and maintain</li>
+  <li>No in-process embedding option</li>
+</ul>
+</div>
+</div>
+
+<!-- OpenFGA -->
+<div class="card">
+<div class="card-header">
+  <h4>OpenFGA (Auth0/Okta)</h4>
+  <span class="badge badge-rej">Rejected</span>
+</div>
+
+<p>OpenFGA is Auth0's open-source Zanzibar implementation, now a CNCF sandbox project. Similar to SpiceDB but with a different schema language and backed by the Auth0 ecosystem.</p>
+
+<ul>
+  <li>CNCF sandbox project — growing community</li>
+  <li>Can be embedded via <code>pkg/server</code> Go package, but this is not the primary usage path</li>
+  <li>PostgreSQL or MySQL backend for tuple storage</li>
+  <li>Go SDK is an HTTP client, not an embedded evaluator</li>
+  <li>P99 latency improvements reported (98% reduction via self-tuning planner) — vendor claim</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>CNCF sandbox — open governance</li>
+  <li>Technically embeddable in Go via pkg/server</li>
+  <li>Auth0 ecosystem integration</li>
+  <li>Active development</li>
+</ul>
+<ul class="cons">
+  <li>Embedding path is not the primary mode — less tested, less documented</li>
+  <li>Zanzibar model is overkill for hierarchical RBAC</li>
+  <li>Graph traversal adds latency even when embedded</li>
+  <li>Tuple management complexity for what is fundamentally a role hierarchy</li>
+  <li>Tied to Auth0 ecosystem direction</li>
+</ul>
+</div>
+</div>
+
+<!-- Cerbos -->
+<div class="card">
+<div class="card-header">
+  <h4>Cerbos</h4>
+  <span class="badge badge-rej">Rejected</span>
+</div>
+
+<p>Cerbos is a stateless Policy Decision Point (PDP) that evaluates YAML-based authorization policies. It runs as a separate process (sidecar or server) and is called via gRPC from the Go SDK.</p>
+
+<ul>
+  <li>YAML policies — declarative, version-controllable, auditable</li>
+  <li>Supports RBAC, ABAC, and conditional rules</li>
+  <li>Embedded PDP is a Cerbos Hub (paid platform) feature — not open source</li>
+  <li>Open-source version requires separate process with gRPC SDK calls</li>
+  <li>Multi-tenant support via Cerbos Hub tenant isolation features</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>YAML policies are readable and version-controllable</li>
+  <li>Supports RBAC + ABAC combinations</li>
+  <li>Stateless PDP scales horizontally</li>
+</ul>
+<ul class="cons">
+  <li>In-process embedding requires paid license — vendor lock-in</li>
+  <li>Open-source mode adds network hop (gRPC to separate PDP)</li>
+  <li>Multi-tenant features are platform (paid) features</li>
+  <li>YAML policy language is another DSL</li>
+  <li>Smaller community than Casbin or OPA</li>
+</ul>
+</div>
+</div>
+
+<!-- Ory Keto -->
+<div class="card">
+<div class="card-header">
+  <h4>Ory Keto</h4>
+  <span class="badge badge-rej">Rejected</span>
+</div>
+
+<p>Ory Keto is the first open-source implementation of Google's Zanzibar paper. Written in Go, it stores authorization data as relation tuples and supports RBAC and ReBAC patterns.</p>
+
+<ul>
+  <li>Go-native server with official Go client SDK</li>
+  <li>Zanzibar relation-tuple storage model</li>
+  <li>Can self-host or use Ory Network (managed)</li>
+  <li>Vendor claims: p95 &lt; 10ms, &gt;99.99% availability</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>Open source with Go SDK</li>
+  <li>Well-documented Zanzibar implementation</li>
+  <li>Integrates with Ory ecosystem (Kratos, Hydra)</li>
+</ul>
+<ul class="cons">
+  <li>Separate service — network hop on every check</li>
+  <li>p95 &lt; 10ms (vendor claim) — far from sub-millisecond</li>
+  <li>Zanzibar model overkill for hierarchical RBAC</li>
+  <li>Additional infrastructure to operate</li>
+  <li>Smaller community than SpiceDB or OpenFGA</li>
+</ul>
+</div>
+</div>
+
+<!-- Build from scratch -->
+<div class="card">
+<div class="card-header">
+  <h4>Build from Scratch</h4>
+  <span class="badge badge-alt">Partial — domain layer only</span>
+</div>
+
+<p>Build all authorization logic as custom Go code: role hierarchies in maps, permission checks as function calls, tenant isolation in middleware.</p>
+
+<ul>
+  <li>Full control over every decision</li>
+  <li>Zero external dependency</li>
+  <li>Can achieve sub-microsecond performance (map lookups)</li>
+  <li>Requires implementing: role hierarchies, permission storage, policy reload, caching, audit logging, testing frameworks — all from scratch</li>
+</ul>
+
+<div class="pros-cons">
+<ul class="pros">
+  <li>Maximum performance (map lookups)</li>
+  <li>Zero dependency — no library version risk</li>
+  <li>Perfect fit for exact requirements</li>
+</ul>
+<ul class="cons">
+  <li>Significant development effort (4-6 weeks estimated)</li>
+  <li>Must build and maintain: policy DSL/format, storage, reload, caching, testing</li>
+  <li>Higher risk of authorization bugs — no battle-tested evaluation engine</li>
+  <li>No community or documentation beyond your own</li>
+  <li>Reinvents what Casbin already does well</li>
+</ul>
+</div>
+</div>
+
+<!-- Section 4 -->
+<h2 id="s4">4. Comparison Matrix</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th>Criterion</th>
+  <th>Casbin v3</th>
+  <th>OPA</th>
+  <th>SpiceDB</th>
+  <th>OpenFGA</th>
+  <th>Cerbos</th>
+  <th>Ory Keto</th>
+  <th>Custom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>In-process (Go)</strong></td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--red)">No</td>
+  <td style="color:var(--amber)">Partial</td>
+  <td style="color:var(--red)">Paid only</td>
+  <td style="color:var(--red)">No</td>
+  <td style="color:var(--green)">Yes</td>
+</tr>
+<tr>
+  <td><strong>Sub-ms latency</strong></td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--red)">No</td>
+  <td style="color:var(--amber)">Maybe</td>
+  <td style="color:var(--amber)">Paid only</td>
+  <td style="color:var(--red)">No</td>
+  <td style="color:var(--green)">Yes</td>
+</tr>
+<tr>
+  <td><strong>RBAC hierarchy</strong></td>
+  <td style="color:var(--green)">Native</td>
+  <td style="color:var(--amber)">Custom</td>
+  <td style="color:var(--amber)">Via schema</td>
+  <td style="color:var(--amber)">Via schema</td>
+  <td style="color:var(--green)">Native</td>
+  <td style="color:var(--amber)">Via tuples</td>
+  <td style="color:var(--green)">Native</td>
+</tr>
+<tr>
+  <td><strong>Multi-tenant</strong></td>
+  <td style="color:var(--green)">Domains</td>
+  <td style="color:var(--amber)">Custom</td>
+  <td style="color:var(--amber)">Via schema</td>
+  <td style="color:var(--amber)">Via schema</td>
+  <td style="color:var(--amber)">Hub (paid)</td>
+  <td style="color:var(--amber)">Via tuples</td>
+  <td style="color:var(--green)">Custom</td>
+</tr>
+<tr>
+  <td><strong>ABAC support</strong></td>
+  <td style="color:var(--amber)">Basic</td>
+  <td style="color:var(--green)">Full</td>
+  <td style="color:var(--amber)">Caveats</td>
+  <td style="color:var(--amber)">Conditions</td>
+  <td style="color:var(--green)">Full</td>
+  <td style="color:var(--red)">No</td>
+  <td style="color:var(--green)">Custom</td>
+</tr>
+<tr>
+  <td><strong>Hot-reload</strong></td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--green)">Yes</td>
+  <td style="color:var(--amber)">Build it</td>
+</tr>
+<tr>
+  <td><strong>License</strong></td>
+  <td>Apache 2.0</td>
+  <td>Apache 2.0</td>
+  <td>Apache 2.0</td>
+  <td>Apache 2.0</td>
+  <td>Apache 2.0*</td>
+  <td>Apache 2.0</td>
+  <td>Proprietary</td>
+</tr>
+<tr>
+  <td><strong>Learning curve</strong></td>
+  <td style="color:var(--green)">Low</td>
+  <td style="color:var(--red)">High</td>
+  <td style="color:var(--amber)">Medium</td>
+  <td style="color:var(--amber)">Medium</td>
+  <td style="color:var(--green)">Low</td>
+  <td style="color:var(--amber)">Medium</td>
+  <td style="color:var(--green)">None</td>
+</tr>
+<tr>
+  <td><strong>Community size</strong></td>
+  <td>17K+ stars</td>
+  <td>10K+ stars</td>
+  <td>5K+ stars</td>
+  <td>3K+ stars</td>
+  <td>3K+ stars</td>
+  <td>5K+ stars</td>
+  <td>N/A</td>
+</tr>
+<tr>
+  <td><strong>Infra overhead</strong></td>
+  <td style="color:var(--green)">Zero</td>
+  <td style="color:var(--green)">Zero</td>
+  <td style="color:var(--red)">Server+DB</td>
+  <td style="color:var(--red)">Server+DB</td>
+  <td style="color:var(--amber)">Sidecar</td>
+  <td style="color:var(--red)">Server+DB</td>
+  <td style="color:var(--green)">Zero</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:0.82rem;color:var(--text-dim)">* Cerbos open-source is Apache 2.0; embedded PDP and Hub features are commercially licensed.</p>
+
+
+<!-- Section 5 -->
+<h2 id="s5">5. Decision: Hybrid Casbin + Custom Go Middleware</h2>
+
+<div class="decision">
+<h3>ADR-005: Authorization Framework</h3>
+<p><strong>Status:</strong> Accepted</p>
+<p><strong>Decision:</strong> Use Apache Casbin v3 as the authorization evaluation engine, wrapped in custom Go middleware that handles Zitadel JWT integration, license-based feature gates, tenant-scoping, and audit logging.</p>
+<p><strong>Rationale:</strong> Casbin's RBAC-with-domains model maps directly to our multi-tenant RBAC requirement. It runs in-process with sub-millisecond latency. Its policy model is simple enough to audit yet expressive enough for resource-level permissions. The custom Go middleware layer handles the domain-specific concerns (license gates, impersonation, Zitadel claims) that no generic framework addresses.</p>
+</div>
+
+<h3>Why this hybrid approach</h3>
+
+<p>No single framework handles all of HyperTel's authorization needs. The problem decomposes cleanly into two layers:</p>
+
+<div class="grid-2">
+<div class="card">
+  <h4>Casbin handles</h4>
+  <ul>
+    <li>Role → permission mapping</li>
+    <li>Role hierarchy evaluation</li>
+    <li>Multi-tenant domain isolation</li>
+    <li>Resource-level permission checks</li>
+    <li>Policy storage and hot-reload</li>
+  </ul>
+</div>
+<div class="card">
+  <h4>Custom Go middleware handles</h4>
+  <ul>
+    <li>JWT claim extraction (Zitadel-specific)</li>
+    <li>License feature gate enforcement</li>
+    <li>Impersonation authorization and logging</li>
+    <li>Site-scoping logic</li>
+    <li>Audit trail generation</li>
+    <li>Rate limiting per authorization context</li>
+  </ul>
+</div>
+</div>
+
+<!-- Section 6 -->
+<h2 id="s6">6. Architecture — Authorization Pipeline</h2>
+
+<div class="arch-diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│                        API Request                                  │
+│  Authorization: Bearer eyJhbG...                                    │
+└──────────────────────────┬──────────────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Layer 1: JWT Validation &amp; Claim Extraction                         │
+│  ┌────────────────────────────────────────────────────┐              │
+│  │  Zitadel JWT → Extract:                            │              │
+│  │    • user_id (sub claim)                           │              │
+│  │    • tenant_id (urn:zitadel:iam:user:              │              │
+│  │                  resourceowner:id)                  │              │
+│  │    • roles (urn:zitadel:iam:org:project:roles)     │              │
+│  │    • impersonator (act.sub, if present)             │              │
+│  │    • machine_user (token type)                      │              │
+│  └────────────────────────────────────────────────────┘              │
+└──────────────────────────┬───────────────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Layer 2: License Gate Check                                         │
+│  ┌────────────────────────────────────────────────────┐              │
+│  │  Request path → Feature mapping                    │              │
+│  │  Feature → License check (cached RSA-signed file)  │              │
+│  │  Unlicensed? → 403 Forbidden (feature not licensed)│              │
+│  └────────────────────────────────────────────────────┘              │
+└──────────────────────────┬───────────────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Layer 3: Casbin Policy Evaluation (in-process)                      │
+│  ┌────────────────────────────────────────────────────┐              │
+│  │  SyncedCachedEnforcer.Enforce(                     │              │
+│  │    sub  = "user:u-123",                            │              │
+│  │    dom  = "tenant:t-456",                          │              │
+│  │    obj  = "trunk:tr-789",                          │              │
+│  │    act  = "update"                                 │              │
+│  │  )                                                 │              │
+│  │                                                    │              │
+│  │  → true/false in &lt;0.1ms                           │              │
+│  └────────────────────────────────────────────────────┘              │
+└──────────────────────────┬───────────────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Layer 4: Domain-Specific Checks                                     │
+│  ┌────────────────────────────────────────────────────┐              │
+│  │  • Site-scoping: Is user scoped to this site?      │              │
+│  │  • Impersonation: Is impersonator authorized?      │              │
+│  │  • Resource ownership: Does resource belong to     │              │
+│  │    this tenant? (defense-in-depth, beyond RLS)     │              │
+│  │  • Audit: Log decision + context to audit trail    │              │
+│  └────────────────────────────────────────────────────┘              │
+└──────────────────────────┬───────────────────────────────────────────┘
+                           │
+                           ▼
+                    ┌──────────────┐
+                    │  Handler     │
+                    │  (Allowed)   │
+                    └──────────────┘
+</div>
+
+<!-- Section 7 -->
+<h2 id="s7">7. Casbin Model Definition</h2>
+
+<h3>PERM Model — RBAC with Domains</h3>
+
+<p>Casbin uses a PERM (Policy, Effect, Request, Matchers) metamodel. The model definition describes the authorization logic; the policies are the data.</p>
+
+<pre><code># model.conf — HyperTel SBC Authorization Model
+
+[request_definition]
+r = sub, dom, obj, act
+
+[policy_definition]
+p = sub, dom, obj, act
+
+[role_definition]
+# g: user → role within a tenant (domain)
+g = _, _, _
+# g2: role hierarchy (independent of tenant)
+g2 = _, _
+
+[policy_effect]
+e = some(where (p.eft == allow))
+
+[matchers]
+m = g(r.sub, p.sub, r.dom) && r.dom == p.dom && r.obj == p.obj && r.act == p.act \
+    || g(r.sub, p.sub, r.dom) && r.dom == p.dom && p.obj == "*" && r.act == p.act \
+    || g2(r.sub, "platform-admin")</code></pre>
+
+<h3>Request Decomposition</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Component</th><th>Format</th><th>Example</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>sub</code></td><td>user:{id}</td><td>user:u-123</td><td>JWT <code>sub</code> claim</td></tr>
+<tr><td><code>dom</code></td><td>tenant:{id}</td><td>tenant:t-456</td><td>JWT resourceowner claim</td></tr>
+<tr><td><code>obj</code></td><td>{resource_type}:{id} or {resource_type}:*</td><td>trunk:tr-789</td><td>URL path decomposition</td></tr>
+<tr><td><code>act</code></td><td>CRUD verb</td><td>update</td><td>HTTP method mapping</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Policy Examples</h3>
+
+<pre><code># Role assignments within tenants (g = user, role, domain)
+g, user:u-100, tenant-admin, tenant:vateen
+g, user:u-101, operator, tenant:vateen
+g, user:u-102, noc-operator, tenant:vateen
+g, user:u-200, tenant-admin, tenant:acme-telecom
+
+# Role hierarchy (g2 — domain-independent)
+g2, tenant-admin, brand-admin
+g2, brand-admin, operator
+g2, operator, noc-operator
+g2, noc-operator, billing-viewer
+g2, billing-viewer, viewer
+
+# Policies: role, tenant, resource-pattern, action
+p, tenant-admin, tenant:vateen, trunk:*, create
+p, tenant-admin, tenant:vateen, trunk:*, update
+p, tenant-admin, tenant:vateen, trunk:*, delete
+p, tenant-admin, tenant:vateen, trunk:*, read
+p, operator, tenant:vateen, trunk:*, read
+p, operator, tenant:vateen, trunk:*, update
+p, noc-operator, tenant:vateen, trunk:*, read
+p, noc-operator, tenant:vateen, route:*, read
+p, viewer, tenant:vateen, trunk:*, read
+
+# Machine user (API key) — scoped to specific trunks
+p, user:machine-tr-001, tenant:vateen, trunk:tr-789, read
+p, user:machine-tr-001, tenant:vateen, trunk:tr-789, update</code></pre>
+
+<h3>Role Hierarchy</h3>
+
+<div class="arch-diagram">
+platform-admin (God mode — bypasses Casbin via matcher)
+    │
+    ├── tenant-admin          Full control within tenant
+    │       │
+    │       ├── brand-admin   Full control within brand
+    │       │       │
+    │       │       ├── operator         Manage trunks, routes, media
+    │       │       │       │
+    │       │       │       ├── noc-operator    Monitor + read-only ops
+    │       │       │       │       │
+    │       │       │       │       ├── billing-viewer   Read CDRs/billing
+    │       │       │       │       │       │
+    │       │       │       │       │       └── viewer   Read-only everything
+    │       │       │       │       │
+    │       │       │       │       └── ...
+    │       │       │       └── ...
+    │       │       └── ...
+    │       └── ...
+    └── ...
+
+Role inheritance: tenant-admin inherits all permissions of brand-admin,
+who inherits operator, who inherits noc-operator, and so on.
+A tenant-admin can do everything a viewer can do, plus more.</div>
+
+<!-- Section 8 -->
+<h2 id="s8">8. Go Middleware Integration</h2>
+
+<h3>AuthorizationService — Core Structure</h3>
+
+<pre><code>// Package authz provides the authorization pipeline for the HyperTel SBC.
+package authz
+
+import (
+    "sync"
+    casbin "github.com/casbin/casbin/v3"
+)
+
+type AuthzService struct {
+    enforcer    *casbin.SyncedCachedEnforcer
+    licenseGate *LicenseGate
+    auditLog    *AuditLogger
+    siteScoper  *SiteScoper
+    mu          sync.RWMutex
+}
+
+type AuthzContext struct {
+    UserID       string   // from JWT sub
+    TenantID     string   // from JWT resourceowner claim
+    Roles        []string // from JWT project roles claim
+    Impersonator string   // from JWT act.sub (empty if not impersonating)
+    IsMachine    bool     // machine user token
+    SiteID       string   // from JWT custom claim or header (multi-site)
+}
+
+type AuthzRequest struct {
+    Resource     string // e.g., "trunk:tr-789"
+    Action       string // e.g., "update"
+    Feature      string // mapped from route, e.g., "M3_TRUNK_MANAGEMENT"
+}
+
+type AuthzResult struct {
+    Allowed  bool
+    Reason   string // denial reason for audit + API response
+    Duration int64  // nanoseconds, for metrics
+}</code></pre>
+
+<h3>Middleware Chain</h3>
+
+<pre><code>func (s *AuthzService) Authorize(ctx AuthzContext, req AuthzRequest) AuthzResult {
+    start := time.Now()
+
+    // Layer 2: License gate
+    if !s.licenseGate.IsFeatureLicensed(ctx.TenantID, req.Feature) {
+        return AuthzResult{
+            Allowed: false,
+            Reason:  "feature_not_licensed",
+            Duration: time.Since(start).Nanoseconds(),
+        }
+    }
+
+    // Layer 3: Casbin evaluation
+    sub := "user:" + ctx.UserID
+    dom := "tenant:" + ctx.TenantID
+    allowed, _ := s.enforcer.Enforce(sub, dom, req.Resource, req.Action)
+
+    if !allowed {
+        return AuthzResult{
+            Allowed: false,
+            Reason:  "permission_denied",
+            Duration: time.Since(start).Nanoseconds(),
+        }
+    }
+
+    // Layer 4a: Site-scoping check
+    if ctx.SiteID != "" && !s.siteScoper.IsAllowed(ctx, req) {
+        return AuthzResult{
+            Allowed: false,
+            Reason:  "site_scope_violation",
+            Duration: time.Since(start).Nanoseconds(),
+        }
+    }
+
+    // Layer 4b: Impersonation restrictions
+    if ctx.Impersonator != "" {
+        if !s.isImpersonationAllowed(ctx) {
+            return AuthzResult{
+                Allowed: false,
+                Reason:  "impersonation_not_authorized",
+                Duration: time.Since(start).Nanoseconds(),
+            }
+        }
+    }
+
+    result := AuthzResult{
+        Allowed: true,
+        Duration: time.Since(start).Nanoseconds(),
+    }
+
+    // Audit logging (async, never blocks the request)
+    s.auditLog.LogAsync(ctx, req, result)
+
+    return result
+}</code></pre>
+
+<h3>HTTP Middleware</h3>
+
+<pre><code>func AuthzMiddleware(authzSvc *AuthzService) func(http.Handler) http.Handler {
+    return func(next http.Handler) http.Handler {
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            // Extract AuthzContext from validated JWT (set by earlier middleware)
+            ctx := authzContextFromRequest(r)
+
+            // Map HTTP route → resource + action + feature
+            req := mapRouteToAuthzRequest(r)
+
+            result := authzSvc.Authorize(ctx, req)
+
+            if !result.Allowed {
+                writeAuthzDenied(w, result.Reason)
+                return
+            }
+
+            next.ServeHTTP(w, r)
+        })
+    }
+}</code></pre>
+
+<!-- Section 9 -->
+<h2 id="s9">9. Policy Management &amp; Storage</h2>
+
+<h3>PostgreSQL Policy Storage</h3>
+
+<p>Policies are stored in PostgreSQL (the same database as the SBC's operational data) and loaded into Casbin's in-memory enforcer. The table structure follows Casbin's adapter convention.</p>
+
+<pre><code>-- Authorization policy storage (Casbin adapter table)
+CREATE TABLE casbin_rule (
+    id          BIGSERIAL PRIMARY KEY,
+    ptype       VARCHAR(10) NOT NULL,   -- 'p', 'g', or 'g2'
+    v0          VARCHAR(256) NOT NULL,  -- sub / user
+    v1          VARCHAR(256),           -- dom / role / tenant
+    v2          VARCHAR(256),           -- obj / domain
+    v3          VARCHAR(256),           -- act
+    v4          VARCHAR(256),
+    v5          VARCHAR(256),
+    tenant_id   UUID NOT NULL,          -- for filtered loading
+    created_at  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Indexes for filtered policy loading
+CREATE INDEX idx_casbin_rule_tenant ON casbin_rule(tenant_id);
+CREATE INDEX idx_casbin_rule_ptype ON casbin_rule(ptype);
+CREATE INDEX idx_casbin_rule_lookup ON casbin_rule(ptype, v0, v1);</code></pre>
+
+<h3>Policy Reload Strategy</h3>
+
+<div class="card">
+<h4>SaaS Mode — Per-Tenant Filtered Loading</h4>
+<p>In SaaS mode, each Go routing engine instance may serve requests for multiple tenants. Policies are loaded per-tenant using Casbin's <code>LoadFilteredPolicy()</code>:</p>
+<pre><code>// Load policies for a specific tenant only
+filter := &amp;gormadapter.Filter{
+    V1: []string{"tenant:" + tenantID},
+}
+err := enforcer.LoadFilteredPolicy(filter)
+
+// Or incrementally add a new tenant's policies
+err := enforcer.LoadIncrementalFilteredPolicy(filter)</code></pre>
+</div>
+
+<div class="card">
+<h4>On-Prem Mode — Full Policy Load</h4>
+<p>In on-prem mode (single tenant), all policies are loaded at startup and reloaded on change:</p>
+<pre><code>// Full policy load — single tenant, manageable size
+err := enforcer.LoadPolicy()
+
+// Auto-reload on change (polling interval)
+enforcer.StartAutoLoadPolicy(30 * time.Second)</code></pre>
+</div>
+
+<h3>Policy Change Propagation</h3>
+
+<div class="arch-diagram">
+Admin UI: "Grant operator role to user-105 in tenant vateen"
+    │
+    ▼
+Go API: POST /api/v1/tenants/vateen/users/u-105/roles
+    │
+    ├─── 1. Write to PostgreSQL casbin_rule table
+    │        INSERT INTO casbin_rule (ptype, v0, v1, v2, tenant_id)
+    │        VALUES ('g', 'user:u-105', 'operator', 'tenant:vateen', 'vateen-uuid')
+    │
+    ├─── 2. Notify all Go engine instances via Redis pub/sub
+    │        PUBLISH authz:policy_change '{"tenant":"vateen","action":"reload"}'
+    │
+    └─── 3. Each engine instance reloads policies
+             enforcer.LoadFilteredPolicy(filter)
+             // Active calls unaffected — in-process, non-blocking
+             // New requests see updated policies within ~100ms</div>
+
+<!-- Section 10 -->
+<h2 id="s10">10. Authorization Flow — Request Lifecycle</h2>
+
+<p>Complete walkthrough of a real request: "Operator user-101 from tenant Vateen wants to update trunk tr-789."</p>
+
+<div class="flow-step">
+<div class="flow-num">1</div>
+<div class="flow-content">
+  <p><strong>HTTP Request Arrives</strong></p>
+  <p><code>PUT /api/v1/trunks/tr-789</code> with <code>Authorization: Bearer eyJhbG...</code></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">2</div>
+<div class="flow-content">
+  <p><strong>JWT Validation (Zitadel layer — before authz)</strong></p>
+  <p>Validates signature against cached JWKS. Extracts claims: <code>sub=u-101</code>, <code>resourceowner:id=vateen-uuid</code>, roles=<code>["operator"]</code>. No <code>act</code> claim → not an impersonation.</p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">3</div>
+<div class="flow-content">
+  <p><strong>Route Mapping</strong></p>
+  <p><code>PUT /api/v1/trunks/:id</code> → resource=<code>trunk:tr-789</code>, action=<code>update</code>, feature=<code>M3_TRUNK_MANAGEMENT</code></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">4</div>
+<div class="flow-content">
+  <p><strong>License Gate Check</strong></p>
+  <p>License cache lookup: Vateen's license includes M3 (Trunk Management). → <span style="color:var(--green);font-weight:600">Pass</span></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">5</div>
+<div class="flow-content">
+  <p><strong>Casbin Evaluation</strong></p>
+  <p><code>Enforce("user:u-101", "tenant:vateen-uuid", "trunk:tr-789", "update")</code></p>
+  <p>Casbin checks: Does user:u-101 have role <code>operator</code> in domain <code>tenant:vateen-uuid</code>? → Yes (g rule). Does policy allow <code>operator</code> to <code>update</code> <code>trunk:*</code> in <code>tenant:vateen-uuid</code>? → Yes (p rule with wildcard). → <span style="color:var(--green);font-weight:600">Allowed in ~0.05ms</span></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">6</div>
+<div class="flow-content">
+  <p><strong>Site-Scoping Check</strong></p>
+  <p>No site_id in JWT (single-site deployment for Vateen in this example). → <span style="color:var(--green);font-weight:600">Skip</span></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">7</div>
+<div class="flow-content">
+  <p><strong>Audit Log (async)</strong></p>
+  <p>Non-blocking write: <code>{user: "u-101", tenant: "vateen", resource: "trunk:tr-789", action: "update", allowed: true, duration_ns: 48000}</code></p>
+</div>
+</div>
+
+<div class="flow-step">
+<div class="flow-num">8</div>
+<div class="flow-content">
+  <p><strong>Request proceeds to handler</strong></p>
+  <p>Handler executes trunk update. PostgreSQL RLS provides defense-in-depth tenant isolation at the data layer.</p>
+</div>
+</div>
+
+<!-- Section 11 -->
+<h2 id="s11">11. Multi-Tenant Isolation</h2>
+
+<p>Tenant isolation is enforced at three independent layers. Any single layer prevents cross-tenant access.</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Layer</th><th>Mechanism</th><th>Enforcement Point</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>1. Identity</strong></td>
+  <td>Zitadel Organization = Tenant. User belongs to exactly one org. JWT carries org ID.</td>
+  <td>JWT claim <code>resourceowner:id</code></td>
+</tr>
+<tr>
+  <td><strong>2. Authorization</strong></td>
+  <td>Casbin domain = tenant. Role assignments are scoped to a domain. Policy evaluation requires <code>r.dom == p.dom</code>.</td>
+  <td>Casbin <code>Enforce()</code> domain matching</td>
+</tr>
+<tr>
+  <td><strong>3. Data</strong></td>
+  <td>PostgreSQL Row-Level Security. Every table has <code>tenant_id</code> column with RLS policy. Even if authz is bypassed, database prevents cross-tenant reads.</td>
+  <td>PostgreSQL RLS policies</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-info">
+<div class="callout-label">Defense in depth</div>
+<p>An authorization bug in Casbin policies would still be caught by PostgreSQL RLS. A bug in JWT extraction would still be caught by Casbin's domain matching. All three layers must fail simultaneously for a cross-tenant data leak to occur.</p>
+</div>
+
+<h3>Platform Admin Cross-Tenant Access</h3>
+
+<p>Platform admins (HyperTel's own team in SaaS mode) need cross-tenant access. This is handled by the Casbin matcher's <code>g2(r.sub, "platform-admin")</code> clause, which bypasses domain matching. However:</p>
+
+<ul>
+  <li>Platform admin access is <strong>always logged</strong> with elevated audit level</li>
+  <li>PostgreSQL RLS uses <code>SET LOCAL app.current_tenant_id</code> — platform admins must explicitly set the target tenant per request</li>
+  <li>The Go middleware sets the tenant context from the request path, not the JWT, for platform admin requests</li>
+</ul>
+
+<!-- Section 12 -->
+<h2 id="s12">12. License-Based Feature Gates</h2>
+
+<p>The license gate layer runs <em>before</em> Casbin, because there's no point evaluating permissions for a feature the tenant hasn't licensed. This saves Casbin evaluation time on unlicensed requests.</p>
+
+<h3>Feature-to-Module Mapping</h3>
+
+<pre><code>// Feature registry — maps API routes to licensed modules
+var featureRegistry = map[string]string{
+    "/api/v1/trunks":           "M3_TRUNK_MANAGEMENT",
+    "/api/v1/routes":           "M4_ROUTING_ENGINE",
+    "/api/v1/media":            "M5_MEDIA_SERVICES",
+    "/api/v1/security":         "M6_SECURITY",
+    "/api/v1/billing":          "M7_BILLING_CDR",
+    "/api/v1/monitoring":       "M8_MONITORING",
+    "/api/v1/sites":            "MULTI_SITE_MANAGEMENT",
+    "/api/v1/recordings":       "RECORDING_ADDON",
+    "/api/v1/auth/sso":         "SSO_ADDON",
+}</code></pre>
+
+<h3>License Check Flow</h3>
+
+<pre><code>type LicenseGate struct {
+    cache sync.Map // tenant_id → *LicenseData (cached, RSA-verified)
+}
+
+func (lg *LicenseGate) IsFeatureLicensed(tenantID, feature string) bool {
+    license, ok := lg.cache.Load(tenantID)
+    if !ok {
+        return false // No license → deny all
+    }
+    return license.(*LicenseData).HasFeature(feature)
+}
+
+// Double enforcement:
+// 1. UI hides unlicensed features (cosmetic — not security)
+// 2. Go middleware blocks unlicensed API calls (security — this layer)</code></pre>
+
+<!-- Section 13 -->
+<h2 id="s13">13. Impersonation Authorization</h2>
+
+<p>When a platform admin impersonates a tenant user (via Zitadel's RFC 8693 token exchange), the JWT contains an <code>act</code> claim identifying the impersonator. The authorization pipeline has specific rules:</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Scenario</th><th>Allowed</th><th>Enforcement</th></tr></thead>
+<tbody>
+<tr>
+  <td>Platform admin impersonates tenant user</td>
+  <td style="color:var(--green)">Yes</td>
+  <td>Platform admin role in Casbin + act claim present</td>
+</tr>
+<tr>
+  <td>Tenant admin impersonates own tenant user</td>
+  <td style="color:var(--green)">Yes</td>
+  <td>Tenant admin role + same domain + act claim</td>
+</tr>
+<tr>
+  <td>Tenant admin impersonates other tenant's user</td>
+  <td style="color:var(--red)">No</td>
+  <td>Casbin domain mismatch + RLS blocks</td>
+</tr>
+<tr>
+  <td>Operator impersonates any user</td>
+  <td style="color:var(--red)">No</td>
+  <td>Custom middleware: only admin roles may impersonate</td>
+</tr>
+<tr>
+  <td>Impersonated session modifies security settings</td>
+  <td style="color:var(--red)">No</td>
+  <td>Custom middleware: impersonated sessions blocked from sensitive ops</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<pre><code>func (s *AuthzService) isImpersonationAllowed(ctx AuthzContext) bool {
+    // Only platform-admin and tenant-admin roles can impersonate
+    impersonatorSub := "user:" + ctx.Impersonator
+    impersonatorDom := "tenant:" + ctx.TenantID
+
+    // Check if impersonator has admin role
+    isAdmin, _ := s.enforcer.HasRoleForUser(impersonatorSub, "tenant-admin", impersonatorDom)
+    isPlatformAdmin, _ := s.enforcer.HasRoleForUser(impersonatorSub, "platform-admin", "")
+
+    return isAdmin || isPlatformAdmin
+}</code></pre>
+
+<!-- Section 14 -->
+<h2 id="s14">14. Performance Architecture</h2>
+
+<h3>Latency Budget</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Layer</th><th>Target</th><th>Mechanism</th></tr></thead>
+<tbody>
+<tr><td>JWT validation</td><td>&lt; 0.2ms</td><td>Cached JWKS, local RSA verify</td></tr>
+<tr><td>License gate</td><td>&lt; 0.01ms</td><td>sync.Map lookup (in-memory cache)</td></tr>
+<tr><td>Casbin enforce</td><td>&lt; 0.1ms</td><td>SyncedCachedEnforcer, result caching</td></tr>
+<tr><td>Site-scoping</td><td>&lt; 0.01ms</td><td>Map lookup</td></tr>
+<tr><td>Impersonation check</td><td>&lt; 0.05ms</td><td>Casbin HasRoleForUser (cached)</td></tr>
+<tr><td><strong>Total authz overhead</strong></td><td><strong>&lt; 0.4ms</strong></td><td><strong>All in-process, zero network</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Caching Strategy</h3>
+
+<pre><code>// Casbin enforcer with result caching
+enforcer, _ := casbin.NewSyncedCachedEnforcer("model.conf", adapter)
+
+// Cache TTL: 60 seconds
+// Cache hit: ~0.001ms (map lookup for cached result)
+// Cache miss: ~0.05-0.10ms (full policy evaluation)
+enforcer.SetExpireTime(60 * time.Second)
+
+// Invalidate cache on policy change (Redis pub/sub notification)
+func (s *AuthzService) onPolicyChange(tenantID string) {
+    s.enforcer.InvalidateCache()
+    s.enforcer.LoadFilteredPolicy(filterFor(tenantID))
+}</code></pre>
+
+<h3>Scaling Characteristics</h3>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Deployment Scale</th><th>Tenants</th><th>Policies in Memory</th><th>Strategy</th></tr></thead>
+<tbody>
+<tr><td>On-Prem (single tenant)</td><td>1</td><td>~500–5,000 rules</td><td>Full load, auto-reload every 30s</td></tr>
+<tr><td>SaaS — Small</td><td>1–50</td><td>~10,000–50,000 rules</td><td>All tenants loaded, single enforcer</td></tr>
+<tr><td>SaaS — Medium</td><td>50–500</td><td>Filtered per-tenant</td><td>Top-N tenant cache + on-demand loading</td></tr>
+<tr><td>SaaS — Large</td><td>500+</td><td>LRU tenant eviction</td><td>Tenant enforcer pool with LRU cache</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warn">
+<div class="callout-label">Large-Scale Warning</div>
+<p>At 500+ tenants, consider a per-tenant enforcer pool rather than a single enforcer with all policies loaded. Each enforcer holds one tenant's policies (~100-500 rules) and is created/evicted from an LRU cache. This bounds memory and keeps evaluation fast regardless of total tenant count.</p>
+</div>
+
+<!-- Section 15 -->
+<h2 id="s15">15. On-Prem vs SaaS Authorization</h2>
+
+<div class="grid-2">
+<div class="card">
+  <h4>On-Prem (e.g., Vateen)</h4>
+  <ul>
+    <li>Single tenant — all policies loaded</li>
+    <li>Customer owns Zitadel instance</li>
+    <li>Customer controls all role assignments</li>
+    <li>No platform-admin role (or controlled by customer)</li>
+    <li>Vendor access via customer-controlled Zitadel org</li>
+    <li>License file installed locally, verified by Go middleware</li>
+    <li>Casbin policies in customer's PostgreSQL</li>
+    <li><code>auto-reload</code> every 30 seconds from local DB</li>
+  </ul>
+</div>
+<div class="card">
+  <h4>SaaS (Multi-Tenant Cloud)</h4>
+  <ul>
+    <li>Multi-tenant — filtered policy loading</li>
+    <li>HyperTel owns Zitadel instance</li>
+    <li>Tenant admins manage own users; platform team manages tenants</li>
+    <li>Platform-admin role for HyperTel team</li>
+    <li>Support team access via platform RBAC roles</li>
+    <li>License validated against Nexus billing API</li>
+    <li>Casbin policies in shared PostgreSQL with tenant_id</li>
+    <li>Redis pub/sub for cross-instance policy propagation</li>
+  </ul>
+</div>
+</div>
+
+<h3>Same Code, Different Configuration</h3>
+
+<pre><code>// config.yaml — authorization section
+authorization:
+  mode: "saas"           # "onprem" or "saas"
+  policy_reload:
+    strategy: "pubsub"   # "polling" (onprem) or "pubsub" (saas)
+    interval: "30s"      # polling interval (onprem only)
+    redis_channel: "authz:policy_change"  # (saas only)
+  tenant_loading:
+    strategy: "filtered" # "full" (onprem) or "filtered" (saas)
+    cache_size: 100      # max tenants in memory (saas only)
+    eviction: "lru"      # eviction policy (saas only)
+  platform_admin:
+    enabled: false       # true in saas, false in onprem by default
+    allowed_orgs: []     # Zitadel org IDs that can hold platform admins</code></pre>
+
+<!-- Section 16 -->
+<h2 id="s16">16. Why Not the Others — Detailed Rejection Rationale</h2>
+
+<h3>Why not OPA?</h3>
+<div class="callout callout-warn">
+<p>OPA is a powerful general-purpose policy engine, but it's the wrong tool for this job. HyperTel's authorization model is hierarchical RBAC with multi-tenant domains — a well-defined problem that Casbin solves natively. OPA would require implementing RBAC-with-domains from scratch in Rego, a DSL that most Go developers don't know. The added flexibility doesn't justify the learning curve, debugging complexity, and maintenance burden. If the authorization model evolves toward complex attribute-based conditions, OPA can be introduced as an adjunct for specific endpoints — but it shouldn't be the foundation.</p>
+</div>
+
+<h3>Why not SpiceDB / OpenFGA / Ory Keto (Zanzibar tools)?</h3>
+<div class="callout callout-warn">
+<p>Google built Zanzibar for a specific problem: permission checking in systems with social-graph-like sharing models (Google Docs, Drive, Calendar). The relationship-based model excels at "Alice shared folder X with Bob, who inherited access to file Y inside it." HyperTel SBC has none of these patterns. Its model is a strict role hierarchy within tenant boundaries — no sharing, no dynamic relationships, no graph traversal. Using Zanzibar for this would be like using a graph database for a lookup table. Additionally, all three require a separate server process, adding network latency and infrastructure complexity that violates the sub-millisecond and zero-infrastructure requirements.</p>
+</div>
+
+<h3>Why not Cerbos?</h3>
+<div class="callout callout-warn">
+<p>Cerbos's YAML-based policies are readable and version-controllable, and it supports RBAC + ABAC well. However, its in-process embedded PDP is a commercially licensed feature (Cerbos Hub), not available under the open-source license. The open-source mode requires running a separate PDP process and calling it via gRPC — adding network latency. For a product we're selling to customers, depending on a third-party commercial license for a core authorization feature creates unacceptable vendor risk. If Cerbos ever offered an open-source embedded mode, it would be a strong contender.</p>
+</div>
+
+<h3>Why not build from scratch?</h3>
+<div class="callout callout-warn">
+<p>Building from scratch offers maximum performance and zero dependency risk. However, the development cost (4-6 weeks for a production-quality implementation with filtered loading, caching, concurrent safety, hot-reload, and testing) doesn't justify the marginal performance gain over Casbin's ~0.05ms. Casbin has been battle-tested for 8+ years across thousands of deployments, and its bugs are other people's bugs. A custom implementation would need to reach the same maturity through our own testing. The domain-specific layers (license gates, impersonation, site-scoping) are built custom regardless — Casbin handles the well-understood RBAC problem so we can focus our custom code on what's unique to HyperTel.</p>
+</div>
+
+<!-- Section 17 -->
+<h2 id="s17">17. Migration Path &amp; Escape Hatch</h2>
+
+<p>If Casbin proves insufficient as the product evolves, the architecture is designed for clean replacement:</p>
+
+<div class="card">
+<h4>Abstraction Layer</h4>
+<pre><code>// The AuthzService interface is what the rest of the codebase calls.
+// Casbin is an implementation detail behind this interface.
+
+type Authorizer interface {
+    Authorize(ctx AuthzContext, req AuthzRequest) AuthzResult
+    HasRole(userID, role, tenantID string) bool
+    GetRolesForUser(userID, tenantID string) ([]string, error)
+    ReloadPolicies(tenantID string) error
+}
+
+// CasbinAuthorizer implements Authorizer using Casbin.
+// If we ever need to switch to OPA, SpiceDB, or custom code,
+// we implement a new struct satisfying this interface.</code></pre>
+</div>
+
+<h3>When to reconsider</h3>
+<ul>
+  <li><strong>Need ReBAC:</strong> If the product adds features where resources can be "shared" between tenants or users (like document sharing), Zanzibar tools become relevant. Add SpiceDB/OpenFGA as an adjunct for those specific resources.</li>
+  <li><strong>Need complex ABAC:</strong> If authorization rules need to evaluate runtime attributes (time of day, source IP, request payload content), consider adding OPA for those specific endpoint policies while keeping Casbin for RBAC.</li>
+  <li><strong>Scale beyond 10K tenants:</strong> At very large scale, consider a dedicated authorization microservice (still using Casbin internally) to centralize policy management and reduce per-instance memory.</li>
+</ul>
+
+<div class="callout callout-good">
+<div class="callout-label">Summary</div>
+<p><strong>Apache Casbin v3 + Custom Go Middleware</strong> is the recommended authorization framework. Casbin handles the core RBAC evaluation (sub-millisecond, in-process, multi-tenant via domains, Apache 2.0 licensed). Custom Go middleware handles the HyperTel-specific concerns: Zitadel JWT integration, license feature gates, impersonation controls, site-scoping, and audit logging. This hybrid gives us a battle-tested evaluation engine where it matters, custom code where it's needed, and a clean interface for future evolution.</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Enterprise Inbound Routing & SBC-Level Rules</title>
+<meta name="claude:search" content="Enterprise inbound routing features for HyperTel SBC at the interconnect level. Covers DID-based routing, prefix matching, inbound call rules engine with threshold and capacity limits, overflow routing, simple announcement playback (play-and-route, play-and-disconnect), time-of-day and holiday scheduling, event notifications and webhooks. Strictly SBC/interconnect scope — no PBX features like queues, hunt groups, IVR, or digit collection. Adds 9 screens (S-60 to S-68) as part of a lightweight Enterprise Routing add-on within the existing C4 module.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4ebf7;--sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --b1:#dde3ec;--b2:#c4cddb;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --kpi-n:#0c2a5e;
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --org:#e8710a;--org-bg:#fef3e5;--org-dk:#9a4e00;
+  --ind:#4a6fa5;--ind-bg:#e8edf5;--ind-dk:#2c4a7c;
+  --font:'Google Sans','Google Sans Text',Roboto,system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,monospace;
+  --r-card:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;color:var(--t1);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1320px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;font-weight:700;color:var(--kpi-n);letter-spacing:-.02em}
+.subtitle{font-size:14px;color:var(--t3);margin-top:4px;margin-bottom:28px}
+h2{font-size:20px;font-weight:700;color:var(--kpi-n);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+h3{font-size:16px;font-weight:600;color:var(--t1);margin:22px 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--acc-dk);margin:14px 0 6px}
+
+.card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cb{padding:16px 18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top}
+tbody tr:hover{background:var(--sur2)}
+
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);display:inline-flex;align-items:center;white-space:nowrap;margin:1px 2px}
+.t-new{background:var(--ind-bg);color:var(--ind-dk)}
+.t-exist{background:var(--grn-bg);color:var(--grn-dk)}
+.t-pbx{background:var(--red-bg);color:var(--red-dk)}
+.t-inc{background:#e8f0fe;color:#0b57d0}
+.t-not{background:var(--sur2);color:var(--t3)}
+
+.callout{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.65;margin-bottom:14px}
+.callout strong{font-weight:600}
+.c-acc{background:var(--acc-bg);color:var(--acc-dk)}
+.c-grn{background:var(--grn-bg);color:var(--grn-dk)}
+.c-amb{background:var(--amb-bg);color:var(--amb-dk)}
+.c-red{background:var(--red-bg);color:var(--red-dk)}
+.c-pur{background:var(--pur-bg);color:var(--pur-dk)}
+.c-ind{background:var(--ind-bg);color:var(--ind-dk)}
+
+.insight{background:var(--sur);border:1px solid var(--b1);border-left:4px solid var(--acc);border-radius:0 var(--r-card) var(--r-card) 0;padding:14px 16px;margin:14px 0;font-size:13px}
+.insight strong{color:var(--acc-dk)}
+
+.rule-box{background:var(--sur);border:1px solid var(--b1);border-radius:12px;padding:16px;margin:8px 0;font-family:var(--mono);font-size:12px;line-height:1.9}
+.rule-box .kw{color:var(--acc);font-weight:700}
+.rule-box .val{color:var(--grn-dk)}
+.rule-box .act{color:var(--pur-dk);font-weight:600}
+.rule-box .cmt{color:var(--t3);font-style:italic}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.vs-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:16px;overflow:hidden}
+.vs-col.them{border-top:3px solid var(--red)}
+.vs-col.us{border-top:3px solid var(--grn)}
+.vs-col h4{margin-top:0}
+.vs-col ol,.vs-col ul{padding-left:20px;font-size:13px;color:var(--t2)}
+.vs-col li{padding:4px 0}
+
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin:12px 0}
+.fstep{background:var(--sur);border:1px solid var(--b1);border-radius:10px;padding:10px 14px;flex:1 1 140px;min-width:120px}
+.fstep.active{border-color:var(--acc);background:var(--acc-bg)}
+.fstep.new{border-color:var(--ind);background:var(--ind-bg)}
+.fstep .sn{font-size:10px;font-weight:700;margin-bottom:2px}
+.fstep.active .sn{color:var(--acc-dk)}
+.fstep.new .sn{color:var(--ind-dk)}
+.fstep .st{font-size:12px;font-weight:600;color:var(--t1)}
+.fstep .sd{font-size:11px;color:var(--t3);margin-top:2px}
+.farrow{display:flex;align-items:center;color:var(--b2);font-size:18px;flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Enterprise Inbound Routing & SBC-Level Rules</h1>
+<p class="subtitle">SBC/interconnect-level features only · DID routing · Prefix rules · Thresholds & overflow · Simple announcements · Event notifications · No PBX features</p>
+
+<!-- ══════════════════════════════════════════
+     SCOPE BOUNDARY
+     ══════════════════════════════════════════ -->
+<h2>Scope: What Belongs in an SBC vs. What Belongs in a PBX</h2>
+
+<div class="callout c-red">
+  <strong>Hard boundary:</strong> We are an SBC and C4 switch. We handle calls at the <em>interconnect level</em> — between PSTN carriers and the customer's internal systems. We do NOT replicate PBX/contact center features. The PBX (Teams, Cisco UCM, Avaya, FreePBX) behind us handles queues, hunt groups, IVR menus, agent management, and digit collection.
+</div>
+
+<div class="card"><div class="ch">What We Do vs. What the PBX Does</div><div class="cb">
+<table>
+  <thead><tr><th>Feature</th><th>Our SBC</th><th>Their PBX</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>DID-based routing to destination</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC decides which PBX/site receives the call based on the DID called</td></tr>
+    <tr><td><strong>Prefix/caller-based routing</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC can route differently based on who is calling (geo, VIP list)</td></tr>
+    <tr><td><strong>Time-of-day / schedule routing</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC routes to different destinations based on business hours — avoids sending calls to a closed office</td></tr>
+    <tr><td><strong>Capacity threshold + overflow</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC protects the PBX from overload — if >N calls, route to backup site or reject</td></tr>
+    <tr><td><strong>Simple announcement (play + route / play + disconnect)</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC plays "offices are closed" or "please hold" before routing. No interaction — just play audio.</td></tr>
+    <tr><td><strong>Event notifications (webhook/email/SNMP)</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC alerts on threshold breaches, trunk failures, capacity events at the interconnect level</td></tr>
+    <tr><td><strong>Reject + cause code</strong></td><td><span class="tag t-inc">✓ SBC</span></td><td></td><td>SBC rejects calls that shouldn't reach the PBX (blacklisted, over capacity, blocked region)</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>IVR / Auto-attendant / DTMF menus</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Interactive voice menus, digit collection, "press 1 for sales" — PBX territory</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>Call queues / Music on Hold</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Queue management, agent login/logout, estimated wait time — contact center / PBX</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>Hunt groups / Ring strategies</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Ring multiple extensions (sequential, parallel, round-robin) — PBX feature</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>Voicemail</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Message storage, MWI, greeting management — PBX / unified messaging</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>Agent management / Presence</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Agent state (available, busy, wrap-up) — contact center</td></tr>
+    <tr style="background:var(--red-bg)"><td><strong>Call transfer / Conference</strong></td><td></td><td><span class="tag t-pbx">PBX</span></td><td>Mid-call transfers, three-way calling — PBX signaling</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="insight">
+  <strong>The SBC's job:</strong> Decide <em>where</em> the call goes and <em>whether</em> to allow it, enforce capacity, play a simple gate announcement if needed, and alert operations when something breaches a threshold. Once the call is delivered to the PBX/UC system, our job is done. Everything that happens after delivery (menus, queues, agents, transfers) is the PBX's responsibility.
+</div>
+
+<!-- ══════════════════════════════════════════
+     ENTERPRISE ARCHITECTURE
+     ══════════════════════════════════════════ -->
+<h2>Where the SBC Sits in Enterprise Deployments</h2>
+
+<div class="card"><div class="cb">
+<p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:2">
+   PSTN Carriers             HyperTel SBC                    Customer Internal<br>
+   ════════════             ════════════                     ════════════════<br>
+                                                                              <br>
+   ┌──────────┐  SIP Trunk  ┌───────────────────────┐                        <br>
+   │ AT&T     │────────────▶│                       │       ┌──────────────┐ <br>
+   └──────────┘             │  1. Security check     │──────▶│ Site A PBX   │ <br>
+                            │  2. DID lookup          │       │ (Cisco UCM)  │ <br>
+   ┌──────────┐  SIP Trunk  │  3. Rule evaluation    │       └──────────────┘ <br>
+   │ Verizon  │────────────▶│     • DID match        │                        <br>
+   └──────────┘             │     • Schedule check   │       ┌──────────────┐ <br>
+                            │     • Threshold check  │──────▶│ Site B PBX   │ <br>
+   ┌──────────┐  SIP Trunk  │  4. Action:            │       │ (Teams DR)   │ <br>
+   │ Lumen    │────────────▶│     • Route to dest    │       └──────────────┘ <br>
+   └──────────┘             │     • OR play announce │                        <br>
+                            │     • OR overflow      │       ┌──────────────┐ <br>
+                            │     • OR reject        │──────▶│ DR Site PBX  │ <br>
+                            │  5. Notify on events   │       │ (Failover)   │ <br>
+                            │                       │       └──────────────┘ <br>
+                            └───────────────────────┘                        <br>
+                                     │                                        <br>
+                              Notifications                                   <br>
+                            (webhook/email/SNMP)                              <br>
+                                     │                                        <br>
+                       ┌─────────────┼─────────────┐                         <br>
+                       ▼             ▼             ▼                          <br>
+                  PagerDuty     Slack         SolarWinds                      <br>
+</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     INBOUND RULES ENGINE
+     ══════════════════════════════════════════ -->
+<h2>Inbound Rules Engine</h2>
+
+<div class="callout c-ind">
+  <strong>Simple, ordered rules.</strong> Every inbound call hits the rules engine. Rules evaluate top-to-bottom, first match wins. Each rule has: <strong>Match Conditions</strong> (what to look for) → <strong>Action</strong> (what to do). No branching, no nesting, no complex workflows — just IF conditions THEN action, evaluated in order.
+</div>
+
+<h3>Match Conditions</h3>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Condition</th><th>Matches On</th><th>Operators</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>DID / Called Number</strong></td><td>Number the caller dialed (RURI / To header)</td><td>Exact, prefix, range, wildcard, DID group</td><td>+1-800-555-01xx, DID Group "Sales"</td></tr>
+    <tr><td><strong>Caller Number / ANI</strong></td><td>Who is calling (From header)</td><td>Exact, prefix, number list, anonymous</td><td>+44* (UK callers), Number List "VIP"</td></tr>
+    <tr><td><strong>Schedule</strong></td><td>Current time against a named schedule</td><td>In schedule / not in schedule</td><td>Schedule "Business Hours" (Mon-Fri 08:00-18:00 ET)</td></tr>
+    <tr><td><strong>Holiday</strong></td><td>Current date against a holiday calendar</td><td>Is holiday / is not holiday</td><td>Calendar "US Holidays 2027"</td></tr>
+    <tr><td><strong>Concurrent Calls</strong></td><td>Active call count on a DID, DID group, trunk, or destination</td><td>Greater than, less than, equals</td><td>Concurrent calls on "Sales" group > 25</td></tr>
+    <tr><td><strong>Source Trunk</strong></td><td>Which SIP trunk the call arrived on</td><td>Exact, trunk group</td><td>Trunk "AT&T Primary"</td></tr>
+    <tr><td><strong>SIP Header</strong></td><td>Any SIP header value</td><td>Exists, exact, contains, regex</td><td>X-Priority header present</td></tr>
+    <tr><td><strong>DID Tag</strong></td><td>Metadata label assigned to the DID</td><td>Tag equals, tag exists</td><td>Tag "Department" = "Support"</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>Actions (SBC-Level Only)</h3>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Action</th><th>What It Does</th><th>Parameters</th><th>Use Case</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Route to Destination</strong></td><td>Forward the call to an internal endpoint</td><td>Destination IP/URI, caller-ID treatment, SIP header injection</td><td>DID 0100 → Sales PBX at 10.1.1.50</td></tr>
+    <tr><td><strong>Route to Alternate</strong></td><td>Route to overflow/failover destination</td><td>Primary destination, failover destination</td><td>If Site A PBX unreachable → route to Site B</td></tr>
+    <tr><td><strong>Play Announcement + Route</strong></td><td>Play audio file, then route to destination</td><td>Audio file, destination</td><td>"Please hold while we connect you." → route to PBX</td></tr>
+    <tr><td><strong>Play Announcement + Disconnect</strong></td><td>Play audio file, then hang up</td><td>Audio file, SIP cause code</td><td>"Our offices are closed. Please call back during business hours."</td></tr>
+    <tr><td><strong>Reject</strong></td><td>Reject with SIP response code</td><td>SIP code (403, 486, 503), reason phrase</td><td>Reject blacklisted callers, reject over-capacity calls</td></tr>
+    <tr><td><strong>Notify</strong></td><td>Send notification (combinable with any other action)</td><td>Channel (webhook, email, SNMP), payload template</td><td>Alert NOC when threshold breached (fires alongside routing action)</td></tr>
+  </tbody>
+</table>
+<p style="font-size:11px;color:var(--t3);margin-top:10px"><strong>Note:</strong> "Notify" is not standalone — it fires <em>alongside</em> another action. E.g., "Route to overflow destination AND Notify webhook." Every rule has exactly one routing action (route/reject/play+disconnect) plus optional notification.</p>
+</div></div>
+
+<h3>Rule Examples</h3>
+
+<div class="rule-box">
+  <span class="cmt">── Rule 1: Business hours — Sales DIDs → Sales PBX ──</span><br>
+  <span class="kw">WHEN</span> called_number <span class="kw">IN</span> <span class="val">DID Group "Sales"</span><br>
+  <span class="kw">AND</span> schedule <span class="kw">IS</span> <span class="val">"Business Hours" (Mon-Fri 08:00-18:00 ET)</span><br>
+  <span class="kw">AND</span> concurrent_calls("Sales PBX") <span class="kw">&lt;</span> <span class="val">30</span><br>
+  <span class="act">→ ROUTE TO</span> sip:sales-pbx@10.1.1.50:5060<br>
+  <br>
+  <span class="cmt">── Rule 2: Sales overflow — too many calls → backup site ──</span><br>
+  <span class="kw">WHEN</span> called_number <span class="kw">IN</span> <span class="val">DID Group "Sales"</span><br>
+  <span class="kw">AND</span> schedule <span class="kw">IS</span> <span class="val">"Business Hours"</span><br>
+  <span class="kw">AND</span> concurrent_calls("Sales PBX") <span class="kw">≥</span> <span class="val">30</span><br>
+  <span class="act">→ PLAY</span> "overflow.wav" <span class="cmt">("All lines are busy, please hold...")</span><br>
+  <span class="act">→ ROUTE TO</span> sip:overflow-pbx@10.1.2.50:5060<br>
+  <span class="act">→ NOTIFY</span> webhook: https://hooks.company.com/sbc-alerts<br>
+  <br>
+  <span class="cmt">── Rule 3: After hours — play closed message ──</span><br>
+  <span class="kw">WHEN</span> called_number <span class="kw">IN</span> <span class="val">DID Group "Sales"</span><br>
+  <span class="kw">AND</span> schedule <span class="kw">IS NOT</span> <span class="val">"Business Hours"</span><br>
+  <span class="kw">AND</span> holiday <span class="kw">IS NOT</span> <span class="val">"US Holidays"</span><br>
+  <span class="act">→ PLAY</span> "after-hours.wav" <span class="cmt">("Thank you for calling. Our office hours are...")</span><br>
+  <span class="act">→ DISCONNECT</span> 480<br>
+  <br>
+  <span class="cmt">── Rule 4: Holiday — play holiday greeting ──</span><br>
+  <span class="kw">WHEN</span> holiday <span class="kw">IS</span> <span class="val">"US Holidays"</span><br>
+  <span class="act">→ PLAY</span> "holiday.wav"<br>
+  <span class="act">→ DISCONNECT</span> 480<br>
+  <br>
+  <span class="cmt">── Rule 5: VIP callers — route to VIP destination ──</span><br>
+  <span class="kw">WHEN</span> caller_number <span class="kw">IN</span> <span class="val">Number List "VIP Clients"</span><br>
+  <span class="act">→ ROUTE TO</span> sip:vip-line@10.1.1.50:5060<br>
+  <span class="act">→ SET HEADER</span> X-Priority: high<br>
+  <span class="act">→ NOTIFY</span> email: vip-team@company.com<br>
+  <br>
+  <span class="cmt">── Rule 6: UK callers → London site ──</span><br>
+  <span class="kw">WHEN</span> caller_number <span class="kw">PREFIX</span> <span class="val">+44</span><br>
+  <span class="act">→ ROUTE TO</span> sip:pbx@london-site.company.com:5060<br>
+  <br>
+  <span class="cmt">── Rule 7: System capacity limit ──</span><br>
+  <span class="kw">WHEN</span> total_concurrent_calls <span class="kw">≥</span> <span class="val">200</span><br>
+  <span class="act">→ PLAY</span> "capacity.wav" <span class="cmt">("We are experiencing high call volume...")</span><br>
+  <span class="act">→ REJECT</span> 503<br>
+  <span class="act">→ NOTIFY</span> webhook + email: noc@company.com <span class="cmt">(CRITICAL)</span><br>
+  <br>
+  <span class="cmt">── Rule 8: Default — no match → route to main PBX ──</span><br>
+  <span class="kw">DEFAULT</span><br>
+  <span class="act">→ ROUTE TO</span> sip:main-pbx@10.1.1.50:5060<br>
+</div>
+
+<!-- ══════════════════════════════════════════
+     THRESHOLD & LIMITS
+     ══════════════════════════════════════════ -->
+<h2>Thresholds & Capacity Limits</h2>
+
+<div class="callout c-amb">
+  <strong>Thresholds serve two purposes:</strong> (1) As match conditions in inbound rules — "if concurrent calls > 30 on this destination, trigger overflow rule" and (2) As standalone monitors that fire notifications — "alert me when trunk utilization hits 80%." Same threshold definition, dual purpose.
+</div>
+
+<div class="card"><div class="ch">Threshold Types</div><div class="cb">
+<table>
+  <thead><tr><th>Threshold</th><th>Applies To</th><th>What It Measures</th><th>Routing Action</th><th>Notification</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Concurrent Call Limit</strong></td><td>DID, DID group, destination, trunk, system</td><td>Number of active calls right now</td><td>Overflow to alternate destination or reject</td><td>Webhook/email when breached</td></tr>
+    <tr><td><strong>Calls Per Second (CPS)</strong></td><td>Source IP, trunk, system</td><td>Inbound call rate per second</td><td>Reject excess calls (503)</td><td>Alert on sustained high CPS (potential attack)</td></tr>
+    <tr><td><strong>Calls Per Hour / Day</strong></td><td>DID, DID group, caller number</td><td>Cumulative count in time window</td><td>Reject after limit reached</td><td>Alert when approaching limit</td></tr>
+    <tr><td><strong>Trunk Utilization %</strong></td><td>Trunk group</td><td>% of trunk capacity in use</td><td>Spill to secondary trunk at threshold</td><td>Alert at 70% (warning) and 90% (critical)</td></tr>
+    <tr><td><strong>Destination Failure</strong></td><td>Destination (PBX endpoint)</td><td>Consecutive failed calls or ASR drop</td><td>Auto-failover to backup destination</td><td>Critical alert — destination may be down</td></tr>
+    <tr><td><strong>Trunk Registration</strong></td><td>Trunk</td><td>SIP registration status or OPTIONS health check</td><td>Auto-route to surviving trunks</td><td>Alert when trunk goes down</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>Severity Levels</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Severity</th><th>When</th><th>Notification</th><th>Auto-Action</th></tr></thead>
+  <tbody>
+    <tr><td style="color:var(--acc)"><strong>Info</strong></td><td>Tracking metric (no breach)</td><td>Log only</td><td>None</td></tr>
+    <tr><td style="color:var(--amb)"><strong>Warning</strong></td><td>Approaching limit (e.g., trunk at 70%)</td><td>Dashboard + configurable channel</td><td>Optional overflow</td></tr>
+    <tr><td style="color:var(--red)"><strong>Critical</strong></td><td>Limit reached (e.g., destination down, at capacity)</td><td>All configured channels</td><td>Overflow/failover/reject</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     EVENT NOTIFICATIONS
+     ══════════════════════════════════════════ -->
+<h2>Event Notifications</h2>
+
+<div class="card"><div class="ch">Notification Channels</div><div class="cb">
+<table>
+  <thead><tr><th>Channel</th><th>Delivery</th><th>Config</th><th>Best For</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Webhook (HTTP POST)</strong></td><td>Real-time (<1 sec)</td><td>URL, auth header, JSON payload template, retry policy</td><td>Slack, PagerDuty, ServiceNow, custom systems</td></tr>
+    <tr><td><strong>Email</strong></td><td>Near-real-time</td><td>SMTP config, recipient list per severity</td><td>NOC team, management escalation</td></tr>
+    <tr><td><strong>SNMP Trap</strong></td><td>Real-time</td><td>Manager IP, community, OID mapping</td><td>SolarWinds, Nagios, PRTG, Zabbix</td></tr>
+    <tr><td><strong>Syslog</strong></td><td>Real-time</td><td>Syslog server, facility, severity</td><td>SIEM integration (Splunk, ELK)</td></tr>
+    <tr><td><strong>Dashboard Alert</strong></td><td>Instant</td><td>Always active</td><td>NOC engineer watching console</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>Events That Fire Notifications</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Event</th><th>Payload</th><th>Typical Response</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Concurrent call threshold breached</strong></td><td>DID/group, current count, limit, action taken (overflow/reject)</td><td>NOC investigates volume spike</td></tr>
+    <tr><td><strong>Destination unreachable</strong></td><td>Destination IP, SIP error, consecutive failures, failover destination</td><td>NOC checks PBX health, confirms failover</td></tr>
+    <tr><td><strong>Trunk down</strong></td><td>Trunk ID, carrier, last registration time</td><td>Contact carrier, verify backup trunk active</td></tr>
+    <tr><td><strong>CPS rate limit hit</strong></td><td>Source IP, rate, limit, calls rejected</td><td>Investigate potential attack or misconfigured endpoint</td></tr>
+    <tr><td><strong>Trunk utilization warning</strong></td><td>Trunk, utilization %, channel count</td><td>Consider adding capacity or adjusting routing</td></tr>
+    <tr><td><strong>TLS certificate expiring</strong></td><td>Certificate subject, expiry date, days remaining</td><td>Schedule certificate renewal</td></tr>
+    <tr><td><strong>Config change applied</strong></td><td>User, change type, affected objects</td><td>Audit trail</td></tr>
+    <tr><td><strong>HA failover occurred</strong></td><td>Primary, standby, failover reason</td><td>Investigate primary node failure</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<h3>Webhook Payload Example</h3>
+<div class="rule-box">
+<span class="cmt">// POST https://hooks.company.com/sbc-alerts</span><br>
+{<br>
+&nbsp;&nbsp;<span class="kw">"event"</span>: <span class="val">"threshold.concurrent_calls.exceeded"</span>,<br>
+&nbsp;&nbsp;<span class="kw">"severity"</span>: <span class="val">"critical"</span>,<br>
+&nbsp;&nbsp;<span class="kw">"timestamp"</span>: <span class="val">"2027-01-15T14:32:07Z"</span>,<br>
+&nbsp;&nbsp;<span class="kw">"source"</span>: { <span class="kw">"node"</span>: <span class="val">"sbc-east-01"</span>, <span class="kw">"did_group"</span>: <span class="val">"Sales"</span> },<br>
+&nbsp;&nbsp;<span class="kw">"threshold"</span>: { <span class="kw">"metric"</span>: <span class="val">"concurrent_calls"</span>, <span class="kw">"current"</span>: <span class="val">31</span>, <span class="kw">"limit"</span>: <span class="val">30</span> },<br>
+&nbsp;&nbsp;<span class="kw">"action_taken"</span>: { <span class="kw">"type"</span>: <span class="val">"overflow_route"</span>, <span class="kw">"destination"</span>: <span class="val">"sip:overflow-pbx@10.1.2.50"</span> }<br>
+}
+</div>
+
+<!-- ══════════════════════════════════════════
+     ANNOUNCEMENTS (SIMPLE)
+     ══════════════════════════════════════════ -->
+<h2>Simple Announcements (SBC-Level)</h2>
+
+<div class="callout c-acc">
+  <strong>Scope:</strong> Play an audio file to the caller, then either route the call or disconnect. No interaction, no DTMF, no menus — just one-way audio. This is standard SBC functionality (Ribbon, Oracle, AudioCodes all support this). Uses RTPEngine early media to play the audio before call setup completes.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Announcement Type</th><th>Trigger</th><th>Then</th><th>Example Audio</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Welcome</strong></td><td>Call arrives, before routing</td><td>Route to destination</td><td>"Thank you for calling Acme. Connecting you now."</td></tr>
+    <tr><td><strong>After Hours</strong></td><td>Rule: outside business hours</td><td>Disconnect (480)</td><td>"Our office hours are Monday to Friday, 8 AM to 6 PM."</td></tr>
+    <tr><td><strong>Holiday</strong></td><td>Rule: holiday calendar match</td><td>Disconnect (480)</td><td>"We are closed for the holiday. Happy holidays."</td></tr>
+    <tr><td><strong>Overflow</strong></td><td>Rule: threshold exceeded</td><td>Route to overflow</td><td>"All lines are currently busy. Connecting you to our alternate center."</td></tr>
+    <tr><td><strong>Capacity Reject</strong></td><td>Rule: system at max capacity</td><td>Disconnect (503)</td><td>"We are experiencing high call volume. Please try again later."</td></tr>
+    <tr><td><strong>Compliance</strong></td><td>Before recording starts</td><td>Route to destination</td><td>"This call may be recorded for quality and training purposes."</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<div class="card"><div class="ch">Announcement File Management</div><div class="cb">
+  <ul style="list-style:none;padding:0;font-size:13px;color:var(--t2);line-height:2">
+    <li>• <strong>Upload:</strong> WAV (8/16kHz, PCM) or MP3. Auto-convert to 8kHz mono PCM for SIP.</li>
+    <li>• <strong>Preview:</strong> Play back in browser before assigning to rules.</li>
+    <li>• <strong>Organize:</strong> Name, description, tags. Group by type (welcome, after-hours, holiday, overflow).</li>
+    <li>• <strong>Schedule:</strong> Activate announcements for a date range (e.g., holiday greeting Dec 24-26 only).</li>
+    <li>• <strong>No TTS:</strong> We don't generate speech. Customer uploads their own recordings. Simple and reliable.</li>
+  </ul>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     DID MANAGEMENT (LIGHTWEIGHT)
+     ══════════════════════════════════════════ -->
+<h2>DID Management (Lightweight)</h2>
+
+<div class="insight">
+  <strong>DIDs already exist in our C4 routing model</strong> — they're the "called number" in dial plans and route plans. What enterprises need on top of that is: (1) a DID inventory view — "what numbers do we own?" (2) DID grouping — "which DIDs belong to Sales?" and (3) DID-level metadata — tags and labels for rule matching. This is NOT a separate DID management module — it's an enhancement to the existing interconnect/routing screens.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Feature</th><th>What It Adds</th><th>Where It Lives</th></tr></thead>
+  <tbody>
+    <tr><td><strong>DID Inventory View</strong></td><td>Searchable list of all DIDs. Import from carrier (CSV). Status: active/reserved/unassigned.</td><td>New screen under Routing Engine nav group</td></tr>
+    <tr><td><strong>DID Groups</strong></td><td>Logical groupings (Sales, Support, Main). Used as match conditions in inbound rules.</td><td>New screen under Routing Engine nav group</td></tr>
+    <tr><td><strong>DID Tags</strong></td><td>Key-value labels on DIDs. E.g., Department=Sales, Region=East. Used in rule matching.</td><td>Column in DID Inventory, editable inline</td></tr>
+    <tr><td><strong>DID Detail</strong></td><td>Single DID view — which rules apply to it, current active calls, CDR history for this DID.</td><td>Drill-down from DID Inventory or CDR Search</td></tr>
+    <tr><td><strong>Number Lists</strong></td><td>Reusable lists of numbers for rule matching (VIP callers, blocked numbers). Not DID-specific.</td><td>New screen under Routing Engine nav group</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     NEW SCREENS (TRIMMED)
+     ══════════════════════════════════════════ -->
+<h2>New Screens Required — 9 Total</h2>
+
+<div class="callout c-ind">
+  <strong>9 screens</strong> (down from 14 in the PBX-bloated version). No hunt groups, no queues, no auto-attendant, no IVR. Just DID management, inbound rules, schedules, announcements, thresholds, and notifications. These integrate into existing nav groups — no new nav group needed.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Screen</th><th>ID</th><th>Nav Group</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr style="background:var(--ind-bg)"><td colspan="4"><strong>DID Management (under Routing Engine)</strong></td></tr>
+    <tr><td><strong>DID Inventory</strong></td><td><span class="tag t-new">S-60</span></td><td>Routing Engine</td><td>All DIDs: import CSV, search, filter by group/tag/status, bulk assign to groups</td></tr>
+    <tr><td><strong>DID Groups</strong></td><td><span class="tag t-new">S-61</span></td><td>Routing Engine</td><td>Create/manage groups (Sales, Support, etc.). Assign DIDs. Groups are used in rule conditions.</td></tr>
+    <tr><td><strong>Number Lists</strong></td><td><span class="tag t-new">S-62</span></td><td>Routing Engine</td><td>Reusable caller lists: VIP clients, blocked numbers, partner numbers. Used in rule conditions.</td></tr>
+
+    <tr style="background:var(--ind-bg)"><td colspan="4"><strong>Inbound Rules (under Routing Engine)</strong></td></tr>
+    <tr><td><strong>Inbound Rules</strong></td><td><span class="tag t-new">S-63</span></td><td>Routing Engine</td><td>Ordered rule list. Each rule: conditions → action. Drag to reorder. Enable/disable. Hit counter.</td></tr>
+    <tr><td><strong>Rule Editor</strong></td><td><span class="tag t-new">S-64</span></td><td>Routing Engine</td><td>Create/edit a single rule. Condition builder (AND logic). Action picker. Fallback destination.</td></tr>
+
+    <tr style="background:var(--ind-bg)"><td colspan="4"><strong>Schedules & Announcements (under Configuration)</strong></td></tr>
+    <tr><td><strong>Schedules</strong></td><td><span class="tag t-new">S-65</span></td><td>Configuration</td><td>Business hours, holiday calendars. Visual week grid. Timezone per schedule.</td></tr>
+    <tr><td><strong>Announcements</strong></td><td><span class="tag t-new">S-66</span></td><td>Configuration</td><td>Upload/manage WAV files. Preview playback. Organize by type. Scheduled activation dates.</td></tr>
+
+    <tr style="background:var(--ind-bg)"><td colspan="4"><strong>Thresholds & Notifications (under Monitor)</strong></td></tr>
+    <tr><td><strong>Threshold Rules</strong></td><td><span class="tag t-new">S-67</span></td><td>Monitor</td><td>Define thresholds per DID/group/trunk/destination/system. Severity. Auto-action + notification.</td></tr>
+    <tr><td><strong>Notification Channels</strong></td><td><span class="tag t-new">S-68</span></td><td>Monitor</td><td>Configure webhook URLs, email recipients, SNMP, syslog. Test button. Delivery history.</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     UPDATED INVENTORY
+     ══════════════════════════════════════════ -->
+<h2>Updated Platform Inventory</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Nav Group</th><th>Before</th><th>Added</th><th>Total</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>1. Home</td><td>1</td><td>—</td><td>1</td><td></td></tr>
+    <tr><td>2. Monitor</td><td>7</td><td><strong>+2</strong></td><td><strong>9</strong></td><td>+Threshold Rules, +Notification Channels</td></tr>
+    <tr><td>3. Interconnects</td><td>8</td><td>—</td><td>8</td><td></td></tr>
+    <tr><td>4. Routing Engine</td><td>7</td><td><strong>+5</strong></td><td><strong>12</strong></td><td>+DID Inventory, +DID Groups, +Number Lists, +Inbound Rules, +Rule Editor</td></tr>
+    <tr><td>5. Media</td><td>5</td><td>—</td><td>5</td><td></td></tr>
+    <tr><td>6. Security</td><td>6</td><td>—</td><td>6</td><td></td></tr>
+    <tr><td>7. SIP Processing</td><td>5</td><td>—</td><td>5</td><td></td></tr>
+    <tr><td>8. Configuration</td><td>5</td><td><strong>+2</strong></td><td><strong>7</strong></td><td>+Schedules, +Announcements</td></tr>
+    <tr><td>9. Reports</td><td>3</td><td>—</td><td>3</td><td></td></tr>
+    <tr><td>10. Interconnect Mgmt</td><td>7</td><td>—</td><td>7</td><td></td></tr>
+    <tr><td>11. Financial Analytics</td><td>5</td><td>—</td><td>5</td><td></td></tr>
+    <tr><td>Recording (add-on)</td><td>4</td><td>—</td><td>4</td><td></td></tr>
+    <tr><td>Multi-Site (add-on/ent)</td><td>3</td><td>—</td><td>3</td><td></td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600"><td>TOTAL</td><td>66</td><td>+9</td><td><strong>75</strong></td><td></td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     COMMERCIAL PACKAGING
+     ══════════════════════════════════════════ -->
+<h2>Commercial Packaging — Where These Features Live</h2>
+
+<div class="callout c-grn">
+  <strong>These are NOT a separate module.</strong> DID management and inbound rules are natural extensions of the C4 Routing Engine (M2). Thresholds and notifications are natural extensions of Monitoring (M1). Schedules and announcements are configuration items. No new module — just features that become available depending on edition.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Feature</th><th>Module</th><th>Essentials</th><th>Professional</th><th>Enterprise</th></tr></thead>
+  <tbody>
+    <tr><td>Basic threshold (concurrent call limit per trunk)</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Notification channels (webhook, email, SNMP, syslog)</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Simple announcement (play + disconnect only)</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>DID Inventory + DID Groups</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Number Lists (VIP, blocked)</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Inbound Rules Engine (full conditions + actions)</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Schedules + Holiday Calendars</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Announcement (play + route, play + disconnect)</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Advanced thresholds (per DID/group/destination, severity levels)</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Overflow routing (threshold → alternate destination)</td><td>M2 C4</td><td>—</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+  </tbody>
+</table>
+<p style="font-size:12px;color:var(--t3);margin-top:10px"><strong>Essentials</strong> gets basic thresholds (trunk-level limits), notifications, and simple play-and-disconnect announcements — enough to protect the SBC and alert the NOC. <strong>Professional+</strong> gets the full inbound rules engine with DID routing, schedules, overflow, and play-and-route announcements — everything an enterprise needs at the SBC/interconnect level.</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     CALL FLOW
+     ══════════════════════════════════════════ -->
+<h2>Inbound Call Decision Flow</h2>
+
+<div class="card"><div class="cb">
+<p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:2">
+         INBOUND CALL ARRIVES<br>
+                │<br>
+                ▼<br>
+   ┌────────────────────────┐<br>
+   │ 1. SECURITY (M1)       │  ACL → Rate limit → Blacklist → Fraud<br>
+   │    FAIL → Reject + Log │<br>
+   └───────────┬────────────┘<br>
+               ▼ PASS<br>
+   ┌────────────────────────┐<br>
+   │ 2. SIP NORMALIZE (M1)  │  Inbound transform → Header manip<br>
+   └───────────┬────────────┘<br>
+               ▼<br>
+   ┌────────────────────────┐<br>
+   │ 3. THRESHOLD CHECK      │  System-level limits (CPS, total calls)<br>
+   │    BREACH → Rule action │  Also: trunk-level thresholds<br>
+   │    + Notify             │<br>
+   └───────────┬────────────┘<br>
+               ▼ WITHIN LIMITS<br>
+   ┌────────────────────────────────────────────┐<br>
+   │ 4. INBOUND RULES ENGINE (M2 — if present)  │<br>
+   │    Evaluate rules top-to-bottom:            │<br>
+   │                                             │<br>
+   │    Rule 1: DID match? Schedule? Threshold?  │<br>
+   │            → Action (route / play / reject) │<br>
+   │            + Optional notify                │<br>
+   │                                             │<br>
+   │    Rule 2: Next rule if no match...         │<br>
+   │                                             │<br>
+   │    Default: Route to default destination    │<br>
+   └───────────┬────────────────────────────────┘<br>
+               ▼<br>
+   ┌────────────────────────┐<br>
+   │ 5. OUTBOUND ROUTING     │  Apply SIP profile, header injection,<br>
+   │    (Standard M1/M2)     │  media transcoding if needed<br>
+   └───────────┬────────────┘<br>
+               ▼<br>
+   ┌────────────────────────┐<br>
+   │ 6. DELIVER TO PBX       │  Call delivered to customer's PBX/UC<br>
+   │    SBC job is done      │  PBX handles the rest<br>
+   └───────────┬────────────┘<br>
+               ▼<br>
+   ┌────────────────────────┐<br>
+   │ 7. CDR GENERATION       │  DID, group, rule matched, destination,<br>
+   │                         │  threshold events, duration, quality<br>
+   └────────────────────────┘<br>
+</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     VS RIBBON
+     ══════════════════════════════════════════ -->
+<h2>What Ribbon Provides vs. What We Add</h2>
+
+<div class="vs">
+  <div class="vs-col them">
+    <h4>Ribbon SBC Edge — Enterprise Features</h4>
+    <ul>
+      <li><strong>Call Routing Tables:</strong> Prefix → Signaling Group. No DID group concept. Each range = manual entry.</li>
+      <li><strong>Time-of-Day:</strong> "Time Range Profile" object linked to routing entry. Creating a schedule = 3 config objects.</li>
+      <li><strong>Announcements:</strong> Basic "Media" page. Upload files. No scheduled activation. No preview.</li>
+      <li><strong>Thresholds:</strong> Max sessions per Signaling Group only. No graduated thresholds. No overflow routing — calls get 503.</li>
+      <li><strong>Notifications:</strong> SNMP traps only. No webhooks. No email from SBC. Must use external NMS.</li>
+      <li><strong>DID Management:</strong> No concept of DID inventory or groups. Numbers exist only as routing patterns.</li>
+      <li><strong>Number Lists:</strong> IP-based ACLs only. No caller-number-based lists (VIP, blocked) for routing decisions.</li>
+    </ul>
+  </div>
+  <div class="vs-col us">
+    <h4>HyperTel — What We Add</h4>
+    <ul>
+      <li><strong>Inbound Rules Engine:</strong> 8 condition types, ordered evaluation, visual editor. DID groups, caller lists, schedules — all native rule conditions.</li>
+      <li><strong>Schedules:</strong> Visual week grid with timezone. Holiday calendars. Direct reference in rules — one object, not three.</li>
+      <li><strong>Announcements:</strong> Upload + preview + scheduled activation (auto-activate holiday greeting Dec 24, auto-revert Dec 27).</li>
+      <li><strong>Thresholds:</strong> 6 threshold types. Per DID/group/trunk/destination/system. 3 severity levels. Auto-action (overflow, reject) + notification.</li>
+      <li><strong>Notifications:</strong> Webhook, email, SNMP, syslog, dashboard. Rich JSON payload. Test button. Delivery tracking.</li>
+      <li><strong>DID Management:</strong> Full inventory. Import CSV. Groups. Tags. Search. DID detail with rule trace.</li>
+      <li><strong>Number Lists:</strong> VIP clients, blocked numbers, partner numbers — reusable across rules. Import/export CSV.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

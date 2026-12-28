@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Backend Service Architecture & Deployment</title>
+<meta name="description" content="Complete backend service architecture and deployment guide for HyperTel SBC. Covers Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media proxy, PostgreSQL 16 with Patroni HA, Redis 7 with Sentinel, Zitadel authentication, Casbin authorization, Nginx reverse proxy, Docker deployment scenarios (single VM, HA pair, 3-node enterprise, SaaS multi-tenant, on-prem), service communication patterns, API architecture, and external integration points.">
+<meta name="claude:search" content="HyperTel SBC backend service architecture and deployment documentation. Covers all 12 Go routing engine internal services (Config, SIP Integration, Routing, CDR, Auth/AuthZ, License, Monitoring, API Gateway, Notification, Tenant, Recording, Federation), OpenSIPS 3.5 B2BUA configuration, RTPEngine kernel-mode media relay, PostgreSQL 16 Patroni HA cluster with PgBouncer and RLS, Redis 7 Sentinel with key namespaces and pub/sub, Zitadel authentication with Go API proxy pattern, Casbin v3 RBAC authorization. Docker Compose deployment for single VM, HA pair, 3-node enterprise, SaaS multi-tenant pooling, and on-prem provisioning. Service communication patterns, configuration management with save-activate model, single binary architecture, REST API v1, and external integration points including Nexus billing, RADIUS, SNMP, webhooks.">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:120ch}
+p{margin:.6rem 0;max-width:100ch}
+ul,ol{margin:.6rem 0 .6rem 1.5rem;max-width:100ch}
+li{margin:.3rem 0}
+strong{color:#fff}
+a{color:var(--a);text-decoration:none}
+a:hover{text-decoration:underline}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;overflow-x:auto;font-family:var(--fm);font-size:.82rem;line-height:1.55;margin:1rem 0;color:var(--t2)}
+pre.d .h{color:var(--a2);font-weight:700}
+pre.d .a{color:var(--g)}
+pre.d .w{color:var(--am)}
+pre.d .e{color:var(--r)}
+pre.d .p{color:var(--p)}
+pre.d .c{color:var(--c)}
+pre.d .o{color:var(--o)}
+code{font-family:var(--fm);font-size:.85em;background:var(--s2);padding:.15em .4em;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.85rem}
+th{background:var(--s2);color:var(--a2);padding:.5rem .6rem;text-align:left;border:1px solid var(--b);font-weight:600;white-space:nowrap;font-size:.8rem}
+td{padding:.45rem .6rem;border:1px solid var(--b);vertical-align:top}
+tr:nth-child(even){background:var(--s)}
+td.g{color:var(--g);font-weight:600}
+td.r{color:var(--r);font-weight:600}
+td.am{color:var(--am);font-weight:600}
+td.p{color:var(--p);font-weight:600}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.78rem;font-weight:600}
+.b-g{background:var(--gb);color:var(--g)}
+.b-a{background:var(--ab);color:var(--am)}
+.b-r{background:var(--rb);color:var(--r)}
+.b-p{background:var(--pb);color:var(--p)}
+.b-c{background:var(--cb);color:var(--c)}
+.b-o{background:var(--ob);color:var(--o)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;margin:1rem 0}
+.card h4{margin-top:0}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;margin:1.5rem 0}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:.35rem 0}
+.toc a{color:var(--a);font-size:.9rem}
+.note{background:var(--s2);border-left:3px solid var(--a3);padding:.75rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.warn{background:var(--s2);border-left:3px solid var(--am);padding:.75rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.p0{color:var(--r);font-weight:700}
+.p1{color:var(--o);font-weight:600}
+.p2{color:var(--am);font-weight:500}
+.p3{color:var(--t3)}
+.stat-row{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1rem 1.25rem;flex:1;min-width:140px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:700;color:var(--a)}
+.stat .lbl{font-size:.75rem;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Backend Service Architecture &amp; Deployment</h1>
+<p class="sub">Exhaustive backend reference: Go Routing Engine (12 internal services), OpenSIPS B2BUA, RTPEngine media relay, PostgreSQL/Patroni HA, Redis/Sentinel, Zitadel authentication, Casbin authorization, Docker deployment topologies, service communication patterns, API architecture, and external integration points. Version 1.0 — December 2026.</p>
+
+<div class="stat-row">
+<div class="stat"><div class="num">12</div><div class="lbl">Go Services</div></div>
+<div class="stat"><div class="num">81</div><div class="lbl">PostgreSQL Tables</div></div>
+<div class="stat"><div class="num">5</div><div class="lbl">Deployment Topologies</div></div>
+<div class="stat"><div class="num">8</div><div class="lbl">Containers</div></div>
+<div class="stat"><div class="num">6</div><div class="lbl">Pub/Sub Channels</div></div>
+<div class="stat"><div class="num">17</div><div class="lbl">Sections</div></div>
+</div>
+
+<div class="toc">
+<h3>Contents</h3>
+<ul>
+<li><a href="#s1">1. System Architecture Overview</a></li>
+<li><a href="#s2">2. Go Routing Engine — Internal Services (12)</a></li>
+<li><a href="#s3">3. OpenSIPS Configuration Architecture</a></li>
+<li><a href="#s4">4. RTPEngine Configuration</a></li>
+<li><a href="#s5">5. PostgreSQL Architecture</a></li>
+<li><a href="#s6">6. Redis Architecture</a></li>
+<li><a href="#s7">7. Zitadel Integration</a></li>
+<li><a href="#s8">8. Service Communication Patterns</a></li>
+<li><a href="#s9">9. Configuration Management</a></li>
+<li><a href="#s10">10. Single Binary Architecture</a></li>
+<li><a href="#s11">11. Docker Compose — Single VM</a></li>
+<li><a href="#s12">12. Docker Compose — HA Pair</a></li>
+<li><a href="#s13">13. Docker Compose — 3-Node Enterprise</a></li>
+<li><a href="#s14">14. SaaS Multi-Tenant Deployment</a></li>
+<li><a href="#s15">15. On-Prem Deployment</a></li>
+<li><a href="#s16">16. External Integration Points</a></li>
+<li><a href="#s17">17. API Architecture</a></li>
+</ul>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="s1">1. System Architecture Overview</h2>
+
+<p>The HyperTel SBC is a carrier-grade Session Border Controller built from open-source components orchestrated by a custom Go routing engine. All components run as Docker containers, communicating over well-defined internal networks. The architecture separates SIP signaling (OpenSIPS), media processing (RTPEngine), business logic (Go Engine), data persistence (PostgreSQL), caching and pub/sub (Redis), identity management (Zitadel), and presentation (React Portal).</p>
+
+<pre class="d">
+<span class="h">HYPERTEL SBC — COMPLETE SYSTEM ARCHITECTURE</span>
+════════════════════════════════════════════════════════════════════════════════════════════════
+
+                                     INTERNET / WAN
+   ┌───────────────┐  ┌───────────────┐  ┌───────────────┐  ┌────────────────┐
+   │  SIP Carriers  │  │  SIP Customers │  │ WebRTC Clients │  │  API Consumers  │
+   │  (UDP/TCP/TLS) │  │  (UDP/TCP/TLS) │  │  (WSS/DTLS)    │  │  (HTTPS REST)   │
+   └───────┬───────┘  └───────┬───────┘  └───────┬───────┘  └───────┬────────┘
+           │ :5060/5061        │ :5080-5090        │ :443 WSS         │ :8443
+           │                   │                   │                  │
+   ════════╪═══════════════════╪═══════════════════╪══════════════════╪══════════════════
+           │                   │                   │                  │
+           ▼                   ▼                   ▼                  ▼
+   ┌───────────────────────────────────────────────────┐    ┌────────────────────────┐
+   │               <span class="a">OPENSIPS 3.5 (B2BUA)</span>               │    │   <span class="o">NGINX REVERSE PROXY</span>    │
+   │                                                   │    │                        │
+   │  b2b_logic  │ dialog    │ registrar │ rest_client │    │  TLS termination       │
+   │  topology   │ nathelper │ auth      │ tls_mgm     │    │  /api/* → Go :8080     │
+   │  pike       │ ratelimit │ siprec    │ acc         │    │  /auth/* → Zitadel     │
+   │  rtpengine  │ proto_tls │ drouting  │ proto_wss   │    │  /*     → React :3000  │
+   │                                                   │    │                        │
+   │  MI REST :8888  ←──────────────────────────────── │ ── │ ──┐                    │
+   │  SIP  :5060-5090 UDP/TCP/TLS                      │    │   │                    │
+   └──────────────────────┬────────────────────────────┘    └───│────────────────────┘
+                          │ ng control :2223 UDP                │
+                          ▼                                     │
+   ┌───────────────────────────────────────┐                    │
+   │          <span class="p">RTPENGINE (Media Proxy)</span>       │                    │
+   │                                       │                    │
+   │  Kernel-mode RTP relay (xt_RTPENGINE) │                    │
+   │  SRTP ↔ RTP bridging                 │                    │
+   │  DTLS-SRTP / ICE-lite (WebRTC)        │                    │
+   │  Transcoding: G.711, G.729, Opus, AMR │                    │
+   │  T.38 fax relay, DTMF conversion      │                    │
+   │  Media forking (SIPREC), recording     │                    │
+   │  Ports: 20000-60000 UDP               │                    │
+   └───────────────────────────────────────┘                    │
+                                                                │
+   ═══════════════════════════════════════════════════════════════
+                        MANAGEMENT PLANE (Docker Internal Network)
+   ═══════════════════════════════════════════════════════════════
+                                                                │
+   ┌────────────────────────────────────────────────────────────┐│
+   │                <span class="a">GO ROUTING ENGINE</span> (Single Binary)          ││
+   │                                                            │◄┘
+   │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐       │
+   │  │ Config Svc   │ │ Routing Svc  │ │ CDR Svc      │       │
+   │  │ SIP Integ Svc│ │ Auth/AuthZ   │ │ License Svc  │       │
+   │  │ Monitoring   │ │ API Gateway  │ │ Notification  │       │
+   │  │ Tenant Svc   │ │ Recording    │ │ Federation   │       │
+   │  └──────────────┘ └──────────────┘ └──────────────┘       │
+   │                                                            │
+   │  REST :8080  │  gRPC :9090 (internal)  │  Metrics :9100   │
+   └───┬──────────────┬──────────────┬──────────────┬──────────┘
+       │              │              │              │
+       ▼              ▼              ▼              ▼
+   ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐
+   │<span class="c"> Redis 7  </span>│  │<span class="p">PostgreSQL</span>│  │<span class="w"> Zitadel  </span>│  │<span class="o"> React Portal</span> │
+   │ Sentinel │  │ 16+Patroni│  │  (Auth)  │  │ Micro-FE     │
+   │          │  │ PgBouncer │  │          │  │ 93 Screens   │
+   │ :6379    │  │ :5432     │  │ :8080    │  │ :3000        │
+   │ :26379   │  │ :6432 pgb │  │ (intern) │  │              │
+   └──────────┘  └──────────┘  └──────────┘  └──────────────┘
+</pre>
+
+<div class="note"><strong>Network isolation:</strong> Three Docker networks are used: <code>sip-net</code> (OpenSIPS + RTPEngine, exposed ports), <code>mgmt-net</code> (Go Engine + Nginx + React, Zitadel), and <code>data-net</code> (PostgreSQL + Redis, no external access). The Go Engine bridges sip-net and data-net.</div>
+
+<h3>1.1 Component Summary</h3>
+<table>
+<thead><tr><th>Component</th><th>Role</th><th>Ports</th><th>Network</th><th>HA Strategy</th></tr></thead>
+<tbody>
+<tr><td><strong>OpenSIPS 3.5</strong></td><td>SIP signaling, B2BUA, proxy</td><td>5060-5090, 5061, 443(WSS), 8888(MI)</td><td>sip-net, mgmt-net</td><td>keepalived VIP</td></tr>
+<tr><td><strong>RTPEngine</strong></td><td>Kernel-mode RTP relay, media proxy</td><td>2223(ng), 20000-60000(RTP)</td><td>sip-net</td><td>keepalived VIP</td></tr>
+<tr><td><strong>Go Routing Engine</strong></td><td>Business logic, API, 12 internal services</td><td>8080(REST), 9090(gRPC), 9100(metrics)</td><td>mgmt-net, data-net</td><td>Active-active behind Nginx</td></tr>
+<tr><td><strong>PostgreSQL 16</strong></td><td>Persistent storage, 81 tables</td><td>5432</td><td>data-net</td><td>Patroni (3-node)</td></tr>
+<tr><td><strong>PgBouncer</strong></td><td>Connection pooling (transaction mode)</td><td>6432</td><td>data-net</td><td>Follows Patroni leader</td></tr>
+<tr><td><strong>Redis 7</strong></td><td>Cache, counters, pub/sub, session state</td><td>6379, 26379(Sentinel)</td><td>data-net</td><td>Sentinel (3 instances)</td></tr>
+<tr><td><strong>Zitadel</strong></td><td>Authentication, user management</td><td>8080 (internal only)</td><td>mgmt-net</td><td>Stateless (DB-backed)</td></tr>
+<tr><td><strong>Nginx</strong></td><td>Reverse proxy, TLS termination</td><td>443, 8443</td><td>mgmt-net</td><td>keepalived VIP</td></tr>
+<tr><td><strong>React Portal</strong></td><td>Web UI, micro-frontend shell</td><td>3000 (internal)</td><td>mgmt-net</td><td>Static files via Nginx</td></tr>
+</tbody>
+</table>
+
+
+<!-- ======================================================================= -->
+<h2 id="s2">2. Go Routing Engine — Internal Services (12)</h2>
+
+<p>The Go Routing Engine is a single compiled binary (<code>cmd/hypertel-engine/main.go</code>) that hosts 12 internal services. All services share a single process, a common database connection pool (pgx via PgBouncer), a shared Redis connection pool (go-redis), and a dependency injection container. Services communicate in-process via Go interfaces and a gRPC internal bus for HA node synchronization.</p>
+
+<h3>2.1 Config Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Manages the save-then-activate configuration model. All configuration changes are first persisted as drafts (saved), then atomically activated. Supports config versioning, rollback to any prior version, config diff, and OpenSIPS config file generation with MI reload triggers.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/config_svc.go</span>
+
+type ConfigService interface {
+    // Draft operations
+    SaveDraft(ctx context.Context, tenantID uuid.UUID, section string, payload json.RawMessage) (*ConfigDraft, error)
+    GetDraft(ctx context.Context, tenantID uuid.UUID, section string) (*ConfigDraft, error)
+    DiscardDraft(ctx context.Context, tenantID, draftID uuid.UUID) error
+
+    // Activation
+    ActivateConfig(ctx context.Context, tenantID uuid.UUID, draftID uuid.UUID) (*ConfigVersion, error)
+    RollbackConfig(ctx context.Context, tenantID uuid.UUID, versionID uuid.UUID) (*ConfigVersion, error)
+
+    // Version management
+    ListVersions(ctx context.Context, tenantID uuid.UUID, pagination Pagination) ([]ConfigVersion, error)
+    GetVersion(ctx context.Context, tenantID, versionID uuid.UUID) (*ConfigVersion, error)
+    DiffVersions(ctx context.Context, tenantID, fromID, toID uuid.UUID) (*ConfigDiff, error)
+
+    // OpenSIPS config generation
+    GenerateOpenSIPSConfig(ctx context.Context, tenantID uuid.UUID) ([]byte, error)
+    TriggerReload(ctx context.Context, tenantID uuid.UUID) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>PostgreSQL</strong>: <code>config_versions</code>, <code>config_drafts</code>, <code>system_properties</code> tables</li>
+<li><strong>Redis</strong>: <code>config:*</code> namespace for config cache; publishes to <code>config-change</code> channel on activation</li>
+<li><strong>OpenSIPS MI</strong>: Issues <code>POST :8888/mi/reload_routes</code>, <code>dr_reload</code>, <code>address_reload</code> after activation</li>
+<li><strong>SIP Integration Service</strong>: Notifies of config changes that affect OpenSIPS routing</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>config.max_versions</code></td><td>50</td><td>Maximum config versions retained per tenant</td></tr>
+<tr><td><code>config.draft_ttl</code></td><td>24h</td><td>Auto-discard unactivated drafts after this duration</td></tr>
+<tr><td><code>config.reload_timeout</code></td><td>10s</td><td>Timeout for OpenSIPS MI reload calls</td></tr>
+<tr><td><code>config.diff_max_depth</code></td><td>10</td><td>Maximum JSON nesting depth for diff computation</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/config</code> — Verifies PostgreSQL connectivity, Redis cache reachability, and OpenSIPS MI endpoint availability. Returns <code>200 OK</code> with <code>{"status":"healthy","last_activation":"2024-01-15T10:30:00Z"}</code>.</p>
+</div>
+
+<h3>2.2 SIP Integration Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Operates the REST API server that OpenSIPS calls via its <code>rest_client</code> module. Handles routing lookups for every INVITE, dialog event callbacks, registration events, and accounting data push. This is the primary real-time interface between the SIP signaling plane and the management plane.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/sip_integration_svc.go</span>
+
+type SIPIntegrationService interface {
+    // Called by OpenSIPS rest_client on every INVITE
+    RouteRequest(ctx context.Context, req *SIPRouteRequest) (*SIPRouteResponse, error)
+
+    // Dialog lifecycle events from OpenSIPS acc module
+    OnDialogStart(ctx context.Context, event *DialogStartEvent) error
+    OnDialogEnd(ctx context.Context, event *DialogEndEvent) error
+    OnDialogUpdate(ctx context.Context, event *DialogUpdateEvent) error
+
+    // Registration events
+    OnRegister(ctx context.Context, event *RegisterEvent) error
+    OnDeregister(ctx context.Context, event *DeregisterEvent) error
+
+    // Accounting data push (CDR fragments from acc module)
+    PushAccounting(ctx context.Context, cdr *RawCDR) error
+
+    // OpenSIPS MI wrapper commands
+    GetActiveDialogs(ctx context.Context) ([]Dialog, error)
+    TerminateDialog(ctx context.Context, callID string) error
+    GetStatistics(ctx context.Context, group string) (map[string]int64, error)
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>Routing Service</strong>: Delegates LCR computation, QoE scoring, failover chain resolution</li>
+<li><strong>CDR Service</strong>: Passes raw accounting data for CDR generation</li>
+<li><strong>Redis</strong>: Updates <code>sessions:*</code> for live session tracking, <code>cps:*</code> for CPS counters</li>
+<li><strong>Monitoring Service</strong>: Emits call start/end metrics for dashboard and alarm evaluation</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>sip.route_timeout</code></td><td>5ms</td><td>Maximum time for route computation (p99 target)</td></tr>
+<tr><td><code>sip.listen_addr</code></td><td>:8080</td><td>Address for the internal REST API server</td></tr>
+<tr><td><code>sip.dialog_sync_interval</code></td><td>5s</td><td>Polling interval for active dialog synchronization</td></tr>
+<tr><td><code>sip.mi_endpoint</code></td><td>http://opensips:8888/mi</td><td>OpenSIPS Management Interface URL</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/sip-integration</code> — Checks OpenSIPS MI reachability, verifies route lookup latency is under threshold, confirms Redis session store connectivity. Returns <code>200 OK</code> with <code>{"status":"healthy","mi_reachable":true,"avg_route_latency_ms":2.3}</code>.</p>
+</div>
+
+<h3>2.3 Routing Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Implements LCR (Least Cost Routing), QoE-based routing, failover chains, number plan matching, DID rules, time-based routing, and route simulation. The core routing engine that the SIP Integration Service delegates to for every call.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/routing_svc.go</span>
+
+type RoutingService interface {
+    // Core routing
+    ComputeRoute(ctx context.Context, req *RouteRequest) (*RouteResult, error)
+    SimulateRoute(ctx context.Context, req *RouteSimulationRequest) (*RouteSimulationResult, error)
+
+    // Route plan management
+    GetRoutePlan(ctx context.Context, tenantID, planID uuid.UUID) (*RoutePlan, error)
+    ListRoutePlans(ctx context.Context, tenantID uuid.UUID, filter RouteFilter) ([]RoutePlan, error)
+
+    // Number plan management
+    MatchNumberPlan(ctx context.Context, tenantID uuid.UUID, number string) (*NumberPlanMatch, error)
+
+    // Failover chain
+    BuildFailoverChain(ctx context.Context, tenantID uuid.UUID, ruleID uuid.UUID) ([]FailoverTarget, error)
+
+    // QoE routing
+    ScoreCarriers(ctx context.Context, tenantID uuid.UUID, carriers []uuid.UUID, prefix string) ([]QoEScore, error)
+
+    // DID rules
+    MatchDIDRule(ctx context.Context, tenantID uuid.UUID, did string) (*DIDRule, error)
+
+    // Rate deck lookup (for LCR)
+    LookupRate(ctx context.Context, tenantID, carrierID uuid.UUID, prefix string) (*Rate, error)
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>PostgreSQL</strong>: <code>route_plans</code>, <code>route_plan_entries</code>, <code>number_plans</code>, <code>number_plan_entries</code>, <code>failover_rules</code>, <code>did_inventory</code>, <code>did_rules</code>, <code>rate_decks</code>, <code>rates</code>, <code>time_schedules</code></li>
+<li><strong>Redis</strong>: <code>qoe:*</code> namespace for real-time QoE scores, <code>config:routes:*</code> for cached route tables</li>
+<li><strong>Config Service</strong>: Receives reload notifications when routing config changes</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>routing.max_failover_depth</code></td><td>5</td><td>Maximum carriers in failover chain</td></tr>
+<tr><td><code>routing.qoe_weight_asr</code></td><td>0.4</td><td>Weight of ASR in QoE score computation</td></tr>
+<tr><td><code>routing.qoe_weight_acd</code></td><td>0.2</td><td>Weight of ACD in QoE score computation</td></tr>
+<tr><td><code>routing.qoe_weight_mos</code></td><td>0.3</td><td>Weight of MOS in QoE score computation</td></tr>
+<tr><td><code>routing.qoe_weight_pdd</code></td><td>0.1</td><td>Weight of PDD in QoE score computation</td></tr>
+<tr><td><code>routing.cache_ttl</code></td><td>30s</td><td>Route table cache TTL in Redis</td></tr>
+<tr><td><code>routing.lcr_min_margin</code></td><td>0.001</td><td>Minimum margin per minute for LCR selection</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/routing</code> — Validates route table loaded in memory, checks QoE data freshness, confirms rate deck availability. Returns <code>200 OK</code> with <code>{"status":"healthy","route_plans_loaded":12,"qoe_data_age_s":8}</code>.</p>
+</div>
+
+<h3>2.4 CDR Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Generates Call Detail Records from raw accounting data pushed by OpenSIPS. Handles CDR normalization, rating (applying rate decks for cost/revenue calculation), enrichment (carrier name, tenant info, QoE metrics), partitioned storage in PostgreSQL, and CDR export to external systems (RADIUS, CSV, billing API).</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/cdr_svc.go</span>
+
+type CDRService interface {
+    // CDR processing pipeline
+    ProcessRawCDR(ctx context.Context, raw *RawCDR) (*CDR, error)
+    BatchProcess(ctx context.Context, raws []*RawCDR) ([]*CDR, error)
+
+    // CDR queries
+    SearchCDRs(ctx context.Context, tenantID uuid.UUID, filter CDRFilter, pagination Pagination) (*CDRPage, error)
+    GetCDR(ctx context.Context, tenantID, cdrID uuid.UUID) (*CDR, error)
+    AggregateCDRs(ctx context.Context, tenantID uuid.UUID, agg AggregationRequest) (*AggregationResult, error)
+
+    // Export
+    ExportCDRs(ctx context.Context, tenantID uuid.UUID, filter CDRFilter, format ExportFormat) (io.Reader, error)
+    PushToRADIUS(ctx context.Context, cdr *CDR) error
+    PushToBillingAPI(ctx context.Context, cdr *CDR) error
+
+    // Rating
+    RateCDR(ctx context.Context, cdr *CDR) (*RatedCDR, error)
+
+    // Partitioning maintenance
+    CreatePartition(ctx context.Context, month time.Time) error
+    DetachPartition(ctx context.Context, month time.Time) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>Redis</strong>: <code>RPOP acc:cdrs</code> for raw CDR queue from OpenSIPS acc module</li>
+<li><strong>PostgreSQL</strong>: <code>cdrs</code> table (monthly partitioned via pg_partman), <code>rate_decks</code>, <code>rates</code> for rating</li>
+<li><strong>Routing Service</strong>: Rate deck lookup for CDR rating</li>
+<li><strong>Notification Service</strong>: Triggers alerts on CDR anomalies (spike detection, zero-duration bursts)</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>cdr.batch_size</code></td><td>100</td><td>Number of CDRs to process per batch from Redis queue</td></tr>
+<tr><td><code>cdr.poll_interval</code></td><td>500ms</td><td>Redis RPOP polling interval</td></tr>
+<tr><td><code>cdr.partition_months_ahead</code></td><td>3</td><td>Create partitions this many months in advance</td></tr>
+<tr><td><code>cdr.retention_months</code></td><td>24</td><td>Detach and archive partitions older than this</td></tr>
+<tr><td><code>cdr.radius.enabled</code></td><td>false</td><td>Enable RADIUS CDR export</td></tr>
+<tr><td><code>cdr.radius.server</code></td><td>—</td><td>RADIUS server address</td></tr>
+<tr><td><code>cdr.radius.secret</code></td><td>—</td><td>RADIUS shared secret</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/cdr</code> — Reports queue depth, processing rate, partition health, last CDR timestamp. Returns <code>200 OK</code> with <code>{"status":"healthy","queue_depth":42,"processed_per_sec":850,"partition_current":"cdrs_2024_01"}</code>.</p>
+</div>
+
+<h3>2.5 Auth/AuthZ Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Implements the 4-layer authentication and authorization pipeline: (1) JWT validation from Zitadel, (2) API key validation for machine-to-machine, (3) Casbin RBAC-with-domains enforcement for multi-tenant authorization, and (4) license feature gate checking. All REST API requests pass through this pipeline as middleware.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/auth_svc.go</span>
+
+type AuthService interface {
+    // JWT validation (Zitadel tokens)
+    ValidateJWT(ctx context.Context, token string) (*Claims, error)
+    RefreshToken(ctx context.Context, refreshToken string) (*TokenPair, error)
+
+    // API key management
+    ValidateAPIKey(ctx context.Context, key string) (*APIKeyInfo, error)
+    CreateAPIKey(ctx context.Context, tenantID, userID uuid.UUID, scopes []string) (*APIKey, error)
+    RevokeAPIKey(ctx context.Context, keyID uuid.UUID) error
+
+    // Casbin RBAC enforcement
+    Enforce(ctx context.Context, sub, dom, obj, act string) (bool, error)
+    GetRolesForUser(ctx context.Context, userID string, domain string) ([]string, error)
+    AssignRole(ctx context.Context, userID, role, domain string) error
+    RemoveRole(ctx context.Context, userID, role, domain string) error
+
+    // License feature gate
+    CheckFeatureGate(ctx context.Context, tenantID uuid.UUID, feature string) (bool, error)
+    GetEnabledFeatures(ctx context.Context, tenantID uuid.UUID) ([]string, error)
+
+    // 4-layer pipeline (middleware)
+    AuthMiddleware() func(http.Handler) http.Handler
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>Zitadel</strong>: JWKS endpoint for JWT signature verification, user info endpoint</li>
+<li><strong>Redis</strong>: <code>casbin:*</code> namespace for Casbin policy cache, <code>jwks:*</code> for JWKS cache</li>
+<li><strong>PostgreSQL</strong>: <code>api_keys</code>, <code>casbin_rules</code> tables</li>
+<li><strong>License Service</strong>: Feature gate lookups for license-based access control</li>
+</ul>
+<h4>Casbin Model (RBAC with Domains)</h4>
+<pre class="d">
+<span class="h"># casbin_model.conf</span>
+[request_definition]
+r = sub, dom, obj, act
+
+[policy_definition]
+p = sub, dom, obj, act
+
+[role_definition]
+g = _, _, _    # user, role, domain
+
+[policy_effect]
+e = some(where (p.eft == allow))
+
+[matchers]
+m = g(r.sub, p.sub, r.dom) &amp;&amp; r.dom == p.dom &amp;&amp; keyMatch2(r.obj, p.obj) &amp;&amp; r.act == p.act
+</pre>
+<h4>Roles (11 built-in)</h4>
+<table>
+<thead><tr><th>Role</th><th>Domain</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>platform_owner</code></td><td>platform</td><td>Full access to all tenants and system settings</td></tr>
+<tr><td><code>platform_admin</code></td><td>platform</td><td>Manage tenants, licenses, deployments</td></tr>
+<tr><td><code>platform_support</code></td><td>platform</td><td>Read-only platform view, impersonation</td></tr>
+<tr><td><code>tenant_admin</code></td><td>tenant:{id}</td><td>Full access within tenant</td></tr>
+<tr><td><code>tenant_operator</code></td><td>tenant:{id}</td><td>Operational tasks, no config changes</td></tr>
+<tr><td><code>tenant_viewer</code></td><td>tenant:{id}</td><td>Read-only access to tenant data</td></tr>
+<tr><td><code>noc_engineer</code></td><td>tenant:{id}</td><td>Monitoring, alarms, session management</td></tr>
+<tr><td><code>finance_manager</code></td><td>tenant:{id}</td><td>CDR, billing, invoices, rate decks</td></tr>
+<tr><td><code>routing_engineer</code></td><td>tenant:{id}</td><td>Route plans, number plans, failover rules</td></tr>
+<tr><td><code>api_consumer</code></td><td>tenant:{id}</td><td>API-only access with scoped permissions</td></tr>
+<tr><td><code>auditor</code></td><td>tenant:{id}</td><td>Read-only audit trail and compliance data</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/auth</code> — Validates Zitadel JWKS endpoint reachable, Casbin policy loaded, API key table accessible. Returns <code>200 OK</code> with <code>{"status":"healthy","jwks_cached":true,"casbin_policies":247}</code>.</p>
+</div>
+
+<h3>2.6 License Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Manages license file validation (RSA-2048 signatures), Nexus billing API polling for subscription status, grace period enforcement (72-hour grace on license expiry), and feature registry for edition/add-on gating. The license file contains a JSON payload signed with RSA, encoding edition, session limits, enabled modules, add-on flags, and expiration date.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/license_svc.go</span>
+
+type LicenseService interface {
+    ValidateLicenseFile(ctx context.Context, licenseData []byte) (*License, error)
+    GetCurrentLicense(ctx context.Context, tenantID uuid.UUID) (*License, error)
+    InstallLicense(ctx context.Context, tenantID uuid.UUID, licenseData []byte) error
+
+    PollSubscriptionStatus(ctx context.Context, tenantID uuid.UUID) (*SubscriptionStatus, error)
+    SyncLicenseFromNexus(ctx context.Context, tenantID uuid.UUID) error
+
+    IsFeatureEnabled(ctx context.Context, tenantID uuid.UUID, featureKey string) (bool, error)
+    GetFeatureRegistry(ctx context.Context, tenantID uuid.UUID) (*FeatureRegistry, error)
+    GetEditionFeatures(ctx context.Context, edition string) ([]string, error)
+
+    GetGracePeriodStatus(ctx context.Context, tenantID uuid.UUID) (*GracePeriod, error)
+    CheckSessionLimit(ctx context.Context, tenantID uuid.UUID) (bool, error)
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>PostgreSQL</strong>: <code>licenses</code>, <code>license_features</code>, <code>subscriptions</code> tables</li>
+<li><strong>Redis</strong>: Session counters at <code>sessions:count:{tenant_id}</code>, license cache at <code>license:{tenant_id}</code></li>
+<li><strong>Nexus Billing API</strong>: External HTTPS polling for subscription validation</li>
+<li><strong>Auth/AuthZ Service</strong>: Provides feature gate results for the authorization pipeline</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>license.public_key_path</code></td><td>/etc/hypertel/license.pub</td><td>RSA public key for license file verification</td></tr>
+<tr><td><code>license.nexus_poll_interval</code></td><td>1h</td><td>Polling interval for Nexus subscription API</td></tr>
+<tr><td><code>license.grace_period_hours</code></td><td>72</td><td>Hours of operation after license expiry</td></tr>
+<tr><td><code>license.session_check_interval</code></td><td>10s</td><td>How often to check session count against license limit</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/license</code> — Reports license validity, days until expiry, session utilization. Returns <code>200 OK</code> with <code>{"status":"healthy","edition":"professional","days_remaining":245,"sessions_used":380,"sessions_max":500}</code>.</p>
+</div>
+
+<h3>2.7 Monitoring Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Collects metrics from all system components, evaluates alarm conditions, generates SNMP traps, aggregates health check results, and exposes Prometheus-compatible metrics. Sources include OpenSIPS statistics (via MI), RTPEngine stats (via ng protocol), Redis counters, PostgreSQL query metrics, and Go runtime metrics.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/monitoring_svc.go</span>
+
+type MonitoringService interface {
+    CollectOpenSIPSMetrics(ctx context.Context) (*OpenSIPSMetrics, error)
+    CollectRTPEngineMetrics(ctx context.Context) (*RTPEngineMetrics, error)
+    CollectSystemMetrics(ctx context.Context) (*SystemMetrics, error)
+
+    EvaluateAlarms(ctx context.Context, metrics *AggregatedMetrics) ([]Alarm, error)
+    GetActiveAlarms(ctx context.Context, tenantID uuid.UUID) ([]Alarm, error)
+    AcknowledgeAlarm(ctx context.Context, alarmID uuid.UUID) error
+    ClearAlarm(ctx context.Context, alarmID uuid.UUID) error
+
+    SendSNMPTrap(ctx context.Context, alarm *Alarm) error
+    AggregateHealth(ctx context.Context) (*SystemHealth, error)
+    MetricsHandler() http.Handler
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>OpenSIPS MI</strong>: <code>GET :8888/mi/get_statistics</code> polled every 5s</li>
+<li><strong>RTPEngine</strong>: <code>ng protocol</code> statistics query</li>
+<li><strong>Redis</strong>: <code>qoe:*</code> metrics, <code>cps:*</code> counters</li>
+<li><strong>PostgreSQL</strong>: <code>alarms</code>, <code>alarm_rules</code>, <code>snmp_configs</code> tables</li>
+<li><strong>Notification Service</strong>: Triggers email/webhook/Slack/PagerDuty on alarm state changes</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>monitoring.poll_interval</code></td><td>5s</td><td>Metrics collection interval</td></tr>
+<tr><td><code>monitoring.alarm_eval_interval</code></td><td>10s</td><td>Alarm condition evaluation interval</td></tr>
+<tr><td><code>monitoring.snmp.enabled</code></td><td>false</td><td>Enable SNMP trap generation</td></tr>
+<tr><td><code>monitoring.snmp.community</code></td><td>public</td><td>SNMP community string</td></tr>
+<tr><td><code>monitoring.snmp.trap_receiver</code></td><td>—</td><td>SNMP trap destination address</td></tr>
+<tr><td><code>monitoring.metrics_port</code></td><td>9100</td><td>Prometheus metrics exporter port</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/monitoring</code> — Reports metrics freshness, alarm engine status, SNMP connectivity. Returns <code>200 OK</code> with <code>{"status":"healthy","active_alarms":2,"metrics_age_s":3}</code>.</p>
+</div>
+
+<h3>2.8 API Gateway Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>The REST API router that serves all external API requests. Uses <code>chi</code> router with middleware chain: request ID injection, structured logging, JWT/API key authentication, RBAC authorization, tenant context injection, rate limiting, request validation (OpenAPI schema), and response formatting. Generates the OpenAPI 3.0 specification served at <code>/api/v1/openapi.json</code>.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/api_gateway_svc.go</span>
+
+type APIGatewayService interface {
+    SetupRoutes(r chi.Router)
+    GetOpenAPISpec() (*openapi3.T, error)
+    CheckRateLimit(ctx context.Context, tenantID uuid.UUID, endpoint string) (bool, error)
+    ValidateRequest(ctx context.Context, req *http.Request, schema *openapi3.Schema) error
+    WriteJSON(w http.ResponseWriter, status int, data interface{}) error
+    WriteError(w http.ResponseWriter, err error) error
+    WritePaginated(w http.ResponseWriter, data interface{}, page *PageInfo) error
+}
+</pre>
+<h4>Rate Limiting Tiers</h4>
+<table>
+<thead><tr><th>Tier</th><th>Requests/min</th><th>Burst</th><th>Applied To</th></tr></thead>
+<tbody>
+<tr><td class="g">Unlimited</td><td>No limit</td><td>—</td><td>Internal services, OpenSIPS callbacks</td></tr>
+<tr><td>Standard</td><td>600</td><td>100</td><td>Essentials edition tenants</td></tr>
+<tr><td>Professional</td><td>3,000</td><td>500</td><td>Professional edition tenants</td></tr>
+<tr><td>Enterprise</td><td>10,000</td><td>2,000</td><td>Enterprise edition tenants</td></tr>
+<tr><td class="am">API Consumer</td><td>1,200</td><td>200</td><td>API key authenticated clients</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/api</code> — Reports uptime, request rate, error rate. Returns <code>200 OK</code> with <code>{"status":"healthy","uptime_s":86400,"rps":45.2,"error_rate":0.002}</code>.</p>
+</div>
+
+<h3>2.9 Notification Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Delivers notifications across multiple channels: SMTP email, webhook (HTTP POST with retry), Slack (via incoming webhook), and PagerDuty (Events API v2). Supports configurable notification policies per alarm severity, with per-tenant channel configuration and suppression windows.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/notification_svc.go</span>
+
+type NotificationService interface {
+    SendEmail(ctx context.Context, tenantID uuid.UUID, msg *EmailMessage) error
+    SendWebhook(ctx context.Context, tenantID uuid.UUID, event *WebhookEvent) error
+    SendSlack(ctx context.Context, tenantID uuid.UUID, msg *SlackMessage) error
+    SendPagerDuty(ctx context.Context, tenantID uuid.UUID, event *PagerDutyEvent) error
+
+    GetChannels(ctx context.Context, tenantID uuid.UUID) ([]NotificationChannel, error)
+    CreateChannel(ctx context.Context, tenantID uuid.UUID, ch *NotificationChannel) error
+    TestChannel(ctx context.Context, tenantID, channelID uuid.UUID) error
+
+    RetryFailedWebhooks(ctx context.Context) error
+    GetWebhookDeliveryLog(ctx context.Context, tenantID uuid.UUID, filter DeliveryFilter) ([]DeliveryLog, error)
+    SetSuppression(ctx context.Context, tenantID uuid.UUID, window *SuppressionWindow) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>PostgreSQL</strong>: <code>notification_channels</code>, <code>webhook_deliveries</code>, <code>suppression_windows</code> tables</li>
+<li><strong>Redis</strong>: Deduplication cache for alarm notifications (prevents duplicate pages)</li>
+<li><strong>SMTP Server</strong>: External mail relay for email delivery</li>
+</ul>
+<h4>Config Parameters</h4>
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>notification.smtp.host</code></td><td>—</td><td>SMTP server hostname</td></tr>
+<tr><td><code>notification.smtp.port</code></td><td>587</td><td>SMTP port (STARTTLS)</td></tr>
+<tr><td><code>notification.webhook.max_retries</code></td><td>5</td><td>Maximum webhook delivery attempts</td></tr>
+<tr><td><code>notification.webhook.retry_backoff</code></td><td>exponential</td><td>Retry backoff strategy</td></tr>
+<tr><td><code>notification.webhook.timeout</code></td><td>10s</td><td>HTTP timeout for webhook delivery</td></tr>
+<tr><td><code>notification.pagerduty.routing_key</code></td><td>—</td><td>PagerDuty Events API v2 routing key</td></tr>
+</tbody>
+</table>
+<h4>Health Check</h4>
+<p><code>GET /health/notification</code> — Reports SMTP connectivity, pending webhook retries. Returns <code>200 OK</code> with <code>{"status":"healthy","smtp_reachable":true,"pending_retries":3}</code>.</p>
+</div>
+
+<h3>2.10 Tenant Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Manages multi-tenant lifecycle: tenant CRUD, tenant provisioning (Zitadel org creation, Casbin domain setup, PostgreSQL RLS context), admin impersonation for support, tenant usage metering, and white-label branding configuration.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/tenant_svc.go</span>
+
+type TenantService interface {
+    CreateTenant(ctx context.Context, req *CreateTenantRequest) (*Tenant, error)
+    GetTenant(ctx context.Context, tenantID uuid.UUID) (*Tenant, error)
+    UpdateTenant(ctx context.Context, tenantID uuid.UUID, req *UpdateTenantRequest) (*Tenant, error)
+    SuspendTenant(ctx context.Context, tenantID uuid.UUID, reason string) error
+    DeleteTenant(ctx context.Context, tenantID uuid.UUID) error
+
+    ProvisionTenant(ctx context.Context, tenantID uuid.UUID) error
+    DeprovisionTenant(ctx context.Context, tenantID uuid.UUID) error
+
+    StartImpersonation(ctx context.Context, adminUserID, tenantID uuid.UUID) (*ImpersonationToken, error)
+    EndImpersonation(ctx context.Context, token string) error
+
+    GetUsageMetrics(ctx context.Context, tenantID uuid.UUID, period TimePeriod) (*UsageMetrics, error)
+    GetBranding(ctx context.Context, tenantID uuid.UUID) (*Branding, error)
+    UpdateBranding(ctx context.Context, tenantID uuid.UUID, branding *Branding) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>Zitadel</strong>: Creates organizations, projects, apps for new tenants</li>
+<li><strong>PostgreSQL</strong>: <code>tenants</code>, <code>tenant_branding</code>, <code>impersonation_log</code> tables</li>
+<li><strong>Redis</strong>: Tenant context cache at <code>tenant:{id}</code></li>
+<li><strong>Auth/AuthZ Service</strong>: Casbin domain creation for new tenants</li>
+<li><strong>License Service</strong>: License assignment for new tenants</li>
+</ul>
+<h4>Health Check</h4>
+<p><code>GET /health/tenant</code> — Reports active tenant count, suspended count. Returns <code>200 OK</code> with <code>{"status":"healthy","active_tenants":24,"suspended":1}</code>.</p>
+</div>
+
+<h3>2.11 Recording Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Implements the recording policy engine that determines which calls to record (all, selective by trunk/prefix/time, or none). Coordinates with RTPEngine for media forking, manages recording file storage (local disk, S3-compatible), handles SIPREC metadata, and enforces retention policies with automatic deletion.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/recording_svc.go</span>
+
+type RecordingService interface {
+    ShouldRecord(ctx context.Context, tenantID uuid.UUID, call *CallInfo) (bool, *RecordingPolicy, error)
+    StartRecording(ctx context.Context, callID string, policy *RecordingPolicy) (*Recording, error)
+    StopRecording(ctx context.Context, recordingID uuid.UUID) error
+
+    GetRecording(ctx context.Context, tenantID, recordingID uuid.UUID) (*Recording, error)
+    SearchRecordings(ctx context.Context, tenantID uuid.UUID, filter RecordingFilter) ([]Recording, error)
+    GetRecordingURL(ctx context.Context, tenantID, recordingID uuid.UUID) (string, error)
+    DeleteRecording(ctx context.Context, tenantID, recordingID uuid.UUID) error
+
+    InitiateSIPREC(ctx context.Context, callID string, recorderURI string) error
+
+    EnforceRetention(ctx context.Context) (int, error)
+    SetLegalHold(ctx context.Context, recordingID uuid.UUID, hold bool) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>RTPEngine</strong>: <code>ng protocol</code> for media forking start/stop commands</li>
+<li><strong>PostgreSQL</strong>: <code>recordings</code>, <code>recording_policies</code>, <code>retention_policies</code> tables</li>
+<li><strong>Object Storage</strong>: Local filesystem or S3-compatible (MinIO) for recording files</li>
+<li><strong>SIP Integration Service</strong>: Receives call events to trigger policy evaluation</li>
+</ul>
+<h4>Health Check</h4>
+<p><code>GET /health/recording</code> — Reports storage utilization, active recordings. Returns <code>200 OK</code> with <code>{"status":"healthy","active_recordings":12,"storage_used_gb":145.3}</code>.</p>
+</div>
+
+<h3>2.12 Federation Service</h3>
+<div class="card">
+<h4>Purpose</h4>
+<p>Manages multi-site peer relationships in a full-mesh SBC federation. Handles peer discovery, cross-site routing (overflow, geographic, cost-based), configuration synchronization across sites, health monitoring of remote peers, and federation-aware route computation.</p>
+<h4>Internal Interfaces</h4>
+<pre class="d">
+<span class="h">// internal/service/federation_svc.go</span>
+
+type FederationService interface {
+    AddPeer(ctx context.Context, peer *FederationPeer) error
+    RemovePeer(ctx context.Context, peerID uuid.UUID) error
+    GetPeers(ctx context.Context) ([]FederationPeer, error)
+    PingPeer(ctx context.Context, peerID uuid.UUID) (*PeerStatus, error)
+
+    RouteToRemoteSite(ctx context.Context, req *CrossSiteRouteRequest) (*CrossSiteRouteResult, error)
+    GetRemoteCapacity(ctx context.Context, peerID uuid.UUID) (*PeerCapacity, error)
+
+    PushConfigToPeer(ctx context.Context, peerID uuid.UUID, config *SyncPayload) error
+    PullConfigFromPeer(ctx context.Context, peerID uuid.UUID) (*SyncPayload, error)
+    GetSyncStatus(ctx context.Context) ([]SyncStatus, error)
+
+    StartFederationServer(ctx context.Context, listenAddr string) error
+}
+</pre>
+<h4>Dependencies</h4>
+<ul>
+<li><strong>gRPC</strong>: Inter-site communication over mTLS-secured gRPC (port 9091)</li>
+<li><strong>PostgreSQL</strong>: <code>federation_peers</code>, <code>federation_sync_log</code> tables</li>
+<li><strong>Routing Service</strong>: Federation-aware route computation for overflow scenarios</li>
+<li><strong>Config Service</strong>: Config sync payloads for multi-site consistency</li>
+</ul>
+<h4>Health Check</h4>
+<p><code>GET /health/federation</code> — Reports peer count, peer health status, last sync timestamp. Returns <code>200 OK</code> with <code>{"status":"healthy","peers":3,"peers_up":3,"last_sync":"2024-01-15T10:28:00Z"}</code>.</p>
+</div>
+
+
+<!-- ======================================================================= -->
+<h2 id="s3">3. OpenSIPS Configuration Architecture</h2>
+
+<p>OpenSIPS 3.5 operates in B2BUA mode, providing topology hiding, NAT traversal, protocol translation, and full dialog management. The configuration is generated by the Go Config Service and loaded via the Management Interface (MI). Key modules are loaded based on the tenant's licensed features.</p>
+
+<h3>3.1 B2BUA Mode Configuration</h3>
+<pre class="d">
+<span class="h"># opensips.cfg — Core B2BUA setup (generated by Go Config Service)</span>
+
+# Global parameters
+log_level=3
+log_stderror=no
+children=8
+auto_aliases=no
+tcp_connection_lifetime=3600
+tcp_max_connections=4096
+
+# Listen directives (per SIP interface)
+listen=udp:0.0.0.0:5060
+listen=tcp:0.0.0.0:5060
+listen=tls:0.0.0.0:5061
+listen=ws:0.0.0.0:5062
+listen=wss:0.0.0.0:5063
+
+# Module loading
+loadmodule "b2b_logic.so"
+loadmodule "b2b_entities.so"
+loadmodule "dialog.so"
+loadmodule "tm.so"
+loadmodule "sl.so"
+loadmodule "rr.so"
+loadmodule "maxfwd.so"
+loadmodule "textops.so"
+loadmodule "sipmsgops.so"
+loadmodule "registrar.so"
+loadmodule "usrloc.so"
+loadmodule "nathelper.so"
+loadmodule "nat_traversal.so"
+loadmodule "rest_client.so"
+loadmodule "tls_mgm.so"
+loadmodule "proto_tls.so"
+loadmodule "proto_wss.so"
+loadmodule "rtpengine.so"
+loadmodule "pike.so"
+loadmodule "ratelimit.so"
+loadmodule "acc.so"
+loadmodule "auth.so"
+loadmodule "drouting.so"
+loadmodule "cachedb_redis.so"
+loadmodule "topology_hiding.so"
+loadmodule "siprec.so"
+loadmodule "siptrace.so"
+</pre>
+
+<h3>3.2 Key Module Configuration</h3>
+<table>
+<thead><tr><th>Module</th><th>Purpose</th><th>Key Parameters</th></tr></thead>
+<tbody>
+<tr><td><code>b2b_logic</code></td><td>B2BUA call control</td><td><code>b2b_key_prefix="ht_"</code>, <code>db_mode=0</code> (no DB, Redis only)</td></tr>
+<tr><td><code>dialog</code></td><td>Dialog tracking</td><td><code>db_mode=2</code> (Redis), <code>dlg_match_mode=1</code>, <code>profiles_with_value="caller;callee;trunk"</code></td></tr>
+<tr><td><code>drouting</code></td><td>Dynamic routing</td><td><code>db_url=redis://...</code>, <code>use_domain=1</code>, <code>sort_order=1</code></td></tr>
+<tr><td><code>rest_client</code></td><td>Go Engine communication</td><td><code>connection_timeout=2000</code>, <code>curl_timeout=5000</code>, <code>connect_poll_interval=100</code></td></tr>
+<tr><td><code>auth</code></td><td>SIP digest authentication</td><td><code>db_url=redis://...</code>, <code>calculate_ha1=yes</code></td></tr>
+<tr><td><code>tls_mgm</code></td><td>TLS certificate management</td><td>Per-domain certificates, <code>tls_method=TLSv1_2+</code></td></tr>
+<tr><td><code>rtpengine</code></td><td>RTPEngine integration</td><td><code>rtpengine_sock="udp:rtpengine:2223"</code>, <code>rtpengine_retr=2</code></td></tr>
+<tr><td><code>pike</code></td><td>Flood protection</td><td><code>sampling_time_unit=2</code>, <code>reqs_density_per_unit=30</code>, <code>remove_latency=120</code></td></tr>
+<tr><td><code>ratelimit</code></td><td>CPS/CPC limiting</td><td><code>pipe_replication_cluster=1</code>, <code>default_algorithm="SBT"</code></td></tr>
+<tr><td><code>acc</code></td><td>CDR accounting</td><td><code>cdr_flag="CDR"</code>, <code>log_level=1</code>, <code>db_url=redis://...</code></td></tr>
+<tr><td><code>topology_hiding</code></td><td>Hide internal topology</td><td><code>th_callid_prefix="HT"</code>, <code>th_param_name="ht"</code></td></tr>
+<tr><td><code>siprec</code></td><td>Recording fork</td><td><code>siprec_port=5080</code>, <code>media_port_min=30000</code></td></tr>
+<tr><td><code>nathelper</code></td><td>NAT traversal</td><td><code>received_avp=$avp(rcv)</code>, <code>force_socket</code> per interface</td></tr>
+<tr><td><code>siptrace</code></td><td>HEP capture to Homer</td><td><code>trace_on=1</code>, <code>hep_id=1</code>, <code>trace_to=hep:homer:9060</code></td></tr>
+</tbody>
+</table>
+
+<h3>3.3 REST API Endpoints (Go Engine for OpenSIPS)</h3>
+<table>
+<thead><tr><th>Endpoint</th><th>Method</th><th>Caller</th><th>Purpose</th><th>Latency Target</th></tr></thead>
+<tbody>
+<tr><td><code>/api/internal/route</code></td><td>GET</td><td>rest_client</td><td>Routing decision for every INVITE</td><td>&lt;5ms p99</td></tr>
+<tr><td><code>/api/internal/authenticate</code></td><td>GET</td><td>rest_client</td><td>SIP digest authentication check</td><td>&lt;3ms p99</td></tr>
+<tr><td><code>/api/internal/authorize-ip</code></td><td>GET</td><td>rest_client</td><td>IP-based trunk authorization</td><td>&lt;2ms p99</td></tr>
+<tr><td><code>/api/internal/transform</code></td><td>POST</td><td>rest_client</td><td>Number transformation rules</td><td>&lt;3ms p99</td></tr>
+<tr><td><code>/api/internal/dialog/start</code></td><td>POST</td><td>acc module</td><td>Dialog start event callback</td><td>&lt;10ms p99</td></tr>
+<tr><td><code>/api/internal/dialog/end</code></td><td>POST</td><td>acc module</td><td>Dialog end event callback (CDR)</td><td>&lt;10ms p99</td></tr>
+<tr><td><code>/api/internal/register</code></td><td>POST</td><td>registrar</td><td>Registration event notification</td><td>&lt;5ms p99</td></tr>
+<tr><td><code>/api/internal/check-cps</code></td><td>GET</td><td>rest_client</td><td>CPS limit check per trunk</td><td>&lt;2ms p99</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 Keepalived HA for OpenSIPS</h3>
+<p>In HA deployments, two OpenSIPS instances run with <code>keepalived</code> managing a floating VIP (Virtual IP). The primary handles all SIP traffic; on failure, keepalived promotes the standby within 2-3 seconds. Dialog state is replicated via Redis (cachedb_redis module) so the standby can resume in-progress calls.</p>
+
+<h3>3.5 MI (Management Interface) Commands</h3>
+<table>
+<thead><tr><th>MI Command</th><th>Path</th><th>Go Engine Usage</th></tr></thead>
+<tbody>
+<tr><td><code>reload_routes</code></td><td>POST /mi/reload_routes</td><td>After route plan config activation</td></tr>
+<tr><td><code>dr_reload</code></td><td>POST /mi/dr_reload</td><td>After drouting table changes</td></tr>
+<tr><td><code>address_reload</code></td><td>POST /mi/address_reload</td><td>After IP ACL changes</td></tr>
+<tr><td><code>get_statistics</code></td><td>GET /mi/get_statistics</td><td>Dashboard metrics (5s poll)</td></tr>
+<tr><td><code>dlg_list</code></td><td>GET /mi/dlg_list</td><td>Live sessions display</td></tr>
+<tr><td><code>dlg_end_dlg</code></td><td>POST /mi/dlg_end_dlg</td><td>Terminate specific call</td></tr>
+<tr><td><code>ul_dump</code></td><td>GET /mi/ul_dump</td><td>Registration status view</td></tr>
+<tr><td><code>t_uac_dlg</code></td><td>POST /mi/t_uac_dlg</td><td>Send SIP message (OPTIONS keepalive)</td></tr>
+<tr><td><code>tls_reload</code></td><td>POST /mi/tls_reload</td><td>After certificate update</td></tr>
+</tbody>
+</table>
+
+
+<!-- ======================================================================= -->
+<h2 id="s4">4. RTPEngine Configuration</h2>
+
+<p>RTPEngine provides kernel-mode RTP relaying for maximum performance. It operates alongside OpenSIPS, controlled via the ng (next-generation) protocol over UDP. The kernel module (<code>xt_RTPENGINE</code>) intercepts RTP packets in the kernel's netfilter chain, bypassing userspace entirely for established media streams.</p>
+
+<h3>4.1 Kernel Module Setup</h3>
+<pre class="d">
+<span class="h"># Kernel module loading (host setup, not Docker)</span>
+modprobe xt_RTPENGINE
+echo 0 &gt; /proc/rtpengine/control
+
+<span class="h"># Docker run with kernel module access</span>
+docker run -d --name rtpengine \
+  --network host \
+  --privileged \
+  -v /proc/rtpengine:/proc/rtpengine \
+  hypertel/rtpengine:latest \
+  rtpengine \
+    --interface=public/203.0.113.10 \
+    --interface=private/10.0.1.10 \
+    --listen-ng=2223 \
+    --port-min=20000 \
+    --port-max=60000 \
+    --log-level=5 \
+    --log-facility=daemon \
+    --table=0 \
+    --delete-delay=30 \
+    --timeout=60 \
+    --silent-timeout=3600 \
+    --final-timeout=7200 \
+    --recording-dir=/var/spool/rtpengine/recording \
+    --recording-method=proc \
+    --recording-format=wav \
+    --tos=184 \
+    --no-fallback
+</pre>
+
+<h3>4.2 CLI Parameters Reference</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Value</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--interface</code></td><td>name/IP[!advIP]</td><td>Network interface declaration with optional advertised IP for NAT</td></tr>
+<tr><td><code>--listen-ng</code></td><td>2223</td><td>ng control protocol listen port (UDP)</td></tr>
+<tr><td><code>--port-min</code></td><td>20000</td><td>Minimum RTP port range</td></tr>
+<tr><td><code>--port-max</code></td><td>60000</td><td>Maximum RTP port range (20,000 ports = 10,000 concurrent streams)</td></tr>
+<tr><td><code>--table</code></td><td>0</td><td>Kernel table ID for xt_RTPENGINE module</td></tr>
+<tr><td><code>--delete-delay</code></td><td>30</td><td>Seconds to keep streams after BYE (for late RTCP)</td></tr>
+<tr><td><code>--timeout</code></td><td>60</td><td>RTP stream timeout with no packets (seconds)</td></tr>
+<tr><td><code>--silent-timeout</code></td><td>3600</td><td>Timeout for silent streams (on-hold, 1 hour)</td></tr>
+<tr><td><code>--final-timeout</code></td><td>7200</td><td>Absolute maximum call duration (2 hours)</td></tr>
+<tr><td><code>--recording-dir</code></td><td>/var/spool/...</td><td>Directory for recording output files</td></tr>
+<tr><td><code>--recording-method</code></td><td>proc</td><td>Recording method: proc (via /proc) or pcap</td></tr>
+<tr><td><code>--tos</code></td><td>184 (EF)</td><td>DSCP/TOS marking for RTP packets (Expedited Forwarding)</td></tr>
+<tr><td><code>--no-fallback</code></td><td>—</td><td>Disable userspace fallback when kernel module unavailable</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 Media Realms</h3>
+<pre class="d">
+<span class="h">Media Realm Configuration (via ng protocol flags)</span>
+
+Realm: "public"   → Interface: 203.0.113.10, Ports: 20000-30000, DSCP: EF
+Realm: "private"  → Interface: 10.0.1.10,    Ports: 30001-40000, DSCP: AF41
+Realm: "webrtc"   → Interface: 203.0.113.10, Ports: 40001-50000, DSCP: EF, ICE=force
+
+Cross-realm bridging: public↔private (NAT traversal)
+                       webrtc↔public (DTLS-SRTP ↔ RTP/SRTP)
+                       webrtc↔private (DTLS-SRTP ↔ RTP)
+</pre>
+
+<h3>4.4 Recording Integration</h3>
+<p>RTPEngine supports two recording modes: (1) <strong>Built-in</strong> — media forked to disk using the <code>--recording-dir</code> option, triggered by the <code>record-call</code> ng flag; (2) <strong>SIPREC</strong> — media forked as a separate SIP session to an external recording server, coordinated by the Go Recording Service and OpenSIPS siprec module.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s5">5. PostgreSQL Architecture</h2>
+
+<p>PostgreSQL 16 serves as the primary persistent data store with 81 tables across 8 modules. High availability is provided by Patroni (3-node cluster), connection pooling by PgBouncer (transaction mode), multi-tenancy by Row Level Security (RLS), and CDR history by monthly partitioning via pg_partman.</p>
+
+<h3>5.1 Patroni Cluster (3-Node)</h3>
+<pre class="d">
+<span class="h">PATRONI HA CLUSTER</span>
+═══════════════════
+
+  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+  │   <span class="a">Node 1</span>      │    │   <span class="a">Node 2</span>      │    │   <span class="a">Node 3</span>      │
+  │   PRIMARY     │    │   REPLICA     │    │   REPLICA     │
+  │               │    │               │    │   (witness)   │
+  │  PostgreSQL   │    │  PostgreSQL   │    │  PostgreSQL   │
+  │  :5432        │───▶│  :5432        │    │  :5432        │
+  │               │    │  (streaming)  │    │  (streaming)  │
+  │  Patroni      │    │  Patroni      │    │  Patroni      │
+  │  :8008 REST   │    │  :8008 REST   │    │  :8008 REST   │
+  └──────┬───────┘    └──────┬───────┘    └──────┬───────┘
+         │                   │                   │
+         └───────────────────┼───────────────────┘
+                             │
+                    ┌────────▼────────┐
+                    │  <span class="w">etcd cluster</span>    │
+                    │  (DCS for leader │
+                    │   election)      │
+                    │  :2379           │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────┐
+                    │   <span class="p">PgBouncer</span>      │
+                    │   :6432          │
+                    │   Transaction    │
+                    │   pooling mode   │
+                    │   pool_size=50   │
+                    │   max_client=400 │
+                    │   Follows leader │
+                    └─────────────────┘
+</pre>
+
+<h3>5.2 PgBouncer Transaction Pooling</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Value</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>pool_mode</code></td><td>transaction</td><td>Return connection to pool after each transaction</td></tr>
+<tr><td><code>default_pool_size</code></td><td>50</td><td>Server connections per user/database pair</td></tr>
+<tr><td><code>max_client_conn</code></td><td>400</td><td>Maximum client connections accepted</td></tr>
+<tr><td><code>reserve_pool_size</code></td><td>10</td><td>Extra connections for burst handling</td></tr>
+<tr><td><code>reserve_pool_timeout</code></td><td>3</td><td>Seconds before using reserve pool</td></tr>
+<tr><td><code>server_idle_timeout</code></td><td>600</td><td>Close idle server connections after 10 minutes</td></tr>
+<tr><td><code>query_wait_timeout</code></td><td>30</td><td>Client waits max 30s for a server connection</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 Table Grouping by Service Domain</h3>
+<table>
+<thead><tr><th>Domain</th><th>Tables</th><th>Primary Service</th></tr></thead>
+<tbody>
+<tr><td><strong>Core SBC</strong></td><td>sip_interfaces, sip_profiles, sip_trunks, codec_groups, codec_group_entries, media_realms, cause_code_maps, session_timers, header_rules, number_transforms, ip_acls, tls_certificates, dos_profiles, trust_tiers</td><td>Config Service</td></tr>
+<tr><td><strong>Routing</strong></td><td>route_plans, route_plan_entries, number_plans, number_plan_entries, failover_rules, failover_targets, time_schedules, qoe_routing_rules, did_inventory, did_groups, did_rules, inbound_rules</td><td>Routing Service</td></tr>
+<tr><td><strong>Carriers</strong></td><td>carriers, carrier_contacts, carrier_trunks, carrier_monitoring, vendor_profiles, vendor_scorecards</td><td>SIP Integration Service</td></tr>
+<tr><td><strong>Financial</strong></td><td>rate_decks, rates, rate_deck_imports, invoices, invoice_lines, traffic_commitments, settlements, disputes</td><td>CDR Service</td></tr>
+<tr><td><strong>CDR</strong></td><td>cdrs (partitioned), cdr_exports, reconciliation_jobs, reconciliation_results</td><td>CDR Service</td></tr>
+<tr><td><strong>Recording</strong></td><td>recordings, recording_policies, retention_policies, legal_holds</td><td>Recording Service</td></tr>
+<tr><td><strong>Federation</strong></td><td>federation_peers, federation_sync_log, cross_site_routes</td><td>Federation Service</td></tr>
+<tr><td><strong>Platform</strong></td><td>tenants, tenant_branding, subscriptions, licenses, license_features, sbc_instances, deployments</td><td>Tenant Service, License Service</td></tr>
+<tr><td><strong>Auth</strong></td><td>users, api_keys, casbin_rules, impersonation_log, audit_log</td><td>Auth/AuthZ Service</td></tr>
+<tr><td><strong>System</strong></td><td>config_versions, config_drafts, system_properties, alarms, alarm_rules, notification_channels, webhook_deliveries</td><td>Config, Monitoring, Notification</td></tr>
+</tbody>
+</table>
+
+<h3>5.4 RLS Policy Pattern</h3>
+<pre class="d">
+<span class="h">-- Row Level Security pattern applied to all tenant-scoped tables</span>
+
+ALTER TABLE sip_trunks ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON sip_trunks
+    USING (tenant_id = current_setting('app.current_tenant_id')::uuid);
+
+CREATE POLICY tenant_insert ON sip_trunks
+    FOR INSERT
+    WITH CHECK (tenant_id = current_setting('app.current_tenant_id')::uuid);
+
+<span class="h">-- Go Engine sets tenant context on each transaction:</span>
+-- SET LOCAL app.current_tenant_id = '550e8400-e29b-41d4-a716-446655440000';
+</pre>
+
+<h3>5.5 CDR Partitioning (pg_partman)</h3>
+<pre class="d">
+<span class="h">-- Monthly CDR partitioning via pg_partman</span>
+
+CREATE TABLE cdrs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID NOT NULL REFERENCES tenants(id),
+    call_id TEXT NOT NULL,
+    start_time TIMESTAMPTZ NOT NULL,
+    end_time TIMESTAMPTZ,
+    duration_sec INTEGER,
+    caller TEXT NOT NULL,
+    callee TEXT NOT NULL,
+    src_trunk_id UUID REFERENCES sip_trunks(id),
+    dst_trunk_id UUID REFERENCES sip_trunks(id),
+    disconnect_code INTEGER,
+    cost NUMERIC(12,6),
+    revenue NUMERIC(12,6),
+    mos NUMERIC(4,2),
+    jitter_ms NUMERIC(8,2),
+    packet_loss_pct NUMERIC(5,2)
+) PARTITION BY RANGE (start_time);
+
+SELECT partman.create_parent(
+    p_parent_table := 'public.cdrs',
+    p_control := 'start_time',
+    p_type := 'native',
+    p_interval := '1 month',
+    p_premake := 3
+);
+</pre>
+
+<h3>5.6 Backup (pgBackRest PITR)</h3>
+<table>
+<thead><tr><th>Backup Type</th><th>Schedule</th><th>Retention</th><th>Storage</th></tr></thead>
+<tbody>
+<tr><td>Full backup</td><td>Weekly (Sunday 02:00)</td><td>4 weeks</td><td>Local + S3</td></tr>
+<tr><td>Differential</td><td>Daily (02:00)</td><td>7 days</td><td>Local + S3</td></tr>
+<tr><td>WAL archiving</td><td>Continuous</td><td>7 days</td><td>Local + S3</td></tr>
+<tr><td>PITR capability</td><td>—</td><td>Up to 7 days back</td><td>Via WAL replay</td></tr>
+</tbody>
+</table>
+
+<h3>5.7 Connection Sizing</h3>
+<table>
+<thead><tr><th>Deployment</th><th>PG max_connections</th><th>PgBouncer pool_size</th><th>PgBouncer max_client_conn</th></tr></thead>
+<tbody>
+<tr><td>Single VM (dev)</td><td>100</td><td>20</td><td>100</td></tr>
+<tr><td>HA Pair</td><td>200</td><td>50</td><td>400</td></tr>
+<tr><td>3-Node Enterprise</td><td>300</td><td>50</td><td>600</td></tr>
+<tr><td>SaaS Multi-Tenant</td><td>500</td><td>100</td><td>2000</td></tr>
+</tbody>
+</table>
+
+
+<!-- ======================================================================= -->
+<h2 id="s6">6. Redis Architecture</h2>
+
+<p>Redis 7 serves as the real-time data layer for session state, CPS counters, QoE metrics, configuration caching, Casbin policy cache, and pub/sub event bus. High availability is provided by Redis Sentinel with automatic failover.</p>
+
+<h3>6.1 Key Namespaces</h3>
+<table>
+<thead><tr><th>Namespace</th><th>Key Pattern</th><th>Type</th><th>TTL</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>sessions</strong></td><td><code>sessions:{tenant_id}:{call_id}</code></td><td>Hash</td><td>Session duration + 60s</td><td>Live session tracking (caller, callee, trunk, start_time, codec)</td></tr>
+<tr><td></td><td><code>sessions:count:{tenant_id}</code></td><td>Integer</td><td>None</td><td>Active session counter for license enforcement</td></tr>
+<tr><td></td><td><code>sessions:index:{tenant_id}</code></td><td>Set</td><td>None</td><td>Set of active call_ids per tenant for iteration</td></tr>
+<tr><td><strong>cps</strong></td><td><code>cps:{tenant_id}:{trunk_id}</code></td><td>Integer</td><td>1s (auto-expire)</td><td>Calls-per-second counter per trunk</td></tr>
+<tr><td></td><td><code>cps:global:{tenant_id}</code></td><td>Integer</td><td>1s</td><td>Global CPS counter per tenant</td></tr>
+<tr><td></td><td><code>cps:concurrent:{tenant_id}:{trunk_id}</code></td><td>Integer</td><td>None</td><td>Concurrent call counter per trunk</td></tr>
+<tr><td><strong>qoe</strong></td><td><code>qoe:{tenant_id}:{carrier_id}:{prefix}</code></td><td>Hash</td><td>5m</td><td>QoE metrics: asr, acd, mos, pdd, jitter, packet_loss</td></tr>
+<tr><td></td><td><code>qoe:history:{carrier_id}:{prefix}</code></td><td>Sorted Set</td><td>24h</td><td>Time-series QoE scores (score = timestamp)</td></tr>
+<tr><td><strong>config</strong></td><td><code>config:{tenant_id}:{section}</code></td><td>String (JSON)</td><td>5m</td><td>Cached config sections to avoid DB reads</td></tr>
+<tr><td></td><td><code>config:routes:{tenant_id}</code></td><td>String (JSON)</td><td>30s</td><td>Cached route tables for fast lookup</td></tr>
+<tr><td></td><td><code>config:version:{tenant_id}</code></td><td>String</td><td>None</td><td>Current active config version ID</td></tr>
+<tr><td><strong>casbin</strong></td><td><code>casbin:policy</code></td><td>String (JSON)</td><td>5m</td><td>Full Casbin policy set for in-memory reload</td></tr>
+<tr><td></td><td><code>casbin:roles:{user_id}</code></td><td>Set</td><td>5m</td><td>Cached role assignments per user</td></tr>
+<tr><td><strong>auth</strong></td><td><code>jwks:cache</code></td><td>String (JSON)</td><td>1h</td><td>Cached JWKS from Zitadel for JWT validation</td></tr>
+<tr><td></td><td><code>apikey:{key_hash}</code></td><td>Hash</td><td>5m</td><td>Cached API key metadata</td></tr>
+<tr><td><strong>acc</strong></td><td><code>acc:cdrs</code></td><td>List</td><td>None</td><td>CDR queue: OpenSIPS LPUSH, Go RPOP</td></tr>
+</tbody>
+</table>
+
+<h3>6.2 Sentinel Configuration</h3>
+<pre class="d">
+<span class="h"># sentinel.conf</span>
+sentinel monitor hypertel-redis redis-master 6379 2
+sentinel down-after-milliseconds hypertel-redis 5000
+sentinel failover-timeout hypertel-redis 10000
+sentinel parallel-syncs hypertel-redis 1
+
+<span class="h"># Three Sentinel instances for quorum:</span>
+# sentinel-1:26379, sentinel-2:26379, sentinel-3:26379
+# Quorum = 2 (majority of 3 must agree on failover)
+</pre>
+
+<h3>6.3 Eviction Policies per Namespace</h3>
+<table>
+<thead><tr><th>Namespace</th><th>Eviction Policy</th><th>Memory Budget</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>sessions:*</td><td>volatile-ttl</td><td>512 MB</td><td>Sessions expire naturally; evict oldest first under pressure</td></tr>
+<tr><td>cps:*</td><td>volatile-ttl</td><td>64 MB</td><td>Short-lived counters, auto-expire at 1s</td></tr>
+<tr><td>qoe:*</td><td>allkeys-lru</td><td>256 MB</td><td>QoE data is recomputable from CDRs; LRU safe</td></tr>
+<tr><td>config:*</td><td>volatile-ttl</td><td>128 MB</td><td>Config cache rebuilds from PostgreSQL on miss</td></tr>
+<tr><td>casbin:*</td><td>volatile-ttl</td><td>32 MB</td><td>Policy reloads from PostgreSQL on cache miss</td></tr>
+<tr><td>acc:cdrs</td><td>noeviction</td><td>256 MB</td><td>CDR queue must not lose data; alert on high watermark</td></tr>
+</tbody>
+</table>
+<div class="warn"><strong>Total Redis memory budget:</strong> 1.25 GB default. The <code>acc:cdrs</code> queue uses <code>noeviction</code> — if it fills up, the Monitoring Service triggers a critical alarm.</div>
+
+<h3>6.4 Pub/Sub Channels</h3>
+<table>
+<thead><tr><th>Channel</th><th>Publisher</th><th>Subscribers</th><th>Payload</th></tr></thead>
+<tbody>
+<tr><td><code>policy-reload</code></td><td>Auth/AuthZ Service</td><td>All Go Engine instances</td><td><code>{"action":"reload","type":"casbin"}</code></td></tr>
+<tr><td><code>config-change</code></td><td>Config Service</td><td>All Go Engine instances, OpenSIPS (via Go)</td><td><code>{"tenant_id":"...","section":"routes","version":"..."}</code></td></tr>
+<tr><td><code>alarm</code></td><td>Monitoring Service</td><td>Notification Service, Dashboard WebSocket</td><td><code>{"alarm_id":"...","severity":"critical","message":"..."}</code></td></tr>
+<tr><td><code>session-event</code></td><td>SIP Integration Service</td><td>Dashboard WebSocket, Monitoring Service</td><td><code>{"event":"start|end","call_id":"...","tenant_id":"..."}</code></td></tr>
+<tr><td><code>license-update</code></td><td>License Service</td><td>Auth/AuthZ Service, Tenant Service</td><td><code>{"tenant_id":"...","edition":"...","features":[...]}</code></td></tr>
+<tr><td><code>federation-sync</code></td><td>Federation Service</td><td>Config Service, Routing Service</td><td><code>{"peer_id":"...","action":"sync","sections":[...]}</code></td></tr>
+</tbody>
+</table>
+
+
+<!-- ======================================================================= -->
+<h2 id="s7">7. Zitadel Integration</h2>
+
+<p>Zitadel is deployed as an internal-only authentication engine. It is not exposed to the internet — all external access to Zitadel is proxied through the Go Engine API. This "API proxy" pattern keeps Zitadel hidden behind Nginx while still leveraging its full OIDC/OAuth2 capabilities.</p>
+
+<h3>7.1 Docker Deployment (Internal Network Only)</h3>
+<pre class="d">
+<span class="h"># Zitadel Docker deployment — mgmt-net only, no external ports</span>
+
+zitadel:
+  image: ghcr.io/zitadel/zitadel:v2.45.0
+  networks:
+    - mgmt-net
+  environment:
+    ZITADEL_MASTERKEY: "${ZITADEL_MASTERKEY}"
+    ZITADEL_DATABASE_POSTGRES_HOST: pgbouncer
+    ZITADEL_DATABASE_POSTGRES_PORT: 6432
+    ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+    ZITADEL_EXTERNALDOMAIN: "auth.internal"
+    ZITADEL_EXTERNALPORT: 8080
+    ZITADEL_EXTERNALSECURE: "false"
+  # NO port mapping — internal only
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:8080/debug/healthz"]
+    interval: 10s
+</pre>
+
+<h3>7.2 Go API Proxy Pattern</h3>
+<pre class="d">
+<span class="h">USER AUTHENTICATION FLOW</span>
+═════════════════════════
+
+  Browser                    Nginx                     Go Engine               Zitadel
+     │                        │                           │                      │
+     │  POST /api/v1/auth/    │                           │                      │
+     │  login                 │                           │                      │
+     │  {email, password}     │                           │                      │
+     │ ──────────────────────▶│  proxy to :8080           │                      │
+     │                        │──────────────────────────▶│                      │
+     │                        │                           │  gRPC: PasswordLogin │
+     │                        │                           │─────────────────────▶│
+     │                        │                           │                      │ verify
+     │                        │                           │◀─────────────────────│
+     │                        │                           │  {access_token,      │
+     │                        │                           │   refresh_token,     │
+     │                        │                           │   id_token}          │
+     │                        │◀──────────────────────────│                      │
+     │  {access_token,        │  set HTTP-only cookie     │                      │
+     │   refresh_token}       │                           │                      │
+     │◀──────────────────────-│                           │                      │
+     │                        │                           │                      │
+     │  GET /api/v1/carriers  │                           │                      │
+     │  Authorization: Bearer │                           │                      │
+     │ ──────────────────────▶│──────────────────────────▶│                      │
+     │                        │                           │  Validate JWT        │
+     │                        │                           │  (cached JWKS)       │
+     │                        │                           │  Casbin enforce      │
+     │                        │                           │  License gate        │
+     │                        │◀──────────────────────────│                      │
+     │  {carriers: [...]}     │                           │                      │
+     │◀──────────────────────-│                           │                      │
+</pre>
+
+<h3>7.3 JWT Flow</h3>
+<table>
+<thead><tr><th>Step</th><th>Endpoint</th><th>Token Type</th><th>Lifetime</th><th>Storage</th></tr></thead>
+<tbody>
+<tr><td>Login</td><td><code>POST /api/v1/auth/login</code></td><td>Access + Refresh + ID</td><td>—</td><td>—</td></tr>
+<tr><td>Access Token</td><td>Returned in login response</td><td>JWT (RS256)</td><td>15 minutes</td><td>Memory (JS variable)</td></tr>
+<tr><td>Refresh Token</td><td>Returned in login response</td><td>Opaque</td><td>7 days</td><td>HTTP-only secure cookie</td></tr>
+<tr><td>Token Refresh</td><td><code>POST /api/v1/auth/refresh</code></td><td>New Access Token</td><td>15 minutes</td><td>Memory</td></tr>
+<tr><td>Logout</td><td><code>POST /api/v1/auth/logout</code></td><td>Revokes refresh token</td><td>—</td><td>Cookie cleared</td></tr>
+</tbody>
+</table>
+
+<h3>7.4 JWKS Caching (3-Level)</h3>
+<table>
+<thead><tr><th>Level</th><th>Store</th><th>TTL</th><th>Miss Action</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>Go in-process <code>sync.Map</code></td><td>5 minutes</td><td>Check L2</td></tr>
+<tr><td>L2</td><td>Redis <code>jwks:cache</code></td><td>1 hour</td><td>Fetch from L3</td></tr>
+<tr><td>L3</td><td>Zitadel <code>/.well-known/jwks.json</code></td><td>Source of truth</td><td>Return error (Zitadel down)</td></tr>
+</tbody>
+</table>
+
+<h3>7.5 Org/Project/App/Role Mapping</h3>
+<table>
+<thead><tr><th>Zitadel Concept</th><th>HyperTel Mapping</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Organization</td><td>Tenant</td><td>Each SBC tenant maps to one Zitadel org</td></tr>
+<tr><td>Project</td><td>"HyperTel SBC"</td><td>Single project per org containing the SBC app</td></tr>
+<tr><td>Application</td><td>"SBC Portal" (web), "SBC API" (api)</td><td>Web app (PKCE) + API app (client credentials)</td></tr>
+<tr><td>Role</td><td>11 RBAC roles</td><td>Mapped to Casbin roles for fine-grained enforcement</td></tr>
+<tr><td>Machine User</td><td>API key / service account</td><td>For M2M auth (billing webhooks, monitoring agents)</td></tr>
+</tbody>
+</table>
+
+<h3>7.6 Machine User Flows</h3>
+<p>Machine users authenticate via OAuth2 client credentials flow. The Go Engine validates the resulting JWT the same way as human user tokens. Machine users are assigned the <code>api_consumer</code> role with specific scopes limiting their access to designated API endpoints only.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s8">8. Service Communication Patterns</h2>
+
+<pre class="d">
+<span class="h">SERVICE COMMUNICATION MAP</span>
+═══════════════════════════
+
+  ┌─────────────────────────────────────────────────────────────────────────────┐
+  │                            Communication Protocols                          │
+  │                                                                             │
+  │  <span class="a">Go ↔ OpenSIPS</span>:  REST over localhost (:8080 → :8888/mi)                   │
+  │  <span class="p">Go ↔ PostgreSQL</span>: pgx v5 binary protocol via PgBouncer (:6432)             │
+  │  <span class="c">Go ↔ Redis</span>:      go-redis/v9 RESP3 protocol (:6379)                       │
+  │  <span class="o">Go ↔ Zitadel</span>:   gRPC over internal network (zitadel:8080)                 │
+  │  <span class="e">Go ↔ RTPEngine</span>: ng protocol over UDP (:2223) — bencode-encoded commands    │
+  │  <span class="w">Frontend → Go</span>:  REST over HTTPS via Nginx (:8443 → :8080)                 │
+  │  <span class="p">OpenSIPS ↔ RTPEngine</span>: ng protocol over UDP (rtpengine module)             │
+  │  <span class="c">OpenSIPS ↔ Redis</span>:    cachedb_redis module (usrloc, dialog, ratelimit)     │
+  │                                                                             │
+  └─────────────────────────────────────────────────────────────────────────────┘
+</pre>
+
+<h3>8.1 Go to OpenSIPS (REST over localhost)</h3>
+<p>The Go Engine communicates with OpenSIPS bidirectionally: (1) <strong>OpenSIPS → Go</strong>: OpenSIPS <code>rest_client</code> module calls the Go internal API for routing decisions, authentication checks, and authorization on every SIP transaction. (2) <strong>Go → OpenSIPS</strong>: The Go Engine calls the OpenSIPS MI (Management Interface) REST endpoint at <code>:8888/mi</code> for configuration reloads, statistics collection, session control, and health monitoring.</p>
+
+<h3>8.2 Go to PostgreSQL (pgx via PgBouncer)</h3>
+<p>The Go Engine uses the <code>jackc/pgx</code> v5 driver with connection pooling through PgBouncer in transaction mode. Each request sets <code>SET LOCAL app.current_tenant_id = $1</code> at the start of the transaction for RLS enforcement. The connection pool is shared across all 12 internal services. Query timeout: 30s default, 5s for routing lookups.</p>
+
+<h3>8.3 Go to Redis (go-redis)</h3>
+<p>The Go Engine uses <code>redis/go-redis</code> v9 with Sentinel-aware client configuration. The shared Redis pool handles all namespace operations. Pipeline mode is used for batch operations (CDR processing, QoE metric updates). Pub/sub connections are maintained as long-lived goroutines.</p>
+
+<h3>8.4 Go to Zitadel (gRPC)</h3>
+<p>The Go Engine communicates with Zitadel via its gRPC management API over the internal Docker network. Used for user CRUD operations (proxied through the Go API), organization management during tenant provisioning, and machine user creation for API consumers.</p>
+
+<h3>8.5 Go to RTPEngine (ng protocol over UDP)</h3>
+<p>The Go Engine communicates with RTPEngine using the ng (next-generation) protocol over UDP port 2223. Bencode-encoded commands are used for statistics queries, recording control (start/stop), and media session inspection. This is used by the Monitoring and Recording services; OpenSIPS handles all call-related ng commands directly.</p>
+
+<h3>8.6 Frontend to Go (REST over HTTPS via Nginx)</h3>
+<p>The React Portal communicates exclusively with the Go Engine REST API. Nginx terminates TLS (port 8443) and proxies to Go (port 8080). WebSocket connections for real-time updates (live sessions, alarms) are upgraded by Nginx and maintained by the Go Engine. All requests carry the JWT Bearer token for authentication.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s9">9. Configuration Management</h2>
+
+<h3>9.1 Save-then-Activate Model</h3>
+<pre class="d">
+<span class="h">CONFIGURATION LIFECYCLE</span>
+════════════════════════
+
+  Admin makes changes         Changes saved as draft        Admin clicks "Activate"
+  in Portal UI                (not yet live)                (atomic promotion)
+       │                           │                              │
+       ▼                           ▼                              ▼
+  ┌─────────┐              ┌──────────────┐              ┌───────────────┐
+  │  EDIT   │   POST /api  │   DRAFT      │  POST /api   │   ACTIVATE    │
+  │  (UI)   │─────────────▶│   (saved to  │─────────────▶│   (new config │
+  │         │   /save      │   config_    │  /activate   │   version     │
+  │         │              │   drafts)    │              │   created)    │
+  └─────────┘              └──────────────┘              └───────┬───────┘
+                                                                 │
+                           ┌─────────────────────────────────────┤
+                           │                                     │
+                           ▼                                     ▼
+                   ┌───────────────┐                   ┌──────────────────┐
+                   │ Redis cache   │                   │ OpenSIPS MI      │
+                   │ invalidated   │                   │ reload triggered │
+                   │ + config-     │                   │ (dr_reload,      │
+                   │ change pub/sub│                   │  address_reload) │
+                   └───────────────┘                   └──────────────────┘
+</pre>
+
+<h3>9.2 Config Version Table</h3>
+<table>
+<thead><tr><th>Column</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>UUID</td><td>Unique version identifier</td></tr>
+<tr><td><code>tenant_id</code></td><td>UUID</td><td>Owning tenant</td></tr>
+<tr><td><code>version_number</code></td><td>INTEGER</td><td>Monotonically increasing version counter per tenant</td></tr>
+<tr><td><code>config_snapshot</code></td><td>JSONB</td><td>Complete config state at activation time</td></tr>
+<tr><td><code>diff_from_previous</code></td><td>JSONB</td><td>JSON Patch (RFC 6902) diff from prior version</td></tr>
+<tr><td><code>activated_by</code></td><td>UUID</td><td>User who activated</td></tr>
+<tr><td><code>activated_at</code></td><td>TIMESTAMPTZ</td><td>Activation timestamp</td></tr>
+<tr><td><code>rollback_to</code></td><td>UUID</td><td>If this version was created by rollback, points to source</td></tr>
+<tr><td><code>comment</code></td><td>TEXT</td><td>Optional activation comment (change description)</td></tr>
+</tbody>
+</table>
+
+<h3>9.3 Rollback Mechanism</h3>
+<p>Rollback creates a new config version whose <code>config_snapshot</code> is copied from the target version. This ensures the version history is append-only (no destructive edits). After rollback, the same activation pipeline runs: Redis cache invalidation, pub/sub notification, and OpenSIPS MI reload.</p>
+
+<h3>9.4 Config Diff Algorithm</h3>
+<p>Config diffs use JSON Patch (RFC 6902) format. The Go Engine computes diffs using <code>jsonpatch</code> library, producing an array of operations (add, remove, replace, move) between two config snapshots. This is displayed in the Config Activation screen (S-43) as a visual diff for admin review before activation.</p>
+
+<h3>9.5 OpenSIPS Config Reload (MI FIFO)</h3>
+<p>When configuration is activated, the Go Engine triggers a sequence of MI commands depending on what changed:</p>
+<ul>
+<li><strong>Route changes</strong>: <code>dr_reload</code> (reload drouting tables)</li>
+<li><strong>IP ACL changes</strong>: <code>address_reload</code> (reload address/group tables)</li>
+<li><strong>TLS certificate changes</strong>: <code>tls_reload</code> (reload TLS contexts)</li>
+<li><strong>Full reload</strong>: <code>reload_routes</code> (comprehensive reload)</li>
+</ul>
+<p>All MI commands are issued via HTTP POST to <code>:8888/mi/{command}</code> with a 10-second timeout. Failures trigger a critical alarm and automatic rollback attempt.</p>
+
+<h3>9.6 Multi-Site Config Sync Protocol</h3>
+<p>In federated deployments, config activation can optionally sync to peer sites. The Federation Service serializes the config diff and pushes it to peers via gRPC. Each peer applies the diff locally, creating a new config version on their side. Conflict resolution uses "last-writer-wins" with vector clocks for ordering.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s10">10. Single Binary Architecture</h2>
+
+<h3>10.1 Service Hosting Model</h3>
+<p>All 12 services share a single Go process (<code>cmd/hypertel-engine/main.go</code>). Services are initialized via a dependency injection container (<code>uber/fx</code>) and share common resources: a pgx connection pool, a go-redis client, and a structured logger.</p>
+
+<pre class="d">
+<span class="h">SINGLE BINARY — STARTUP SEQUENCE</span>
+══════════════════════════════════
+
+func main() {
+    fx.New(
+        // Shared infrastructure
+        fx.Provide(config.Load),         // Load YAML/env config
+        fx.Provide(db.NewPool),          // pgx connection pool → PgBouncer
+        fx.Provide(cache.NewRedisClient),// go-redis Sentinel client
+        fx.Provide(logger.New),          // structured logger (zerolog)
+
+        // 12 internal services (order = dependency resolution)
+        fx.Provide(service.NewConfigService),
+        fx.Provide(service.NewLicenseService),
+        fx.Provide(service.NewAuthService),
+        fx.Provide(service.NewTenantService),
+        fx.Provide(service.NewRoutingService),
+        fx.Provide(service.NewSIPIntegrationService),
+        fx.Provide(service.NewCDRService),
+        fx.Provide(service.NewMonitoringService),
+        fx.Provide(service.NewNotificationService),
+        fx.Provide(service.NewRecordingService),
+        fx.Provide(service.NewFederationService),
+        fx.Provide(service.NewAPIGatewayService),
+
+        // Servers
+        fx.Provide(api.NewHTTPServer),    // :8080
+        fx.Provide(grpc.NewGRPCServer),   // :9090
+        fx.Provide(metrics.NewExporter),  // :9100
+
+        fx.Invoke(startServers),
+    ).Run()
+}
+</pre>
+
+<h3>10.2 Shared Resource Pools</h3>
+<table>
+<thead><tr><th>Resource</th><th>Library</th><th>Pool Size</th><th>Shared By</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL</td><td>pgx v5</td><td>50 connections (via PgBouncer)</td><td>All 12 services</td></tr>
+<tr><td>Redis</td><td>go-redis v9</td><td>100 connections</td><td>All 12 services</td></tr>
+<tr><td>HTTP Client</td><td>net/http</td><td>MaxIdleConnsPerHost=20</td><td>SIP Integration, Monitoring, Notification</td></tr>
+<tr><td>gRPC Client</td><td>google.golang.org/grpc</td><td>1 connection per peer</td><td>Federation Service, Zitadel client</td></tr>
+</tbody>
+</table>
+
+<h3>10.3 Graceful Shutdown Sequence</h3>
+<pre class="d">
+<span class="h">GRACEFUL SHUTDOWN (SIGTERM / SIGINT)</span>
+══════════════════════════════════════
+
+<span class="a">1. Stop accepting new HTTP requests</span>        (HTTP server .Shutdown)
+   └─ Drain in-flight HTTP requests          (30s timeout)
+
+<span class="a">2. Stop accepting new gRPC calls</span>            (gRPC server .GracefulStop)
+   └─ Drain in-flight gRPC calls             (30s timeout)
+
+<span class="a">3. Stop Redis pub/sub listeners</span>             (cancel subscriber goroutines)
+
+<span class="a">4. Flush CDR queue</span>                          (process remaining acc:cdrs items)
+   └─ Max 10s to drain CDR backlog
+
+<span class="a">5. Close database connections</span>               (pgx pool .Close)
+   └─ Waits for active queries to complete   (30s timeout)
+
+<span class="a">6. Close Redis connections</span>                  (go-redis .Close)
+
+<span class="a">7. Exit with code 0</span>
+
+Total shutdown budget: 120s (matches Docker stop_grace_period)
+</pre>
+
+<h3>10.4 SIGHUP Hot-Reload</h3>
+<p>Sending <code>SIGHUP</code> to the Go Engine process triggers a configuration hot-reload without restart. The process re-reads its YAML configuration file and updates all service parameters that support hot-reload (rate limiting thresholds, logging levels, feature flags, monitoring intervals). Database and Redis connection pools are not recreated — only their parameters (timeouts, pool sizes) are updated if changed.</p>
+
+<h3>10.5 Health Check Aggregation Endpoint</h3>
+<pre class="d">
+<span class="h">GET /health</span> — Aggregated health of all 12 services
+
+{
+  "status": "healthy",
+  "uptime_seconds": 86400,
+  "version": "1.2.3",
+  "components": {
+    "config":          {"status": "healthy"},
+    "sip_integration": {"status": "healthy"},
+    "routing":         {"status": "healthy"},
+    "cdr":             {"status": "healthy"},
+    "auth":            {"status": "healthy"},
+    "license":         {"status": "healthy"},
+    "monitoring":      {"status": "healthy"},
+    "api_gateway":     {"status": "healthy"},
+    "notification":    {"status": "degraded", "details": {"smtp_reachable": false}},
+    "tenant":          {"status": "healthy"},
+    "recording":       {"status": "healthy"},
+    "federation":      {"status": "healthy"}
+  },
+  "dependencies": {
+    "postgresql": "healthy",
+    "redis":      "healthy",
+    "opensips":   "healthy",
+    "rtpengine":  "healthy",
+    "zitadel":    "healthy"
+  }
+}
+
+Rules: status = "unhealthy" if ANY core dependency is down
+       status = "degraded"  if any non-critical component is down
+       status = "healthy"   if all components and dependencies are up
+</pre>
+
+
+<!-- ======================================================================= -->
+<h2 id="s11">11. Docker Compose — Single VM</h2>
+
+<p>The simplest deployment: all containers on one machine. Suitable for development, testing, and small deployments (up to 200 concurrent sessions).</p>
+
+<pre class="d">
+<span class="h"># docker-compose.yml — Single VM Deployment</span>
+version: "3.8"
+
+services:
+  <span class="a">opensips</span>:
+    image: hypertel/opensips:3.5
+    container_name: ht-opensips
+    network_mode: host
+    volumes:
+      - ./config/opensips:/etc/opensips:ro
+      - opensips-tls:/etc/opensips/tls
+    environment:
+      MI_PORT: 8888
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8888/mi/get_statistics"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  <span class="a">rtpengine</span>:
+    image: hypertel/rtpengine:latest
+    container_name: ht-rtpengine
+    network_mode: host
+    privileged: true
+    volumes:
+      - /proc/rtpengine:/proc/rtpengine
+      - recordings:/var/spool/rtpengine/recording
+    command: &gt;
+      rtpengine --interface=pub/${PUBLIC_IP}
+        --interface=priv/127.0.0.1 --listen-ng=2223
+        --port-min=20000 --port-max=60000 --table=0
+        --timeout=60 --silent-timeout=3600 --tos=184
+        --recording-dir=/var/spool/rtpengine/recording
+
+  <span class="a">engine</span>:
+    image: hypertel/engine:latest
+    container_name: ht-engine
+    networks: [ mgmt-net, data-net ]
+    ports: [ "8080:8080", "9090:9090", "9100:9100" ]
+    volumes:
+      - ./config/engine:/etc/hypertel:ro
+      - engine-data:/var/lib/hypertel
+    environment:
+      HT_DB_HOST: pgbouncer
+      HT_DB_PORT: 6432
+      HT_DB_NAME: hypertel
+      HT_DB_PASSWORD: "${DB_PASSWORD}"
+      HT_REDIS_SENTINEL_ADDRS: "redis-sentinel:26379"
+      HT_REDIS_SENTINEL_MASTER: hypertel-redis
+      HT_OPENSIPS_MI: "http://host.docker.internal:8888/mi"
+      HT_RTPENGINE_ADDR: "host.docker.internal:2223"
+      HT_ZITADEL_HOST: zitadel:8080
+    depends_on:
+      postgresql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      zitadel: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 10s
+
+  <span class="a">postgresql</span>:
+    image: postgres:16-alpine
+    container_name: ht-postgresql
+    networks: [ data-net ]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_DB: hypertel
+      POSTGRES_USER: hypertel
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hypertel"]
+      interval: 5s
+
+  <span class="a">pgbouncer</span>:
+    image: bitnami/pgbouncer:latest
+    container_name: ht-pgbouncer
+    networks: [ data-net ]
+    environment:
+      PGBOUNCER_DATABASE: hypertel
+      POSTGRESQL_HOST: postgresql
+      PGBOUNCER_POOL_MODE: transaction
+      PGBOUNCER_DEFAULT_POOL_SIZE: 20
+      PGBOUNCER_MAX_CLIENT_CONN: 100
+    depends_on:
+      postgresql: { condition: service_healthy }
+
+  <span class="a">redis</span>:
+    image: redis:7-alpine
+    container_name: ht-redis
+    networks: [ data-net ]
+    volumes: [ "redis-data:/data" ]
+    command: redis-server --maxmemory 1280mb --maxmemory-policy volatile-ttl --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  <span class="a">zitadel</span>:
+    image: ghcr.io/zitadel/zitadel:v2.45.0
+    container_name: ht-zitadel
+    networks: [ mgmt-net, data-net ]
+    environment:
+      ZITADEL_MASTERKEY: "${ZITADEL_MASTERKEY}"
+      ZITADEL_DATABASE_POSTGRES_HOST: postgresql
+      ZITADEL_EXTERNALDOMAIN: auth.internal
+      ZITADEL_EXTERNALSECURE: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/debug/healthz"]
+      interval: 10s
+
+  <span class="a">nginx</span>:
+    image: nginx:alpine
+    container_name: ht-nginx
+    networks: [ mgmt-net ]
+    ports: [ "443:443", "8443:8443" ]
+    volumes:
+      - ./config/nginx:/etc/nginx/conf.d:ro
+      - ./certs:/etc/nginx/certs:ro
+      - portal-static:/usr/share/nginx/html:ro
+    depends_on: [ engine ]
+
+  <span class="a">portal</span>:
+    image: hypertel/portal:latest
+    container_name: ht-portal
+    networks: [ mgmt-net ]
+    volumes: [ "portal-static:/app/dist" ]
+
+networks:
+  mgmt-net: { driver: bridge }
+  data-net: { driver: bridge, internal: true }
+
+volumes:
+  pgdata:
+  redis-data:
+  recordings:
+  engine-data:
+  opensips-tls:
+  portal-static:
+</pre>
+
+
+<!-- ======================================================================= -->
+<h2 id="s12">12. Docker Compose — HA Pair</h2>
+
+<p>Active-standby deployment with keepalived VIP for SIP services, Patroni 2-node with witness for PostgreSQL, and Redis Sentinel for cache HA. Suitable for production deployments requiring 99.99% uptime (up to 1,000 concurrent sessions).</p>
+
+<pre class="d">
+<span class="h">HA PAIR — DEPLOYMENT TOPOLOGY</span>
+══════════════════════════════
+
+  ┌─────────────────────────────────┐    ┌─────────────────────────────────┐
+  │         <span class="a">NODE 1 (Active)</span>          │    │        <span class="a">NODE 2 (Standby)</span>          │
+  │                                 │    │                                 │
+  │  OpenSIPS (active, owns VIP)    │    │  OpenSIPS (standby)             │
+  │  RTPEngine (active, owns VIP)   │    │  RTPEngine (standby)            │
+  │  Go Engine (active)             │    │  Go Engine (standby, warm)      │
+  │  PostgreSQL (Patroni primary)   │    │  PostgreSQL (Patroni replica)   │
+  │  PgBouncer → local PG           │    │  PgBouncer → primary PG (N1)   │
+  │  Redis (master)                 │    │  Redis (replica)                │
+  │  Redis Sentinel                 │    │  Redis Sentinel                 │
+  │  Zitadel                        │    │  —                              │
+  │  Nginx (owns VIP for HTTPS)     │    │  Nginx (standby)                │
+  │  Keepalived (MASTER)            │    │  Keepalived (BACKUP)            │
+  └─────────────────────────────────┘    └─────────────────────────────────┘
+                                                        │
+                                           ┌────────────▼────────────┐
+                                           │   <span class="w">WITNESS (Node 3)</span>       │
+                                           │   etcd (DCS quorum)     │
+                                           │   Redis Sentinel        │
+                                           │   (small VM)            │
+                                           └─────────────────────────┘
+  VIPs:
+    SIP VIP:   203.0.113.100   (OpenSIPS + RTPEngine)
+    HTTPS VIP: 203.0.113.101   (Nginx portal/API)
+</pre>
+
+<div class="note"><strong>Failover times:</strong> keepalived VIP failover: 2-3 seconds. Patroni PostgreSQL failover: 10-30 seconds. Redis Sentinel failover: 5-10 seconds. During PostgreSQL failover, the Go Engine queues operations in Redis and retries.</div>
+
+<h3>12.1 Keepalived Configuration</h3>
+<pre class="d">
+<span class="h"># keepalived.conf — Node 1 (MASTER)</span>
+vrrp_instance SIP_VIP {
+    state MASTER
+    interface eth0
+    virtual_router_id 51
+    priority 100
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass hypertel_ha
+    }
+    virtual_ipaddress {
+        203.0.113.100/24
+    }
+    track_script {
+        chk_opensips
+        chk_rtpengine
+    }
+}
+
+vrrp_script chk_opensips {
+    script "curl -sf http://localhost:8888/mi/get_statistics"
+    interval 2
+    weight -20
+    fall 3
+    rise 2
+}
+</pre>
+
+<h3>12.2 Shared Storage for Recordings</h3>
+<p>In HA pair mode, recordings are stored on shared NFS or GlusterFS storage accessible from both nodes. This ensures recording files are available regardless of which node is active. The mount point is <code>/mnt/shared/recordings</code> mapped to the RTPEngine recording directory.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s13">13. Docker Compose — 3-Node Enterprise</h2>
+
+<p>Separates SIP processing from database workloads. Nodes 1 and 2 form a SIP pair handling signaling and media. Node 3 is a dedicated database server for PostgreSQL, Redis, and Zitadel. Suitable for high-traffic deployments (up to 5,000 concurrent sessions).</p>
+
+<pre class="d">
+<span class="h">3-NODE ENTERPRISE — SERVICE DISTRIBUTION</span>
+══════════════════════════════════════════
+
+  ┌──────────────────────────┐  ┌──────────────────────────┐  ┌──────────────────────────┐
+  │   <span class="a">NODE 1 — SIP Primary</span>    │  │   <span class="a">NODE 2 — SIP Standby</span>   │  │   <span class="a">NODE 3 — Data Server</span>   │
+  │                          │  │                          │  │                          │
+  │  OpenSIPS (active)       │  │  OpenSIPS (standby)      │  │  PostgreSQL 16 (Patroni  │
+  │  RTPEngine (active)      │  │  RTPEngine (standby)     │  │    primary + replicas)   │
+  │  Go Engine (active)      │  │  Go Engine (warm standby)│  │  PgBouncer               │
+  │  Nginx (active)          │  │  Nginx (standby)         │  │  etcd (DCS)              │
+  │  Keepalived (MASTER)     │  │  Keepalived (BACKUP)     │  │  Redis (master)          │
+  │                          │  │                          │  │  Redis Sentinel (x3)     │
+  │  CPU: 8 cores            │  │  CPU: 8 cores            │  │  Zitadel                 │
+  │  RAM: 16 GB              │  │  RAM: 16 GB              │  │                          │
+  │  SSD: 100 GB             │  │  SSD: 100 GB             │  │  CPU: 8 cores            │
+  │  NIC: 2x10 Gbps          │  │  NIC: 2x10 Gbps          │  │  RAM: 32 GB              │
+  │                          │  │                          │  │  SSD: 500 GB (NVMe)      │
+  └──────────────────────────┘  └──────────────────────────┘  └──────────────────────────┘
+
+  Network topology:
+  - SIP VLAN (10.1.0.0/24): Nodes 1 &amp; 2 — SIP/RTP traffic
+  - MGMT VLAN (10.2.0.0/24): All nodes — API, management
+  - DATA VLAN (10.3.0.0/24): All nodes — PostgreSQL, Redis
+</pre>
+
+<h3>13.1 Resource Sizing</h3>
+<table>
+<thead><tr><th>Component</th><th>CPU</th><th>RAM</th><th>Disk</th><th>IOPS</th></tr></thead>
+<tbody>
+<tr><td>SIP Node (OpenSIPS + RTPEngine + Go)</td><td>8 cores</td><td>16 GB</td><td>100 GB SSD</td><td>5,000</td></tr>
+<tr><td>Data Node (PostgreSQL + Redis + Zitadel)</td><td>8 cores</td><td>32 GB</td><td>500 GB NVMe</td><td>20,000</td></tr>
+<tr><td>Total (3-node)</td><td>24 cores</td><td>64 GB</td><td>700 GB</td><td>—</td></tr>
+</tbody>
+</table>
+
+
+<!-- ======================================================================= -->
+<h2 id="s14">14. SaaS Multi-Tenant Deployment</h2>
+
+<p>The SaaS deployment model supports both shared-instance and dedicated-instance tenants, managed by the Platform &amp; Tenant Management module (M7). The platform owner operates the control plane that provisions and manages SBC instances for customers.</p>
+
+<h3>14.1 Shared Instance Pooling</h3>
+<pre class="d">
+<span class="h">SAAS — SHARED INSTANCE POOL</span>
+════════════════════════════
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │                   <span class="a">CONTROL PLANE</span>                              │
+  │                                                             │
+  │  Platform Dashboard (S-P01)    License Manager (S-P06)     │
+  │  Tenant Manager (S-P02/P03)   Subscription Mgr (S-P10)    │
+  │  Instance Manager (S-P04/P05) Deployment Mgr (S-P09)      │
+  │                                                             │
+  │  Nexus Billing API ←──── Subscription sync                 │
+  └─────────────────────────────────────────────────────────────┘
+              │                           │
+              ▼                           ▼
+  ┌───────────────────────┐   ┌───────────────────────┐
+  │  <span class="c">Shared SBC Pool 1</span>    │   │  <span class="c">Shared SBC Pool 2</span>    │
+  │  (Region: US-East)    │   │  (Region: EU-West)    │
+  │  Tenants: A, B, C, D  │   │  Tenants: E, F, G     │
+  │  Sessions: 500 max     │   │  Sessions: 500 max     │
+  │  3-Node Enterprise    │   │  3-Node Enterprise    │
+  │  Isolation: RLS +     │   │  Isolation: RLS +     │
+  │  Casbin + Zitadel     │   │  Casbin + Zitadel     │
+  └───────────────────────┘   └───────────────────────┘
+              │
+              ▼
+  ┌───────────────────────┐
+  │  <span class="p">Dedicated Instance</span>   │
+  │  (Tenant: MegaCorp)   │
+  │  Own SBC cluster      │
+  │  Sessions: 2000       │
+  │  Custom branding      │
+  │  Dedicated IPs        │
+  └───────────────────────┘
+</pre>
+
+<h3>14.2 Tenant Isolation Layers</h3>
+<table>
+<thead><tr><th>Layer</th><th>Technology</th><th>Scope</th><th>Enforcement</th></tr></thead>
+<tbody>
+<tr><td><strong>Identity</strong></td><td>Zitadel Organization</td><td>User accounts, SSO</td><td>Users can only authenticate within their org</td></tr>
+<tr><td><strong>Authorization</strong></td><td>Casbin Domain</td><td>API permissions</td><td>All RBAC policies scoped to <code>tenant:{id}</code> domain</td></tr>
+<tr><td><strong>Data</strong></td><td>PostgreSQL RLS</td><td>All 81 tables</td><td>Every query filtered by <code>tenant_id = current_setting('app.current_tenant_id')</code></td></tr>
+<tr><td><strong>Cache</strong></td><td>Redis Key Prefix</td><td>All namespaces</td><td>All Redis keys include <code>{tenant_id}</code> in the key</td></tr>
+<tr><td><strong>SIP</strong></td><td>OpenSIPS Dialog Profile</td><td>Session isolation</td><td>Session counters and CPS limits per tenant</td></tr>
+<tr><td><strong>Media</strong></td><td>RTPEngine Realms</td><td>Port isolation</td><td>Dedicated port ranges per tenant (optional)</td></tr>
+</tbody>
+</table>
+
+<h3>14.3 Resource Metering</h3>
+<p>The Tenant Service meters resource usage per tenant for billing: concurrent sessions (peak and average), CDRs generated, storage consumed (recordings, CDR history), API calls, and compute time. Metrics are published to the Nexus billing API for subscription billing.</p>
+
+<h3>14.4 Horizontal Scaling</h3>
+<p>Shared SBC pools scale horizontally by adding more SIP nodes behind the load balancer VIP. The Go Engine instances are stateless (all state in PostgreSQL/Redis) and can run as multiple replicas. PostgreSQL read replicas handle reporting queries. Redis sharding is not used — Sentinel provides HA within a single shard.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s15">15. On-Prem Deployment</h2>
+
+<h3>15.1 Provisioning Engine Steps</h3>
+<pre class="d">
+<span class="h">ON-PREM PROVISIONING SEQUENCE</span>
+══════════════════════════════
+
+<span class="a">Step 1: Pre-flight checks</span>
+  ├── Verify OS: Ubuntu 22.04+ / RHEL 9+ / Debian 12+
+  ├── Verify CPU: 4+ cores (8+ recommended)
+  ├── Verify RAM: 8 GB+ (16 GB+ recommended)
+  ├── Verify disk: 100 GB+ SSD
+  ├── Verify Docker Engine 24+ and Docker Compose v2.20+
+  └── Verify network: required ports open (5060, 5061, 8443, 20000-60000)
+
+<span class="a">Step 2: License validation</span>
+  ├── Upload license file (RSA-2048 signed JSON)
+  ├── Verify signature against embedded public key
+  ├── Extract: edition, session limit, modules, add-ons, expiry
+  └── Store license in /etc/hypertel/license.dat
+
+<span class="a">Step 3: Setup wizard (interactive or headless)</span>
+  ├── Network configuration (SIP IPs, management IP, VLAN tags)
+  ├── TLS certificates (upload or auto-generate self-signed)
+  ├── Admin credentials (initial platform owner user)
+  ├── SMTP configuration (optional)
+  ├── SNMP configuration (optional)
+  └── Deployment type (single VM, HA pair, 3-node)
+
+<span class="a">Step 4: Container deployment</span>
+  ├── Pull container images from registry (or load from offline bundle)
+  ├── Generate docker-compose.yml from template + wizard answers
+  ├── Generate opensips.cfg from template + network config
+  ├── Initialize PostgreSQL schema (migrations)
+  ├── Initialize Zitadel (first org, project, app, admin user)
+  ├── Load Casbin base policies
+  ├── Start all containers
+  └── Run health checks on all services
+
+<span class="a">Step 5: Post-install validation</span>
+  ├── Verify SIP registration test
+  ├── Verify API accessibility
+  ├── Verify portal login
+  └── Print access URLs and credentials
+</pre>
+
+<h3>15.2 Vendor Access Control</h3>
+<p>On-prem deployments include a vendor SSH tunnel mechanism for remote support. The <code>platform_support</code> role allows HyperTel staff to access the system via an SSH reverse tunnel that the customer explicitly enables from the portal (S-P09 Deployment Manager). All vendor access is logged in the audit trail.</p>
+
+<h3>15.3 Update Mechanism</h3>
+<table>
+<thead><tr><th>Update Type</th><th>Method</th><th>Downtime</th><th>Rollback</th></tr></thead>
+<tbody>
+<tr><td>Go Engine update</td><td>Docker image pull + restart</td><td>&lt;30 seconds</td><td>Revert to previous image tag</td></tr>
+<tr><td>OpenSIPS config change</td><td>MI reload (no restart)</td><td>None</td><td>Config version rollback</td></tr>
+<tr><td>PostgreSQL migration</td><td>Forward migration (online DDL)</td><td>None</td><td>Reverse migration script</td></tr>
+<tr><td>Full platform update</td><td>Orchestrated: DB migrate → engine → opensips</td><td>&lt;2 minutes</td><td>Snapshot restore</td></tr>
+<tr><td>Offline update</td><td>Upload tar bundle with all images + migrations</td><td>&lt;5 minutes</td><td>Snapshot restore</td></tr>
+</tbody>
+</table>
+
+<h3>15.4 Offline Operation</h3>
+<p>On-prem deployments can operate fully offline (air-gapped) with the following considerations: (1) License validation uses the locally stored license file, not Nexus API polling. (2) AI Operations module (M8) is unavailable without internet. (3) Update bundles must be transferred via USB/SCP. (4) Webhook notifications to external URLs are queued and retried when connectivity is restored.</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s16">16. External Integration Points</h2>
+
+<h3>16.1 Nexus Billing API</h3>
+<table>
+<thead><tr><th>Endpoint</th><th>Direction</th><th>Purpose</th><th>Frequency</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/v1/subscriptions/validate</code></td><td>SBC → Nexus</td><td>Validate subscription status for license enforcement</td><td>Every 1 hour</td></tr>
+<tr><td><code>POST /api/v1/usage/report</code></td><td>SBC → Nexus</td><td>Report session usage, CDR counts, storage metrics</td><td>Every 15 minutes</td></tr>
+<tr><td><code>POST /api/v1/licenses/generate</code></td><td>Nexus → SBC (via Platform)</td><td>Generate and push license files for new subscriptions</td><td>On subscription change</td></tr>
+<tr><td><code>POST /api/v1/webhooks/subscription</code></td><td>Nexus → SBC</td><td>Subscription change notifications (upgrade, cancel)</td><td>On event</td></tr>
+</tbody>
+</table>
+
+<h3>16.2 RADIUS CDR Export</h3>
+<p>CDRs are exported to RADIUS accounting servers using the standard RADIUS Accounting protocol (RFC 2866). The Go CDR Service maps CDR fields to RADIUS VSAs (Vendor Specific Attributes). Supported RADIUS attributes include Acct-Session-Id, Called-Station-Id, Calling-Station-Id, Acct-Session-Time, h323-disconnect-cause, and custom VSAs for cost/revenue.</p>
+
+<h3>16.3 Webhook Delivery with Retry</h3>
+<pre class="d">
+<span class="h">WEBHOOK DELIVERY PIPELINE</span>
+═══════════════════════════
+
+  Event occurs → Notification Service → HTTP POST to configured URL
+                                         │
+                                    ┌────▼─────┐
+                                    │ Attempt 1 │ → Success? Done.
+                                    └────┬─────┘
+                                         │ Failure (timeout/5xx)
+                                    ┌────▼─────┐
+                                    │ Wait 30s  │
+                                    │ Attempt 2 │ → Success? Done.
+                                    └────┬─────┘
+                                         │ Failure
+                                    ┌────▼─────┐
+                                    │ Wait 2m   │
+                                    │ Attempt 3 │ → Success? Done.
+                                    └────┬─────┘
+                                         │ Failure
+                                    ┌────▼─────┐
+                                    │ Wait 15m  │
+                                    │ Attempt 4 │ → Success? Done.
+                                    └────┬─────┘
+                                         │ Failure
+                                    ┌────▼─────┐
+                                    │ Wait 1h   │
+                                    │ Attempt 5 │ → Mark failed.
+                                    └──────────┘
+
+  Retry backoff: 30s → 2m → 15m → 1h (exponential)
+  Max attempts: 5 (configurable per channel)
+  Timeout per attempt: 10s
+  All deliveries logged in webhook_deliveries table
+</pre>
+
+<h3>16.4 SNMP Trap Generation</h3>
+<table>
+<thead><tr><th>Trap OID</th><th>Trap Name</th><th>Trigger</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td><code>.1.3.6.1.4.1.99999.1.1</code></td><td>htSessionThresholdExceeded</td><td>Concurrent sessions &gt; 90% of license limit</td><td>Warning</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.2</code></td><td>htCPSThresholdExceeded</td><td>CPS &gt; configured threshold</td><td>Warning</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.3</code></td><td>htTrunkDown</td><td>SIP OPTIONS keepalive failure (3 consecutive)</td><td>Critical</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.4</code></td><td>htQoEDegradation</td><td>Carrier MOS &lt; threshold for 5+ minutes</td><td>Major</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.5</code></td><td>htDatabaseFailover</td><td>Patroni primary failover occurred</td><td>Critical</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.6</code></td><td>htLicenseExpiring</td><td>License expires within 30 days</td><td>Warning</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.7</code></td><td>htCDRQueueBacklog</td><td>CDR Redis queue depth &gt; 10,000</td><td>Major</td></tr>
+<tr><td><code>.1.3.6.1.4.1.99999.1.8</code></td><td>htHAFailover</td><td>keepalived VIP failover occurred</td><td>Critical</td></tr>
+</tbody>
+</table>
+
+<h3>16.5 Syslog Forwarding</h3>
+<p>All components forward logs to a central syslog receiver (configurable). OpenSIPS uses native syslog. The Go Engine uses <code>zerolog</code> with syslog writer. RTPEngine uses daemon facility. Log format: RFC 5424 structured syslog with JSON payload. Supported protocols: UDP (default), TCP, TLS.</p>
+
+<h3>16.6 SMTP Email</h3>
+<p>The Notification Service sends email via SMTP with STARTTLS. Supported: alarm notifications, CDR export delivery, password reset (proxied through Go API to Zitadel), scheduled report delivery, invoice notifications. Templates are stored in PostgreSQL and rendered with Go <code>html/template</code>.</p>
+
+<h3>16.7 DNS SRV/NAPTR</h3>
+<p>OpenSIPS performs DNS SRV and NAPTR lookups for outbound SIP routing. The Go Routing Service can include DNS-resolved addresses in routing decisions. DNS caching is handled by the system resolver with configurable TTL override. NAPTR resolution follows RFC 3263 for SIP URI resolution (NAPTR → SRV → A/AAAA).</p>
+
+
+<!-- ======================================================================= -->
+<h2 id="s17">17. API Architecture</h2>
+
+<h3>17.1 REST v1 URL Structure</h3>
+<pre class="d">
+<span class="h">API URL STRUCTURE — /api/v1/{resource}</span>
+═══════════════════════════════════════
+
+Base URL: https://sbc.example.com/api/v1
+
+<span class="a">Core SBC (M1)</span>
+  GET/POST   /api/v1/sip-interfaces
+  GET/PUT/DEL /api/v1/sip-interfaces/{id}
+  GET/POST   /api/v1/sip-trunks
+  GET/PUT/DEL /api/v1/sip-trunks/{id}
+  GET/POST   /api/v1/codec-groups
+  GET/POST   /api/v1/media-realms
+  GET/POST   /api/v1/tls-certificates
+  GET/POST   /api/v1/ip-acls
+  GET/POST   /api/v1/dos-profiles
+
+<span class="a">Routing (M2)</span>
+  GET/POST   /api/v1/route-plans
+  GET/PUT/DEL /api/v1/route-plans/{id}
+  GET/POST   /api/v1/route-plans/{id}/entries
+  GET/POST   /api/v1/number-plans
+  GET/POST   /api/v1/failover-rules
+  GET/POST   /api/v1/time-schedules
+  GET/POST   /api/v1/qoe-rules
+  GET/POST   /api/v1/dids
+  POST       /api/v1/route-simulator
+
+<span class="a">Carriers (M2/M3)</span>
+  GET/POST   /api/v1/carriers
+  GET/PUT/DEL /api/v1/carriers/{id}
+  GET/POST   /api/v1/carriers/{id}/trunks
+  GET/POST   /api/v1/vendors
+  GET        /api/v1/vendors/{id}/scorecard
+  GET/POST   /api/v1/rate-decks
+  POST       /api/v1/rate-decks/{id}/import
+
+<span class="a">CDR &amp; Financial (M1/M4)</span>
+  GET        /api/v1/cdrs
+  GET        /api/v1/cdrs/{id}
+  POST       /api/v1/cdrs/export
+  GET        /api/v1/cdrs/aggregate
+  GET        /api/v1/reconciliation
+  GET        /api/v1/invoices
+  GET        /api/v1/settlements
+
+<span class="a">Monitoring (M1)</span>
+  GET        /api/v1/sessions
+  GET        /api/v1/sessions/{call_id}
+  DELETE     /api/v1/sessions/{call_id}
+  GET        /api/v1/alarms
+  PUT        /api/v1/alarms/{id}/acknowledge
+  GET        /api/v1/metrics/system
+  GET        /api/v1/metrics/qoe
+  GET        /api/v1/registrations
+
+<span class="a">Recording (M5)</span>
+  GET        /api/v1/recordings
+  GET        /api/v1/recordings/{id}
+  GET        /api/v1/recordings/{id}/download
+  GET/POST   /api/v1/recording-policies
+
+<span class="a">Federation (M6)</span>
+  GET/POST   /api/v1/federation/peers
+  GET        /api/v1/federation/peers/{id}/status
+  POST       /api/v1/federation/sync
+
+<span class="a">Platform (M7)</span>
+  GET/POST   /api/v1/tenants
+  GET/PUT    /api/v1/tenants/{id}
+  POST       /api/v1/tenants/{id}/suspend
+  GET/POST   /api/v1/licenses
+  GET        /api/v1/subscriptions
+  GET/POST   /api/v1/instances
+
+<span class="a">Auth</span>
+  POST       /api/v1/auth/login
+  POST       /api/v1/auth/refresh
+  POST       /api/v1/auth/logout
+  GET/POST   /api/v1/users
+  GET/PUT    /api/v1/users/{id}
+  GET/POST   /api/v1/api-keys
+
+<span class="a">System</span>
+  GET        /api/v1/config/versions
+  POST       /api/v1/config/activate
+  POST       /api/v1/config/rollback
+  GET        /api/v1/system/health
+  GET        /api/v1/system/info
+  GET        /api/v1/openapi.json
+</pre>
+
+<h3>17.2 Request/Response Format</h3>
+<pre class="d">
+<span class="h">Standard Request Headers</span>
+  Content-Type: application/json
+  Authorization: Bearer {jwt_token}
+  X-Request-ID: {uuid}                  (auto-generated if missing)
+  X-Tenant-ID: {tenant_uuid}            (for platform-level impersonation)
+
+<span class="h">Standard Success Response</span>
+{
+  "data": { ... },
+  "meta": {
+    "request_id": "...",
+    "timestamp": "2024-01-15T10:30:00Z"
+  }
+}
+
+<span class="h">Standard List Response (cursor-based pagination)</span>
+{
+  "data": [ ... ],
+  "meta": {
+    "request_id": "...",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "pagination": {
+      "total": 1234,
+      "limit": 50,
+      "cursor": "eyJpZCI6IjU1MGU4NDAwLi4uIn0=",
+      "has_more": true,
+      "next_cursor": "eyJpZCI6IjU1MGU5NTAwLi4uIn0="
+    }
+  }
+}
+
+<span class="h">Standard Error Response</span>
+{
+  "error": {
+    "code": "CARRIER_NOT_FOUND",
+    "message": "Carrier with ID 550e8400-... not found",
+    "status": 404,
+    "request_id": "...",
+    "details": { ... }
+  }
+}
+</pre>
+
+<h3>17.3 Pagination (Cursor-Based)</h3>
+<p>All list endpoints use cursor-based pagination. The cursor is a base64-encoded JSON object containing the last row's sort key(s). Query parameters: <code>limit</code> (default 50, max 200), <code>cursor</code> (opaque string from previous response). Cursor-based pagination ensures consistent results even when records are inserted/deleted between pages.</p>
+
+<h3>17.4 Filtering and Sorting</h3>
+<pre class="d">
+<span class="h">Filtering</span>
+  GET /api/v1/cdrs?filter[start_time][gte]=2024-01-01&amp;filter[carrier_id]=550e8400...
+  GET /api/v1/carriers?filter[status]=active&amp;filter[name][contains]=verizon
+
+  Operators: eq, neq, gt, gte, lt, lte, contains, starts_with, in
+
+<span class="h">Sorting</span>
+  GET /api/v1/cdrs?sort=-start_time,+caller
+  GET /api/v1/carriers?sort=name
+
+  Prefix: + ascending (default), - descending
+  Multiple sort fields: comma-separated
+</pre>
+
+<h3>17.5 Error Codes</h3>
+<table>
+<thead><tr><th>HTTP Status</th><th>Error Code</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>400</td><td><code>VALIDATION_ERROR</code></td><td>Request body fails OpenAPI schema validation</td></tr>
+<tr><td>400</td><td><code>INVALID_FILTER</code></td><td>Unsupported filter operator or field</td></tr>
+<tr><td>401</td><td><code>UNAUTHORIZED</code></td><td>Missing or invalid JWT token</td></tr>
+<tr><td>401</td><td><code>TOKEN_EXPIRED</code></td><td>JWT has expired, needs refresh</td></tr>
+<tr><td>403</td><td><code>FORBIDDEN</code></td><td>Casbin policy denies the requested action</td></tr>
+<tr><td>403</td><td><code>FEATURE_DISABLED</code></td><td>Feature not available in current license edition</td></tr>
+<tr><td>403</td><td><code>LICENSE_EXPIRED</code></td><td>License has expired and grace period ended</td></tr>
+<tr><td>404</td><td><code>NOT_FOUND</code></td><td>Requested resource does not exist (or RLS filtered)</td></tr>
+<tr><td>409</td><td><code>CONFLICT</code></td><td>Resource already exists or concurrent modification</td></tr>
+<tr><td>409</td><td><code>CONFIG_DIRTY</code></td><td>Unactivated changes exist, activate or discard first</td></tr>
+<tr><td>422</td><td><code>BUSINESS_RULE</code></td><td>Valid request but violates business rule</td></tr>
+<tr><td>429</td><td><code>RATE_LIMITED</code></td><td>Too many requests, retry after Retry-After header</td></tr>
+<tr><td>500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error</td></tr>
+<tr><td>503</td><td><code>SERVICE_UNAVAILABLE</code></td><td>Dependency down (PostgreSQL, Redis, OpenSIPS)</td></tr>
+</tbody>
+</table>
+
+<h3>17.6 Rate Limiting Headers</h3>
+<p>Rate limiting is implemented using Redis sliding window counters. The <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> headers are included in every response. When the limit is exceeded, a 429 response includes a <code>Retry-After</code> header with the number of seconds until the window resets.</p>
+
+<h3>17.7 OpenAPI Specification</h3>
+<p>The Go Engine generates a complete OpenAPI 3.0 specification served at <code>GET /api/v1/openapi.json</code>. The spec is auto-generated from struct tags and handler annotations at build time using <code>swaggo/swag</code>. It includes all endpoints, request/response schemas, authentication requirements, and error codes. A Swagger UI is available at <code>GET /api/v1/docs</code> for interactive exploration.</p>
+
+</div>
+</body>
+</html>

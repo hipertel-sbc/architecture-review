@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*  HyperTel SBC Console — Carrier-grade enterprise platform UI
+    Modeled after Azure Portal / AWS Console patterns:
+    - Top global nav (not sidebar-first)
+    - Resource-centric navigation
+    - Blade/panel pattern for drill-down
+    - Dense information layout for experienced operators
+    - Professional, authoritative appearance */
+
+:root {
+  --bg: #f2f2f2;
+  --bg-white: #ffffff;
+  --bg-nav: #1b1b1f;
+  --bg-nav-hover: #2d2d33;
+  --bg-subnav: #fafafa;
+  --bg-blade: #ffffff;
+  --bg-hover: #f5f5f5;
+  --bg-selected: #e8f0fe;
+  --bg-input: #ffffff;
+  --border: #e1e1e1;
+  --border-strong: #c8c8c8;
+  --text: #323130;
+  --text-secondary: #605e5c;
+  --text-muted: #a19f9d;
+  --text-heading: #201f1e;
+  --text-nav: #d6d6d6;
+  --text-nav-muted: #8a8886;
+
+  --blue: #0078d4;
+  --blue-dark: #106ebe;
+  --blue-light: #deecf9;
+  --blue-bg: #f3f9ff;
+  --green: #107c10;
+  --green-light: #dff6dd;
+  --green-dark: #0b6a0b;
+  --amber: #ffb900;
+  --amber-dark: #986f0b;
+  --amber-light: #fff4ce;
+  --red: #d13438;
+  --red-light: #fde7e9;
+  --red-dark: #a4262c;
+  --purple: #8764b8;
+  --cyan: #008272;
+
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', 'Cascadia Code', 'Consolas', monospace;
+  --radius: 4px;
+  --shadow: 0 1.6px 3.6px rgba(0,0,0,.13), 0 0.3px 0.9px rgba(0,0,0,.11);
+  --shadow-lg: 0 6.4px 14.4px rgba(0,0,0,.13), 0 1.2px 3.6px rgba(0,0,0,.11);
+
+  --topnav-h: 40px;
+  --toolbar-h: 40px;
+  --subnav-w: 220px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ══════════ TOP NAVIGATION BAR ══════════ */
+.topnav {
+  height: var(--topnav-h);
+  background: var(--bg-nav);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  flex-shrink: 0;
+  z-index: 20;
+  gap: 0;
+}
+
+.topnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 4px;
+  height: 100%;
+  cursor: pointer;
+  border-right: 1px solid rgba(255,255,255,.1);
+  margin-right: 2px;
+}
+
+.topnav-brand svg { width: 18px; height: 18px; }
+
+.topnav-brand .brand-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.topnav-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  height: 100%;
+  color: var(--text-nav);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: background .1s;
+  white-space: nowrap;
+}
+
+.topnav-item:hover { background: var(--bg-nav-hover); }
+.topnav-item.active { border-bottom-color: var(--blue); color: #fff; font-weight: 500; }
+
+.topnav-item svg { width: 14px; height: 14px; opacity: .7; }
+.topnav-item.active svg { opacity: 1; }
+
+.topnav-search {
+  margin-left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  width: 320px;
+  cursor: text;
+}
+
+.topnav-search svg { width: 13px; height: 13px; color: var(--text-nav-muted); }
+
+.topnav-search span {
+  font-size: 12px;
+  color: var(--text-nav-muted);
+  flex: 1;
+}
+
+.topnav-search kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-nav-muted);
+  background: rgba(255,255,255,.08);
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+.topnav-spacer { flex: 1; }
+
+.topnav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.topnav-btn {
+  width: 36px;
+  height: var(--topnav-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-nav);
+  cursor: pointer;
+  position: relative;
+  border: none;
+  background: none;
+}
+
+.topnav-btn:hover { background: var(--bg-nav-hover); }
+
+.topnav-btn svg { width: 15px; height: 15px; }
+
+.topnav-btn .badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 1.5px solid var(--bg-nav);
+}
+
+.topnav-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 100%;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.topnav-user:hover { background: var(--bg-nav-hover); }
+
+.topnav-user .u-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.topnav-user .u-info { line-height: 1.2; }
+.topnav-user .u-name { font-size: 11px; color: #fff; font-weight: 500; }
+.topnav-user .u-tenant { font-size: 10px; color: var(--text-nav-muted); }
+
+/* ══════════ MAIN LAYOUT ══════════ */
+.main-wrap {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ══════════ LEFT RESOURCE NAV ══════════ */
+.subnav {
+  width: var(--subnav-w);
+  background: var(--bg-subnav);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.subnav-header {
+  padding: 12px 14px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+
+.sn-group { border-bottom: 1px solid var(--border); }
+
+.sn-group-title {
+  padding: 8px 14px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.sn-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .08s;
+}
+
+.sn-item:hover { background: var(--bg-hover); color: var(--text); }
+
+.sn-item.active {
+  background: var(--bg-selected);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.sn-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: .6; }
+.sn-item.active svg { opacity: 1; color: var(--blue); }
+
+.sn-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 8px;
+  line-height: 16px;
+}
+
+.sn-badge.red { background: var(--red-light); color: var(--red-dark); }
+.sn-badge.green { background: var(--green-light); color: var(--green-dark); }
+.sn-badge.blue { background: var(--blue-light); color: var(--blue-dark); }
+
+/* ══════════ BLADE CONTENT ══════════ */
+.blade-area {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Toolbar / Command bar ── */
+.toolbar {
+  height: var(--toolbar-h);
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tb-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--blue);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--font);
+  border-radius: var(--radius);
+}
+
+.tb-btn:hover { background: var(--blue-light); }
+
+.tb-btn svg { width: 13px; height: 13px; }
+
+.tb-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.tb-spacer { flex: 1; }
+
+.tb-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.tb-breadcrumb .bc-item { color: var(--blue); cursor: pointer; }
+.tb-breadcrumb .bc-item:hover { text-decoration: underline; }
+.tb-breadcrumb .bc-sep { color: var(--text-muted); font-size: 10px; }
+.tb-breadcrumb .bc-current { color: var(--text); font-weight: 600; }
+
+/* ── Blade panels ── */
+.blade {
+  flex: 1;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.blade-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-heading);
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+
+.blade-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* ── KPI strip ── */
+.kpi-strip {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.kpi-cell {
+  flex: 1;
+  background: var(--bg-white);
+  padding: 12px 14px;
+  text-align: center;
+  min-width: 0;
+}
+
+.kpi-cell:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.kpi-cell:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+.kpi-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.kpi-val {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-heading);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpi-delta {
+  font-size: 10px;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+.kpi-delta.flat { color: var(--text-muted); }
+
+/* ── Status badge (Azure-style) ── */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.status-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-icon.healthy { background: var(--green); }
+.status-icon.warning { background: var(--amber); }
+.status-icon.critical { background: var(--red); }
+.status-icon.unknown { background: var(--text-muted); }
+
+.status.healthy { color: var(--green-dark); }
+.status.warning { color: var(--amber-dark); }
+.status.critical { color: var(--red-dark); }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  background: var(--bg-subnav);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-heading);
+  flex: 1;
+}
+
+.card-link {
+  font-size: 11px;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.card-link:hover { text-decoration: underline; }
+
+.card-body { padding: 12px 14px; }
+.card-body.np { padding: 0; }
+
+.card-row { display: grid; gap: 12px; margin-bottom: 12px; }
+.card-row.c2 { grid-template-columns: 3fr 2fr; }
+.card-row.c2e { grid-template-columns: 1fr 1fr; }
+
+/* ── Tables (Azure-style dense) ── */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tbl th {
+  text-align: left;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-subnav);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tbl td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+.tbl tr:hover td { background: #f8f8fa; }
+.tbl tr:last-child td { border-bottom: none; }
+
+.mono { font-family: var(--mono); font-size: 11px; }
+
+/* ── Health heatmap ── */
+.heatmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
+
+.hm-cell {
+  padding: 8px 4px;
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+  border: 1px solid;
+}
+
+.hm-cell:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+.hm-cell.ok { background: #f0fdf0; border-color: #bbf7d0; }
+.hm-cell.mid { background: #fffbeb; border-color: #fde68a; }
+.hm-cell.bad { background: #fef2f2; border-color: #fecaca; }
+
+.hm-name { font-size: 10px; font-weight: 600; color: var(--text); }
+.hm-val { font-size: 14px; font-weight: 800; margin-top: 1px; }
+.hm-cell.ok .hm-val { color: var(--green); }
+.hm-cell.mid .hm-val { color: var(--amber-dark); }
+.hm-cell.bad .hm-val { color: var(--red); }
+
+/* ── Alert banner (Azure-style) ── */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid;
+}
+
+.alert-banner.warn { background: var(--amber-light); border-color: var(--amber); color: #663d00; }
+.alert-banner.crit { background: var(--red-light); border-color: var(--red); color: var(--red-dark); }
+.alert-banner.info { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-dark); }
+
+.alert-banner strong { font-weight: 600; }
+.alert-banner .alert-spacer { flex: 1; }
+.alert-banner .alert-time { font-size: 10px; opacity: .6; }
+.alert-banner .alert-action { color: var(--blue); cursor: pointer; font-weight: 500; font-size: 11px; }
+
+/* ── Properties panel (Azure key-value) ── */
+.props {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.prop {
+  display: flex;
+  padding: 7px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.prop-key {
+  width: 140px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.prop-val {
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* ── Activity log ── */
+.act-item {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.act-item:last-child { border-bottom: none; }
+
+.act-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 10px;
+}
+
+.act-icon.a-err { background: var(--red-light); color: var(--red); }
+.act-icon.a-warn { background: var(--amber-light); color: var(--amber-dark); }
+.act-icon.a-ok { background: var(--green-light); color: var(--green); }
+.act-icon.a-info { background: var(--blue-light); color: var(--blue); }
+
+.act-text { font-size: 12px; color: var(--text); }
+.act-text strong { font-weight: 600; }
+.act-time { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+/* ── Tabs (Azure-style) ── */
+.blade-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+  gap: 0;
+}
+
+.blade-tab {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .1s;
+}
+
+.blade-tab:hover { color: var(--text); background: #f8f8fa; }
+.blade-tab.active { color: var(--blue); border-color: var(--blue); font-weight: 600; }
+
+/* ── SIP Ladder ── */
+.ladder-wrap {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+
+.ladder-head {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.le { text-align: center; min-width: 100px; }
+.le-name { font-size: 11px; font-weight: 600; color: var(--text-heading); }
+.le-ip { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+
+.lm { display: flex; align-items: center; padding: 3px 0; }
+
+.lm-time {
+  font-family: var(--mono); font-size: 9px; color: var(--text-muted);
+  width: 65px; text-align: right; padding-right: 6px; flex-shrink: 0;
+}
+
+.lm-arrow {
+  flex: 1; height: 18px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.lm-arrow::before {
+  content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+}
+
+.lm-arrow.r::before { background: var(--blue); }
+.lm-arrow.l::before { background: var(--green); }
+.lm-arrow.err::before { background: var(--red); }
+.lm-arrow.fo::before { background: var(--amber); }
+
+.lm-label {
+  position: relative; z-index: 1;
+  padding: 1px 6px; border-radius: 2px; font-size: 10px; font-weight: 600;
+  white-space: nowrap;
+}
+
+.lm-arrow.r .lm-label { background: var(--blue-light); color: var(--blue-dark); }
+.lm-arrow.l .lm-label { background: var(--green-light); color: var(--green-dark); }
+.lm-arrow.err .lm-label { background: var(--red-light); color: var(--red-dark); }
+.lm-arrow.fo .lm-label { background: var(--amber-light); color: var(--amber-dark); }
+
+.ladder-foot {
+  padding-top: 10px; border-top: 1px solid var(--border); margin-top: 12px;
+  font-size: 11px; color: var(--text-secondary); display: flex; gap: 16px; flex-wrap: wrap;
+}
+
+/* ── Wizard (Azure create resource blade) ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.4); z-index: 100;
+  align-items: flex-start; justify-content: flex-end;
+}
+
+.overlay.active { display: flex; }
+
+.wiz-blade {
+  width: 540px; height: 100%;
+  background: var(--bg-white);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 16px rgba(0,0,0,.12);
+  display: flex;
+  flex-direction: column;
+}
+
+.wiz-head {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subnav);
+}
+
+.wiz-title { font-size: 16px; font-weight: 700; color: var(--text-heading); }
+.wiz-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+.wiz-steps {
+  display: flex; padding: 0 20px; border-bottom: 1px solid var(--border);
+}
+
+.ws {
+  padding: 8px 12px; font-size: 11px; font-weight: 500;
+  color: var(--text-muted); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.ws.active { color: var(--blue); border-color: var(--blue); font-weight: 600; }
+.ws.done { color: var(--green); }
+
+.wiz-body { flex: 1; padding: 16px 20px; overflow-y: auto; }
+
+.fg { margin-bottom: 12px; }
+.fl { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 3px; }
+
+.fi {
+  width: 100%; padding: 6px 8px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); font-size: 13px; font-family: var(--font); outline: none;
+}
+
+.fi:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.ai-hint {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px; border-radius: var(--radius);
+  background: #f5f3ff; border: 1px solid #ddd6fe;
+  color: var(--purple); font-size: 11px; margin: 8px 0;
+}
+
+.wiz-foot {
+  display: flex; justify-content: space-between;
+  padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-subnav);
+}
+
+.btn {
+  padding: 5px 14px; border-radius: var(--radius); font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid var(--border); background: var(--bg-white);
+  color: var(--text); font-family: var(--font); display: flex; align-items: center; gap: 4px;
+}
+
+.btn:hover { background: var(--bg-hover); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+
+/* ── Views ── */
+.view { display: none; }
+.view.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+/* ── Resource tag ── */
+.res-tag {
+  display: inline-block; padding: 1px 6px; border-radius: 2px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+}
+
+.res-tag.vendor { background: #f3e8ff; color: #6b21a8; }
+.res-tag.customer { background: #ecfeff; color: #155e75; }
+.res-tag.sip { background: var(--blue-light); color: var(--blue-dark); }
+.res-tag.media { background: var(--green-light); color: var(--green-dark); }
+
+/* ── Metric inline ── */
+.metric-inline {
+  display: flex; align-items: baseline; gap: 4px;
+}
+
+.metric-inline .mi-val { font-family: var(--mono); font-weight: 600; }
+.metric-inline.good .mi-val { color: var(--green); }
+.metric-inline.mid .mi-val { color: var(--amber-dark); }
+.metric-inline.bad .mi-val { color: var(--red); }
+
+/* ── ASR mini bar ── */
+.asr-mini { display: flex; align-items: center; gap: 5px; }
+.asr-track { width: 44px; height: 3px; background: #eee; border-radius: 2px; overflow: hidden; }
+.asr-fill { height: 100%; border-radius: 2px; }
+.asr-fill.good { background: var(--green); }
+.asr-fill.mid { background: var(--amber); }
+.asr-fill.bad { background: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ TOP NAV — Global service navigation ═══════════ -->
+<nav class="topnav">
+  <div class="topnav-brand">
+    <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" fill="#0078d4"/><path d="M6 7h8M6 10h5M6 13h7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="brand-name">HyperTel</span>
+  </div>
+
+  <div class="topnav-item active" onclick="switchService('dashboard')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="4" rx="1"/><rect x="1" y="9" width="6" height="4" rx="1"/><rect x="9" y="7" width="6" height="6" rx="1"/></svg>
+    Dashboard
+  </div>
+  <div class="topnav-item" onclick="switchService('interconnects')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><line x1="5" y1="8" x2="11" y2="4" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="8" x2="11" y2="12" stroke="currentColor" stroke-width="1.2"/></svg>
+    Interconnects
+  </div>
+  <div class="topnav-item" onclick="switchService('routing')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 12h4l3-8h5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="14" cy="4" r="1.5"/></svg>
+    Routing
+  </div>
+  <div class="topnav-item" onclick="switchService('monitoring')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12l3-4 3 2 4-6 4 3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Monitoring
+  </div>
+  <div class="topnav-item" onclick="switchService('config')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M13 3l-1.4 1.4M4.4 11.6L3 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    SBC Config
+  </div>
+
+  <div class="topnav-search">
+    <svg viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Search resources, carriers, calls...</span>
+    <kbd>Ctrl+K</kbd>
+  </div>
+
+  <div class="topnav-spacer"></div>
+
+  <div class="topnav-actions">
+    <button class="topnav-btn" title="AI Assistant">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l1.5 3.5L13 7l-3.5 1.5L8 12l-1.5-3.5L3 7l3.5-1.5z"/></svg>
+    </button>
+    <button class="topnav-btn" title="Notifications">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a4.5 4.5 0 00-4.5 4.5v3L2 10.5V12h12v-1.5L12.5 8.5v-3A4.5 4.5 0 008 1zM6.5 13a1.5 1.5 0 003 0"/></svg>
+      <span class="badge"></span>
+    </button>
+    <button class="topnav-btn" title="System Health">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM8 5v3.5l2.5 1.5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div class="topnav-user">
+    <div class="u-avatar">NM</div>
+    <div class="u-info">
+      <div class="u-name">NOC Manager</div>
+      <div class="u-tenant">HyperTel Corp</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<div class="main-wrap">
+
+  <!-- ── Left resource nav ── -->
+  <aside class="subnav" id="subnav">
+    <div class="subnav-header">SBC Resources</div>
+
+    <div class="sn-group">
+      <div class="sn-group-title">Operations</div>
+      <div class="sn-item active" onclick="showView('overview')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="4" rx="1"/><rect x="1" y="9" width="6" height="4" rx="1"/><rect x="9" y="7" width="6" height="6" rx="1"/></svg>
+        Overview
+      </div>
+      <div class="sn-item" onclick="showView('sessions')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+        Live Sessions
+        <span class="sn-badge green">847</span>
+      </div>
+      <div class="sn-item" onclick="showView('siptrace')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12M13 2v12M3 5h10M13 8H3M3 11h10" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        SIP Trace
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 12h3l2-4 2 6 2-8 2 4h3" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Quality Metrics
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2v4l3 2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        Alarms
+        <span class="sn-badge red">3</span>
+      </div>
+    </div>
+
+    <div class="sn-group">
+      <div class="sn-group-title">Interconnects</div>
+      <div class="sn-item" onclick="showView('carriers')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="4" width="5" height="8" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="10" y="4" width="5" height="8" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><line x1="6" y1="8" x2="10" y2="8" stroke="currentColor" stroke-width="1.2"/></svg>
+        All Carriers
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 6h6M5 8h4M5 10h5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        SIP Trunks
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4l6-2 6 2v4c0 3-3 5.5-6 6.5-3-1-6-3.5-6-6.5V4z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        Registration
+      </div>
+    </div>
+
+    <div class="sn-group">
+      <div class="sn-group-title">Call Routing</div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 8h4l2-4 2 4h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Route Plans
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Number Plans
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 12V8l4-4 4 4v4" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Failover Rules
+      </div>
+    </div>
+
+    <div class="sn-group">
+      <div class="sn-group-title">Configuration</div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="6" width="12" height="4" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="5" cy="8" r="1" fill="currentColor"/></svg>
+        SIP Interfaces
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        SIP Profiles
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Media Realms
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M6 6l4 4M10 6l-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Codec Groups
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4l6-2 6 2v4c0 3-3 5.5-6 6.5-3-1-6-3.5-6-6.5V4z" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M6 8l2 2 3-3" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Security & TLS
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 5v3l2 1" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+        IP Network
+      </div>
+    </div>
+
+    <div class="sn-group">
+      <div class="sn-group-title">Reports</div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 10V7M8 10V5M11 10V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        CDR Search
+      </div>
+      <div class="sn-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 13l3-5 3 2 4-7 4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Traffic Analytics
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Blade content area ── -->
+  <div class="blade-area">
+
+    <!-- ══════════ OVERVIEW ══════════ -->
+    <div class="view active" id="view-overview">
+      <div class="toolbar">
+        <div class="tb-breadcrumb">
+          <span class="bc-item">HyperTel SBC</span>
+          <span class="bc-sep">›</span>
+          <span class="bc-current" id="bc-page">Overview</span>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn" onclick="showWiz()">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Create Interconnect
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M2 8a6 6 0 0112 0M8 2v2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+          Refresh
+        </button>
+        <button class="tb-btn">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M2 4h12l-1 10H3L2 4zM5 4V3a3 3 0 016 0v1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+          Export
+        </button>
+      </div>
+
+      <div class="blade">
+        <div class="blade-title">Platform Overview</div>
+        <div class="blade-subtitle">Real-time SBC health and carrier interconnect status · <span class="mono" style="font-size:11px">Dec 22, 2026 · 14:22 UTC</span></div>
+
+        <!-- Alert -->
+        <div class="alert-banner warn">
+          <strong>Carrier Alert</strong> — Telia Finland ASR dropped to 34.2%. Auto-failover to Telenor is active.
+          <span class="alert-spacer"></span>
+          <span class="alert-action">View Details</span>
+          <span class="alert-time">3 min ago</span>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-cell"><div class="kpi-label">Active Sessions</div><div class="kpi-val">847</div><div class="kpi-delta up">↑ 12% vs avg</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Platform ASR</div><div class="kpi-val">67.4%</div><div class="kpi-delta up">↑ 2.1%</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Avg ACD</div><div class="kpi-val">4:12</div><div class="kpi-delta flat">— steady</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Total CPS</div><div class="kpi-val">48.3</div><div class="kpi-delta up">peak: 72</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Carriers Online</div><div class="kpi-val">18<span style="font-size:12px;color:var(--text-muted)">/20</span></div></div>
+          <div class="kpi-cell"><div class="kpi-label">HA Status</div><div class="kpi-val" style="font-size:14px;color:var(--green)"><span class="status-icon healthy" style="display:inline-block;vertical-align:middle;margin-right:4px"></span>Active</div></div>
+        </div>
+
+        <!-- Health Map -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Carrier Health</div>
+            <span style="font-size:10px;color:var(--text-muted)">ASR (last 15 min) · Click to drill down</span>
+            <div style="flex:1"></div>
+            <span class="card-link">All Carriers →</span>
+          </div>
+          <div class="card-body">
+            <div class="heatmap">
+              <div class="hm-cell ok"><div class="hm-name">AT&T</div><div class="hm-val">72%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">Lumen</div><div class="hm-val">68%</div></div>
+              <div class="hm-cell mid"><div class="hm-name">Telia FI</div><div class="hm-val">34%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">Telenor</div><div class="hm-val">71%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">BICS</div><div class="hm-val">65%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">Tata</div><div class="hm-val">63%</div></div>
+              <div class="hm-cell mid"><div class="hm-name">Bharti</div><div class="hm-val">48%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">IDT</div><div class="hm-val">69%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">Vonage</div><div class="hm-val">74%</div></div>
+              <div class="hm-cell bad"><div class="hm-name">Etisalat</div><div class="hm-val">22%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">du UAE</div><div class="hm-val">61%</div></div>
+              <div class="hm-cell ok"><div class="hm-name">Orange</div><div class="hm-val">70%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two columns -->
+        <div class="card-row c2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Carrier Performance</div><span class="card-link">View All →</span></div>
+            <div class="card-body np">
+              <table class="tbl">
+                <thead><tr><th>Resource</th><th>Type</th><th>Status</th><th>ASR</th><th>ACD</th><th>Active</th><th>CPS</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong style="color:var(--blue)">AT&T Transit</strong></td>
+                    <td><span class="res-tag vendor">Vendor</span></td>
+                    <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:72%"></div></div><span class="mono">72.1%</span></div></td>
+                    <td class="mono">4:32</td><td class="mono">142</td><td class="mono">12.4</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:var(--blue)">Lumen Voice</strong></td>
+                    <td><span class="res-tag vendor">Vendor</span></td>
+                    <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:68%"></div></div><span class="mono">68.3%</span></div></td>
+                    <td class="mono">3:48</td><td class="mono">98</td><td class="mono">8.7</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:var(--blue)">Telia Finland</strong></td>
+                    <td><span class="res-tag vendor">Vendor</span></td>
+                    <td><span class="status warning"><span class="status-icon warning"></span>Degraded</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill bad" style="width:34%"></div></div><span class="mono" style="color:var(--red)">34.2%</span></div></td>
+                    <td class="mono">1:12</td><td class="mono">23</td><td class="mono">3.1</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:var(--blue)">BICS</strong></td>
+                    <td><span class="res-tag vendor">Vendor</span></td>
+                    <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:65%"></div></div><span class="mono">65.4%</span></div></td>
+                    <td class="mono">5:11</td><td class="mono">187</td><td class="mono">15.2</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:var(--blue)">Etisalat</strong></td>
+                    <td><span class="res-tag vendor">Vendor</span></td>
+                    <td><span class="status critical"><span class="status-icon critical"></span>Down</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill bad" style="width:22%"></div></div><span class="mono" style="color:var(--red)">22.1%</span></div></td>
+                    <td class="mono">0:48</td><td class="mono">3</td><td class="mono">0.4</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:var(--blue)">MegaTel Corp</strong></td>
+                    <td><span class="res-tag customer">Customer</span></td>
+                    <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                    <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:69%"></div></div><span class="mono">68.9%</span></div></td>
+                    <td class="mono">3:55</td><td class="mono">87</td><td class="mono">9.8</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Activity Log</div><span class="card-link">All →</span></div>
+            <div class="card-body">
+              <div class="act-item"><div class="act-icon a-err">!</div><div><div class="act-text"><strong>Auto-failover:</strong> Telia FI → Telenor (ASR &lt; 40%)</div><div class="act-time">3 min ago · System</div></div></div>
+              <div class="act-item"><div class="act-icon a-warn">!</div><div><div class="act-text"><strong>Carrier down:</strong> Etisalat not responding to OPTIONS</div><div class="act-time">12 min ago · System</div></div></div>
+              <div class="act-item"><div class="act-icon a-ok">✓</div><div><div class="act-text"><strong>Interconnect created:</strong> Orange France (TLS, 100 ch)</div><div class="act-time">2 hours ago · Ahmed K.</div></div></div>
+              <div class="act-item"><div class="act-icon a-info">i</div><div><div class="act-text"><strong>Config updated:</strong> BICS codec group (added G.722)</div><div class="act-time">4 hours ago · System</div></div></div>
+              <div class="act-item"><div class="act-icon a-ok">✓</div><div><div class="act-text"><strong>HA sync:</strong> Standby node synced — 0 config diff</div><div class="act-time">6 hours ago · System</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Properties -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">System Properties</div></div>
+          <div class="card-body">
+            <div class="props">
+              <div class="prop"><div class="prop-key">SBC Engine</div><div class="prop-val">OpenSIPS 4.0 B2BUA</div></div>
+              <div class="prop"><div class="prop-key">Media Engine</div><div class="prop-val">RTPEngine 12.5</div></div>
+              <div class="prop"><div class="prop-key">Routing Engine</div><div class="prop-val">Go Binary v2.4.1</div></div>
+              <div class="prop"><div class="prop-key">License</div><div class="prop-val">Enterprise — 1,000 sessions</div></div>
+              <div class="prop"><div class="prop-key">SIP Interfaces</div><div class="prop-val">4 (2× UDP/TCP, 2× TLS)</div></div>
+              <div class="prop"><div class="prop-key">Media Realms</div><div class="prop-val">3 (WAN-A, WAN-B, MGMT)</div></div>
+              <div class="prop"><div class="prop-key">Uptime</div><div class="prop-val mono">47d 12h 34m</div></div>
+              <div class="prop"><div class="prop-key">HA Mode</div><div class="prop-val"><span class="status healthy"><span class="status-icon healthy"></span>Active-Standby</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SIP TRACE ══════════ -->
+    <div class="view" id="view-siptrace">
+      <div class="toolbar">
+        <div class="tb-breadcrumb">
+          <span class="bc-item">HyperTel SBC</span><span class="bc-sep">›</span>
+          <span class="bc-item">Monitoring</span><span class="bc-sep">›</span>
+          <span class="bc-current">SIP Trace</span>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn">Export pcap</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn">Share (topology hidden)</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" style="color:var(--green);font-weight:600">New Capture</button>
+      </div>
+      <div class="blade">
+        <div class="blade-title">SIP Trace</div>
+        <div class="blade-subtitle">Call-ID: <span class="mono">a84b4c76e66710@203.0.113.10</span> · One-click ladder — no Wireshark required</div>
+
+        <div class="ladder-wrap">
+          <div class="ladder-head">
+            <div class="le"><div class="le-name">Caller (MegaTel)</div><div class="le-ip">203.0.113.10:5060</div></div>
+            <div class="le"><div class="le-name">HyperTel SBC</div><div class="le-ip">198.51.100.1:5060</div></div>
+            <div class="le"><div class="le-name">Telia (Primary)</div><div class="le-ip">192.0.2.50:5060</div></div>
+            <div class="le"><div class="le-name">Telenor (Backup)</div><div class="le-ip">192.0.2.80:5060</div></div>
+          </div>
+          <div style="padding:0 50px">
+            <div class="lm"><span class="lm-time">12:34:01.123</span><div style="width:25%"><div class="lm-arrow r"><span class="lm-label">INVITE</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:01.125</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow r"><span class="lm-label">INVITE</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:01.340</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow err"><span class="lm-label">503 Unavailable</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:01.342</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow fo"><span class="lm-label">INVITE (failover)</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:01.890</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">100 Trying</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:02.100</span><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">180 Ringing</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:05.432</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">200 OK</span></div></div></div>
+            <div class="lm"><span class="lm-time">12:34:05.434</span><div style="width:25%"><div class="lm-arrow l"><span class="lm-label">200 OK</span></div></div></div>
+          </div>
+          <div class="ladder-foot">
+            <span><strong>Call-ID:</strong> <span class="mono">a84b4c76e66710</span></span>
+            <span><strong>Duration:</strong> 4:32</span>
+            <span><strong>Result:</strong> <span style="color:var(--green);font-weight:600">Connected via failover</span></span>
+            <span><strong>Failover Cause:</strong> <span style="color:var(--red)">503 from Telia</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CARRIERS ══════════ -->
+    <div class="view" id="view-carriers">
+      <div class="toolbar">
+        <div class="tb-breadcrumb">
+          <span class="bc-item">HyperTel SBC</span><span class="bc-sep">›</span>
+          <span class="bc-item">Interconnects</span><span class="bc-sep">›</span>
+          <span class="bc-current">All Carriers</span>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn" onclick="showWiz()">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Create Interconnect
+        </button>
+      </div>
+      <div class="blade">
+        <div class="blade-title">Carrier Resources</div>
+        <div class="blade-subtitle">20 interconnects · 18 online · 2 degraded/down</div>
+
+        <div class="blade-tabs">
+          <div class="blade-tab active">All (20)</div>
+          <div class="blade-tab">Vendors (12)</div>
+          <div class="blade-tab">Customers (8)</div>
+          <div class="blade-tab">Unhealthy (3)</div>
+        </div>
+
+        <div class="card">
+          <div class="card-body np">
+            <table class="tbl">
+              <thead><tr><th>Name</th><th>Type</th><th>Health</th><th>Transport</th><th>ASR</th><th>ACD</th><th>Active</th><th>Channels</th><th>Keep-Alive</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--blue)">AT&T Transit</strong></td>
+                  <td><span class="res-tag vendor">Vendor</span></td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                  <td class="mono">TLS:5061</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:72%"></div></div><span class="mono">72.1%</span></div></td>
+                  <td class="mono">4:32</td><td class="mono">142</td><td class="mono">142/500</td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>OK</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--blue)">Lumen Voice</strong></td>
+                  <td><span class="res-tag vendor">Vendor</span></td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                  <td class="mono">TCP:5060</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:68%"></div></div><span class="mono">68.3%</span></div></td>
+                  <td class="mono">3:48</td><td class="mono">98</td><td class="mono">98/300</td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>OK</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--blue)">Telia Finland</strong></td>
+                  <td><span class="res-tag vendor">Vendor</span></td>
+                  <td><span class="status warning"><span class="status-icon warning"></span>Degraded</span></td>
+                  <td class="mono">UDP:5060</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill bad" style="width:34%"></div></div><span class="mono" style="color:var(--red)">34.2%</span></div></td>
+                  <td class="mono">1:12</td><td class="mono">23</td><td class="mono">23/200</td>
+                  <td><span class="status warning"><span class="status-icon warning"></span>Slow</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--blue)">BICS</strong></td>
+                  <td><span class="res-tag vendor">Vendor</span></td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                  <td class="mono">TLS:5061</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:65%"></div></div><span class="mono">65.4%</span></div></td>
+                  <td class="mono">5:11</td><td class="mono">187</td><td class="mono">187/1000</td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>OK</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--blue)">Etisalat</strong></td>
+                  <td><span class="res-tag vendor">Vendor</span></td>
+                  <td><span class="status critical"><span class="status-icon critical"></span>Down</span></td>
+                  <td class="mono">UDP:5060</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill bad" style="width:22%"></div></div><span class="mono" style="color:var(--red)">22.1%</span></div></td>
+                  <td class="mono">0:48</td><td class="mono">3</td><td class="mono">3/200</td>
+                  <td><span class="status critical"><span class="status-icon critical"></span>Fail</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--blue)">MegaTel Corp</strong></td>
+                  <td><span class="res-tag customer">Customer</span></td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>Healthy</span></td>
+                  <td class="mono">TLS:5061</td>
+                  <td><div class="asr-mini"><div class="asr-track"><div class="asr-fill good" style="width:69%"></div></div><span class="mono">68.9%</span></div></td>
+                  <td class="mono">3:55</td><td class="mono">87</td><td class="mono">87/200</td>
+                  <td><span class="status healthy"><span class="status-icon healthy"></span>OK</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ LIVE SESSIONS ══════════ -->
+    <div class="view" id="view-sessions">
+      <div class="toolbar">
+        <div class="tb-breadcrumb">
+          <span class="bc-item">HyperTel SBC</span><span class="bc-sep">›</span>
+          <span class="bc-item">Monitoring</span><span class="bc-sep">›</span>
+          <span class="bc-current">Live Sessions</span>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn">Pause</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn">Export</button>
+      </div>
+      <div class="blade">
+        <div class="blade-title">Live Sessions</div>
+        <div class="blade-subtitle">Real-time active calls — auto-refreshing</div>
+
+        <div class="kpi-strip" style="margin-bottom:14px">
+          <div class="kpi-cell"><div class="kpi-label">Active</div><div class="kpi-val" style="font-size:18px">847</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Connecting</div><div class="kpi-val" style="font-size:18px">23</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Ringing</div><div class="kpi-val" style="font-size:18px">41</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Peak Today</div><div class="kpi-val" style="font-size:18px">1,204</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Total Today</div><div class="kpi-val" style="font-size:18px">28.4K</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Active Sessions</div><span style="font-size:10px;color:var(--text-muted)">10 of 847</span></div>
+          <div class="card-body np">
+            <table class="tbl">
+              <thead><tr><th>Dir</th><th>From</th><th>To</th><th>Carrier</th><th>Duration</th><th>Codec</th><th>MOS</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="res-tag" style="background:var(--green-light);color:var(--green-dark)">IN</span></td>
+                  <td class="mono">+1-212-555-0142</td><td class="mono">+44-20-7946-0958</td>
+                  <td>AT&T</td><td class="mono" style="color:var(--green)">04:32</td>
+                  <td class="mono" style="font-size:10px">G.711a</td><td class="mono" style="color:var(--green)">4.3</td>
+                  <td><span class="card-link">Trace</span></td>
+                </tr>
+                <tr>
+                  <td><span class="res-tag sip">OUT</span></td>
+                  <td class="mono">+44-7700-900123</td><td class="mono">+92-321-555-7890</td>
+                  <td>BICS</td><td class="mono" style="color:var(--green)">01:17</td>
+                  <td class="mono" style="font-size:10px">G.729</td><td class="mono" style="color:var(--green)">4.1</td>
+                  <td><span class="card-link">Trace</span></td>
+                </tr>
+                <tr>
+                  <td><span class="res-tag" style="background:var(--green-light);color:var(--green-dark)">IN</span></td>
+                  <td class="mono">+971-50-123-4567</td><td class="mono">+1-305-555-0199</td>
+                  <td>Telenor</td><td class="mono" style="color:var(--green)">00:48</td>
+                  <td class="mono" style="font-size:10px">G.711u</td><td class="mono" style="color:var(--amber-dark)">3.6</td>
+                  <td><span class="card-link">Trace</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ CREATE INTERCONNECT BLADE ═══════════ -->
+<div class="overlay" id="wiz">
+  <div class="wiz-blade">
+    <div class="wiz-head">
+      <div class="wiz-title">Create Interconnect</div>
+      <div class="wiz-desc">System auto-creates SIP interface, media realm, proxy set and codec group</div>
+    </div>
+    <div class="wiz-steps">
+      <div class="ws active">Basics</div>
+      <div class="ws">Capacity</div>
+      <div class="ws">Routing</div>
+      <div class="ws">Review + Create</div>
+    </div>
+    <div class="wiz-body">
+      <div class="fr">
+        <div class="fg"><label class="fl">Carrier Name *</label><input class="fi" placeholder="e.g., AT&T Transit"></div>
+        <div class="fg"><label class="fl">Type *</label><select class="fi"><option>Vendor (Termination)</option><option>Vendor (Origination)</option><option>Customer</option><option>Bilateral</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">SIP Address *</label><input class="fi" placeholder="IP or FQDN"></div>
+        <div class="fg"><label class="fl">Port</label><input class="fi" value="5060"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Transport</label><select class="fi"><option>UDP</option><option>TCP</option><option>TLS</option><option>WSS</option></select></div>
+        <div class="fg"><label class="fl">Authentication</label><select class="fi"><option>IP-Based</option><option>Digest</option><option>IP + Digest</option><option>Mutual TLS</option></select></div>
+      </div>
+
+      <div class="ai-hint">
+        <strong>✦ AI:</strong>&nbsp; Detected "AT&T" — auto-applying carrier profile: TLS, 500 channels, G.711/G.729. <strong style="cursor:pointer;text-decoration:underline">Apply →</strong>
+      </div>
+
+      <details style="margin-top:14px">
+        <summary style="font-size:11px;color:var(--text-muted);cursor:pointer">Advanced Settings (87 fields — auto-configured)</summary>
+        <div style="padding:10px 0;font-size:11px;color:var(--text-secondary)">
+          <div class="fr" style="margin-bottom:6px">
+            <div class="fg"><label class="fl">Session Timer</label><input class="fi" value="1800"></div>
+            <div class="fg"><label class="fl">Min SE</label><input class="fi" value="90"></div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label class="fl">Keep-Alive</label><select class="fi"><option>OPTIONS</option><option>None</option><option>CRLF</option></select></div>
+            <div class="fg"><label class="fl">Interval (s)</label><input class="fi" value="30"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);padding:8px 0">... 83 more fields auto-configured from carrier profile</div>
+        </div>
+      </details>
+    </div>
+    <div class="wiz-foot">
+      <button class="btn" onclick="hideWiz()">Cancel</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn" disabled>← Previous</button>
+        <button class="btn btn-primary">Next: Capacity →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sn-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if (v) v.classList.add('active');
+  if (event?.currentTarget) event.currentTarget.classList.add('active');
+}
+
+function switchService(svc) {
+  document.querySelectorAll('.topnav-item').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (svc === 'dashboard') showView('overview');
+  else if (svc === 'interconnects') showView('carriers');
+  else if (svc === 'monitoring') showView('sessions');
+  else if (svc === 'config') showView('siptrace');
+}
+
+function showWiz() { document.getElementById('wiz').classList.add('active'); }
+function hideWiz() { document.getElementById('wiz').classList.remove('active'); }
+document.getElementById('wiz').addEventListener('click', e => { if (e.target === document.getElementById('wiz')) hideWiz(); });
+</script>
+</body>
+</html>

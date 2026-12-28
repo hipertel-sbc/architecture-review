@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Go Routing Engine & Platform Architecture</title>
+<meta name="claude:search" content="Complete HyperTel SBC platform architecture covering Go routing engine multi-service design inspired by CGRateS, hot reload and zero-downtime deployment for routing changes, PostgreSQL high availability with Patroni and disaster recovery, JWT authentication with admin impersonation, multi-site SBC management from single portal, and Class 5 tenant/brand segregation architecture.">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:90ch}
+p{color:var(--t2);margin-bottom:.85rem;font-size:.88rem;max-width:90ch}
+ul,ol{padding-left:1.25rem;margin-bottom:1rem}
+li{color:var(--t2);font-size:.85rem;padding:.15rem 0}
+li strong{color:var(--t)}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;font-family:var(--fm);font-size:.68rem;line-height:1.5;overflow-x:auto;color:var(--t2);margin:1rem 0;white-space:pre}
+pre.d .h{color:var(--a2)}pre.d .g{color:var(--g)}pre.d .a{color:var(--am)}pre.d .r{color:var(--r)}pre.d .p{color:var(--p)}pre.d .c{color:var(--c)}pre.d .o{color:var(--o)}pre.d .pk{color:var(--pk)}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.toc h3{margin-top:0;color:var(--t);font-size:.95rem}
+.toc ol{padding-left:1.25rem;columns:2;column-gap:2rem}
+.toc li{padding:.2rem 0}
+.toc a{color:var(--a2);text-decoration:none;font-size:.84rem}
+.toc a:hover{text-decoration:underline}
+table.m{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.78rem;display:block;overflow-x:auto}
+table.m th{background:var(--s2);color:var(--a2);text-align:left;padding:.5rem .6rem;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+table.m td{padding:.4rem .6rem;border-bottom:1px solid var(--b);color:var(--t2);vertical-align:top}
+table.m td:first-child{color:var(--t);font-weight:500;white-space:nowrap}
+.co{background:var(--s2);border-left:3px solid var(--a);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.88rem}
+.co strong{color:#fff}
+.co.co-g{border-color:var(--g)}.co.co-a{border-color:var(--am)}.co.co-r{border-color:var(--r)}.co.co-c{border-color:var(--c)}.co.co-p{border-color:var(--p)}.co.co-pk{border-color:var(--pk)}
+code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--c)}
+.badge{display:inline-block;font-size:.58rem;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
+.b-g{background:var(--gb);color:var(--g)}.b-a{background:var(--ab);color:var(--am)}.b-p{background:var(--pb);color:var(--p)}.b-c{background:var(--cb);color:var(--c)}.b-pk{background:var(--pkb);color:var(--pk)}.b-o{background:var(--ob);color:var(--o)}.b-r{background:var(--rb);color:var(--r)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin:1.25rem 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem}
+.card h4{margin-top:0}
+@media(max-width:700px){body{padding:1rem}.toc ol{columns:1}.card-grid{grid-template-columns:1fr}pre.d{font-size:.6rem;padding:.75rem}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Go Routing Engine & Platform Architecture</h1>
+<p class="sub">Companion to the Data Architecture document. Covers the Go routing engine multi-service design (CGRateS-inspired), hot reload and zero-downtime deployment, PostgreSQL HA/DR with Patroni, authentication with admin impersonation, multi-site management, and tenant/brand segregation. All decisions finalized before development begins.</p>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#s1">Go Routing Engine — Multi-Service Architecture</a></li>
+<li><a href="#s2">CGRateS Reference Analysis & Design Influence</a></li>
+<li><a href="#s3">Hot Reload & Zero-Downtime Deployment</a></li>
+<li><a href="#s4">PostgreSQL High Availability & Disaster Recovery</a></li>
+<li><a href="#s5">Authentication & Authorization Architecture</a></li>
+<li><a href="#s6">Multi-Site Management Architecture</a></li>
+<li><a href="#s7">Class 5 Tenant & Brand Segregation</a></li>
+<li><a href="#s8">Architecture Decision Records</a></li>
+</ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s1">1. Go Routing Engine — Multi-Service Architecture</h2>
+
+<div class="co co-g">
+<strong>Design principle:</strong> The Go routing engine runs as a single binary (<code>hypertel-engine</code>) with multiple internal services communicating via in-process Go interfaces. For high-scale deployments, services can be split into separate binaries communicating via gRPC. This mirrors CGRateS's architecture where all subsystems run within <code>cgr-engine</code> but can be distributed across multiple hosts via RPC.
+</div>
+
+<h3>1.1 Service Decomposition</h3>
+
+<p>The HyperTel Engine is decomposed into 9 internal services, each with a clear responsibility boundary. In single-binary mode, services communicate via Go interface calls (zero serialization overhead). In distributed mode, the same interfaces are backed by gRPC clients.</p>
+
+<pre class="d">
+<span class="h">HYPERTEL ENGINE — MULTI-SERVICE ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Single Binary Mode (default — up to ~5,000 concurrent sessions)</span>
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  <span class="h">hypertel-engine</span> (single process)                                         │
+│                                                                             │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │ <span class="g">RoutingSvc</span>    │  │ <span class="a">CDRSvc</span>       │  │ <span class="c">ConfigSvc</span>    │  │ <span class="p">QoESvc</span>       │    │
+│  │              │  │              │  │              │  │              │    │
+│  │ route()      │  │ process()    │  │ generate()   │  │ collect()    │    │
+│  │ lnp_dip()    │  │ normalize()  │  │ reload()     │  │ aggregate()  │    │
+│  │ cps_check()  │  │ rate()       │  │ validate()   │  │ score()      │    │
+│  │ acl_check()  │  │ reconcile()  │  │ distribute() │  │ disable()    │    │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘    │
+│         │                 │                 │                 │             │
+│  ┌──────┴─────────────────┴─────────────────┴─────────────────┴──────┐      │
+│  │                    <span class="o">Service Registry</span>                                │      │
+│  │  In-process: services resolve each other via Go interface map    │      │
+│  │  Distributed: services resolve via gRPC client stubs             │      │
+│  └──────┬─────────────────┬─────────────────┬─────────────────┬──────┘      │
+│         │                 │                 │                 │             │
+│  ┌──────┴───────┐  ┌──────┴───────┐  ┌──────┴───────┐  ┌──────┴───────┐    │
+│  │ <span class="pk">APISvc</span>       │  │ <span class="r">AuthSvc</span>      │  │ <span class="a">LicenseSvc</span>   │  │ <span class="g">SiteSvc</span>      │    │
+│  │              │  │              │  │              │  │              │    │
+│  │ REST handler │  │ jwt_issue()  │  │ validate()   │  │ sync()       │    │
+│  │ middleware   │  │ rbac_check() │  │ enforce()    │  │ heartbeat()  │    │
+│  │ rate_limit() │  │ impersonate()│  │ meter()      │  │ push_config()│    │
+│  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘    │
+│                                                                             │
+│  ┌──────────────┐                                                           │
+│  │ <span class="c">AISvc</span>        │  All services share:                                     │
+│  │              │  → PostgreSQL connection pool (pgxpool)                    │
+│  │ copilot()    │  → Redis client (go-redis/v9)                             │
+│  │ anomaly()    │  → OpenSIPS MI HTTP client                                │
+│  │ predict()    │  → Structured logger (slog)                               │
+│  └──────────────┘  → Prometheus metrics registry                            │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+         │                    │                    │
+         ▼                    ▼                    ▼
+   ┌───────────┐       ┌───────────┐        ┌───────────┐
+   │ PostgreSQL│       │   Redis   │        │  OpenSIPS  │
+   │ (pgxpool) │       │ (go-redis)│        │  MI :8888  │
+   └───────────┘       └───────────┘        └───────────┘
+
+
+<span class="a">Distributed Mode (10,000+ concurrent sessions)</span>
+┌────────────────────────────────────────────────────────────────────────────┐
+│                                                                            │
+│  <span class="g">Node A: API + Auth + Config</span>        <span class="a">Node B: Routing Workers (N replicas)</span>   │
+│  ┌────────────────────────────┐    ┌────────────────────────────┐          │
+│  │ APISvc                     │    │ RoutingSvc                 │          │
+│  │ AuthSvc                    │    │   (stateless — scales      │          │
+│  │ ConfigSvc                  │    │    horizontally behind     │          │
+│  │ LicenseSvc                 │    │    OpenSIPS load balance)  │          │
+│  │ SiteSvc                    │    │                            │          │
+│  └─────────┬──────────────────┘    └─────────┬──────────────────┘          │
+│            │ gRPC :9090                      │ HTTP :8080                  │
+│            │                                 │ (OpenSIPS calls this)       │
+│            ▼                                 ▼                             │
+│  <span class="p">Node C: CDR Workers (N replicas)</span>   <span class="c">Node D: QoE + AI</span>                     │
+│  ┌────────────────────────────┐    ┌────────────────────────────┐          │
+│  │ CDRSvc                     │    │ QoESvc                     │          │
+│  │   (Redis consumer group —  │    │ AISvc                      │          │
+│  │    each worker pulls from  │    │   (can run on separate     │          │
+│  │    shared CDR queue)       │    │    hardware with GPU for   │          │
+│  │                            │    │    ML inference)            │          │
+│  └────────────────────────────┘    └────────────────────────────┘          │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+</pre>
+
+<h3>1.2 Service Interface Design</h3>
+
+<p>Every service implements a Go interface. The service registry holds either direct in-process references or gRPC client adapters, selected by configuration at startup.</p>
+
+<pre class="d">
+<span class="h">// Service interfaces — the contract between services</span>
+<span class="g">// In single-binary mode: implemented directly by service structs</span>
+<span class="g">// In distributed mode: implemented by gRPC client adapters</span>
+
+<span class="p">type RoutingService interface</span> {
+    Route(ctx context.Context, req *RouteRequest) (*RouteResponse, error)
+    CheckCPS(ctx context.Context, tenantID uuid.UUID, trunkID uuid.UUID) (bool, error)
+    CheckACL(ctx context.Context, tenantID uuid.UUID, sourceIP net.IP) (bool, error)
+    LNPDip(ctx context.Context, number string) (*LNPResult, error)
+}
+
+<span class="p">type CDRService interface</span> {
+    Process(ctx context.Context, raw *RawCDR) (*ProcessedCDR, error)
+    Reconcile(ctx context.Context, window time.Duration) (*ReconReport, error)
+    Rate(ctx context.Context, cdr *ProcessedCDR) (*RatedCDR, error)
+}
+
+<span class="p">type ConfigService interface</span> {
+    Generate(ctx context.Context, tenantID uuid.UUID) error       <span class="g">// regenerate OpenSIPS cfg</span>
+    Reload(ctx context.Context, tenantID uuid.UUID) error         <span class="g">// trigger MI reload</span>
+    Validate(ctx context.Context, cfg *TenantConfig) error        <span class="g">// pre-flight validation</span>
+    Distribute(ctx context.Context, tenantID uuid.UUID) error     <span class="g">// push to remote sites</span>
+}
+
+<span class="p">type AuthService interface</span> {
+    Authenticate(ctx context.Context, creds Credentials) (*Token, error)
+    Authorize(ctx context.Context, token string, resource string, action string) error
+    Impersonate(ctx context.Context, adminToken string, targetUserID uuid.UUID) (*Token, error)
+    EndImpersonation(ctx context.Context, impToken string) error
+}
+
+<span class="p">type QoEService interface</span> {
+    Collect(ctx context.Context, stats *RTCPStats) error
+    Score(ctx context.Context, carrierID uuid.UUID) (*QoEScore, error)
+    DisableCarrier(ctx context.Context, carrierID uuid.UUID, reason string) error
+}
+
+<span class="p">type LicenseService interface</span> {
+    Validate(ctx context.Context, tenantID uuid.UUID) (*LicenseState, error)
+    Enforce(ctx context.Context, tenantID uuid.UUID, feature string) error
+    Meter(ctx context.Context, tenantID uuid.UUID, metric string, delta int64) error
+}
+
+<span class="p">type SiteService interface</span> {
+    Sync(ctx context.Context, siteID uuid.UUID) error
+    Heartbeat(ctx context.Context, siteID uuid.UUID) error
+    PushConfig(ctx context.Context, siteID uuid.UUID, cfg *SiteConfig) error
+}
+
+<span class="p">type AIService interface</span> {
+    AnalyzeAnomaly(ctx context.Context, metric string, window time.Duration) (*AnomalyReport, error)
+    PredictCapacity(ctx context.Context, tenantID uuid.UUID, horizon time.Duration) (*Forecast, error)
+    Copilot(ctx context.Context, query string) (*CopilotResponse, error)
+}
+</pre>
+
+<h3>1.3 Service Registry & Dependency Injection</h3>
+
+<pre class="d">
+<span class="h">SERVICE REGISTRY — STARTUP WIRING</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">config.yaml (single binary mode)</span>
+  engine:
+    mode: monolith          <span class="a"># "monolith" | "distributed"</span>
+    services:
+      routing:  { enabled: true }
+      cdr:      { enabled: true }
+      config:   { enabled: true }
+      qoe:      { enabled: true }
+      auth:     { enabled: true }
+      license:  { enabled: true }
+      site:     { enabled: true }
+      ai:       { enabled: true }
+      api:      { enabled: true, listen: ":8080" }
+    grpc:
+      listen: ":9090"       <span class="a"># only used in distributed mode</span>
+
+<span class="g">config.yaml (distributed — routing worker node)</span>
+  engine:
+    mode: distributed
+    services:
+      routing:  { enabled: true }
+    grpc:
+      listen: ":9090"
+      peers:
+        config: "config-node:9090"
+        license: "config-node:9090"
+        qoe: "qoe-node:9090"
+
+<span class="g">Startup sequence</span>
+  1. Load config.yaml
+  2. Initialize shared resources (pgxpool, redis client, logger)
+  3. For each enabled service:
+     a. If mode=monolith → instantiate service struct, register in-process
+     b. If mode=distributed → check if local or remote
+        - Local: instantiate service struct, register in-process + start gRPC server
+        - Remote: create gRPC client stub, register as remote
+  4. Wire service dependencies via registry
+  5. Start HTTP server (APISvc) if enabled
+  6. Start background workers (CDR processor, QoE collector, site heartbeat)
+  7. Register with Consul/etcd for service discovery (distributed mode only)
+</pre>
+
+<h3>1.4 Inter-Service Communication Patterns</h3>
+
+<table class="m">
+<tr><th>Pattern</th><th>When Used</th><th>Monolith</th><th>Distributed</th><th>Example</th></tr>
+<tr><td><strong>Sync request/response</strong></td><td>Routing decisions, auth checks</td><td>Go interface call</td><td>gRPC unary RPC</td><td>RoutingSvc.Route() called by OpenSIPS via APISvc</td></tr>
+<tr><td><strong>Async queue</strong></td><td>CDR processing, batch jobs</td><td>Redis RPOP (same process)</td><td>Redis RPOP (separate process)</td><td>CDRSvc processes from acc:cdrs queue</td></tr>
+<tr><td><strong>Pub/sub event</strong></td><td>Config changes, carrier disable</td><td>Redis PUBLISH (same process)</td><td>Redis PUBLISH (cross-node)</td><td>ConfigSvc publishes config:reload:{tid}</td></tr>
+<tr><td><strong>Streaming</strong></td><td>QoE metrics, real-time stats</td><td>Go channel</td><td>gRPC server streaming</td><td>QoESvc streams carrier scores to APISvc</td></tr>
+<tr><td><strong>Fan-out</strong></td><td>Multi-site config push</td><td>Goroutine per site</td><td>gRPC to each site agent</td><td>SiteSvc.PushConfig() to all remote sites</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s2">2. CGRateS Reference Analysis & Design Influence</h2>
+
+<div class="co co-c">
+<strong>Why CGRateS matters:</strong> CGRateS is the most mature open-source Go-based telecom engine. Its architecture — a single binary with pluggable subsystems that can communicate either in-process or over the network — directly informed our design. We adopt its patterns while avoiding its complexity.
+</div>
+
+<h3>2.1 CGRateS Architecture Mapping</h3>
+
+<table class="m">
+<tr><th>CGRateS Component</th><th>Communication</th><th>HyperTel Equivalent</th><th>What We Adopted</th><th>What We Changed</th></tr>
+<tr><td><strong>SessionS</strong></td><td>BiRPC (bidirectional RPC) with Agents</td><td>RoutingSvc</td><td>Stateless routing decisions, session authorization</td><td>No BiRPC — OpenSIPS calls us via REST, we don't call back</td></tr>
+<tr><td><strong>RALs</strong></td><td>Internal RPC from SessionS</td><td>CDRSvc.Rate()</td><td>Rating and accounting separation from session management</td><td>Rating is async (post-call CDR), not real-time debit</td></tr>
+<tr><td><strong>ChargerS</strong></td><td>Internal RPC, event forking</td><td>CDRSvc event pipeline</td><td>CDR enrichment and derived charging concept</td><td>Simplified — single CDR pipeline, no event forking</td></tr>
+<tr><td><strong>Agents</strong></td><td>Protocol adapters (SIP, Diameter, HTTP)</td><td>APISvc</td><td>Protocol-agnostic service core with pluggable protocol layer</td><td>Only REST/gRPC — SIP handled by OpenSIPS</td></tr>
+<tr><td><strong>AnalyzerS</strong></td><td>Passive capture of all RPC calls</td><td>Structured logging + Prometheus</td><td>Full observability of inter-service calls</td><td>Standard observability stack instead of custom analyzer</td></tr>
+<tr><td><strong>CacheS</strong></td><td>Shared in-process cache with TTL</td><td>Redis + in-process cache (ristretto)</td><td>Two-tier caching: hot data in-process, warm in Redis</td><td>Redis as shared cache for distributed mode</td></tr>
+<tr><td><strong>FilterS</strong></td><td>Rule evaluation engine</td><td>RoutingSvc rule engine</td><td>Declarative rule matching for route selection</td><td>Compiled Go rules instead of interpreted filters</td></tr>
+<tr><td><strong>Guardian</strong></td><td>Distributed locking</td><td>Redis distributed locks (Redlock)</td><td>Mutual exclusion for config writes</td><td>Redis-based instead of in-process</td></tr>
+</table>
+
+<h3>2.2 Key Patterns Adopted from CGRateS</h3>
+
+<div class="card-grid">
+<div class="card">
+<h4>Unified Binary with Service Toggle <span class="badge b-g">adopted</span></h4>
+<p>CGRateS runs all subsystems within <code>cgr-engine</code> and enables/disables each via config. We do the same: <code>hypertel-engine</code> starts all services by default, any can be disabled or run as a separate process.</p>
+</div>
+<div class="card">
+<h4>Interface-Based Service Boundaries <span class="badge b-g">adopted</span></h4>
+<p>CGRateS uses <code>birpc.ClientConnector</code> as the universal service interface. We use typed Go interfaces per service, with the same pattern: in-process call or network call, same interface.</p>
+</div>
+<div class="card">
+<h4>Connection Pooling with Reconnect <span class="badge b-g">adopted</span></h4>
+<p>CGRateS maintains connection pools to external systems with automatic reconnection. We use <code>pgxpool</code> for PostgreSQL and <code>go-redis</code>'s built-in pool, both with health checks and reconnect.</p>
+</div>
+<div class="card">
+<h4>Real-Time BiRPC <span class="badge b-a">modified</span></h4>
+<p>CGRateS uses bidirectional RPC where SessionS calls back to Agents. We don't need this — OpenSIPS makes HTTP requests to us and doesn't expect callbacks. Our communication is strictly request/response.</p>
+</div>
+</div>
+
+<h3>2.3 Why Not Use CGRateS Directly</h3>
+
+<ul>
+<li><strong>Different scope:</strong> CGRateS is a rating/charging engine. We need routing decisions, config management, multi-tenancy, and portal APIs — none of which CGRateS provides.</li>
+<li><strong>Protocol mismatch:</strong> CGRateS agents connect to Kamailio/FreeSWITCH via evapi/ESL. We use OpenSIPS MI REST, which is a simpler HTTP-based interface.</li>
+<li><strong>Complexity tax:</strong> CGRateS has ~15 subsystems with intricate inter-dependencies. We need 9 services with cleaner boundaries.</li>
+<li><strong>Multi-tenancy gap:</strong> CGRateS has tenant support but no portal, no RBAC, no license enforcement, no multi-site federation.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s3">3. Hot Reload & Zero-Downtime Deployment</h2>
+
+<div class="co co-r">
+<strong>Critical constraint:</strong> Active calls must NEVER be dropped when the routing engine is updated, restarted, or when routing rules change. OpenSIPS manages call state (dialogs) independently of the Go engine. The Go engine is consulted only at call setup (INVITE) — once a call is established, OpenSIPS handles it autonomously until BYE.
+</div>
+
+<h3>3.1 Understanding the Call Lifecycle</h3>
+
+<pre class="d">
+<span class="h">CALL LIFECYCLE — WHERE GO ENGINE IS INVOLVED</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  INVITE arrives at OpenSIPS
+       │
+       ▼
+  <span class="r">┌─────────────────────────────────────────────────────────────────┐</span>
+  <span class="r">│  ROUTING PHASE (Go Engine involved)                             │</span>
+  <span class="r">│                                                                 │</span>
+  <span class="r">│  OpenSIPS rest_client → GET :8080/api/internal/route            │</span>
+  <span class="r">│  Go Engine: auth → ACL → CPS → LNP → route plan → response     │</span>
+  <span class="r">│  Duration: 5-50ms                                              │</span>
+  <span class="r">│                                                                 │</span>
+  <span class="r">│  IF GO ENGINE IS DOWN: OpenSIPS gets HTTP timeout/error         │</span>
+  <span class="r">│  → Failover to cached route plan in Redis (read by OpenSIPS)    │</span>
+  <span class="r">│  → Or reject INVITE with 503 Service Unavailable               │</span>
+  <span class="r">└─────────────────────────────────────────────────────────────────┘</span>
+       │
+       ▼  200 OK received from downstream
+  <span class="g">┌─────────────────────────────────────────────────────────────────┐</span>
+  <span class="g">│  ACTIVE CALL PHASE (Go Engine NOT involved)                     │</span>
+  <span class="g">│                                                                 │</span>
+  <span class="g">│  OpenSIPS manages dialog state (dialog module)                  │</span>
+  <span class="g">│  RTPEngine relays media (kernel-mode)                           │</span>
+  <span class="g">│  No communication with Go Engine during call                    │</span>
+  <span class="g">│                                                                 │</span>
+  <span class="g">│  IF GO ENGINE RESTARTS: Zero impact on active calls             │</span>
+  <span class="g">│  Calls continue until natural BYE                              │</span>
+  <span class="g">└─────────────────────────────────────────────────────────────────┘</span>
+       │
+       ▼  BYE received
+  <span class="a">┌─────────────────────────────────────────────────────────────────┐</span>
+  <span class="a">│  TEARDOWN PHASE (Go Engine receives CDR async)                  │</span>
+  <span class="a">│                                                                 │</span>
+  <span class="a">│  OpenSIPS acc module → Redis LPUSH acc:cdrs (JSON)              │</span>
+  <span class="a">│  Go CDRSvc → Redis RPOP → process → PostgreSQL                 │</span>
+  <span class="a">│  CDR queue survives Go Engine restart (Redis persistent)        │</span>
+  <span class="a">└─────────────────────────────────────────────────────────────────┘</span>
+</pre>
+
+<h3>3.2 Three Types of Changes</h3>
+
+<table class="m">
+<tr><th>Change Type</th><th>What Changes</th><th>Impact on Active Calls</th><th>Reload Method</th><th>Downtime</th></tr>
+<tr><td><strong>Routing data</strong></td><td>Route plans, carriers, rate decks, ACLs</td><td>None — only affects new INVITEs</td><td>Redis cache update + OpenSIPS MI <code>dr_reload</code></td><td>Zero</td></tr>
+<tr><td><strong>Engine config</strong></td><td>Go engine settings, feature flags, thresholds</td><td>None — Go engine not involved in active calls</td><td>SIGHUP → reload config.yaml</td><td>Zero</td></tr>
+<tr><td><strong>Engine binary</strong></td><td>New Go binary (bug fix, feature, patch)</td><td>Brief gap in routing new calls (1-3 seconds)</td><td>Rolling restart or blue-green</td><td>Near-zero</td></tr>
+</table>
+
+<h3>3.3 Routing Data Hot Reload (Zero Downtime)</h3>
+
+<pre class="d">
+<span class="h">ROUTING DATA CHANGE — ZERO DOWNTIME FLOW</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  Admin changes carrier config via Portal
+       │
+       ▼
+  <span class="p">APISvc</span> validates change → <span class="p">PostgreSQL</span> UPDATE carriers SET ...
+       │
+       ▼
+  <span class="c">ConfigSvc</span> triggered:
+  │
+  ├─ 1. Update <span class="c">Redis</span> cache: HSET cfg:{tid}:carrier:{id} ...
+  │
+  ├─ 2. <span class="c">Redis</span> PUBLISH config:reload:{tid} {"entity":"carrier","id":"..."}
+  │     │
+  │     └─ All Go Engine instances (if scaled) receive notification
+  │        → Invalidate in-process cache (ristretto) for affected tenant
+  │
+  ├─ 3. Regenerate OpenSIPS drouting data (if route plan changed)
+  │
+  └─ 4. HTTP POST <span class="a">:8888/mi/dr_reload</span>
+        │
+        └─ <span class="g">OpenSIPS atomically swaps routing tables</span>
+           Old data continues serving in-flight INVITE transactions
+           New data serves all new INVITEs
+           <span class="g">Active calls: ZERO impact (dialog state unchanged)</span>
+
+  <span class="a">OpenSIPS dr_reload behavior (verified from OpenSIPS source):</span>
+  "The reload is done in a separate process and only when done,
+   the routing data (in memory) is swapped."
+  → Atomic pointer swap — no lock contention during reload
+  → In-flight transactions complete with old data
+  → New transactions use new data
+</pre>
+
+<h3>3.4 Engine Binary Update — Single Instance</h3>
+
+<pre class="d">
+<span class="h">GO ENGINE BINARY UPDATE — SINGLE INSTANCE DEPLOYMENT</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  <span class="a">Strategy: Graceful shutdown + fast restart</span>
+  <span class="a">Gap window: 1-3 seconds (new calls only — active calls unaffected)</span>
+
+  1. Deploy new binary alongside running process
+
+  2. Send <span class="r">SIGTERM</span> to running process
+     │
+     ├─ HTTP server: stop accepting new connections
+     │  → In-flight HTTP requests complete (5s timeout)
+     │  → OpenSIPS gets connection refused for ~1-3s
+     │  → OpenSIPS rest_client has retry logic (tries next upstream)
+     │
+     ├─ CDR processor: stop RPOP loop
+     │  → CDRs accumulate in Redis queue (no loss)
+     │  → Queue drains when new process starts
+     │
+     ├─ QoE collector: stop polling
+     │  → Metrics gap of ~5 seconds (acceptable)
+     │
+     ├─ gRPC server (if distributed): graceful stop
+     │  → In-flight RPCs complete
+     │  → New RPCs rejected with UNAVAILABLE
+     │
+     └─ Close DB and Redis connections cleanly
+
+  3. systemd restarts new binary (Restart=always, RestartSec=1)
+     │
+     ├─ Config loaded, services initialized
+     ├─ Redis cache warmed (from Redis, not PostgreSQL — fast)
+     ├─ HTTP server listening within ~500ms
+     ├─ CDR processor resumes RPOP
+     └─ Ready to serve
+
+  <span class="g">Total routing gap: ~1-3 seconds</span>
+  <span class="g">Active calls during gap: ZERO impact</span>
+  <span class="g">CDRs during gap: ZERO loss (queued in Redis)</span>
+  <span class="g">New calls during gap: OpenSIPS returns 503 or uses cached route</span>
+</pre>
+
+<h3>3.5 Engine Binary Update — Scaled Environment</h3>
+
+<pre class="d">
+<span class="h">GO ENGINE BINARY UPDATE — MULTI-INSTANCE (ROLLING RESTART)</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  <span class="g">Strategy: Rolling restart behind load balancer — ZERO gap</span>
+
+  Precondition: OpenSIPS rest_client configured with multiple upstreams
+  or HAProxy/Nginx in front of Go Engine instances
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  <span class="h">Load Balancer (HAProxy or OpenSIPS multi-upstream)</span>              │
+  │  ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │
+  │  │Engine-1 │    │Engine-2 │    │Engine-3 │    │Engine-N │      │
+  │  │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │      │
+  │  └─────────┘    └─────────┘    └─────────┘    └─────────┘      │
+  └──────────────────────────────────────────────────────────────────┘
+
+  Rolling restart sequence:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Step 1: Mark Engine-1 as draining                               │
+  │  ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │
+  │  │Engine-1 │    │Engine-2 │    │Engine-3 │    │Engine-N │      │
+  │  │<span class="a">DRAINING</span> │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │      │
+  │  └─────────┘    └─────────┘    └─────────┘    └─────────┘      │
+  │  → LB stops sending new requests to Engine-1                    │
+  │  → Engine-1 completes in-flight requests (5s timeout)           │
+  │  → OpenSIPS routes to Engine-2..N (zero gap)                    │
+  └──────────────────────────────────────────────────────────────────┘
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Step 2: Restart Engine-1 with new binary                        │
+  │  ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │
+  │  │Engine-1 │    │Engine-2 │    │Engine-3 │    │Engine-N │      │
+  │  │<span class="c">STARTING</span> │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │    │ <span class="g">ACTIVE</span>  │      │
+  │  └─────────┘    └─────────┘    └─────────┘    └─────────┘      │
+  │  → Engine-1 starts, warms cache, passes health check            │
+  │  → LB adds Engine-1 back to active pool                         │
+  │  → Repeat for Engine-2, Engine-3, ... Engine-N                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+  <span class="g">Total routing gap: ZERO (always N-1 instances serving)</span>
+  <span class="g">Active calls: ZERO impact at all times</span>
+  <span class="g">CDRs: ZERO loss (Redis queue with consumer groups)</span>
+  <span class="g">Health check endpoint: GET /healthz → 200 OK when ready</span>
+</pre>
+
+<h3>3.6 OpenSIPS Failover Configuration</h3>
+
+<pre class="d">
+<span class="h">OpenSIPS rest_client configuration for Go Engine failover</span>
+
+<span class="g"># opensips.cfg — rest_client with multiple upstreams</span>
+modparam("rest_client", "connection_timeout", 1000)   <span class="a"># 1 second connect timeout</span>
+modparam("rest_client", "curl_timeout", 3000)          <span class="a"># 3 second total timeout</span>
+modparam("rest_client", "max_async_transfers", 128)    <span class="a"># concurrent async requests</span>
+
+<span class="g"># Routing script — call with failover</span>
+route[ROUTE_LOOKUP] {
+    <span class="a"># Try primary Go Engine</span>
+    if (rest_client_get("http://engine-1:8080/api/internal/route?...", "$var(body)")) {
+        <span class="g"># Success — parse routing response</span>
+        route(APPLY_ROUTE);
+        return;
+    }
+
+    <span class="a"># Primary failed — try secondary</span>
+    if (rest_client_get("http://engine-2:8080/api/internal/route?...", "$var(body)")) {
+        route(APPLY_ROUTE);
+        return;
+    }
+
+    <span class="a"># All engines down — use cached route from Redis</span>
+    if (cache_fetch("redis", "route:$fU:$rU", "$var(cached_route)")) {
+        route(APPLY_CACHED_ROUTE);
+        return;
+    }
+
+    <span class="r"># No route available — reject</span>
+    sl_send_reply(503, "Service Unavailable");
+}
+</pre>
+
+<h3>3.7 Configuration Hot Reload via SIGHUP</h3>
+
+<pre class="d">
+<span class="h">GO ENGINE CONFIG RELOAD — SIGHUP HANDLER</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  <span class="g">What can be reloaded without restart:</span>
+  ├─ Log level
+  ├─ Rate limiting thresholds
+  ├─ QoE scoring weights and thresholds
+  ├─ AI model endpoints and parameters
+  ├─ Feature flags
+  ├─ Alerting thresholds
+  └─ CDR processing batch size
+
+  <span class="r">What requires restart:</span>
+  ├─ Listen addresses (HTTP, gRPC)
+  ├─ Database connection strings
+  ├─ Redis connection strings
+  ├─ TLS certificates (unless using autocert)
+  ├─ Service enable/disable toggles
+  └─ Mode switch (monolith ↔ distributed)
+
+  <span class="a">Implementation:</span>
+  signal.Notify(sighup, syscall.SIGHUP)
+  go func() {
+      for range sighup {
+          newCfg, err := config.Load("config.yaml")
+          if err != nil {
+              log.Error("config reload failed", "error", err)
+              continue
+          }
+          engine.ApplyHotConfig(newCfg)  <span class="g">// updates atomic.Value pointers</span>
+          log.Info("config reloaded successfully")
+      }
+  }()
+</pre>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s4">4. PostgreSQL High Availability & Disaster Recovery</h2>
+
+<div class="co co-p">
+<strong>Why PostgreSQL:</strong> PostgreSQL provides ACID compliance for billing-critical CDR data, native JSON support for flexible SIP message storage, declarative partitioning for CDR volume management, row-level security for multi-tenant isolation, and a mature ecosystem of HA tools (Patroni, pgBackRest, PgBouncer). It is the standard database for telecom platforms — Turk Telekom, Deutsche Telekom, and multiple ITSP platforms run production PostgreSQL.
+</div>
+
+<h3>4.1 HA Architecture — Patroni + etcd + PgBouncer</h3>
+
+<pre class="d">
+<span class="h">POSTGRESQL HA ARCHITECTURE — PATRONI CLUSTER</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+                        ┌──────────────────────────┐
+                        │     <span class="h">Go Engine (pgxpool)</span>    │
+                        │                          │
+                        │  connection_string:       │
+                        │  "host=pgbouncer-vip      │
+                        │   port=6432               │
+                        │   pool_size=50"            │
+                        └────────────┬─────────────┘
+                                     │
+                        ┌────────────▼─────────────┐
+                        │   <span class="c">HAProxy / VIP</span>           │
+                        │                          │
+                        │  Port 5432 → Primary     │
+                        │  Port 5433 → Replicas    │
+                        │  (read-only queries)     │
+                        │                          │
+                        │  Health check:            │
+                        │  GET /primary (Patroni)  │
+                        │  GET /replica  (Patroni) │
+                        └──┬─────────┬─────────┬───┘
+                           │         │         │
+              ┌────────────▼──┐  ┌───▼────────────┐  ┌───▼────────────┐
+              │  <span class="g">PgBouncer</span>    │  │  <span class="g">PgBouncer</span>      │  │  <span class="g">PgBouncer</span>      │
+              │  :6432        │  │  :6432          │  │  :6432          │
+              │  pool_mode:   │  │  pool_mode:     │  │  pool_mode:     │
+              │  transaction  │  │  transaction    │  │  transaction    │
+              │  max_client:  │  │  max_client:    │  │  max_client:    │
+              │  1000         │  │  1000           │  │  1000           │
+              └──────┬────────┘  └──────┬──────────┘  └──────┬──────────┘
+                     │                  │                     │
+              ┌──────▼────────┐  ┌──────▼──────────┐  ┌──────▼──────────┐
+              │ <span class="a">PostgreSQL</span>    │  │ <span class="a">PostgreSQL</span>      │  │ <span class="a">PostgreSQL</span>      │
+              │ <span class="g">PRIMARY</span>       │  │ <span class="p">SYNC REPLICA</span>   │  │ <span class="c">ASYNC REPLICA</span>  │
+              │               │  │                 │  │                 │
+              │ WAL stream ──────▶ streaming rep   │  │ streaming rep   │
+              │               │  │ synchronous_    │  │ asynchronous    │
+              │               │  │ commit = on     │  │                 │
+              │ Patroni agent │  │ Patroni agent   │  │ Patroni agent   │
+              └───────────────┘  └─────────────────┘  └─────────────────┘
+                     │                  │                     │
+              ┌──────▼──────────────────▼─────────────────────▼──────────┐
+              │                    <span class="o">etcd Cluster</span>                          │
+              │  Leader election, cluster state, configuration store     │
+              │  3 or 5 nodes (odd number for quorum)                    │
+              │  etcd-1 ◄──► etcd-2 ◄──► etcd-3                        │
+              └─────────────────────────────────────────────────────────┘
+</pre>
+
+<h3>4.2 Component Responsibilities</h3>
+
+<table class="m">
+<tr><th>Component</th><th>Role</th><th>Failure Behavior</th><th>Config</th></tr>
+<tr><td><strong>Patroni</strong></td><td>Cluster manager — leader election, automatic failover, replica management</td><td>Primary dies → Patroni promotes sync replica within 10-30s. Old primary rejoins as replica after recovery.</td><td>DCS: etcd, loop_wait: 10, ttl: 30, retry_timeout: 10</td></tr>
+<tr><td><strong>etcd</strong></td><td>Distributed configuration store — holds cluster state, leader lock</td><td>Minority loss → cluster continues. Majority loss → Patroni freezes (no failover, no split-brain).</td><td>3 nodes minimum, 5 for production. Separate machines from PostgreSQL.</td></tr>
+<tr><td><strong>PgBouncer</strong></td><td>Connection pooling — multiplexes app connections over fewer PostgreSQL connections</td><td>PgBouncer crash → Go Engine reconnects via pgxpool retry. PgBouncer is stateless — instant restart.</td><td>pool_mode: transaction, max_client_conn: 1000, default_pool_size: 50</td></tr>
+<tr><td><strong>HAProxy</strong></td><td>Connection routing — sends writes to primary, reads to replicas</td><td>Uses Patroni REST API for health checks. Primary down → stops routing to it immediately.</td><td>check: GET /primary, inter: 2s, fall: 3, rise: 2</td></tr>
+<tr><td><strong>pgBackRest</strong></td><td>Backup and point-in-time recovery</td><td>Backup failure → alert. Does not affect running cluster.</td><td>Full weekly, differential daily, WAL archiving continuous</td></tr>
+</table>
+
+<h3>4.3 Replication Topology</h3>
+
+<pre class="d">
+<span class="h">REPLICATION TOPOLOGY — SAME DATACENTER + DR SITE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Primary Datacenter (DC1)</span>                    <span class="a">DR Datacenter (DC2)</span>
+┌───────────────────────────┐              ┌───────────────────────────┐
+│                           │              │                           │
+│  ┌─────────────────────┐  │              │  ┌─────────────────────┐  │
+│  │ <span class="g">PRIMARY</span>              │  │  WAL stream  │  │ <span class="c">ASYNC REPLICA</span>       │  │
+│  │ All writes go here   │──────────────────▶│ 1-5 seconds behind  │  │
+│  │ synchronous_standby_ │  │  (async,     │  │ Read-only queries   │  │
+│  │  names = 'replica1'  │  │  compressed) │  │ Becomes primary in  │  │
+│  └──────────┬───────────┘  │              │  │ DR failover         │  │
+│             │              │              │  └─────────────────────┘  │
+│    WAL stream (sync)       │              │                           │
+│             │              │              │  ┌─────────────────────┐  │
+│  ┌──────────▼───────────┐  │              │  │ pgBackRest Repo     │  │
+│  │ <span class="p">SYNC REPLICA</span>         │  │              │  │ (backup copy)       │  │
+│  │ Zero data loss        │  │              │  │ Receives WAL +      │  │
+│  │ Failover candidate #1│  │              │  │ differential daily  │  │
+│  └──────────────────────┘  │              │  └─────────────────────┘  │
+│                           │              │                           │
+│  ┌──────────────────────┐  │              └───────────────────────────┘
+│  │ pgBackRest Repo       │  │
+│  │ (primary backup)      │  │
+│  │ Full: weekly           │  │
+│  │ Diff: daily            │  │
+│  │ WAL: continuous        │  │
+│  │ Retention: 30 days     │  │
+│  └──────────────────────┘  │
+│                           │
+└───────────────────────────┘
+
+<span class="h">RPO / RTO Summary</span>
+┌────────────────────┬──────────────┬──────────────┬─────────────────────┐
+│ Failure Scenario   │ RPO          │ RTO          │ Method              │
+├────────────────────┼──────────────┼──────────────┼─────────────────────┤
+│ Primary crash      │ <span class="g">0 (zero)</span>     │ <span class="a">10-30 sec</span>    │ Patroni auto-failover│
+│ (DC1, sync repli-  │ sync replica │ to sync      │ to sync replica     │
+│ ca available)      │ has all data │ replica      │                     │
+├────────────────────┼──────────────┼──────────────┼─────────────────────┤
+│ DC1 total loss     │ <span class="a">1-5 sec</span>      │ <span class="a">5-15 min</span>     │ Promote DC2 async   │
+│                    │ async lag    │ manual       │ replica, DNS switch  │
+├────────────────────┼──────────────┼──────────────┼─────────────────────┤
+│ Data corruption    │ <span class="g">0</span>            │ <span class="a">15-60 min</span>    │ PITR from pgBackRest│
+│ (logical error,    │ PITR to any  │ depends on   │ to point before     │
+│ bad migration)     │ point in     │ WAL replay   │ corruption          │
+│                    │ time         │ volume       │                     │
+├────────────────────┼──────────────┼──────────────┼─────────────────────┤
+│ Disk failure       │ <span class="g">0</span>            │ <span class="a">10-30 sec</span>    │ Patroni failover    │
+│ (single node)      │              │              │ (same as crash)     │
+└────────────────────┴──────────────┴──────────────┴─────────────────────┘
+</pre>
+
+<h3>4.4 Backup & Point-in-Time Recovery (pgBackRest)</h3>
+
+<pre class="d">
+<span class="h">PGBACKREST BACKUP STRATEGY</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Backup Schedule</span>
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  Sunday 02:00 UTC    Full backup (~2-4 hours for 500GB DB)     │
+  │  Mon-Sat 02:00 UTC   Differential backup (~30-60 min)          │
+  │  Continuous           WAL archiving (every 60 seconds)          │
+  └─────────────────────────────────────────────────────────────────┘
+
+<span class="g">Retention Policy</span>
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  Full backups:    4 retained (28 days)                          │
+  │  Diff backups:    7 retained per full (daily granularity)       │
+  │  WAL segments:    Retained for PITR window (30 days)            │
+  │  Archive cleanup: Automatic after oldest full expires           │
+  └─────────────────────────────────────────────────────────────────┘
+
+<span class="g">Storage</span>
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  Primary repo:   Local NFS or S3-compatible (Ceph, MinIO)      │
+  │  DR repo:        S3/GCS in DR region (cross-region replication) │
+  │  Encryption:     AES-256-CBC (repo-cipher-type=aes-256-cbc)    │
+  │  Compression:    zst (level 3 — balance speed/ratio)            │
+  └─────────────────────────────────────────────────────────────────┘
+
+<span class="a">Recovery procedure (corruption scenario)</span>
+
+  1. Identify corruption point: check PostgreSQL logs for error timestamp
+     $ grep "ERROR\|PANIC\|could not" /var/log/postgresql/*.log
+
+  2. Stop the cluster (Patroni)
+     $ patronictl pause
+     $ patronictl stop
+
+  3. Restore from pgBackRest to point before corruption
+     $ pgbackrest restore --stanza=hypertel-sbc \
+         --type=time \
+         --target="2026-12-27 14:30:00+00" \
+         --target-action=promote \
+         --delta                             <span class="g"># only restore changed files</span>
+
+  4. Start PostgreSQL — it replays WAL up to target time
+     $ pg_ctl start
+
+  5. Verify data integrity
+     $ psql -c "SELECT count(*) FROM cdrs WHERE created_at > '2026-12-27 14:30:00';"
+
+  6. Resume Patroni
+     $ patronictl resume
+
+  7. Rebuild replicas from restored primary
+     $ patronictl reinit hypertel-cluster replica1
+</pre>
+
+<h3>4.5 CDR Table Partitioning</h3>
+
+<pre class="d">
+<span class="h">CDR PARTITIONING STRATEGY — MONTHLY RANGE WITH pg_partman</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Schema</span>
+  CREATE TABLE cdrs (
+      id              UUID DEFAULT gen_random_uuid(),
+      tenant_id       UUID NOT NULL,
+      call_id         TEXT NOT NULL,
+      start_time      TIMESTAMPTZ NOT NULL,     <span class="a">← partition key</span>
+      ...
+  ) PARTITION BY RANGE (start_time);
+
+<span class="g">pg_partman setup</span>
+  SELECT partman.create_parent(
+      p_parent_table  => 'public.cdrs',
+      p_control       => 'start_time',
+      p_interval      => '1 month',
+      p_premake       => 3,                     <span class="a">← 3 months ahead</span>
+      p_start_partition => '2027-01-01'
+  );
+
+<span class="g">Resulting partition layout</span>
+  cdrs                        <span class="a">(parent — no data stored here)</span>
+  ├── cdrs_p2027_01            <span class="g">Jan 2027 — current month</span>
+  ├── cdrs_p2027_02            <span class="g">Feb 2027 — premade</span>
+  ├── cdrs_p2027_03            <span class="g">Mar 2027 — premade</span>
+  ├── cdrs_p2027_04            <span class="g">Apr 2027 — premade</span>
+  └── cdrs_default             <span class="a">catches rows outside defined ranges</span>
+
+<span class="g">Maintenance (pg_partman background worker or cron)</span>
+  SELECT partman.run_maintenance('public.cdrs');
+  <span class="a">— Creates next month partition, drops partitions older than retention</span>
+
+<span class="g">Retention: detach old partitions</span>
+  <span class="a">— After 24 months, detach partition → move to cold storage → drop</span>
+  ALTER TABLE cdrs DETACH PARTITION cdrs_p2025_01;
+  <span class="a">— pg_dump the detached table to S3 for archival</span>
+  pg_dump -t cdrs_p2025_01 | gzip > s3://archive/cdrs_p2025_01.sql.gz
+  DROP TABLE cdrs_p2025_01;
+
+<span class="g">Index strategy per partition</span>
+  <span class="a">— Each partition gets its own indexes (smaller, faster maintenance)</span>
+  CREATE INDEX ON cdrs_p2027_01 (tenant_id, start_time);
+  CREATE INDEX ON cdrs_p2027_01 (call_id);
+  CREATE INDEX ON cdrs_p2027_01 (source_carrier_id, start_time);
+  CREATE INDEX ON cdrs_p2027_01 (dest_carrier_id, start_time);
+</pre>
+
+<h3>4.6 Connection Pooling — Why PgBouncer</h3>
+
+<table class="m">
+<tr><th>Criterion</th><th>PgBouncer</th><th>Pgpool-II</th><th>Our Choice</th></tr>
+<tr><td><strong>Architecture</strong></td><td>Single-threaded, event-driven (~2KB/conn)</td><td>Multi-process (~3-5MB/conn)</td><td>PgBouncer — lower memory</td></tr>
+<tr><td><strong>Pool modes</strong></td><td>Session, transaction, statement</td><td>Session only</td><td>PgBouncer — transaction mode for Go</td></tr>
+<tr><td><strong>Performance</strong></td><td>~6,600 TPS (benchmark)</td><td>~3,900 TPS (benchmark)</td><td>PgBouncer — faster</td></tr>
+<tr><td><strong>Configuration</strong></td><td>Minimal, works out of the box</td><td>Requires fine-tuning</td><td>PgBouncer — simpler</td></tr>
+<tr><td><strong>Load balancing</strong></td><td>No — needs HAProxy</td><td>Built-in</td><td>HAProxy separately</td></tr>
+<tr><td><strong>HA/failover</strong></td><td>No — Patroni handles this</td><td>Built-in watchdog</td><td>Patroni separately</td></tr>
+</table>
+
+<div class="co co-g">
+<strong>Decision:</strong> PgBouncer for connection pooling + HAProxy for load balancing + Patroni for HA. Each component does one thing well. Pgpool-II's all-in-one approach introduces tuning complexity and lower pooling throughput.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s5">5. Authentication & Authorization Architecture</h2>
+
+<h3>5.1 Authentication Flow</h3>
+
+<pre class="d">
+<span class="h">AUTHENTICATION ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Three authentication methods:</span>
+
+  1. <span class="a">Portal Users (React → Go API)</span>
+     JWT tokens — short-lived access (15 min) + long-lived refresh (7 days)
+
+  2. <span class="p">API Clients (External systems → Go API)</span>
+     API keys — tenant-scoped, rate-limited, logged
+
+  3. <span class="c">OpenSIPS → Go Engine (Internal)</span>
+     Shared secret in HTTP header — not exposed externally
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="a">Portal Authentication Flow (JWT)</span>
+
+  User                   React Portal              Go AuthSvc            PostgreSQL
+   │                         │                         │                     │
+   │  email + password       │                         │                     │
+   ├────────────────────────▶│                         │                     │
+   │                         │  POST /api/v1/auth/login│                     │
+   │                         ├────────────────────────▶│                     │
+   │                         │                         │  SELECT * FROM      │
+   │                         │                         │  users WHERE email  │
+   │                         │                         ├────────────────────▶│
+   │                         │                         │  user record        │
+   │                         │                         │◀────────────────────┤
+   │                         │                         │                     │
+   │                         │                         │  bcrypt.Compare     │
+   │                         │                         │  (password, hash)   │
+   │                         │                         │                     │
+   │                         │                         │  Generate JWT:      │
+   │                         │                         │  {                  │
+   │                         │                         │   sub: user_id,     │
+   │                         │                         │   tid: tenant_id,   │
+   │                         │                         │   role: "admin",    │
+   │                         │                         │   permissions: [...] │
+   │                         │                         │   exp: +15min       │
+   │                         │                         │  }                  │
+   │                         │                         │                     │
+   │                         │  { access_token,        │                     │
+   │                         │    refresh_token }       │                     │
+   │                         │◀────────────────────────┤                     │
+   │  Set tokens in          │                         │                     │
+   │  httpOnly cookies       │                         │                     │
+   │◀────────────────────────┤                         │                     │
+
+<span class="p">JWT Claims Structure</span>
+  {
+    "sub":   "user-uuid",                <span class="a">← user ID</span>
+    "tid":   "tenant-uuid",              <span class="a">← tenant isolation key</span>
+    "role":  "tenant_admin",             <span class="a">← role name</span>
+    "perms": ["carriers.write",          <span class="a">← fine-grained permissions</span>
+              "routes.write",
+              "cdrs.read",
+              "reports.read"],
+    "iss":   "hypertel-sbc",
+    "iat":   1735300000,
+    "exp":   1735300900,                 <span class="a">← 15 minutes</span>
+    "jti":   "token-unique-id"           <span class="a">← for revocation</span>
+  }
+</pre>
+
+<h3>5.2 Role-Based Access Control (RBAC)</h3>
+
+<table class="m">
+<tr><th>Role</th><th>Scope</th><th>Permissions</th><th>Portal Access</th></tr>
+<tr><td><strong>platform_admin</strong></td><td>All tenants</td><td>Everything + tenant CRUD + impersonation + system config</td><td>Platform management, all tenant portals</td></tr>
+<tr><td><strong>platform_operator</strong></td><td>All tenants (read)</td><td>Read all tenants + monitoring + support tools</td><td>Platform monitoring, tenant read-only view</td></tr>
+<tr><td><strong>tenant_admin</strong></td><td>Own tenant</td><td>All features within tenant + user management</td><td>Full tenant portal</td></tr>
+<tr><td><strong>tenant_operator</strong></td><td>Own tenant</td><td>Carrier management, routing, CDR viewing</td><td>Operations section of tenant portal</td></tr>
+<tr><td><strong>tenant_viewer</strong></td><td>Own tenant</td><td>Read-only access to dashboards, CDRs, reports</td><td>Dashboard and reports only</td></tr>
+<tr><td><strong>tenant_billing</strong></td><td>Own tenant</td><td>Financial analytics, reconciliation, rate decks</td><td>Financial section of tenant portal</td></tr>
+<tr><td><strong>site_admin</strong></td><td>Assigned sites</td><td>Site configuration within tenant scope</td><td>Site-specific configuration</td></tr>
+</table>
+
+<h3>5.3 Admin Impersonation</h3>
+
+<div class="co co-a">
+<strong>Requirement:</strong> Platform admins must be able to impersonate any tenant user to provide support, troubleshoot issues, and verify configurations — without knowing the user's password. All impersonation actions must be audited with the original admin's identity preserved.
+</div>
+
+<pre class="d">
+<span class="h">ADMIN IMPERSONATION ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Impersonation Token Structure</span>
+  {
+    "sub":   "target-user-uuid",         <span class="a">← acts as this user</span>
+    "tid":   "target-tenant-uuid",       <span class="a">← in this tenant's scope</span>
+    "role":  "tenant_admin",             <span class="a">← target user's role</span>
+    "perms": [...],                       <span class="a">← target user's permissions</span>
+    "act": {                             <span class="a">← actor claim (RFC 8693)</span>
+      "sub": "admin-user-uuid"           <span class="a">← original admin identity</span>
+    },
+    "imp":   true,                        <span class="a">← impersonation flag</span>
+    "exp":   +60min,                      <span class="a">← shorter TTL than normal</span>
+    "jti":   "imp-token-unique-id"
+  }
+
+<span class="a">Impersonation Flow</span>
+
+  Platform Admin              Go AuthSvc                  PostgreSQL
+       │                          │                           │
+       │  POST /api/v1/auth/      │                           │
+       │  impersonate             │                           │
+       │  { target_user_id }      │                           │
+       ├─────────────────────────▶│                           │
+       │                          │                           │
+       │                          │  1. Verify admin token    │
+       │                          │     → role must be        │
+       │                          │       platform_admin      │
+       │                          │                           │
+       │                          │  2. Load target user      │
+       │                          ├──────────────────────────▶│
+       │                          │  user record              │
+       │                          │◀──────────────────────────┤
+       │                          │                           │
+       │                          │  3. <span class="r">Block if target is</span>    │
+       │                          │     <span class="r">also platform_admin</span>   │
+       │                          │     <span class="r">(no admin-to-admin)</span>    │
+       │                          │                           │
+       │                          │  4. Issue impersonation   │
+       │                          │     token with act claim  │
+       │                          │                           │
+       │                          │  5. <span class="a">Audit log:</span>            │
+       │                          │     INSERT audit_logs     │
+       │                          │     (admin_id, target_id, │
+       │                          │      action: 'impersonate │
+       │                          │      _start', ip, ua)     │
+       │                          ├──────────────────────────▶│
+       │                          │                           │
+       │  { impersonation_token,  │                           │
+       │    original_token }      │                           │
+       │◀─────────────────────────┤                           │
+       │                          │                           │
+       │  Portal switches to      │                           │
+       │  target user's view      │                           │
+       │  Banner: "Impersonating  │                           │
+       │  [user] — Click to end"  │                           │
+
+<span class="r">Blocked actions during impersonation:</span>
+  ├─ Cannot change target user's password
+  ├─ Cannot delete target user's account
+  ├─ Cannot impersonate another user (no nesting)
+  ├─ Cannot modify platform-level settings
+  ├─ Cannot access API key secrets
+  └─ Cannot disable MFA on target account
+
+<span class="g">Every API request during impersonation:</span>
+  ├─ Logged with both admin_id (actor) and user_id (target)
+  ├─ Visible in audit trail as impersonated actions
+  └─ Portal shows persistent banner: "Viewing as [user name]"
+</pre>
+
+<h3>5.4 API Key Authentication</h3>
+
+<pre class="d">
+<span class="h">API KEY ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Key format:</span> htk_{tenant_short}_{random_32_chars}
+<span class="g">Example:</span>   htk_acme_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
+
+<span class="g">Storage:</span>
+  API keys stored as bcrypt hash in PostgreSQL
+  Only the prefix (htk_acme_) is stored in plaintext for identification
+  Full key shown ONCE at creation — never retrievable again
+
+<span class="g">Request flow:</span>
+  Client → Authorization: Bearer htk_acme_... → Go APISvc
+  │
+  ├─ 1. Extract prefix → lookup key record by prefix
+  ├─ 2. bcrypt.Compare(presented_key, stored_hash)
+  ├─ 3. Check key is active, not expired, not revoked
+  ├─ 4. Check rate limit (per-key, stored in Redis)
+  ├─ 5. Inject tenant_id and permissions from key record
+  └─ 6. Continue to handler (same as JWT-authenticated request)
+
+<span class="g">Key scoping:</span>
+  Each API key has:
+  ├─ tenant_id — locked to one tenant
+  ├─ permissions — subset of tenant_admin permissions
+  ├─ rate_limit — requests per second
+  ├─ ip_whitelist — optional source IP restriction
+  ├─ expires_at — optional expiration
+  └─ last_used_at — updated on each use
+</pre>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s6">6. Multi-Site Management Architecture</h2>
+
+<div class="co co-c">
+<strong>Multi-site model:</strong> A single HyperTel Portal manages multiple SBC sites. Each site runs its own OpenSIPS + RTPEngine + Go Engine stack. The central portal pushes configuration to each site, monitors health, and aggregates CDRs. Sites can operate independently during central portal outages.
+</div>
+
+<h3>6.1 Multi-Site Topology</h3>
+
+<pre class="d">
+<span class="h">MULTI-SITE SBC MANAGEMENT — SINGLE PORTAL ARCHITECTURE</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+                    ┌─────────────────────────────────────┐
+                    │      <span class="h">CENTRAL MANAGEMENT PLANE</span>        │
+                    │                                     │
+                    │  ┌─────────────┐  ┌──────────────┐  │
+                    │  │ React Portal│  │ Go Engine    │  │
+                    │  │ (UI)        │  │ (Central)    │  │
+                    │  │             │  │              │  │
+                    │  │ All sites   │  │ ConfigSvc    │  │
+                    │  │ visible in  │  │ SiteSvc      │  │
+                    │  │ one portal  │  │ AuthSvc      │  │
+                    │  │             │  │ LicenseSvc   │  │
+                    │  └─────────────┘  └──────┬───────┘  │
+                    │                          │          │
+                    │  ┌───────────────────────┴───┐      │
+                    │  │ <span class="p">PostgreSQL (Central)</span>       │      │
+                    │  │ Tenants, Users, Sites,     │      │
+                    │  │ Config templates, Licenses │      │
+                    │  │ Aggregated CDR summaries   │      │
+                    │  └───────────────────────────┘      │
+                    └──────────┬──────────┬───────────────┘
+                               │          │
+              ┌────────────────┘          └────────────────┐
+              │  gRPC + mTLS                               │  gRPC + mTLS
+              │  (config push, heartbeat,                  │
+              │   CDR summary upload)                      │
+              ▼                                            ▼
+┌─────────────────────────────┐          ┌─────────────────────────────┐
+│  <span class="g">SITE: New York (site-nyc)</span>    │          │  <span class="a">SITE: London (site-ldn)</span>      │
+│                             │          │                             │
+│  ┌────────────────────────┐ │          │  ┌────────────────────────┐ │
+│  │ OpenSIPS + RTPEngine   │ │          │  │ OpenSIPS + RTPEngine   │ │
+│  │ (SIP + Media)          │ │          │  │ (SIP + Media)          │ │
+│  └───────────┬────────────┘ │          │  └───────────┬────────────┘ │
+│              │              │          │              │              │
+│  ┌───────────▼────────────┐ │          │  ┌───────────▼────────────┐ │
+│  │ Go Engine (Local)      │ │          │  │ Go Engine (Local)      │ │
+│  │ RoutingSvc             │ │          │  │ RoutingSvc             │ │
+│  │ CDRSvc                 │ │          │  │ CDRSvc                 │ │
+│  │ QoESvc                 │ │          │  │ QoESvc                 │ │
+│  │ <span class="c">SiteAgent</span> (receives    │ │          │  │ <span class="c">SiteAgent</span> (receives    │ │
+│  │  config from central)  │ │          │  │  config from central)  │ │
+│  └───────────┬────────────┘ │          │  └───────────┬────────────┘ │
+│              │              │          │              │              │
+│  ┌───────────▼────────────┐ │          │  ┌───────────▼────────────┐ │
+│  │ PostgreSQL (Local)     │ │          │  │ PostgreSQL (Local)     │ │
+│  │ Local CDRs (full)      │ │          │  │ Local CDRs (full)      │ │
+│  │ Cached config          │ │          │  │ Cached config          │ │
+│  │ Local Redis            │ │          │  │ Local Redis            │ │
+│  └────────────────────────┘ │          │  └────────────────────────┘ │
+│                             │          │                             │
+│  <span class="g">Autonomous if central</span>      │          │  <span class="g">Autonomous if central</span>      │
+│  <span class="g">is unreachable</span>             │          │  <span class="g">is unreachable</span>             │
+└─────────────────────────────┘          └─────────────────────────────┘
+</pre>
+
+<h3>6.2 Configuration Distribution</h3>
+
+<pre class="d">
+<span class="h">CONFIG DISTRIBUTION — CENTRAL TO SITES</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Config change flow:</span>
+
+  Admin makes change in Portal (e.g., add carrier for tenant X)
+       │
+       ▼
+  Central Go Engine:
+  │
+  ├─ 1. Validate change (ConfigSvc.Validate)
+  ├─ 2. Persist to Central PostgreSQL
+  ├─ 3. Determine affected sites:
+  │     SELECT site_id FROM tenant_sites WHERE tenant_id = $1
+  │
+  ├─ 4. For each affected site (parallel):
+  │     │
+  │     ├─ a. Package config delta as versioned bundle:
+  │     │      {
+  │     │        "version": 42,
+  │     │        "tenant_id": "...",
+  │     │        "changes": [
+  │     │          {"entity": "carrier", "action": "create", "data": {...}}
+  │     │        ],
+  │     │        "checksum": "sha256:..."
+  │     │      }
+  │     │
+  │     ├─ b. gRPC call to site's SiteAgent:
+  │     │      SiteAgent.ApplyConfig(bundle)
+  │     │
+  │     ├─ c. SiteAgent on remote site:
+  │     │      → Validate checksum
+  │     │      → Apply to local PostgreSQL
+  │     │      → Update local Redis cache
+  │     │      → Trigger OpenSIPS MI reload if needed
+  │     │      → Return success + applied version
+  │     │
+  │     └─ d. Central records sync status:
+  │           UPDATE site_config_sync SET
+  │             last_version = 42,
+  │             last_synced_at = NOW(),
+  │             status = 'synced'
+  │
+  └─ 5. If any site fails:
+        → Mark site as 'sync_pending'
+        → Retry with exponential backoff
+        → Alert after 3 failed attempts
+
+<span class="a">Version conflict resolution:</span>
+  Sites are consumers — they don't generate config.
+  All config originates from central portal.
+  If a site's version is behind, it receives a full snapshot (not delta).
+  Config is immutable per version — no merge conflicts possible.
+</pre>
+
+<h3>6.3 Site Health Monitoring</h3>
+
+<pre class="d">
+<span class="h">SITE HEALTH MONITORING</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Heartbeat (every 30 seconds, site → central)</span>
+  SiteAgent sends gRPC heartbeat to Central SiteSvc:
+  {
+    "site_id":        "site-nyc",
+    "timestamp":      "2026-12-27T15:30:00Z",
+    "config_version": 42,
+    "status": {
+      "opensips":     "running",
+      "rtpengine":    "running",
+      "engine":       "running",
+      "postgresql":   "running",
+      "redis":        "running"
+    },
+    "metrics": {
+      "active_sessions":    1247,
+      "cps":                23.5,
+      "cpu_percent":        45.2,
+      "memory_percent":     62.1,
+      "disk_percent":       34.8
+    },
+    "alerts": []
+  }
+
+<span class="a">Central portal shows:</span>
+  ┌─────────────────────────────────────────────────────────┐
+  │  SITES                                                   │
+  │                                                         │
+  │  ● site-nyc   New York     <span class="g">HEALTHY</span>   v42   1247 sessions │
+  │  ● site-ldn   London       <span class="g">HEALTHY</span>   v42    892 sessions │
+  │  ● site-fra   Frankfurt    <span class="a">SYNC_PENDING</span> v41  2103 sessions │
+  │  ● site-sgp   Singapore    <span class="r">UNREACHABLE</span>  v40   ??? sessions │
+  │                                                         │
+  │  Total: 4 sites | 3 healthy | 4,242+ active sessions    │
+  └─────────────────────────────────────────────────────────┘
+
+<span class="r">Site autonomy during central outage:</span>
+  → Sites continue routing calls using cached config
+  → CDRs accumulate in local PostgreSQL
+  → Heartbeats fail silently (SiteAgent retries)
+  → When central recovers:
+    1. Sites reconnect automatically
+    2. Config versions compared — delta or full sync
+    3. CDR summaries uploaded to central
+</pre>
+
+<h3>6.4 CDR Aggregation Across Sites</h3>
+
+<pre class="d">
+<span class="h">CDR AGGREGATION — SITE TO CENTRAL</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  <span class="a">Full CDRs stay at the originating site (data locality)</span>
+  <span class="a">Summaries are uploaded to central for cross-site reporting</span>
+
+  Site Go Engine (CDRSvc):
+  │
+  ├─ Every 5 minutes: aggregate local CDRs into summary
+  │  SELECT
+  │    tenant_id,
+  │    source_carrier_id,
+  │    dest_carrier_id,
+  │    date_trunc('hour', start_time) AS hour,
+  │    COUNT(*) AS total_calls,
+  │    SUM(duration) AS total_duration,
+  │    SUM(CASE WHEN status='ANSWERED' THEN 1 ELSE 0 END) AS answered,
+  │    AVG(mos) AS avg_mos,
+  │    SUM(cost) AS total_cost,
+  │    SUM(revenue) AS total_revenue
+  │  FROM cdrs
+  │  WHERE start_time > last_aggregation_time
+  │  GROUP BY 1, 2, 3, 4
+  │
+  └─ gRPC stream to Central SiteSvc:
+     SiteSvc.UploadCDRSummaries(stream of summary records)
+     → Central stores in cdr_site_summaries table
+     → Dashboard queries aggregate across sites
+
+  <span class="g">On-demand drill-down:</span>
+  When admin needs full CDR detail from a specific site,
+  Portal queries that site's Go Engine directly via gRPC
+  (proxied through central for auth — admin never connects to site directly)
+</pre>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s7">7. Class 5 Tenant & Brand Segregation</h2>
+
+<div class="co co-pk">
+<strong>Context:</strong> HyperTel Class 5 (softswitch) uses compiler-based configuration — each tenant's FreeSWITCH instance gets a compiled config bundle generated per-tenant. The SBC takes a different approach: OpenSIPS handles ALL tenants in a single instance using runtime isolation, not compiled segregation. The Go routing engine enforces tenant boundaries through data isolation, not process isolation.
+</div>
+
+<h3>7.1 Class 5 vs SBC Tenant Architecture Comparison</h3>
+
+<table class="m">
+<tr><th>Aspect</th><th>Class 5 (Compiler-Based)</th><th>SBC (Runtime-Based)</th><th>Why Different</th></tr>
+<tr><td><strong>SIP engine</strong></td><td>Separate FreeSWITCH instance per tenant</td><td>Single OpenSIPS instance, all tenants</td><td>SBC is stateless proxy — no per-tenant media processing</td></tr>
+<tr><td><strong>Config generation</strong></td><td>Compiler produces per-tenant FreeSWITCH XML config</td><td>Go ConfigSvc generates OpenSIPS drouting data loaded at runtime</td><td>OpenSIPS reloads routes without restart</td></tr>
+<tr><td><strong>Tenant isolation</strong></td><td>Process isolation (separate OS process per tenant)</td><td>Data isolation (RLS, Redis key namespacing, context variables)</td><td>SBC handles 100s of tenants — can't run 100 OpenSIPS instances</td></tr>
+<tr><td><strong>Brand customization</strong></td><td>Per-tenant binary with branded IVR, hold music, prompts</td><td>Portal UI theming per tenant — SBC has no end-user media</td><td>SBC is B2B — no consumer-facing brand assets</td></tr>
+<tr><td><strong>Scaling</strong></td><td>Vertical per tenant (bigger FreeSWITCH)</td><td>Horizontal (more OpenSIPS + RTPEngine nodes, all tenants)</td><td>SBC traffic is transit — scales by total capacity, not per-tenant</td></tr>
+<tr><td><strong>Update deployment</strong></td><td>Recompile + restart affected tenant instance</td><td>Runtime reload — single binary serves all tenants</td><td>SBC can't afford per-tenant restart windows</td></tr>
+</table>
+
+<h3>7.2 SBC Tenant Isolation Layers</h3>
+
+<pre class="d">
+<span class="h">SBC TENANT ISOLATION — FOUR LAYERS</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+<span class="g">Layer 1: OpenSIPS SIP-Level Isolation</span>
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│  INVITE arrives → OpenSIPS identifies tenant by:                    │
+│  ├─ Source IP (carrier → tenant mapping in drouting)                │
+│  ├─ SIP domain (customer → tenant mapping in domain module)         │
+│  ├─ DID prefix (number block → tenant mapping)                      │
+│  └─ Explicit tenant header (X-Tenant-ID, for API-originated calls)  │
+│                                                                     │
+│  Once identified, tenant_id is set as:                              │
+│  $avp(tenant_id) = resolved_tenant                                  │
+│                                                                     │
+│  All subsequent processing uses this avp:                           │
+│  ├─ ACL lookup: cfg:{tenant_id}:acls                                │
+│  ├─ Rate limiting: per tenant CPS limit                             │
+│  ├─ Routing: tenant-scoped route plans only                         │
+│  ├─ CDR tagging: CDR includes tenant_id                             │
+│  └─ Recording policy: per-tenant recording rules                    │
+│                                                                     │
+│  <span class="r">Cross-tenant calls: explicitly blocked in routing script</span>           │
+│  <span class="r">if ($avp(tenant_id) != lookup_tenant_id) { sl_reply(403); exit; }</span> │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+<span class="a">Layer 2: Go Engine Data Isolation</span>
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│  Every API request includes tenant_id from JWT claims               │
+│  Every database query includes WHERE tenant_id = $1                 │
+│  PostgreSQL RLS policies enforce this at the database level         │
+│                                                                     │
+│  <span class="p">PostgreSQL Row-Level Security:</span>                                    │
+│  ALTER TABLE carriers ENABLE ROW LEVEL SECURITY;                    │
+│  CREATE POLICY tenant_isolation ON carriers                         │
+│    USING (tenant_id = current_setting('app.tenant_id')::uuid);     │
+│                                                                     │
+│  <span class="c">Redis Key Namespacing:</span>                                            │
+│  All Redis keys include tenant_id:                                  │
+│  cfg:{tenant_id}:carriers                                           │
+│  cfg:{tenant_id}:rate_trie                                          │
+│  sess:{tenant_id}:active_sessions                                   │
+│  cps:{tenant_id}:counter                                            │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+<span class="c">Layer 3: Resource Isolation (Limits)</span>
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│  Each tenant has resource limits enforced by LicenseSvc:            │
+│  ├─ Max concurrent sessions (e.g., 1000)                            │
+│  ├─ Max CPS (e.g., 50 calls per second)                             │
+│  ├─ Max carriers (e.g., 20)                                         │
+│  ├─ Max route plans (e.g., 10)                                      │
+│  ├─ Max users (e.g., 25)                                            │
+│  ├─ Max sites (e.g., 3)                                             │
+│  └─ Feature toggles (recording, AI, multi-site, etc.)               │
+│                                                                     │
+│  Enforcement at every entry point:                                  │
+│  ├─ INVITE → check concurrent sessions + CPS (Redis counters)       │
+│  ├─ API create → check entity count limits (PostgreSQL count)       │
+│  └─ Feature access → check license feature set (Redis set)          │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+<span class="pk">Layer 4: Portal Brand Isolation</span>
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│  Each tenant can have brand customization:                          │
+│  ├─ Logo (uploaded, stored in object storage)                       │
+│  ├─ Color scheme (primary, secondary, accent colors)                │
+│  ├─ Portal title / company name                                     │
+│  ├─ Custom domain (tenant.hypertel-sbc.com or their own domain)     │
+│  ├─ Email templates (branded notifications)                         │
+│  └─ Login page branding                                             │
+│                                                                     │
+│  <span class="g">Stored in PostgreSQL tenant_branding table:</span>                       │
+│  CREATE TABLE tenant_branding (                                     │
+│    tenant_id       UUID PRIMARY KEY REFERENCES tenants(id),         │
+│    logo_url        TEXT,                                             │
+│    primary_color   VARCHAR(7),     -- #hex                          │
+│    secondary_color VARCHAR(7),                                      │
+│    accent_color    VARCHAR(7),                                      │
+│    portal_title    VARCHAR(100),                                    │
+│    custom_domain   VARCHAR(255),                                    │
+│    email_from_name VARCHAR(100),                                    │
+│    email_from_addr VARCHAR(255),                                    │
+│    login_bg_url    TEXT                                              │
+│  );                                                                 │
+│                                                                     │
+│  React Portal loads branding on login:                              │
+│  GET /api/v1/branding?domain={window.location.hostname}             │
+│  → Returns theme + logo → applied via CSS custom properties         │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+</pre>
+
+<h3>7.3 Config Generation — Compiler Pattern in Go</h3>
+
+<pre class="d">
+<span class="h">CONFIG GENERATION — HOW GO ENGINE PRODUCES OPENSIPS DATA</span>
+═══════════════════════════════════════════════════════════════════════════════════
+
+  <span class="a">Analogous to Class 5 compiler, but output is data, not config files</span>
+
+  ConfigSvc.Generate(tenantID) workflow:
+  │
+  ├─ 1. Load tenant config from PostgreSQL:
+  │     ├─ Carriers (trunks, codecs, authentication)
+  │     ├─ Route plans (LCR rules, time-based routing)
+  │     ├─ Number transforms (regex patterns)
+  │     ├─ ACL rules (IP whitelist/blacklist)
+  │     ├─ Rate decks (per-destination rates)
+  │     └─ Recording policies
+  │
+  ├─ 2. <span class="g">Compile into runtime data structures:</span>
+  │     │
+  │     ├─ <span class="c">Redis: cfg:{tid}:carriers</span>
+  │     │   HSET — one hash per carrier with all SIP parameters
+  │     │   {gateway_ip, port, transport, codecs, auth_user, auth_pass,
+  │     │    max_channels, weight, priority, enabled}
+  │     │
+  │     ├─ <span class="c">Redis: cfg:{tid}:route_plan:{plan_id}</span>
+  │     │   Serialized routing tree — prefix → sorted carrier list
+  │     │   Pre-computed LCR for fast lookup during INVITE
+  │     │
+  │     ├─ <span class="c">Redis: cfg:{tid}:rate_trie</span>
+  │     │   Binary trie for O(prefix_length) rate lookup
+  │     │   Compiled from rate deck CSV/table
+  │     │
+  │     ├─ <span class="c">Redis: cfg:{tid}:transforms</span>
+  │     │   Pre-compiled regex patterns for number manipulation
+  │     │
+  │     └─ <span class="c">Redis: cfg:{tid}:acls</span>
+  │         IP-to-tenant mapping for fast source authentication
+  │
+  ├─ 3. <span class="a">Generate OpenSIPS drouting entries:</span>
+  │     INSERT INTO dr_gateways (gwid, type, address, ...) VALUES ...
+  │     INSERT INTO dr_rules (ruleid, groupid, prefix, ...) VALUES ...
+  │     <span class="a">These tables are read by OpenSIPS on dr_reload</span>
+  │
+  └─ 4. <span class="g">Trigger OpenSIPS reload:</span>
+        HTTP POST :8888/mi/dr_reload
+        → OpenSIPS atomically swaps routing data
+        → Zero impact on active calls
+
+  <span class="p">Class 5 compiler equivalent:</span>
+  Class 5: tenant config → compiler → FreeSWITCH XML → restart FS instance
+  SBC:     tenant config → ConfigSvc → Redis + DR tables → MI reload (no restart)
+</pre>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s8">8. Architecture Decision Records</h2>
+
+<h3>ADR Summary</h3>
+
+<table class="m">
+<tr><th>#</th><th>Decision</th><th>Status</th><th>Rationale</th><th>Alternatives Rejected</th></tr>
+<tr><td>1</td><td><strong>Single binary with service toggle</strong></td><td><span class="badge b-g">accepted</span></td><td>Simpler deployment for small-to-mid installations. Services split when scale demands it.</td><td>Microservices from day one (too complex for initial deployment)</td></tr>
+<tr><td>2</td><td><strong>Go interfaces for service boundaries</strong></td><td><span class="badge b-g">accepted</span></td><td>Zero serialization in monolith mode. Same interface backed by gRPC in distributed mode.</td><td>Always-gRPC (unnecessary overhead in-process), message queue (too async for routing)</td></tr>
+<tr><td>3</td><td><strong>OpenSIPS manages call state, Go Engine is stateless</strong></td><td><span class="badge b-g">accepted</span></td><td>Go Engine restart has zero impact on active calls. OpenSIPS is proven for dialog management.</td><td>Go Engine tracking call state (would couple restart to call lifecycle)</td></tr>
+<tr><td>4</td><td><strong>Patroni + etcd for PostgreSQL HA</strong></td><td><span class="badge b-g">accepted</span></td><td>Industry standard. Automatic failover in 10-30s. Zero RPO with synchronous replica.</td><td>Pgpool-II (complex tuning), manual failover (too slow), cloud-managed (vendor lock-in)</td></tr>
+<tr><td>5</td><td><strong>PgBouncer for connection pooling</strong></td><td><span class="badge b-g">accepted</span></td><td>Transaction-mode pooling, lower memory, better throughput than Pgpool-II.</td><td>Pgpool-II (session-only pooling, higher memory), pgxpool alone (no shared pooling)</td></tr>
+<tr><td>6</td><td><strong>pgBackRest for backup/PITR</strong></td><td><span class="badge b-g">accepted</span></td><td>Industry standard. Supports S3, encryption, parallel backup/restore, differential backups.</td><td>pg_basebackup (no incremental), WAL-G (less mature tooling)</td></tr>
+<tr><td>7</td><td><strong>pg_partman for CDR partitioning</strong></td><td><span class="badge b-g">accepted</span></td><td>Automatic monthly partition creation and retention management. Works with native declarative partitioning.</td><td>Manual partition scripts (error-prone), no partitioning (CDR table grows unbounded)</td></tr>
+<tr><td>8</td><td><strong>JWT + API keys for authentication</strong></td><td><span class="badge b-g">accepted</span></td><td>JWT for portal sessions (short-lived, stateless validation). API keys for machine-to-machine (simple, auditable).</td><td>OAuth2/OIDC (complexity for initial release), session tokens (requires server state)</td></tr>
+<tr><td>9</td><td><strong>Actor-claim impersonation (RFC 8693)</strong></td><td><span class="badge b-g">accepted</span></td><td>Standard pattern. Admin identity preserved in every request. Audit trail with both identities.</td><td>Session switching (loses admin identity), shadow tokens (non-standard)</td></tr>
+<tr><td>10</td><td><strong>Hub-and-spoke multi-site</strong></td><td><span class="badge b-g">accepted</span></td><td>Central portal is single source of truth. Sites are consumers. No config conflicts. Sites autonomous during outage.</td><td>Peer-to-peer sync (conflict resolution nightmare), full replication (bandwidth, complexity)</td></tr>
+<tr><td>11</td><td><strong>Runtime tenant isolation (not process isolation)</strong></td><td><span class="badge b-g">accepted</span></td><td>SBC handles 100s of tenants. Can't run separate OpenSIPS per tenant. RLS + key namespacing provides strong isolation.</td><td>Per-tenant OpenSIPS (resource waste), container-per-tenant (orchestration complexity)</td></tr>
+<tr><td>12</td><td><strong>Config generation to Redis + DR tables (not config files)</strong></td><td><span class="badge b-g">accepted</span></td><td>OpenSIPS dr_reload swaps data atomically. No process restart. No file generation. Zero downtime.</td><td>Config file generation (requires restart), direct DB queries per call (too slow)</td></tr>
+</table>
+
+<h3>Architecture Completeness Checklist</h3>
+
+<div class="card-grid">
+<div class="card">
+<h4>Go Engine <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>9 internal services with Go interfaces</li>
+<li>Single binary + distributed mode</li>
+<li>CGRateS-inspired service registry</li>
+<li>gRPC for inter-node communication</li>
+</ul>
+</div>
+<div class="card">
+<h4>Hot Reload <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>Routing data: atomic swap via MI reload</li>
+<li>Config: SIGHUP for hot reload</li>
+<li>Binary: graceful shutdown + fast restart</li>
+<li>Scaled: rolling restart, zero gap</li>
+</ul>
+</div>
+<div class="card">
+<h4>PostgreSQL HA <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>Patroni + etcd for leader election</li>
+<li>Sync + async replicas</li>
+<li>PgBouncer for connection pooling</li>
+<li>pgBackRest for backup/PITR</li>
+</ul>
+</div>
+<div class="card">
+<h4>Authentication <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>JWT for portal, API keys for machines</li>
+<li>RBAC with 7 roles</li>
+<li>Admin impersonation with actor claim</li>
+<li>Full audit trail</li>
+</ul>
+</div>
+<div class="card">
+<h4>Multi-Site <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>Hub-and-spoke: central portal + site agents</li>
+<li>gRPC + mTLS for site communication</li>
+<li>Config push with versioning</li>
+<li>Sites autonomous during outage</li>
+</ul>
+</div>
+<div class="card">
+<h4>Tenant Isolation <span class="badge b-g">finalized</span></h4>
+<ul>
+<li>4 layers: SIP, data, resource, brand</li>
+<li>RLS + Redis namespacing</li>
+<li>License-enforced limits</li>
+<li>Portal brand customization</li>
+</ul>
+</div>
+</div>
+
+<p style="color:var(--t3);font-size:.75rem;margin-top:3rem;text-align:center">HyperTel SBC — Go Routing Engine & Platform Architecture v1.0 — Companion to Data Architecture Document</p>
+
+</div>
+</body>
+</html>

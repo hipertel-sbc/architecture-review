@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Implementation & Resource Plan</title>
+<meta name="claude:search" content="HyperTel SBC implementation and resource planning document. Covers 18-month development timeline, team structure of 15-18 engineers, 6 development phases, sprint planning, testing strategy for all 8 modules (210 features, 93 screens), authorization and license testing matrix, provisioning engine design, setup and upgrade workflows, quality gates, risk register, cost estimation, and development standards for a commercial telecom Session Border Controller built with Go, React, OpenSIPS, PostgreSQL, and Redis.">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:90ch}
+p{color:var(--t2);margin-bottom:.85rem;font-size:.88rem;max-width:90ch}
+ul,ol{padding-left:1.25rem;margin-bottom:1rem}
+li{color:var(--t2);font-size:.85rem;padding:.15rem 0}
+li strong{color:var(--t)}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem;font-family:var(--fm);font-size:.68rem;line-height:1.5;overflow-x:auto;color:var(--t2);margin:1rem 0;white-space:pre}
+pre.d .h{color:var(--a2)}pre.d .g{color:var(--g)}pre.d .a{color:var(--am)}pre.d .r{color:var(--r)}pre.d .p{color:var(--p)}pre.d .c{color:var(--c)}pre.d .o{color:var(--o)}pre.d .pk{color:var(--pk)}pre.d .w{color:#fff;font-weight:600}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.toc h3{margin-top:0;color:var(--t);font-size:.95rem}
+.toc ol{padding-left:1.25rem;columns:2;column-gap:2rem}
+.toc li{padding:.2rem 0}
+.toc a{color:var(--a2);text-decoration:none;font-size:.84rem}
+.toc a:hover{text-decoration:underline}
+table.m{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.78rem;display:block;overflow-x:auto}
+table.m th{background:var(--s2);color:var(--a2);text-align:left;padding:.5rem .6rem;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+table.m td{padding:.4rem .6rem;border-bottom:1px solid var(--b);color:var(--t2);vertical-align:top}
+table.m td:first-child{color:var(--t);font-weight:500;white-space:nowrap}
+.co{background:var(--s2);border-left:3px solid var(--a);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:.88rem}
+.co strong{color:#fff}
+.co.co-g{border-color:var(--g)}.co.co-a{border-color:var(--am)}.co.co-r{border-color:var(--r)}.co.co-c{border-color:var(--c)}.co.co-p{border-color:var(--p)}.co.co-pk{border-color:var(--pk)}
+code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--c)}
+.badge{display:inline-block;font-size:.58rem;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
+.b-g{background:var(--gb);color:var(--g)}.b-a{background:var(--ab);color:var(--am)}.b-p{background:var(--pb);color:var(--p)}.b-c{background:var(--cb);color:var(--c)}.b-pk{background:var(--pkb);color:var(--pk)}.b-o{background:var(--ob);color:var(--o)}.b-r{background:var(--rb);color:var(--r)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.25rem;margin:1.25rem 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1.25rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.75rem 0}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:.75rem 0}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:1rem 1.25rem;text-align:center}
+.stat .num{font-size:1.5rem;font-weight:700;color:var(--a)}
+.stat .label{font-size:.7rem;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}.card-grid{grid-template-columns:1fr}pre.d{font-size:.6rem;padding:.75rem}.toc ol{columns:1}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Implementation & Resource Plan</h1>
+<p class="sub">Comprehensive 18-month development plan covering team structure, sprint planning, module breakdowns, testing strategy, provisioning design, quality gates, risk management, and cost estimation. This document translates the 210-feature, 93-screen product specification into an actionable engineering execution plan.</p>
+
+<div class="grid-3" style="margin-bottom:2rem">
+<div class="stat"><div class="num">18 mo</div><div class="label">Total Timeline</div></div>
+<div class="stat"><div class="num">15-18</div><div class="label">Team Size</div></div>
+<div class="stat"><div class="num">$2.4-3.2M</div><div class="label">Total Budget</div></div>
+<div class="stat"><div class="num">210</div><div class="label">Features</div></div>
+<div class="stat"><div class="num">93</div><div class="label">Screens</div></div>
+<div class="stat"><div class="num">81</div><div class="label">DB Tables</div></div>
+<div class="stat"><div class="num">17</div><div class="label">Go Services</div></div>
+<div class="stat"><div class="num">8</div><div class="label">Modules</div></div>
+<div class="stat"><div class="num">6</div><div class="label">Dev Phases</div></div>
+</div>
+
+<div class="toc">
+<h3>Contents</h3>
+<ol>
+<li><a href="#s1">Executive Summary</a></li>
+<li><a href="#s2">Development Team Structure</a></li>
+<li><a href="#s3">Development Phases (6 Phases, 18 Months)</a></li>
+<li><a href="#s4">Module Development Breakdown</a></li>
+<li><a href="#s5">Sprint Planning Template</a></li>
+<li><a href="#s6">Testing Strategy — Complete Matrix</a></li>
+<li><a href="#s7">Authorization & License Testing Matrix</a></li>
+<li><a href="#s8">Provisioning Engine Design</a></li>
+<li><a href="#s9">Setup & Upgrade Workflows</a></li>
+<li><a href="#s10">Quality Gates & Release Criteria</a></li>
+<li><a href="#s11">Risk Register</a></li>
+<li><a href="#s12">Cost Estimation</a></li>
+<li><a href="#s13">Development Standards</a></li>
+</ol>
+</div>
+
+
+<!-- ================================================================== -->
+<h2 id="s1">1. Executive Summary</h2>
+
+<div class="co co-g">
+<strong>Mission:</strong> Build a production-grade, commercially licensed Session Border Controller platform delivering SIP signaling (OpenSIPS), media handling (RTPEngine), intelligent routing, carrier management, financial analytics, recording, multi-site federation, platform management, and AI operations — all managed through a 93-screen React portal backed by a single Go binary with 17 internal services and 81 PostgreSQL tables.
+</div>
+
+<h3>1.1 Product Scope</h3>
+<p>HyperTel SBC is an 8-module commercial telecom product targeting ITSPs, carriers, and enterprises. It ships in 3 editions (Essentials $500/mo, Professional $2,000/mo, Enterprise $5,000/mo) with 8 optional add-ons. The system handles SIP session management, carrier-grade routing (10 strategies including LCR and QoE-based), CDR processing with financial rating, vendor reconciliation, call recording, multi-site federation, multi-tenant SaaS platform management, and AI-powered operations.</p>
+
+<h3>1.2 Key Numbers</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Count</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Modules</strong></td><td>8</td><td>M1 Core SBC, M2 Routing, M3 Interconnect, M4 Financial, M5 Recording, M6 Federation, M7 Platform, M8 AI</td></tr>
+<tr><td><strong>Features</strong></td><td>210</td><td>21 Core (always-on), 181 On/Off toggleable, 8 Add-on licensed</td></tr>
+<tr><td><strong>Screens</strong></td><td>93</td><td>39 (M1), 18 (M2), 7 (M3), 5 (M4), 4 (M5), 3 (M6), 11 (M7), 7 (M8) — note: some counted as sub-screens</td></tr>
+<tr><td><strong>Go Services</strong></td><td>17</td><td>Single binary, in-process Go interfaces, no IPC overhead</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>81</td><td>20 M1, 19 M2, 1 CDR, 9 M3, 6 M4, 5 M5, 3 M6, 9 M7, 9 M8</td></tr>
+<tr><td><strong>Editions</strong></td><td>3</td><td>Essentials, Professional, Enterprise — feature-gated via license</td></tr>
+<tr><td><strong>Add-ons</strong></td><td>8</td><td>Announcements, Recording, Federation, Interconnect, HA, Support, AI, White-Label</td></tr>
+<tr><td><strong>Story Points (est.)</strong></td><td>~2,100</td><td>Velocity target: 65-80 SP/sprint across all teams</td></tr>
+</tbody>
+</table>
+
+<h3>1.3 Timeline & Budget Summary</h3>
+<ul>
+<li><strong>Duration:</strong> 18 months (39 two-week sprints)</li>
+<li><strong>Team Size:</strong> 15-18 FTEs, peaking at 18 during Phase 3-4</li>
+<li><strong>Total Budget:</strong> $2.4M - $3.2M (team cost $2.1-2.8M + infrastructure $150-250K + tools/licenses $100-150K)</li>
+<li><strong>Monthly Burn Rate:</strong> $135K - $180K fully loaded</li>
+<li><strong>Key Milestones:</strong> Alpha (Month 7), Beta (Month 12), GA (Month 16), First Revenue (Month 18)</li>
+</ul>
+
+<h3>1.4 Technology Stack</h3>
+<pre class="d">
+<span class="h">TECHNOLOGY DECISIONS — FINAL</span>
+═══════════════════════════════
+
+<span class="w">Backend</span>          Go 1.22+           Single binary (hypertel-engine), 17 services
+<span class="w">Frontend</span>         React 18 + TS      Micro-frontend shell, TanStack Query, Zustand
+<span class="w">SIP Engine</span>       OpenSIPS 3.5+      B2BUA + stateful proxy, GPLv2
+<span class="w">Media Engine</span>     RTPEngine           Kernel-mode RTP relay, transcoding, GPLv3
+<span class="w">Database</span>         PostgreSQL 16+     81 tables, Patroni HA, PgBouncer, pgBackRest
+<span class="w">Cache/Queue</span>      Redis 7+           Config cache, session state, CDR queue, pub/sub
+<span class="w">Auth Engine</span>      Zitadel            OIDC/SAML/2FA, Apache 2.0
+<span class="w">Authorization</span>    Casbin v3          RBAC policies, Go embedded, Apache 2.0
+<span class="w">Containers</span>       Docker Compose     Dev/prod/HA deployment topologies
+<span class="w">SIP Capture</span>      Homer + HEPlify    SIP trace and ladder diagrams
+<span class="w">Monitoring</span>       Prometheus+Grafana Metrics, alerting, dashboards
+<span class="w">CI/CD</span>            GitHub Actions     Build, test, Docker push, deploy
+<span class="w">AI</span>               Claude API         M8 AI Operations module
+</pre>
+
+
+<!-- ================================================================== -->
+<h2 id="s2">2. Development Team Structure</h2>
+
+<div class="co co-a">
+<strong>Team philosophy:</strong> Small, senior-heavy team organized around backend/frontend pods with shared ownership of the SIP and infrastructure layers. Everyone works in a monorepo. The VoIP engineer and Database engineer are specialist roles that cross-cut all feature teams.
+</div>
+
+<h3>2.1 Complete Role Breakdown</h3>
+
+<table class="m">
+<thead><tr><th>Role</th><th>Count</th><th>Level</th><th>Primary Responsibilities</th><th>Key Skills</th><th>Phase Active</th></tr></thead>
+<tbody>
+<tr><td><strong>Technical Lead / Architect</strong></td><td>1</td><td>Staff+</td><td>System design, Go architecture, OpenSIPS integration strategy, code reviews, tech debt management, vendor evaluation</td><td>Go, OpenSIPS, PostgreSQL, distributed systems, telecom protocols</td><td>All (1-6)</td></tr>
+<tr><td><strong>Senior Go Developer</strong></td><td>2-3</td><td>Senior</td><td>RouteService, CDRService, RatingService, SessionService, core service implementations, gRPC HA sync, background workers</td><td>Go, PostgreSQL, Redis, gRPC, concurrency, testing</td><td>All (1-6)</td></tr>
+<tr><td><strong>Mid Go Developer</strong></td><td>2</td><td>Mid</td><td>REST API handlers, CRUD services (carrier, trunk, vendor, tenant), background jobs, notification service, audit logging</td><td>Go, REST API design, PostgreSQL, Redis, Docker</td><td>2-6</td></tr>
+<tr><td><strong>Senior React Developer</strong></td><td>2</td><td>Senior</td><td>Micro-frontend shell architecture, shared component library (tables, forms, charts, modals), design system, WebSocket integration, state management</td><td>React, TypeScript, TanStack Query, Zustand, WebSocket, micro-frontends</td><td>1-6</td></tr>
+<tr><td><strong>Mid React Developer</strong></td><td>2-3</td><td>Mid</td><td>Module screens (dashboards, list/detail pages, wizards, settings), chart implementations, responsive layouts</td><td>React, TypeScript, Recharts/D3, CSS, accessibility</td><td>2-6</td></tr>
+<tr><td><strong>OpenSIPS / VoIP Engineer</strong></td><td>1</td><td>Senior</td><td>OpenSIPS .cfg scripting, RTPEngine configuration, SIP interop testing (SIPp), B2BUA tuning, codec negotiation, NAT traversal, security hardening</td><td>OpenSIPS, Kamailio, RTPEngine, SIP/SDP/RTP, SIPp, Opal, VoIP debugging</td><td>All (1-6)</td></tr>
+<tr><td><strong>DevOps / SRE Engineer</strong></td><td>1</td><td>Senior</td><td>Docker Compose (dev/HA/cluster), CI/CD pipelines, Prometheus/Grafana dashboards, Patroni HA setup, Redis Sentinel, Nginx config, TLS automation, backup strategy</td><td>Docker, GitHub Actions, Terraform, Prometheus, PostgreSQL HA, Linux, networking</td><td>All (1-6)</td></tr>
+<tr><td><strong>QA Engineer</strong></td><td>2</td><td>Mid-Senior</td><td>Test automation framework, Playwright E2E tests, Go integration tests (testcontainers), SIPp test scenarios, load testing (k6), security testing, regression suites</td><td>Go testing, Playwright, SIPp, k6, testcontainers, CI integration</td><td>2-6</td></tr>
+<tr><td><strong>Database Engineer</strong></td><td>1</td><td>Senior</td><td>Schema design and optimization, CDR partitioning (pg_partman), RLS policies, PgBouncer tuning, query optimization, migration tooling (golang-migrate), backup/PITR</td><td>PostgreSQL internals, partitioning, RLS, indexing, pgBackRest, Patroni</td><td>1-5</td></tr>
+<tr><td><strong>UX/UI Designer</strong></td><td>1</td><td>Senior</td><td>Component library design, screen wireframes and high-fidelity mockups, design system documentation, user testing, accessibility review</td><td>Figma, design systems, data-dense UIs, telecom domain, accessibility (WCAG)</td><td>1-4</td></tr>
+<tr><td><strong>Product Manager</strong></td><td>1</td><td>Senior</td><td>Requirements refinement, sprint prioritization, stakeholder updates, release planning, customer feedback integration, edition/pricing decisions</td><td>Telecom industry, B2B SaaS, agile, roadmap management</td><td>All (1-6)</td></tr>
+<tr><td><strong>Security Engineer</strong></td><td>0.5</td><td>Senior</td><td>Security architecture review, penetration testing, OWASP compliance, TLS/mTLS audit, license encryption review, RBAC testing, vulnerability scanning</td><td>AppSec, penetration testing, cryptography, OWASP, SIP security</td><td>3-6 (part-time)</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 Team Organization</h3>
+
+<pre class="d">
+<span class="h">TEAM ORGANIZATION — POD STRUCTURE</span>
+═══════════════════════════════════
+
+<span class="w">PLATFORM POD (Backend Core)</span>                      <span class="w">PORTAL POD (Frontend)</span>
+  Tech Lead/Architect ............... <span class="g">1</span>              Senior React Dev ............ <span class="g">2</span>
+  Senior Go Dev .................... <span class="g">2-3</span>            Mid React Dev ............... <span class="g">2-3</span>
+  Mid Go Dev ....................... <span class="g">2</span>              UX/UI Designer .............. <span class="g">1</span>
+  Database Engineer ................ <span class="g">1</span>
+                                    ─────                                            ─────
+                                    <span class="a">6-7</span>                                             <span class="a">5-6</span>
+
+<span class="w">SPECIALIST ROLES (Cross-cutting)</span>                  <span class="w">PRODUCT & QUALITY</span>
+  OpenSIPS/VoIP Engineer ........... <span class="g">1</span>              Product Manager ............. <span class="g">1</span>
+  DevOps/SRE Engineer .............. <span class="g">1</span>              QA Engineer ................. <span class="g">2</span>
+  Security Engineer ................ <span class="g">0.5</span>
+                                    ─────                                            ─────
+                                    <span class="a">2.5</span>                                             <span class="a">3</span>
+
+<span class="r">TOTAL TEAM: 15-18 FTEs</span>
+  Phase 1-2 (Foundation): .......... <span class="g">15</span> FTEs
+  Phase 3-4 (Feature Build): ....... <span class="a">18</span> FTEs (peak — add mid devs)
+  Phase 5-6 (Hardening/Launch): .... <span class="g">16</span> FTEs (designer wraps, security ramps)
+</pre>
+
+<h3>2.3 Hiring Timeline</h3>
+<table class="m">
+<thead><tr><th>Month</th><th>Action</th><th>Headcount</th></tr></thead>
+<tbody>
+<tr><td><strong>Month 0</strong></td><td>Hire: Tech Lead, 2 Senior Go Devs, 1 Senior React Dev, VoIP Engineer, DevOps, DB Engineer, PM, UX Designer</td><td>9</td></tr>
+<tr><td><strong>Month 1</strong></td><td>Hire: 1 Mid Go Dev, 1 Mid React Dev, 1 QA Engineer</td><td>12</td></tr>
+<tr><td><strong>Month 3</strong></td><td>Hire: 1 Senior React Dev, 1 Mid React Dev, 1 QA Engineer</td><td>15</td></tr>
+<tr><td><strong>Month 5</strong></td><td>Hire: 1 Senior Go Dev (if needed), 1 Mid Go Dev, 1 Mid React Dev</td><td>18 (peak)</td></tr>
+<tr><td><strong>Month 10</strong></td><td>Engage: Security Engineer (0.5 FTE / part-time contractor)</td><td>18.5</td></tr>
+<tr><td><strong>Month 14</strong></td><td>UX Designer transitions to part-time / completes; Security Engineer increases to review</td><td>17</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s3">3. Development Phases (6 Phases, 18 Months)</h2>
+
+<h3>3.1 Phase Overview Timeline</h3>
+
+<pre class="d">
+<span class="h">18-MONTH DEVELOPMENT TIMELINE — GANTT CHART</span>
+══════════════════════════════════════════════════════════════════════════════════════
+Month      1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18
+Sprint    S1   S3   S5   S7   S9  S11  S13  S15  S17  S19  S21  S23  S25  S27  S29  S31  S33  S35
+          S2   S4   S6   S8  S10  S12  S14  S16  S18  S20  S22  S24  S26  S28  S30  S32  S34  S36
+          ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ──── ────
+
+<span class="g">PHASE 1: FOUNDATION</span> (Months 1-3, Sprints 1-6)
+          <span class="g">████████████████████</span>
+          Infra, DB schema, auth, Go skeleton, React shell, OpenSIPS base config
+
+<span class="a">PHASE 2: CORE SBC (M1)</span> (Months 3-7, Sprints 5-14)
+                    <span class="a">████████████████████████████████</span>
+                    SIP signaling, media, security, monitoring, CDR, admin (62 features, 39 screens)
+
+<span class="p">PHASE 3: ROUTING & CARRIER OPS (M2+M3)</span> (Months 6-10, Sprints 11-20)
+                              <span class="p">████████████████████████████████</span>
+                              Routing engine, carrier mgmt, QoE, rate decks, interconnect (70 features, 25 screens)
+
+<span class="c">PHASE 4: FINANCIAL & SPECIALIZED (M4+M5+M6)</span> (Months 9-13, Sprints 17-26)
+                                        <span class="c">████████████████████████████████</span>
+                                        Revenue, invoicing, recording, federation (32 features, 12 screens)
+
+<span class="o">PHASE 5: PLATFORM & AI (M7+M8)</span> (Months 12-16, Sprints 23-32)
+                                                    <span class="o">████████████████████████████████</span>
+                                                    Multi-tenant, licensing, AI ops, white-label (46 features, 18 screens)
+
+<span class="r">PHASE 6: HARDENING & LAUNCH</span> (Months 15-18, Sprints 29-36)
+                                                                <span class="r">████████████████████████████</span>
+                                                                Performance, security, docs, beta, GA
+
+<span class="w">KEY MILESTONES</span>
+  <span class="g">M1</span>  Month 3  .... Foundation Complete (can build/deploy/auth)
+  <span class="a">M2</span>  Month 7  .... Alpha Release (M1 Core SBC functional)
+  <span class="p">M3</span>  Month 10 .... Routing Engine Complete (M1+M2+M3 integrated)
+  <span class="c">M4</span>  Month 12 .... Beta Release (all modules functional, internal testing)
+  <span class="o">M5</span>  Month 16 .... GA Release (production-ready, all tests passing)
+  <span class="r">M6</span>  Month 18 .... First Revenue Target (3-5 paying customers)
+</pre>
+
+<h3>3.2 Phase 1: Foundation (Months 1-3, Sprints 1-6)</h3>
+
+<div class="co co-g"><strong>Goal:</strong> Establish the entire development infrastructure so that feature teams can build in parallel from Month 3 onward. Every developer should be able to <code>docker compose up</code> and have a working local environment with auth, database, and a React shell.</div>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Backend Deliverables</th><th>Frontend Deliverables</th><th>Infrastructure</th></tr></thead>
+<tbody>
+<tr><td><strong>S1-S2</strong></td><td>Go project structure, chi router, ConfigService, health endpoints, DB connection pool (pgx), Redis client, migration framework (golang-migrate)</td><td>React 18 + Vite project, micro-frontend shell, router, auth context, theme system (dark-mode CSS variables)</td><td>Docker Compose (dev), PostgreSQL 16 + PgBouncer, Redis 7, Zitadel, Nginx reverse proxy, GitHub Actions skeleton</td></tr>
+<tr><td><strong>S3-S4</strong></td><td>AuthService (JWT validation, Zitadel OIDC integration), LicenseService skeleton, AuditService, Casbin RBAC policies, all M1 schema migrations (20 tables)</td><td>Login flow (Zitadel redirect), sidebar navigation, shared components: DataTable, FormBuilder, Modal, Toast, ErrorBoundary</td><td>Zitadel provisioning scripts, TLS dev certificates, CI pipeline: lint + test + build, Docker multi-stage build for Go binary</td></tr>
+<tr><td><strong>S5-S6</strong></td><td>OpenSIPS base config generation, MI client (HTTP), RTPEngine control client, GatewayService skeleton, ConfigService (generates .cfg, triggers MI reload), M2 schema (19 tables)</td><td>System Properties screen (S-40), HA Cluster screen (S-41) skeleton, component library: Gauge, Chart (Recharts), StatusBadge, CodeEditor</td><td>OpenSIPS 3.5 container, RTPEngine container, Homer + HEPlify, Prometheus + Grafana base dashboards, SIPp container for basic testing</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 Phase 2: Core SBC — M1 (Months 3-7, Sprints 5-14)</h3>
+
+<div class="co co-a"><strong>Goal:</strong> Deliver all 62 M1 features and 39 screens. At the end of this phase, the SBC can register SIP endpoints, proxy/B2BUA calls, handle media, enforce security, and provide monitoring dashboards. This is the Alpha release.</div>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Backend Focus</th><th>Frontend Focus</th><th>Key Deliverables</th></tr></thead>
+<tbody>
+<tr><td><strong>S5-S8</strong></td><td>SIP Interfaces CRUD, SIP Trunks CRUD, Codec Groups, Media Realms, ConfigService generates OpenSIPS cfg for each change, SessionService (polls dlg_list)</td><td>S-35 SIP Interfaces, S-12/S-13 Trunk List/Detail, S-14 Codec Groups, S-24/S-25 Media Realms, S-02 Live Sessions (WebSocket)</td><td>First SIP call through the system, basic registration, trunk health monitoring</td></tr>
+<tr><td><strong>S9-S10</strong></td><td>Security services: IP ACL, DoS rules, Trust Tiers, TLS cert management, STIR/SHAKEN skeleton, Blacklists, topology hiding config</td><td>S-29 TLS Management, S-30 IP ACLs, S-31 DoS Protection, S-32 Trust Tiers, S-33 STIR/SHAKEN, S-34 Blacklists</td><td>Security hardened SIP processing, automated IP blocking, certificate lifecycle</td></tr>
+<tr><td><strong>S11-S12</strong></td><td>SIP Processing: Profiles, Number Transforms, Header Manipulation, Message Rule Tables, Cause Code Mapping. CDRService (Redis RPOP, normalize, persist), StatService (QoE metrics from RTCP)</td><td>S-36 SIP Profiles, S-37 Transforms, S-38 Headers, S-39 Message Rules, S-15 Cause Codes, S-06 CDR Search, S-04 QoE Dashboard</td><td>Full SIP processing pipeline, CDR capture and storage, quality metrics collection</td></tr>
+<tr><td><strong>S13-S14</strong></td><td>Monitoring: Alarms & SNMP, Registration Monitor, System Health, Traffic/Quality Reports, Audit Log, Platform Dashboard API, Backup/Restore, Config Activation, Updates service</td><td>S-01 Platform Dashboard, S-03 SIP Trace/Ladder, S-05 Alarms, S-07 Registration, S-08 System Health, S-45/S-46 Reports, S-47 Audit, S-42 Backup, S-43 Config Activation, S-44 Updates</td><td><strong>ALPHA RELEASE</strong> — M1 complete, all 39 screens functional, 62 features</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 Phase 3: Routing & Carrier Operations — M2+M3 (Months 6-10, Sprints 11-20)</h3>
+
+<div class="co co-p"><strong>Goal:</strong> Deliver the C4 Routing Engine (52 features, 18 screens) and Interconnect Management (18 features, 7 screens). The system can now intelligently route calls using LCR, QoE, time-based, and percentage strategies, manage carrier relationships, and reconcile CDRs with vendors.</div>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Backend Focus</th><th>Frontend Focus</th><th>Key Deliverables</th></tr></thead>
+<tbody>
+<tr><td><strong>S11-S14</strong></td><td>RouteService (FindRoute, SimulateRoute), Carrier CRUD with 87-field entity, Route Plans (10 strategies), Number Plans (longest-prefix match), Failover Rules, Time Schedules</td><td>S-09 Carriers List, S-10 Carrier Detail (87 fields), S-11 Create Interconnect Wizard (4-step), S-17/S-18 Route Plans, S-19 Number Plans, S-20 Failover, S-21 Time Schedules</td><td>Core routing engine functional, OpenSIPS calls FindRoute for every INVITE</td></tr>
+<tr><td><strong>S15-S16</strong></td><td>QoE Routing Rules (ASR/MOS/Jitter/RTD/PDD), ThresholdService, Rate Decks (import, versioning, LCR engine), RatingService integration with CDRService</td><td>S-22 QoE Routing Rules, S-23 Route Simulator, S-50 Rate Deck Manager, S-51 Rate Comparison</td><td>QoE-based route disable/deprioritize, LCR with live rate lookup, route simulation</td></tr>
+<tr><td><strong>S17-S18</strong></td><td>DID Management (inventory, groups, number lists), Inbound Rules Engine (8 conditions, 6 actions), Announcement integration, Threshold Rules, NotifyService (webhook/email/SNMP/syslog)</td><td>S-60 DID Inventory, S-61 DID Groups, S-62 Number Lists, S-63/S-64 Inbound Rules, S-65 Schedules & Holidays, S-66 Announcements, S-67 Thresholds, S-68 Notifications</td><td>Complete inbound call handling with rule engine, threshold monitoring, notifications</td></tr>
+<tr><td><strong>S19-S20</strong></td><td>M3: Vendor Profiles, Vendor Scorecards (materialized view), CDR Reconciliation Engine (import, normalize, match), Dispute Manager (workflow), Settlement Summary, Payment Tracking</td><td>S-48 Vendor Profiles, S-49 Vendor Scorecards, S-52 CDR Reconciliation, S-53 Dispute Manager, S-54 Settlement Summary</td><td>M2+M3 complete, vendor lifecycle management, CDR reconciliation with configurable tolerances</td></tr>
+</tbody>
+</table>
+
+<h3>3.5 Phase 4: Financial & Specialized — M4+M5+M6 (Months 9-13, Sprints 17-26)</h3>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Backend Focus</th><th>Frontend Focus</th><th>Key Deliverables</th></tr></thead>
+<tbody>
+<tr><td><strong>S21-S22</strong></td><td>M4: Revenue Dashboard aggregation worker, Margin Analysis, Traffic Commitments (shortfall/penalty), Customer Invoice generation, Invoice Templates, CDR Export (RADIUS, CSV/SFTP, database, webhook), Mediation Engine</td><td>S-55 Revenue Dashboard, S-56 Margin Analysis, S-57 Traffic Commitments, S-58 Customer Invoices, S-59 CDR Export & Mediation</td><td>Financial analytics complete, invoice generation, multi-protocol CDR export</td></tr>
+<tr><td><strong>S23-S24</strong></td><td>M5: RecordingService (global/selective policy, SIPREC, PCI masking), Recording search/playback API, Retention policies, Legal hold, External storage (S3/NFS/SFTP). M6: MultiSiteService, Peer Node discovery (gRPC agent), Cross-Site Routing</td><td>S-R1 Recording Config, S-R2 Recording Search, S-R3 Recording Playback (waveform player), S-R4 Retention Policies. S-F1 Peer Nodes, S-F2 Cross-Site Routing, S-F3 Config Sync</td><td>Recording & Compliance fully functional, Multi-Site Federation with config sync</td></tr>
+<tr><td><strong>S25-S26</strong></td><td>Integration testing across M1-M6, performance optimization, CDR partition management automation, rate deck import optimization (batch inserts), Redis cache tuning</td><td>Cross-module navigation refinement, responsive design pass, loading states, error handling, empty states for all 73 screens</td><td><strong>BETA RELEASE</strong> — M1 through M6 complete, internal testing begins</td></tr>
+</tbody>
+</table>
+
+<h3>3.6 Phase 5: Platform & AI — M7+M8 (Months 12-16, Sprints 23-32)</h3>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Backend Focus</th><th>Frontend Focus</th><th>Key Deliverables</th></tr></thead>
+<tbody>
+<tr><td><strong>S25-S28</strong></td><td>M7: TenantService (multi-tenant RLS, tenant CRUD), Subscription Plans, License Generation (AES-256 + RSA signing), License Validation Service (heartbeat, grace period), SBC Instance management (shared/dedicated/on-prem), Deployment Manager</td><td>S-P01 Business Dashboard, S-P02/P03 Tenant List/Detail, S-P04/P05 Instance List/Detail, S-P06/P07 License Manager/Generator, S-P08 License Service, S-P09 Deployment Manager, S-P10 Subscription Manager</td><td>Multi-tenant platform operational, license generation and enforcement working</td></tr>
+<tr><td><strong>S29-S30</strong></td><td>M7: White-Label (custom domain, CNAME, branding). M8: AI Configuration, AIService (Claude API integration, MCP server), AI Permissions (RBAC inheritance), AI Approval Gate, Credit System</td><td>S-P11 White-Label Config. S-A01 AI Assistant Config, S-A02 AI Chat Interface (slide-out panel), S-A03 AI Agent Permissions, S-A04 AI Credit Management</td><td>White-label portal, AI assistant functional with approval gate</td></tr>
+<tr><td><strong>S31-S32</strong></td><td>M8: Model Provider Registry (multi-provider), BYOK, Prompt Templates, Knowledge Base (RAG with document upload), AI Audit Trail, Credit tracking/transactions</td><td>S-A05 AI Model Integration, S-A06 AI Training & Knowledge, S-A07 AI Audit Log</td><td>M7+M8 complete, all 93 screens implemented, all 210 features coded</td></tr>
+</tbody>
+</table>
+
+<h3>3.7 Phase 6: Hardening & Launch (Months 15-18, Sprints 29-36)</h3>
+
+<table class="m">
+<thead><tr><th>Sprint</th><th>Activities</th><th>Criteria</th></tr></thead>
+<tbody>
+<tr><td><strong>S29-S32</strong></td><td>Performance optimization (500+ CPS target), load testing (k6), security audit and penetration testing, OWASP top-10 remediation, license encryption audit, accessibility review (WCAG 2.1 AA)</td><td>All P1 performance benchmarks met, zero critical/high vulnerabilities</td></tr>
+<tr><td><strong>S33-S34</strong></td><td>Documentation (API docs, admin guide, deployment guide), hypertel-setup CLI polish, installer testing (single VM, HA pair, cluster), upgrade path testing, customer pilot onboarding (3-5 beta customers)</td><td>Beta customers deployed and providing feedback, documentation complete</td></tr>
+<tr><td><strong>S35-S36</strong></td><td>Bug fixes from beta feedback, final regression testing, production infrastructure setup, marketing materials, pricing page, sales enablement, GA release, support runbook</td><td><strong>GA RELEASE</strong> — production deployment, first revenue</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s4">4. Module Development Breakdown</h2>
+
+<div class="co"><strong>Story point scale:</strong> 1 SP = trivial (config change), 2 SP = simple CRUD, 3 SP = standard feature, 5 SP = complex feature with integrations, 8 SP = multi-service feature, 13 SP = architectural component. Team velocity target: 65-80 SP/sprint across all pods.</div>
+
+<h3>4.1 M1 — Core SBC</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>62 features (21 Core, 33 On/Off, 8 Admin)</td></tr>
+<tr><td><strong>Screens</strong></td><td>39: S-01 to S-08 (Monitor), S-12 to S-16 (Interconnects), S-24 to S-28 (Media), S-29 to S-34 (Security), S-35 to S-39 (SIP Processing), S-40 to S-44 (Config), S-45 to S-47 (Reports)</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>SessionService, StatService, ConfigService, GatewayService, ResourceService, AttributeService, AuditService, NotifyService (8 of 17)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>20: sip_interfaces, sip_trunks, codec_groups, codec_group_entries, media_realms, tls_certificates, ip_acls, dos_rules, trust_tiers, sip_profiles, number_transforms, header_rules, message_rule_tables, cause_code_maps, system_config, ha_cluster_config, backups, audit_log, users, user_roles + user_sessions</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~580 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>None — M1 is the foundation all other modules depend on</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 5-14 (10 sprints primary), foundation work in S1-S4</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-r">HIGH</span> — OpenSIPS integration complexity, SIP interop issues, security-critical</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 M2 — C4 Routing Engine</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>52 features: Carrier Mgmt (4), Routing Logic (9), QoE Routing (8), Rate Decks (3), DID Mgmt & Inbound Rules (17), Schedules & Announcements (4), Thresholds (5), Notifications (2)</td></tr>
+<tr><td><strong>Screens</strong></td><td>18: S-09 to S-11 (Carriers), S-17 to S-23 (Routing), S-50 to S-51 (Rates), S-60 to S-68 (Enterprise Routing)</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>RouteService, RatingService, ThresholdService (3 of 17)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>19: carriers, carrier_contacts, route_plans, route_plan_entries, number_plans, number_plan_entries, failover_rules, time_schedules, holidays, qoe_rules, rate_decks, rate_deck_entries, dids, did_groups, number_lists, number_list_entries, inbound_rules, inbound_rule_conditions, inbound_rule_actions + threshold_rules, notification_channels, notification_log</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~520 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M1 (SIP Trunks, Codec Groups, Media Realms, Security)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 11-20 (10 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-r">HIGH</span> — RouteService is critical path (<5ms latency target), rate deck scale (millions of rows)</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 M3 — Interconnect Management</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>18 features: Vendor Profiles, Scorecards, Rate Mgmt (5), CDR Reconciliation (4), Disputes (2), Settlements (2), Vendor Lifecycle (4)</td></tr>
+<tr><td><strong>Screens</strong></td><td>7: S-48 Vendor Profiles, S-49 Scorecards, S-50 Rate Deck Manager, S-51 Rate Comparison, S-52 CDR Reconciliation, S-53 Dispute Manager, S-54 Settlement Summary</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>Shared with RatingService; dedicated ReconciliationWorker (background job)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>9: vendors, vendor_contacts, vendor_contracts, cdr_reconciliation_batches, cdr_reconciliation_results, disputes, dispute_evidence, settlements, vendor_scorecards</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~230 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M1, M2 (Carriers, Rate Decks, CDRs)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 19-22 (4 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-a">MEDIUM</span> — CDR reconciliation matching algorithm complexity, financial accuracy</td></tr>
+</tbody>
+</table>
+
+<h3>4.4 M4 — Financial Analytics</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>14 features: Revenue Dashboard (2), Margin Analysis (2), Traffic Commitments (2), Invoicing (3), CDR Export/Mediation (5)</td></tr>
+<tr><td><strong>Screens</strong></td><td>5: S-55 Revenue Dashboard, S-56 Margin Analysis, S-57 Traffic Commitments, S-58 Customer Invoices, S-59 CDR Export & Mediation</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>Shared with RatingService, CDRService; dedicated revenue aggregation worker, invoice generation worker, CDR export workers (RADIUS/SFTP/DB/webhook)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>6: revenue_snapshots, traffic_commitments, customer_invoices, invoice_line_items, invoice_templates, cdr_export_configs</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~180 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M1, M2 (CDRs, Rate Decks, Carriers)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 21-24 (4 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-a">MEDIUM</span> — Financial calculation precision (use decimal.Decimal), invoice template flexibility</td></tr>
+</tbody>
+</table>
+
+<h3>4.5 M5 — Recording & Compliance</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>10 features (all Add-on licensed): Global/Selective Recording, SIPREC, PCI Masking, Search/Playback/Download, Retention, Legal Hold, External Storage</td></tr>
+<tr><td><strong>Screens</strong></td><td>4: S-R1 Recording Config, S-R2 Recording Search, S-R3 Recording Playback, S-R4 Retention Policies</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>RecordingService (1 of 17)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>5: recording_policies, recording_rules, recordings, retention_policies, legal_holds</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~120 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M1 (RTPEngine media forking, CDRs)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 23-24 (2 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-a">MEDIUM</span> — Storage management, PCI compliance requirements, SIPREC interop</td></tr>
+</tbody>
+</table>
+
+<h3>4.6 M6 — Multi-Site Federation</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>8 features: Peer Discovery (2), Cross-Site Routing (3), Config Sync (3)</td></tr>
+<tr><td><strong>Screens</strong></td><td>3: S-F1 Peer Nodes, S-F2 Cross-Site Routing, S-F3 Config Sync</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>MultiSiteService (1 of 17) + hypertel-site-agent (separate Go binary)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>3: peer_nodes, cross_site_routes, config_sync_jobs</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~130 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M1 (TLS/mTLS, ConfigService), gRPC framework</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 23-26 (4 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-r">HIGH</span> — Distributed system complexity, conflict resolution, network partitions</td></tr>
+</tbody>
+</table>
+
+<h3>4.7 M7 — Platform & Tenant Management</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>27 features: Business Dashboard (1), Tenant Mgmt (5), Instance Mgmt (7), License System (7), Deployment (3), Subscriptions (3), White-Label (1)</td></tr>
+<tr><td><strong>Screens</strong></td><td>11: S-P01 through S-P11</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>LicenseService (enhanced), TenantService (implicit in AuthService)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>9: tenants, subscription_plans, tenant_subscriptions, sbc_instances, licenses, license_heartbeats, billing_records, white_label_configs, deployment_configs</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~310 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>None directly (but enables all other modules' multi-tenancy)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 25-30 (6 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-r">HIGH</span> — License encryption/signing, multi-tenant data isolation (RLS), instance provisioning automation</td></tr>
+</tbody>
+</table>
+
+<h3>4.8 M8 — AI Operations</h3>
+<table class="m">
+<thead><tr><th>Dimension</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><strong>Features</strong></td><td>19 features: AI Config (2), Chat Interface (3), Permissions (3), Credits (3), Model Providers (3), Knowledge/Templates (3), Audit (2)</td></tr>
+<tr><td><strong>Screens</strong></td><td>7: S-A01 through S-A07</td></tr>
+<tr><td><strong>Backend Services</strong></td><td>AIService (implicit, extends the Go binary with Claude API integration, MCP server)</td></tr>
+<tr><td><strong>DB Tables</strong></td><td>9: ai_configs, ai_conversations, ai_messages, ai_permissions, ai_credits, ai_credit_transactions, ai_models, ai_model_tenants, ai_knowledge_docs</td></tr>
+<tr><td><strong>Story Points</strong></td><td>~230 SP</td></tr>
+<tr><td><strong>Dependencies</strong></td><td>M7 (Tenant management, credit allocation)</td></tr>
+<tr><td><strong>Sprint Allocation</strong></td><td>Sprints 29-32 (4 sprints)</td></tr>
+<tr><td><strong>Risk Level</strong></td><td><span class="badge b-a">MEDIUM</span> — LLM API reliability, approval gate safety, credit metering accuracy</td></tr>
+</tbody>
+</table>
+
+<h3>4.9 Module Story Point Summary</h3>
+<pre class="d">
+<span class="h">STORY POINT ALLOCATION BY MODULE</span>
+══════════════════════════════════
+
+Module                         Features  Screens  Tables  Story Pts   % of Total
+─────────────────────────────  ────────  ───────  ──────  ─────────   ──────────
+<span class="g">M1 Core SBC</span>                         62       39      20       580       25.2%
+<span class="a">M2 C4 Routing Engine</span>                52       18      19       520       22.6%
+<span class="p">M3 Interconnect Management</span>          18        7       9       230       10.0%
+<span class="c">M4 Financial Analytics</span>              14        5       6       180        7.8%
+<span class="o">M5 Recording & Compliance</span>           10        4       5       120        5.2%
+<span class="pk">M6 Multi-Site Federation</span>             8        3       3       130        5.7%
+<span class="r">M7 Platform & Tenant Mgmt</span>           27       11       9       310       13.5%
+<span class="a">M8 AI Operations</span>                    19        7       9       230       10.0%
+─────────────────────────────  ────────  ───────  ──────  ─────────   ──────────
+<span class="w">TOTAL</span>                              <span class="w">210</span>      <span class="w">93*</span>     <span class="w">81</span>     <span class="w">~2,300</span>      <span class="w">100%</span>
+
+*Note: Some screens are shared between modules (e.g., S-50/S-51 appear in both M2 and M3)
+       Actual unique screen count is 93, but development effort is shared.
+</pre>
+
+
+<!-- ================================================================== -->
+<h2 id="s5">5. Sprint Planning Template</h2>
+
+<h3>5.1 Sprint Structure (2-Week Cadence)</h3>
+<pre class="d">
+<span class="h">SPRINT CADENCE — 2-WEEK CYCLE</span>
+═══════════════════════════════
+
+<span class="w">Day 1 (Monday)</span>
+  09:00  Sprint Planning (2 hrs) .............. All team
+         - Review sprint goal and committed stories
+         - Break stories into tasks (< 1 day each)
+         - Assign ownership, identify blockers
+
+<span class="w">Days 1-9 (Daily)</span>
+  09:00  Daily Standup (15 min) ............... All team
+         - What I did, what I will do, blockers
+  Async  Code Reviews ........................ Peer-reviewed, all PRs require 2 approvals
+  Async  CI Pipeline ......................... Every push: lint → test → build → deploy-to-dev
+
+<span class="w">Day 5 (Friday, Week 1)</span>
+  14:00  Mid-Sprint Check (30 min) ........... Tech Lead + PM
+         - Velocity tracking, risk escalation
+         - Scope adjustment if needed
+
+<span class="w">Day 10 (Friday, Week 2)</span>
+  10:00  Sprint Demo (1 hr) .................. All team + stakeholders
+         - Live demo of completed features
+         - Stakeholder feedback
+  11:00  Sprint Retrospective (45 min) ....... All team
+         - What went well, what to improve, action items
+  14:00  Backlog Grooming (1 hr) ............. Tech Lead + PM + Senior Devs
+         - Refine stories for next 2 sprints
+         - Update estimates, clarify requirements
+</pre>
+
+<h3>5.2 Parallelization Across Teams</h3>
+<table class="m">
+<thead><tr><th>Pod</th><th>Typical Sprint Capacity</th><th>Focus Area</th><th>Handoff Points</th></tr></thead>
+<tbody>
+<tr><td><strong>Platform Pod</strong></td><td>35-45 SP/sprint</td><td>Go services, DB schemas, API endpoints, background workers</td><td>API contracts (OpenAPI spec) shared with Portal Pod before sprint start</td></tr>
+<tr><td><strong>Portal Pod</strong></td><td>25-35 SP/sprint</td><td>React screens, components, state management, real-time updates</td><td>Consumes API contracts, provides UX feedback for API changes</td></tr>
+<tr><td><strong>Specialists</strong></td><td>10-15 SP/sprint (combined)</td><td>OpenSIPS config, infrastructure, SIP testing, DB optimization</td><td>VoIP engineer validates SIP flows; DevOps delivers infra stories; DB engineer delivers schema + migration stories</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 Definition of Done (Per Story)</h3>
+<ul>
+<li><strong>Code:</strong> Implementation complete, follows coding standards, no linting errors</li>
+<li><strong>Tests:</strong> Unit tests (>80% coverage for new code), integration test for API endpoints</li>
+<li><strong>Review:</strong> PR approved by 2 reviewers (1 must be senior/lead)</li>
+<li><strong>Documentation:</strong> API endpoint documented in OpenAPI spec, inline code comments for complex logic</li>
+<li><strong>CI:</strong> All pipeline checks pass (lint, test, build, security scan)</li>
+<li><strong>Deployment:</strong> Deployed to dev environment, smoke test passed</li>
+<li><strong>RBAC:</strong> Casbin policy rules added for new endpoints</li>
+<li><strong>License Gating:</strong> Feature toggle checks added for On/Off and Add-on features</li>
+<li><strong>Audit Trail:</strong> AuditService events emitted for create/update/delete operations</li>
+</ul>
+
+
+<!-- ================================================================== -->
+<h2 id="s6">6. Testing Strategy — Complete Matrix</h2>
+
+<div class="co co-g"><strong>Testing philosophy:</strong> Every module has a testing pyramid: many fast unit tests, selective integration tests with real PostgreSQL/Redis (testcontainers), focused E2E tests for critical flows (Playwright), and SIP-level tests for call processing (SIPp). Load tests validate performance targets. Security tests run as part of CI and periodic pen tests.</div>
+
+<h3>6.1 Testing Pyramid by Module</h3>
+
+<table class="m">
+<thead><tr><th>Module</th><th>Unit Tests</th><th>Integration Tests</th><th>E2E Tests</th><th>SIP Tests</th><th>Load Tests</th><th>Security Tests</th></tr></thead>
+<tbody>
+<tr><td><strong>M1 Core SBC</strong></td><td>~400 tests: SIP profile logic, transform regex, codec negotiation, ACL matching, cause code mapping, config generation, audit event serialization</td><td>~80 tests: Trunk CRUD with DB, ACL enforcement with real Redis, ConfigService generates valid OpenSIPS .cfg, CDR insertion with partitioned tables</td><td>~30 flows: Login, create trunk, view dashboard, search CDRs, SIP trace, backup/restore, config activation</td><td>~50 scenarios: Basic call, codec negotiation, REFER, session timers, TLS, registration, topology hiding, DTMF</td><td>500+ CPS sustained, 10K concurrent sessions, CDR processing throughput</td><td>TLS validation, ACL bypass attempts, SQL injection on search, XSS on SIP trace display, auth token expiry</td></tr>
+<tr><td><strong>M2 Routing</strong></td><td>~350 tests: LCR algorithm, QoE scoring, prefix matching (longest match), failover logic, time schedule evaluation, rate lookup, DID matching, inbound rule engine (all 8 conditions x 6 actions)</td><td>~60 tests: Route lookup with real DB, rate deck import (CSV parsing + bulk insert), QoE rule evaluation with Redis stats, threshold breach detection</td><td>~20 flows: Create carrier wizard, route plan CRUD, route simulator, DID import, inbound rule creation, threshold config</td><td>~30 scenarios: LCR routing, failover on 503, QoE-based disable, time-based routing, DID inbound routing</td><td>RouteService latency < 5ms p99 at 500 req/s, rate deck with 1M+ entries, concurrent route lookups</td><td>Rate deck import validation (malicious CSV), API rate limiting per edition</td></tr>
+<tr><td><strong>M3 Interconnect</strong></td><td>~120 tests: CDR matching algorithm (time tolerance, duration tolerance), dispute workflow transitions, settlement calculation, vendor scorecard aggregation</td><td>~30 tests: CDR reconciliation batch with real data, dispute evidence linking, settlement net position calculation</td><td>~10 flows: Vendor profile CRUD, CDR reconciliation upload, dispute creation, settlement approval</td><td>N/A</td><td>Reconciliation batch with 100K+ CDRs</td><td>Vendor CDR file upload validation, financial data access control</td></tr>
+<tr><td><strong>M4 Financial</strong></td><td>~100 tests: Revenue aggregation, margin calculation (decimal precision), commitment shortfall/penalty, invoice line item generation, CDR mediation transforms</td><td>~25 tests: Revenue snapshot worker with real CDR data, invoice PDF generation, CDR export to SFTP mock, RADIUS accounting</td><td>~8 flows: Revenue dashboard filters, margin drill-down, invoice generation, CDR export configuration</td><td>N/A</td><td>Revenue aggregation over 1M+ CDRs</td><td>Financial data isolation between tenants (RLS), invoice template injection</td></tr>
+<tr><td><strong>M5 Recording</strong></td><td>~60 tests: Policy evaluation (selective rules), retention calculation, legal hold logic, PCI masking rules</td><td>~15 tests: Recording file storage (local + S3 mock), search with filters, retention policy enforcement, SIPREC metadata</td><td>~6 flows: Recording config, search/playback, retention policy, legal hold</td><td>~10 scenarios: SIPREC recording, media forking, PCI masking verification</td><td>Concurrent recording throughput</td><td>Recording access authorization, file path traversal, PCI data exposure</td></tr>
+<tr><td><strong>M6 Federation</strong></td><td>~70 tests: Peer discovery logic, config diff/merge, conflict detection, cross-site route selection</td><td>~20 tests: gRPC agent communication (mocked), config sync with conflict resolution, peer heartbeat</td><td>~5 flows: Add peer node, cross-site route config, config sync trigger</td><td>~5 scenarios: Cross-site call routing, failover to remote peer</td><td>Multi-site latency under 200ms, config sync throughput</td><td>mTLS validation, peer authentication, config injection</td></tr>
+<tr><td><strong>M7 Platform</strong></td><td>~180 tests: Tenant isolation (RLS), license generation (AES-256 + RSA), license validation (expiry, grace, revocation), session counting, subscription plan matching, CNAME verification</td><td>~40 tests: Multi-tenant data isolation with real DB, license encrypt/decrypt round-trip, heartbeat validation, billing record generation</td><td>~15 flows: Tenant creation, license generation wizard, instance provisioning, subscription management, white-label config</td><td>N/A</td><td>License validation latency, multi-tenant query isolation overhead</td><td>Tenant data leakage (cross-tenant access), license tampering, privilege escalation</td></tr>
+<tr><td><strong>M8 AI Ops</strong></td><td>~90 tests: Permission inheritance (user RBAC → AI scope), credit calculation, approval gate logic, prompt template rendering, audit event formatting</td><td>~20 tests: Claude API integration (mocked), conversation persistence, credit deduction, audit trail completeness</td><td>~8 flows: AI chat interaction, permission config, credit management, model provider setup, knowledge upload</td><td>N/A</td><td>AI response latency (< 2s p50), credit tracking accuracy under concurrent usage</td><td>AI prompt injection, RBAC bypass via AI, credit manipulation, PII in AI logs</td></tr>
+</tbody>
+</table>
+
+<h3>6.2 Test Tooling</h3>
+<table class="m">
+<thead><tr><th>Test Type</th><th>Tool</th><th>Configuration</th></tr></thead>
+<tbody>
+<tr><td><strong>Go Unit Tests</strong></td><td><code>go test</code> + <code>testify</code></td><td>Table-driven tests, mock interfaces with <code>mockgen</code>, coverage target 80%+</td></tr>
+<tr><td><strong>Go Integration Tests</strong></td><td><code>testcontainers-go</code></td><td>Real PostgreSQL 16 + Redis 7 containers, tagged with <code>//go:build integration</code></td></tr>
+<tr><td><strong>E2E Tests</strong></td><td>Playwright (TypeScript)</td><td>Chromium headless, page object model, test user provisioned via API, parallel shards</td></tr>
+<tr><td><strong>SIP Tests</strong></td><td>SIPp</td><td>XML scenario files for each call flow, UAC/UAS modes, PCAP validation</td></tr>
+<tr><td><strong>Load Tests</strong></td><td>k6 (Go-based)</td><td>Scenarios: sustained CPS ramp, concurrent session hold, CDR burst, API endpoint stress</td></tr>
+<tr><td><strong>Security Tests</strong></td><td>gosec + OWASP ZAP + trivy</td><td>gosec in CI pipeline, ZAP API scan weekly, trivy for Docker image CVEs</td></tr>
+<tr><td><strong>API Contract Tests</strong></td><td>Hurl / OpenAPI validator</td><td>Validate API responses against OpenAPI spec, run on every PR</td></tr>
+</tbody>
+</table>
+
+<h3>6.3 Specific Test Case Examples</h3>
+<pre class="d">
+<span class="h">EXAMPLE: RouteService Unit Test</span>
+func TestFindRoute_LCR_CheapestFirst(t *testing.T) {
+    // Given: 3 carriers with rates 0.01, 0.005, 0.02 for prefix "1212"
+    // When:  FindRoute called with calledNumber "12125551234"
+    // Then:  Destinations ordered: carrier2 (0.005), carrier1 (0.01), carrier3 (0.02)
+}
+
+<span class="h">EXAMPLE: SIPp Scenario — Basic Call with Failover</span>
+<span class="c">&lt;!-- Scenario: carrier1 returns 503, system failovers to carrier2 --&gt;</span>
+<span class="c">&lt;!-- Validates: failover_rules cause code trigger, carrier_chain in CDR --&gt;</span>
+UAC sends INVITE → OpenSIPS → Go RouteService → returns [carrier1, carrier2]
+OpenSIPS tries carrier1 → 503 Service Unavailable
+OpenSIPS tries carrier2 → 200 OK
+Verify CDR: failover_count=1, carrier_chain=[{c1,503}, {c2,200}]
+
+<span class="h">EXAMPLE: Playwright E2E — Create Carrier Wizard</span>
+test('create carrier via wizard', async ({ page }) => {
+    // Step 1: Enter carrier name, type, remote hosts
+    // Step 2: Select codec group, media realm
+    // Step 3: Configure SIP profile, auth mode
+    // Step 4: Review and submit
+    // Verify: carrier appears in list, OPTIONS ping starts
+});
+
+<span class="h">EXAMPLE: Integration Test — CDR Reconciliation</span>
+func TestReconciliation_MatchWithDurationTolerance(t *testing.T) {
+    // Given: Our CDR: callId=abc, duration=120s, cost=$0.50
+    //        Their CDR: callId=abc, duration=123s, cost=$0.52
+    // When:  Reconciliation runs with duration_tolerance=3s
+    // Then:  Result = "matched" (within tolerance)
+    //        If their duration=130s → "duration_dispute"
+}
+</pre>
+
+
+<!-- ================================================================== -->
+<h2 id="s7">7. Authorization & License Testing Matrix</h2>
+
+<h3>7.1 Role x Screen x Action Matrix</h3>
+<div class="co co-a"><strong>Roles:</strong> Platform Admin (all access), Tenant Admin (tenant-scoped all), Operator (read + write config), Viewer (read-only), API User (programmatic, same as Operator). Enforced by Casbin v3 RBAC policies with Zitadel JWT claims.</div>
+
+<table class="m">
+<thead><tr><th>Screen Group</th><th>Platform Admin</th><th>Tenant Admin</th><th>Operator</th><th>Viewer</th><th>API User</th></tr></thead>
+<tbody>
+<tr><td><strong>Dashboard (S-01)</strong></td><td>Read</td><td>Read</td><td>Read</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Monitor (S-02 to S-08)</strong></td><td>Read + Terminate</td><td>Read + Terminate</td><td>Read + Terminate</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Interconnects (S-09 to S-16)</strong></td><td>CRUD + Drain</td><td>CRUD + Drain</td><td>CRUD</td><td>Read</td><td>CRUD</td></tr>
+<tr><td><strong>Routing (S-17 to S-23)</strong></td><td>CRUD + Simulate</td><td>CRUD + Simulate</td><td>CRUD + Simulate</td><td>Read + Simulate</td><td>CRUD</td></tr>
+<tr><td><strong>Media (S-24 to S-28)</strong></td><td>CRUD</td><td>CRUD</td><td>CRUD</td><td>Read</td><td>CRUD</td></tr>
+<tr><td><strong>Security (S-29 to S-34)</strong></td><td>CRUD</td><td>CRUD</td><td>Read</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>SIP Processing (S-35 to S-39)</strong></td><td>CRUD</td><td>CRUD</td><td>CRUD</td><td>Read</td><td>CRUD</td></tr>
+<tr><td><strong>Configuration (S-40 to S-44)</strong></td><td>CRUD + Activate</td><td>CRUD + Activate</td><td>Read</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Reports (S-45 to S-47)</strong></td><td>Read + Export</td><td>Read + Export</td><td>Read + Export</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Carrier Ops (S-48 to S-59)</strong></td><td>CRUD</td><td>CRUD</td><td>CRUD</td><td>Read</td><td>CRUD</td></tr>
+<tr><td><strong>Enterprise Routing (S-60 to S-68)</strong></td><td>CRUD</td><td>CRUD</td><td>CRUD</td><td>Read</td><td>CRUD</td></tr>
+<tr><td><strong>Recording (S-R1 to S-R4)</strong></td><td>CRUD + Play + Hold</td><td>CRUD + Play + Hold</td><td>Read + Play</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Multi-Site (S-F1 to S-F3)</strong></td><td>CRUD + Sync</td><td>CRUD + Sync</td><td>Read</td><td>Read</td><td>Read</td></tr>
+<tr><td><strong>Platform (S-P01 to S-P11)</strong></td><td>CRUD + Provision</td><td>Hidden</td><td>Hidden</td><td>Hidden</td><td>Hidden</td></tr>
+<tr><td><strong>AI Ops (S-A01 to S-A07)</strong></td><td>CRUD + Config</td><td>CRUD</td><td>Chat (R/W with approval)</td><td>Chat (Read only)</td><td>N/A</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 Edition x Feature Matrix</h3>
+
+<table class="m">
+<thead><tr><th>Feature Category</th><th>Essentials ($500/mo)</th><th>Professional ($2,000/mo)</th><th>Enterprise ($5,000/mo)</th><th>Test Cases</th></tr></thead>
+<tbody>
+<tr><td><strong>M1 SIP Signaling (14)</strong></td><td>Core features only (B2BUA, Proxy, Registrar, Transport)</td><td>All 14 features</td><td>All 14 features</td><td>Verify IPv6, REFER, 100rel return 403 on Essentials</td></tr>
+<tr><td><strong>M1 Media (13)</strong></td><td>RTPEngine, Realms, Codec Negotiation, DTMF, RTCP</td><td>All 13 features</td><td>All 13 features</td><td>Verify Transcoding, SRTP, DTLS, Recording toggles work per edition</td></tr>
+<tr><td><strong>M1 Security (9)</strong></td><td>TLS, ACL, DoS, Blacklists, Topology Hiding</td><td>All 9 features</td><td>All 9 features</td><td>Verify Trust Tiers, STIR/SHAKEN, mTLS, IDS gated on Professional+</td></tr>
+<tr><td><strong>M2 Routing (52)</strong></td><td>Basic routing (5 strategies), Number Plans</td><td>All 52 features (10 strategies, QoE, DID, Thresholds)</td><td>All 52 features</td><td>Verify LCR, QoE routing, DID management return 403 on Essentials</td></tr>
+<tr><td><strong>M3 Interconnect (18)</strong></td><td>Not available</td><td>All 18 features</td><td>All 18 features</td><td>Verify entire M3 nav hidden on Essentials, vendor screens return 403</td></tr>
+<tr><td><strong>M4 Financial (14)</strong></td><td>Not available</td><td>All 14 features</td><td>All 14 features</td><td>Verify revenue dashboard, invoicing, CDR export return 403 on Essentials</td></tr>
+<tr><td><strong>M5 Recording (10)</strong></td><td>Add-on ($500/mo)</td><td>Add-on ($500/mo)</td><td>Add-on ($500/mo)</td><td>Verify add-on license check, recording nav hidden without add-on</td></tr>
+<tr><td><strong>M6 Federation (8)</strong></td><td>Not available</td><td>Add-on ($1K/node/mo)</td><td>Add-on ($1K/node/mo)</td><td>Verify federation nav hidden on Essentials even with add-on</td></tr>
+<tr><td><strong>M7 Platform (27)</strong></td><td>N/A (platform owner only)</td><td>N/A</td><td>Platform Owner role required</td><td>Verify Platform screens only visible to Platform Admin role</td></tr>
+<tr><td><strong>M8 AI Ops (19)</strong></td><td>Not available</td><td>Add-on ($500/mo + credits)</td><td>Add-on ($500/mo + credits)</td><td>Verify AI nav hidden without add-on, credit deduction accurate</td></tr>
+</tbody>
+</table>
+
+<h3>7.3 Authorization Test Cases</h3>
+<pre class="d">
+<span class="h">AUTHORIZATION TEST SCENARIOS</span>
+═════════════════════════════
+
+<span class="g">1. Role Enforcement Tests (per role, per endpoint):</span>
+   - Viewer calls POST /api/v1/carriers → 403 Forbidden
+   - Operator calls DELETE /api/v1/carriers/:id → 403 Forbidden
+   - Tenant Admin calls GET /api/v1/platform/tenants → 403 Forbidden
+   - API User calls POST /api/v1/carriers → 200 OK (same as Operator)
+
+<span class="a">2. Tenant Isolation Tests:</span>
+   - Tenant A admin calls GET /api/v1/carriers → returns only Tenant A carriers
+   - Tenant A admin calls GET /api/v1/carriers/:tenantB_carrier_id → 404 Not Found
+   - Tenant A admin calls PATCH /api/v1/carriers/:tenantB_carrier_id → 404 Not Found
+   - PostgreSQL RLS: direct query with tenant_a session → zero rows from tenant_b
+
+<span class="p">3. License Enforcement Tests:</span>
+   - Essentials license: POST /api/v1/qoe-rules → 403 (feature m2.qoe.* gated to Professional+)
+   - Expired license: all write endpoints → 403, read endpoints → 200 (grace period)
+   - Revoked license: all endpoints → 403 after grace period expires
+   - Session cap exceeded: new SIP session rejected with 503, CDR logged
+
+<span class="c">4. Add-on Enforcement Tests:</span>
+   - No Recording add-on: GET /api/v1/recordings → 403, nav item hidden
+   - Recording add-on active: GET /api/v1/recordings → 200
+   - No AI add-on: POST /api/v1/ai/chat → 403, AI panel hidden
+   - AI add-on + zero credits: POST /api/v1/ai/chat → 402 (credits exhausted)
+
+<span class="o">5. AI Permission Tests:</span>
+   - Viewer + AI read_only: AI reads config → allowed, AI proposes write → blocked
+   - Operator + AI full_access: AI proposes write → shows approval gate
+   - User approves AI write → change applied, audit trail created
+   - User rejects AI write → no change, audit trail shows rejection
+   - AI never exceeds user's own RBAC scope (e.g., Viewer's AI cannot see Security config)
+</pre>
+
+
+<!-- ================================================================== -->
+<h2 id="s8">8. Provisioning Engine Design</h2>
+
+<h3>8.1 <code>hypertel-setup</code> CLI Overview</h3>
+
+<div class="co co-c"><strong>Purpose:</strong> <code>hypertel-setup</code> is a Go CLI tool (separate binary from <code>hypertel-engine</code>) that handles initial system provisioning, configuration, and health verification. It generates Docker Compose files, initializes databases, provisions Zitadel, uploads licenses, configures TLS, and runs health checks.</div>
+
+<pre class="d">
+<span class="h">HYPERTEL-SETUP CLI — COMMAND STRUCTURE</span>
+════════════════════════════════════════
+
+<span class="w">hypertel-setup</span>
+├── <span class="g">init</span>              Full system initialization (interactive wizard)
+│   ├── --mode single     Single VM deployment
+│   ├── --mode ha         HA pair (active-standby)
+│   └── --mode cluster    Multi-node cluster (3+ nodes)
+│
+├── <span class="a">generate</span>          Generate configuration files
+│   ├── compose           Docker Compose file for selected topology
+│   ├── opensips          OpenSIPS .cfg from current config
+│   ├── nginx             Nginx reverse proxy config
+│   └── tls               Self-signed or Let's Encrypt certificates
+│
+├── <span class="p">db</span>                Database operations
+│   ├── init              Create database, run all migrations, seed data
+│   ├── migrate           Run pending migrations
+│   ├── rollback          Roll back last migration batch
+│   ├── seed              Insert default data (roles, system config, demo data)
+│   └── status            Show migration status
+│
+├── <span class="c">auth</span>              Zitadel provisioning
+│   ├── init              Create Zitadel project, application, roles
+│   ├── create-admin      Create initial admin user
+│   └── sync-roles        Sync Casbin roles with Zitadel
+│
+├── <span class="o">license</span>           License management
+│   ├── upload            Upload .lic file for offline instances
+│   ├── activate          Activate online license (connects to Nexus)
+│   ├── verify            Verify current license validity
+│   └── info              Display license details (edition, sessions, modules, expiry)
+│
+├── <span class="pk">health</span>            System health checks
+│   ├── check             Run all health checks (exit 0/1)
+│   ├── components        Check individual components
+│   │   ├── postgresql    DB connectivity, replication lag, table counts
+│   │   ├── redis         Redis ping, Sentinel status, memory usage
+│   │   ├── opensips      MI endpoint, active dialogs, process stats
+│   │   ├── rtpengine     ng control ping, active sessions
+│   │   ├── zitadel       OIDC well-known endpoint, token validation
+│   │   └── engine        REST API health, Go service status
+│   └── report            Generate HTML health report
+│
+├── <span class="r">backup</span>            Backup operations
+│   ├── create            Full backup (DB dump + config + certificates)
+│   ├── restore           Restore from backup archive
+│   └── list              List available backups
+│
+└── <span class="a">upgrade</span>           System upgrade
+    ├── prepare           Download new images, run pre-checks
+    ├── execute           Rolling upgrade (HA) or in-place (single)
+    └── rollback          Revert to previous version
+</pre>
+
+<h3>8.2 Deployment Topology Generation</h3>
+<pre class="d">
+<span class="h">DEPLOYMENT TOPOLOGIES</span>
+══════════════════════
+
+<span class="g">SINGLE VM (--mode single)</span>
+  All components on one machine. Suitable for Essentials edition, up to 500 sessions.
+
+  ┌─────────────────────────────────────────┐
+  │ Docker Host (8+ CPU, 16+ GB RAM)        │
+  │                                          │
+  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ │
+  │  │ Nginx    │ │ OpenSIPS │ │ RTPEngine│ │
+  │  │ :443     │ │ :5060    │ │ :2223    │ │
+  │  └──────────┘ └──────────┘ └──────────┘ │
+  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ │
+  │  │ Engine   │ │ Portal   │ │ Zitadel  │ │
+  │  │ :8080    │ │ :3000    │ │ :8081    │ │
+  │  └──────────┘ └──────────┘ └──────────┘ │
+  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ │
+  │  │ Postgres │ │ Redis    │ │ Homer    │ │
+  │  │ :5432    │ │ :6379    │ │ :9060    │ │
+  │  └──────────┘ └──────────┘ └──────────┘ │
+  └─────────────────────────────────────────┘
+
+<span class="a">HA PAIR (--mode ha)</span>
+  Active-standby pair. Patroni manages PostgreSQL failover,
+  Redis Sentinel manages Redis failover, Engine syncs via gRPC.
+
+  Node A (Active)              Node B (Standby)
+  ┌──────────────────┐         ┌──────────────────┐
+  │ OpenSIPS (active)│ ←gRPC→  │ OpenSIPS (standby)│
+  │ RTPEngine        │         │ RTPEngine         │
+  │ Engine (primary) │         │ Engine (standby)  │
+  │ Portal           │         │ Portal            │
+  │ Postgres (leader)│ ←sync→  │ Postgres (replica)│
+  │ Redis (master)   │ ←sync→  │ Redis (replica)   │
+  │ Patroni          │         │ Patroni           │
+  │ Sentinel         │         │ Sentinel          │
+  └──────────────────┘         └──────────────────┘
+          │                             │
+          └──── Shared: Nginx LB, Zitadel, etcd (3-node) ────┘
+
+<span class="p">CLUSTER (--mode cluster)</span>
+  3+ nodes with dedicated database cluster. For Enterprise edition, 2000+ sessions.
+
+  Load Balancer (Nginx/HAProxy)
+          │
+  ┌───────┼───────┐
+  │       │       │
+  Node1   Node2   Node3    ← OpenSIPS + RTPEngine + Engine (stateless)
+                           ← Any node handles any request
+  │       │       │
+  ┌───────┼───────┐
+  DB1     DB2     DB3      ← PostgreSQL Patroni cluster (leader + 2 replicas)
+  Redis1  Redis2  Redis3   ← Redis Sentinel cluster
+  etcd1   etcd2   etcd3    ← etcd consensus cluster
+</pre>
+
+<h3>8.3 Docker Compose Generation</h3>
+<p>The <code>hypertel-setup generate compose</code> command generates a complete <code>docker-compose.yml</code> for the selected topology, with proper networking, volumes, health checks, restart policies, resource limits, and environment variables. The generated file is fully self-contained.</p>
+
+<h3>8.4 Database Initialization Sequence</h3>
+<pre class="d">
+<span class="h">DATABASE INITIALIZATION (hypertel-setup db init)</span>
+═══════════════════════════════════════════════════
+
+<span class="g">Step 1: Create Database</span>
+  CREATE DATABASE hypertel OWNER hypertel_admin;
+  CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+  CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+  CREATE EXTENSION IF NOT EXISTS "btree_gist";
+
+<span class="g">Step 2: Run Migrations (81 tables)</span>
+  golang-migrate runs migrations in order:
+  001_core_tables.up.sql        → sip_interfaces, sip_trunks, codec_groups, ...
+  002_security_tables.up.sql    → ip_acls, dos_rules, trust_tiers, ...
+  003_routing_tables.up.sql     → carriers, route_plans, number_plans, ...
+  004_cdr_table.up.sql          → cdrs (partitioned), CDR indexes
+  005_interconnect_tables.up.sql → vendors, reconciliation, disputes, ...
+  006_financial_tables.up.sql   → revenue, commitments, invoices, ...
+  007_recording_tables.up.sql   → recording_policies, recordings, ...
+  008_federation_tables.up.sql  → peer_nodes, cross_site_routes, ...
+  009_platform_tables.up.sql    → tenants, licenses, instances, ...
+  010_ai_tables.up.sql          → ai_configs, ai_conversations, ...
+  011_rls_policies.up.sql       → Row Level Security on all tenant tables
+  012_initial_partitions.up.sql → CDR + audit_log partitions for current + next 3 months
+
+<span class="g">Step 3: Seed Default Data</span>
+  - System roles: platform_admin, tenant_admin, operator, viewer
+  - Default Casbin policies for each role
+  - Subscription plans: Essentials, Professional, Enterprise
+  - Default system config (session timers, global limits, etc.)
+  - Default codec groups: Default, Narrowband, Wideband, WebRTC
+  - SIP cause code maps: ITU-T Q.850 ↔ SIP standard mapping
+</pre>
+
+
+<!-- ================================================================== -->
+<h2 id="s9">9. Setup & Upgrade Workflows</h2>
+
+<h3>9.1 Fresh Install Workflow</h3>
+<pre class="d">
+<span class="h">FRESH INSTALL — STEP BY STEP</span>
+═════════════════════════════
+
+<span class="g">1. Prerequisites Check</span>
+   hypertel-setup init --mode single
+   → Checks: Docker 24+, Docker Compose v2, 8+ CPU, 16+ GB RAM, 100+ GB disk
+   → Checks: Ports 443, 5060, 5061, 8080, 8443 available
+   → Checks: DNS resolution, NTP sync
+
+<span class="g">2. Interactive Configuration</span>
+   → Hostname/FQDN
+   → Admin email and password
+   → SIP listening IPs and ports
+   → TLS: self-signed or bring-your-own certificate
+   → License: online activation key OR offline .lic file path
+   → Optional: SMTP config for email notifications
+
+<span class="g">3. Generate Configuration</span>
+   → Writes docker-compose.yml
+   → Writes .env file (passwords, secrets — auto-generated)
+   → Writes opensips.cfg (base template)
+   → Writes nginx.conf (reverse proxy)
+   → Generates TLS certificates if self-signed
+
+<span class="g">4. Pull Images & Start Services</span>
+   docker compose pull
+   docker compose up -d
+   → Starts in dependency order: etcd → PostgreSQL → Redis → Zitadel → Engine → OpenSIPS → ...
+   → Waits for each service health check to pass
+
+<span class="g">5. Initialize Database</span>
+   hypertel-setup db init
+   → Runs all migrations (81 tables)
+   → Seeds default data
+   → Creates CDR partitions
+
+<span class="g">6. Provision Authentication</span>
+   hypertel-setup auth init
+   → Creates Zitadel project "HyperTel"
+   → Creates OIDC application
+   → Creates admin user with provided credentials
+   → Syncs Casbin roles
+
+<span class="g">7. Activate License</span>
+   hypertel-setup license activate --key=HT-XXXX-XXXX-XXXX
+   → Validates against Nexus API (online) or verifies .lic signature (offline)
+   → Writes license to database
+   → Engine hot-reloads feature gates
+
+<span class="g">8. Health Verification</span>
+   hypertel-setup health check
+   → Verifies all 7 components are healthy
+   → Runs basic SIP test (OPTIONS ping)
+   → Outputs: "System ready. Access portal at https://your-host:8443"
+</pre>
+
+<h3>9.2 Zero-Downtime HA Upgrade</h3>
+<pre class="d">
+<span class="h">HA UPGRADE WORKFLOW — ZERO DOWNTIME</span>
+══════════════════════════════════════
+
+<span class="g">Phase 1: Preparation</span>
+  hypertel-setup upgrade prepare --version 2.1.0
+  → Downloads new Docker images to both nodes
+  → Runs pre-flight checks (disk space, DB compatibility)
+  → Creates automatic backup (hypertel-setup backup create --type pre_upgrade)
+  → Validates migration compatibility (dry-run)
+
+<span class="a">Phase 2: Database Migration</span>
+  → Runs forward-compatible migrations on the leader
+  → New columns added with defaults, no column drops yet
+  → Both old and new code can read/write the schema
+
+<span class="p">Phase 3: Rolling Restart — Standby First</span>
+  → Drain standby node (stop accepting new sessions)
+  → Wait for active sessions on standby to complete (or timeout after drain_timeout)
+  → Stop standby Engine + OpenSIPS + RTPEngine
+  → Start new version on standby
+  → Health check passes → standby is on new version
+
+<span class="c">Phase 4: Failover to Upgraded Standby</span>
+  → Trigger Patroni switchover (standby becomes leader)
+  → Redis Sentinel promotes standby Redis
+  → Nginx/HAProxy shifts traffic to new-version node
+  → Old primary becomes standby
+
+<span class="o">Phase 5: Upgrade Former Primary</span>
+  → Drain old primary (now standby)
+  → Stop, upgrade, restart
+  → Verify replication catches up
+  → Both nodes now on new version
+
+<span class="r">Phase 6: Cleanup</span>
+  → Run post-migration (drop deprecated columns if any)
+  → Verify HA sync between nodes
+  → Remove old Docker images
+  → Update version record in system_config
+</pre>
+
+<h3>9.3 Rollback Procedure</h3>
+<pre class="d">
+<span class="h">ROLLBACK PROCEDURE</span>
+═══════════════════
+
+<span class="r">If upgrade fails at any phase:</span>
+
+Phase 1-2 failure:
+  → No action needed — system still on old version
+  → If migration partially applied: hypertel-setup db rollback
+
+Phase 3 failure (standby upgrade failed):
+  → Restart standby with old version images
+  → System continues on primary (no downtime occurred)
+
+Phase 4-5 failure (after failover):
+  → hypertel-setup upgrade rollback
+  → Reverts Patroni to original leader
+  → Restarts old version on both nodes
+  → Runs migration rollback if needed
+  → Restores from pre_upgrade backup as last resort
+</pre>
+
+<h3>9.4 Backup & Restore</h3>
+<table class="m">
+<thead><tr><th>Backup Type</th><th>Contents</th><th>Frequency</th><th>Retention</th></tr></thead>
+<tbody>
+<tr><td><strong>Full Backup</strong></td><td>PostgreSQL pg_dump (all schemas), Redis RDB, OpenSIPS .cfg, TLS certificates, Docker Compose, .env</td><td>Daily at 02:00 UTC</td><td>30 days</td></tr>
+<tr><td><strong>Incremental</strong></td><td>pgBackRest incremental (WAL-based), Redis AOF</td><td>Hourly</td><td>7 days</td></tr>
+<tr><td><strong>Pre-Upgrade</strong></td><td>Full backup triggered automatically before any upgrade</td><td>On upgrade</td><td>Until next successful upgrade + 7 days</td></tr>
+<tr><td><strong>Config Snapshot</strong></td><td>JSON export of all configuration objects (carriers, routes, ACLs, etc.)</td><td>On every config activation</td><td>90 days</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s10">10. Quality Gates & Release Criteria</h2>
+
+<h3>10.1 Definition of Done — Feature Level</h3>
+<table class="m">
+<thead><tr><th>Criterion</th><th>Requirement</th><th>Verification</th></tr></thead>
+<tbody>
+<tr><td><strong>Functionality</strong></td><td>All acceptance criteria in the story are met</td><td>PM sign-off during sprint demo</td></tr>
+<tr><td><strong>Unit Tests</strong></td><td>>80% code coverage for new Go code, >70% for React components</td><td>CI coverage report (go tool cover, istanbul)</td></tr>
+<tr><td><strong>Integration Test</strong></td><td>At least 1 integration test per new API endpoint</td><td>testcontainers test suite passes</td></tr>
+<tr><td><strong>E2E Test</strong></td><td>Critical user flows covered by Playwright test</td><td>Playwright test suite passes</td></tr>
+<tr><td><strong>RBAC</strong></td><td>Casbin policy rules defined for all new endpoints</td><td>Authorization test cases pass for all 5 roles</td></tr>
+<tr><td><strong>License Gating</strong></td><td>Feature toggle check on API and UI for On/Off and Add-on features</td><td>License enforcement tests pass</td></tr>
+<tr><td><strong>Audit Trail</strong></td><td>All CUD operations emit audit events</td><td>Audit log entries verified in integration tests</td></tr>
+<tr><td><strong>API Docs</strong></td><td>OpenAPI spec updated for new/changed endpoints</td><td>OpenAPI validator passes, Hurl contract tests pass</td></tr>
+<tr><td><strong>Code Review</strong></td><td>2 approvals (1 senior+), no unresolved comments</td><td>GitHub PR checks</td></tr>
+<tr><td><strong>CI Pipeline</strong></td><td>All checks pass: lint, test, build, security scan</td><td>Green CI status</td></tr>
+</tbody>
+</table>
+
+<h3>10.2 Release Criteria by Stage</h3>
+
+<table class="m">
+<thead><tr><th>Criterion</th><th>Alpha (Month 7)</th><th>Beta (Month 12)</th><th>GA (Month 16)</th></tr></thead>
+<tbody>
+<tr><td><strong>Features Complete</strong></td><td>M1 (62 features, 39 screens)</td><td>M1-M6 (164 features, 76 screens)</td><td>All 210 features, all 93 screens</td></tr>
+<tr><td><strong>Test Coverage</strong></td><td>Unit >70%, Integration >50%</td><td>Unit >80%, Integration >70%, E2E >50%</td><td>Unit >85%, Integration >80%, E2E >70%</td></tr>
+<tr><td><strong>Performance</strong></td><td>100 CPS, 1K concurrent sessions</td><td>300 CPS, 5K concurrent sessions</td><td>500+ CPS, 10K concurrent sessions</td></tr>
+<tr><td><strong>SIP Interop</strong></td><td>Basic SIPp scenarios pass</td><td>All 50 SIPp scenarios pass, 3 carrier interop tests</td><td>All SIPp + interop with 5 major carriers</td></tr>
+<tr><td><strong>Security</strong></td><td>gosec clean, no critical CVEs</td><td>OWASP ZAP scan clean, pen test report received</td><td>All pen test findings remediated, security audit sign-off</td></tr>
+<tr><td><strong>Documentation</strong></td><td>API spec (OpenAPI)</td><td>API spec + Admin Guide draft</td><td>Complete: API spec, Admin Guide, Deployment Guide, User Guide</td></tr>
+<tr><td><strong>HA</strong></td><td>Not required</td><td>HA failover tested (manual)</td><td>HA failover automated, zero-downtime upgrade tested</td></tr>
+<tr><td><strong>Known Bugs</strong></td><td>No P1 (crash/data loss)</td><td>No P1, <5 P2 (major functionality broken)</td><td>No P1, No P2, <10 P3 (minor issues)</td></tr>
+<tr><td><strong>Load Test</strong></td><td>Baseline established</td><td>4-hour sustained load, no memory leaks</td><td>24-hour sustained load, <1% error rate, no degradation</td></tr>
+</tbody>
+</table>
+
+<h3>10.3 Performance Benchmarks</h3>
+<table class="m">
+<thead><tr><th>Metric</th><th>Target</th><th>Measurement Method</th></tr></thead>
+<tbody>
+<tr><td><strong>Calls Per Second (CPS)</strong></td><td>>500 sustained</td><td>SIPp load test, 1-hour sustained</td></tr>
+<tr><td><strong>Concurrent Sessions</strong></td><td>>10,000</td><td>SIPp with long-duration calls, monitor memory/CPU</td></tr>
+<tr><td><strong>Route Lookup Latency</strong></td><td><5ms p99</td><td>Prometheus histogram: hypertel_route_lookup_duration_seconds</td></tr>
+<tr><td><strong>API Response Time</strong></td><td><50ms p99 (CRUD), <200ms p99 (reports)</td><td>k6 load test against REST API endpoints</td></tr>
+<tr><td><strong>CDR Processing</strong></td><td>>1,000 CDRs/sec</td><td>Redis RPOP + PostgreSQL INSERT throughput</td></tr>
+<tr><td><strong>Dashboard Load</strong></td><td><2s full render</td><td>Playwright timing, Lighthouse performance score >80</td></tr>
+<tr><td><strong>Memory Usage</strong></td><td><2GB base, <8GB at 10K sessions</td><td>Prometheus: process_resident_memory_bytes</td></tr>
+<tr><td><strong>Database Queries</strong></td><td><10ms p99 for indexed queries</td><td>pg_stat_statements, slow query log threshold 50ms</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s11">11. Risk Register</h2>
+
+<table class="m">
+<thead><tr><th>#</th><th>Risk</th><th>Probability</th><th>Impact</th><th>Severity</th><th>Mitigation Strategy</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>OpenSIPS Integration Complexity</strong> — Underestimate effort to integrate Go routing engine with OpenSIPS MI and rest_client module for real-time call routing</td><td>High (70%)</td><td>High</td><td><span class="badge b-r">CRITICAL</span></td><td>Hire VoIP engineer early (Month 0). Build POC in Phase 1. Maintain OpenSIPS config as generated output, not hand-edited. Engage OpenSIPS consulting for 2 weeks.</td><td>Tech Lead + VoIP Engineer</td></tr>
+<tr><td>2</td><td><strong>Route Lookup Latency</strong> — RouteService cannot meet <5ms p99 target with complex LCR + QoE evaluation for every INVITE</td><td>Medium (50%)</td><td>High</td><td><span class="badge b-r">CRITICAL</span></td><td>3-tier cache (Go map → Redis → PostgreSQL). Pre-compute route tables on config change. Benchmark continuously from Sprint 11. Profile with pprof. Consider read replicas.</td><td>Senior Go Dev</td></tr>
+<tr><td>3</td><td><strong>SIP Interoperability</strong> — Carrier SIP implementations deviate from RFC, causing call failures with real carriers</td><td>High (80%)</td><td>Medium</td><td><span class="badge b-r">CRITICAL</span></td><td>SIP Profiles with presets for major platforms (BroadSoft, Teams, Cisco, Avaya). Header Manipulation rules. SIPp interop test suite. Plan for 2-3 months of carrier-specific debugging in Phase 6.</td><td>VoIP Engineer</td></tr>
+<tr><td>4</td><td><strong>Rate Deck Scale</strong> — Rate deck tables with millions of entries cause slow imports and LCR lookups</td><td>Medium (50%)</td><td>Medium</td><td><span class="badge b-a">HIGH</span></td><td>Hash-partition rate_deck_entries by rate_deck_id. COPY command for bulk imports (not INSERT). Redis cache for active rate lookups. Background import with progress tracking.</td><td>DB Engineer</td></tr>
+<tr><td>5</td><td><strong>CDR Partition Management</strong> — Monthly CDR partitions grow unmanageable, partition creation/deletion fails</td><td>Medium (40%)</td><td>Medium</td><td><span class="badge b-a">HIGH</span></td><td>Use pg_partman extension or Go SchedulerService to auto-create partitions 3 months ahead. Automated retention policy drops old partitions. Monitor partition sizes.</td><td>DB Engineer</td></tr>
+<tr><td>6</td><td><strong>Multi-Tenant Data Leakage</strong> — RLS policies have gaps allowing cross-tenant data access</td><td>Low (20%)</td><td>Critical</td><td><span class="badge b-a">HIGH</span></td><td>Comprehensive RLS test suite (every table, every role). Security review of all raw SQL queries. Automated test: query as tenant_A, verify zero rows from tenant_B. Pen test focus area.</td><td>Security Engineer + DB Engineer</td></tr>
+<tr><td>7</td><td><strong>License Encryption Weakness</strong> — License files can be tampered or cloned between instances</td><td>Low (20%)</td><td>High</td><td><span class="badge b-a">HIGH</span></td><td>AES-256 encryption + RSA-4096 signature. Machine fingerprint binding for on-prem. Online heartbeat validation. Grace period degradation (not hard cutoff). Security engineer review.</td><td>Senior Go Dev + Security Engineer</td></tr>
+<tr><td>8</td><td><strong>Hiring Delays</strong> — Cannot fill VoIP Engineer or Senior Go Dev roles on time</td><td>Medium (50%)</td><td>Medium</td><td><span class="badge b-a">HIGH</span></td><td>Start recruiting Month -1 (before project starts). Have contractor backup options. VoIP: consider OpenSIPS consulting firm. Go: existing team can cover with overtime (not ideal).</td><td>PM + Hiring Manager</td></tr>
+<tr><td>9</td><td><strong>AI API Reliability</strong> — Claude API rate limits, outages, or response quality issues affect M8 module</td><td>Medium (40%)</td><td>Low</td><td><span class="badge b-o">MEDIUM</span></td><td>M8 is an add-on (not core functionality). Multi-provider support (Claude, OpenAI, custom). Fallback to degraded mode. Credit system limits blast radius. Async operations.</td><td>Senior Go Dev</td></tr>
+<tr><td>10</td><td><strong>Scope Creep</strong> — Feature requests during development expand beyond 210 features</td><td>High (70%)</td><td>Medium</td><td><span class="badge b-o">MEDIUM</span></td><td>Strict change control via PM. New features go to backlog, not current sprint. Edition gating means features can be deferred to future releases. Quarterly roadmap reviews.</td><td>PM</td></tr>
+<tr><td>11</td><td><strong>HA Failover Reliability</strong> — Patroni/Sentinel failover takes too long or loses transactions</td><td>Medium (40%)</td><td>High</td><td><span class="badge b-a">HIGH</span></td><td>Synchronous replication for Patroni (lose <1 transaction). Redis Sentinel quorum of 3. Automated failover tests in CI (chaos engineering). Target failover <10 seconds.</td><td>DevOps + DB Engineer</td></tr>
+<tr><td>12</td><td><strong>WebSocket Scalability</strong> — Real-time dashboard updates overwhelm WebSocket connections at scale</td><td>Medium (30%)</td><td>Low</td><td><span class="badge b-o">MEDIUM</span></td><td>Server-Sent Events as fallback. Redis pub/sub for fan-out. Rate-limit WebSocket updates (max 2 updates/sec per client). Pagination for session lists.</td><td>Senior React Dev</td></tr>
+<tr><td>13</td><td><strong>Config Generation Bugs</strong> — Go-generated OpenSIPS .cfg has syntax errors or logic bugs</td><td>Medium (50%)</td><td>High</td><td><span class="badge b-a">HIGH</span></td><td>Template-based generation (Go templates). Validate generated config with OpenSIPS syntax check before activation. Diff view in Config Activation screen. Rollback capability.</td><td>VoIP Engineer + Tech Lead</td></tr>
+<tr><td>14</td><td><strong>Financial Calculation Errors</strong> — Rating, margin, or invoice calculations have precision errors</td><td>Low (20%)</td><td>High</td><td><span class="badge b-o">MEDIUM</span></td><td>Use shopspring/decimal (not float64) for all money. Extensive unit tests with known test vectors. Reconciliation module validates internal consistency. Financial audit in Phase 5.</td><td>Senior Go Dev</td></tr>
+<tr><td>15</td><td><strong>Regulatory Compliance</strong> — STIR/SHAKEN, PCI-DSS recording rules change during development</td><td>Low (20%)</td><td>Medium</td><td><span class="badge b-g">LOW</span></td><td>Abstract compliance rules behind configuration. PCI masking is per-rule, not hardcoded. STIR/SHAKEN uses pluggable STI-CA interface. Monitor FCC/CRTC updates quarterly.</td><td>PM + VoIP Engineer</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s12">12. Cost Estimation</h2>
+
+<h3>12.1 Team Cost by Role (Monthly)</h3>
+
+<table class="m">
+<thead><tr><th>Role</th><th>Count</th><th>Monthly Rate (USD)</th><th>Annual Cost</th><th>18-Month Cost</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Technical Lead / Architect</strong></td><td>1</td><td>$18,000</td><td>$216,000</td><td>$324,000</td><td>Staff-level Go + VoIP + system design</td></tr>
+<tr><td><strong>Senior Go Developer</strong></td><td>2.5 avg</td><td>$15,000 each</td><td>$450,000</td><td>$675,000</td><td>2 from start, 3rd from Month 5</td></tr>
+<tr><td><strong>Mid Go Developer</strong></td><td>2</td><td>$11,000 each</td><td>$264,000</td><td>$396,000</td><td>Ramp from Month 1-2</td></tr>
+<tr><td><strong>Senior React Developer</strong></td><td>2</td><td>$14,000 each</td><td>$336,000</td><td>$504,000</td><td>1 from start, 2nd from Month 3</td></tr>
+<tr><td><strong>Mid React Developer</strong></td><td>2.5 avg</td><td>$10,000 each</td><td>$300,000</td><td>$450,000</td><td>Ramp from Month 1-5</td></tr>
+<tr><td><strong>OpenSIPS / VoIP Engineer</strong></td><td>1</td><td>$16,000</td><td>$192,000</td><td>$288,000</td><td>Specialized — premium rate</td></tr>
+<tr><td><strong>DevOps / SRE Engineer</strong></td><td>1</td><td>$14,000</td><td>$168,000</td><td>$252,000</td><td>Docker, CI/CD, Patroni, monitoring</td></tr>
+<tr><td><strong>QA Engineer</strong></td><td>2</td><td>$10,000 each</td><td>$240,000</td><td>$360,000</td><td>Ramp from Month 1-3</td></tr>
+<tr><td><strong>Database Engineer</strong></td><td>1</td><td>$14,000</td><td>$168,000</td><td>$210,000</td><td>14 months (wraps Month 14)</td></tr>
+<tr><td><strong>UX/UI Designer</strong></td><td>1</td><td>$12,000</td><td>$144,000</td><td>$168,000</td><td>14 months (wraps Month 14)</td></tr>
+<tr><td><strong>Product Manager</strong></td><td>1</td><td>$15,000</td><td>$180,000</td><td>$270,000</td><td>Full 18 months</td></tr>
+<tr><td><strong>Security Engineer</strong></td><td>0.5</td><td>$8,000 (half-time)</td><td>$96,000</td><td>$64,000</td><td>8 months (Month 10-18), part-time</td></tr>
+</tbody>
+</table>
+
+<h3>12.2 Total Budget Summary</h3>
+
+<pre class="d">
+<span class="h">18-MONTH BUDGET BREAKDOWN</span>
+══════════════════════════
+
+<span class="w">Team Costs (Fully Loaded)</span>
+  Base salaries .............. $2,100,000 - $2,800,000
+  Benefits (20%) ............. $420,000 - $560,000
+  Recruiting costs ........... $80,000 - $120,000
+                              ─────────────────────
+  <span class="g">Subtotal Team:</span>              <span class="g">$2,600,000 - $3,480,000</span>
+
+<span class="w">Infrastructure Costs (18 months)</span>
+  Development environments ... $36,000   (3x dev VMs, CI runners)
+  Staging environment ........ $24,000   (HA pair for staging)
+  Production infrastructure .. $72,000   (3-node cluster for beta/GA)
+  CI/CD (GitHub Actions) ..... $12,000   (compute minutes)
+  SaaS tools ................. $18,000   (monitoring, error tracking)
+                              ─────────────────────
+  <span class="a">Subtotal Infrastructure:</span>    <span class="a">$162,000 - $250,000</span>
+
+<span class="w">Tools & Licenses</span>
+  Figma (design) ............. $3,600
+  GitHub Enterprise .......... $18,000
+  Datadog / Grafana Cloud .... $12,000
+  OpenSIPS consulting ........ $15,000   (2-week engagement)
+  SIPp test infrastructure ... $5,000
+  Security tools (ZAP Pro) ... $6,000
+  Miscellaneous .............. $10,000
+                              ─────────────────────
+  <span class="p">Subtotal Tools:</span>             <span class="p">$70,000 - $150,000</span>
+
+<span class="w">Contingency (10%)</span>
+                              <span class="r">$280,000 - $390,000</span>
+
+═══════════════════════════════════════════════════════
+<span class="w">TOTAL 18-MONTH BUDGET:</span>        <span class="w">$2,400,000 - $3,200,000</span>
+═══════════════════════════════════════════════════════
+
+<span class="a">Monthly Burn Rate:</span>
+  Months 1-3  (ramp up):  $110,000 - $130,000
+  Months 4-10 (peak):     $160,000 - $190,000
+  Months 11-14 (steady):  $155,000 - $180,000
+  Months 15-18 (wind down): $130,000 - $150,000
+  <span class="g">Average:</span>                 <span class="g">$135,000 - $180,000/month</span>
+</pre>
+
+<h3>12.3 Revenue Break-Even Analysis</h3>
+<table class="m">
+<thead><tr><th>Scenario</th><th>Customers</th><th>Avg MRR</th><th>Monthly Revenue</th><th>Break-Even</th></tr></thead>
+<tbody>
+<tr><td><strong>Conservative</strong></td><td>5 Essentials, 2 Professional</td><td>$1,500 avg</td><td>$10,500/mo</td><td>Month 36 (18 months post-GA)</td></tr>
+<tr><td><strong>Moderate</strong></td><td>10 Essentials, 5 Professional, 1 Enterprise</td><td>$2,500 avg</td><td>$40,000/mo</td><td>Month 24 (6 months post-GA)</td></tr>
+<tr><td><strong>Optimistic</strong></td><td>15 Essentials, 8 Professional, 3 Enterprise</td><td>$3,000 avg</td><td>$78,000/mo</td><td>Month 21 (3 months post-GA)</td></tr>
+</tbody>
+</table>
+
+
+<!-- ================================================================== -->
+<h2 id="s13">13. Development Standards</h2>
+
+<h3>13.1 Go Conventions</h3>
+<pre class="d">
+<span class="h">GO DEVELOPMENT STANDARDS</span>
+═════════════════════════
+
+<span class="w">Project Structure</span> (single repo, cmd/ + internal/ pattern)
+  cmd/
+    hypertel-engine/main.go      ← single binary entry point
+    hypertel-setup/main.go       ← CLI tool entry point
+    hypertel-site-agent/main.go  ← multi-site agent entry point
+  internal/
+    api/                         ← HTTP handler layer (chi router)
+      carriers.go, routes.go, cdrs.go, tenants.go, ...
+    service/                     ← Business logic layer (Go interfaces)
+      carrier_svc.go, routing_svc.go, cdr_svc.go, ...
+    db/repo/                     ← Repository layer (pgx queries)
+      carrier_repo.go, route_repo.go, cdr_repo.go, ...
+    cache/                       ← Redis cache layer
+      route_cache.go, session_cache.go, config_cache.go, ...
+    mi/                          ← OpenSIPS MI client
+      client.go, reload.go, stats.go, ...
+    config/                      ← Configuration parsing
+    model/                       ← Domain models (structs)
+    auth/                        ← Zitadel + Casbin integration
+    license/                     ← License encryption/validation
+  migrations/                    ← SQL migration files
+  deploy/                        ← Docker Compose templates, Nginx configs
+
+<span class="w">Coding Rules</span>
+  - Go 1.22+ with generics where appropriate
+  - Use <span class="g">pgx/v5</span> for PostgreSQL (not database/sql directly)
+  - Use <span class="g">shopspring/decimal</span> for all money/financial calculations
+  - Use <span class="g">slog</span> (structured logging) — no fmt.Println in production code
+  - Error wrapping with <span class="g">fmt.Errorf("context: %w", err)</span>
+  - Context propagation: every function that does I/O takes <span class="g">ctx context.Context</span> as first param
+  - Table-driven tests with <span class="g">testify/assert</span> and <span class="g">testify/require</span>
+  - Interfaces defined in the consumer package, not the provider
+  - No init() functions — explicit dependency injection in main.go
+
+<span class="w">Linting</span>
+  golangci-lint with:
+    - errcheck, govet, staticcheck, ineffassign, unused
+    - gocyclo (max complexity: 15)
+    - gosec (security scanner)
+    - gocritic, revive
+
+<span class="w">API Conventions</span>
+  - RESTful: GET (list/read), POST (create), PATCH (update), DELETE (remove)
+  - JSON response envelope: { "data": {...}, "meta": {"total": N, "page": N} }
+  - Error response: { "error": { "code": "NOT_FOUND", "message": "...", "details": [...] } }
+  - Pagination: ?page=1&per_page=50&sort=name&order=asc
+  - Filtering: ?status=active&carrier_type=vendor
+  - Versioning: /api/v1/... (URL-based, not header-based)
+  - Rate limiting: per-edition API key, returned in X-RateLimit-* headers
+</pre>
+
+<h3>13.2 React/TypeScript Conventions</h3>
+<pre class="d">
+<span class="h">REACT/TYPESCRIPT STANDARDS</span>
+═══════════════════════════
+
+<span class="w">Project Structure</span> (micro-frontend shell with module bundles)
+  portal/
+    src/
+      shell/                     ← Micro-frontend shell (router, layout, auth)
+        App.tsx, Layout.tsx, Sidebar.tsx, AuthProvider.tsx
+      shared/                    ← Shared component library
+        components/
+          DataTable.tsx           ← Sortable, filterable, paginated table
+          FormBuilder.tsx         ← Dynamic form from schema
+          Modal.tsx, Toast.tsx    ← Overlay components
+          Chart.tsx               ← Recharts wrapper
+          StatusBadge.tsx         ← Health/status indicators
+          CodeEditor.tsx          ← Monaco-based config editor
+        hooks/
+          useApi.ts               ← TanStack Query wrapper
+          useWebSocket.ts         ← WebSocket connection manager
+          useAuth.ts              ← Zitadel auth context
+          useFeatureGate.ts       ← License/edition feature check
+        utils/
+          format.ts               ← Date, number, SIP formatting
+          validation.ts           ← Zod schemas for forms
+      modules/
+        m1-core/                  ← M1 screens (lazy-loaded)
+        m2-routing/               ← M2 screens
+        m3-interconnect/          ← M3 screens
+        ...each module is a lazy-loaded bundle
+
+<span class="w">Coding Rules</span>
+  - React 18 with functional components and hooks only
+  - TypeScript strict mode — no <span class="r">any</span>, no <span class="r">ts-ignore</span>
+  - <span class="g">TanStack Query v5</span> for all API calls (no manual fetch/useEffect)
+  - <span class="g">Zustand</span> for global state (auth, theme, sidebar)
+  - <span class="g">Zod</span> for runtime validation of API responses and form inputs
+  - <span class="g">React Hook Form</span> + Zod resolver for all forms
+  - CSS Modules or Tailwind CSS (team decision in Phase 1)
+  - <span class="g">Recharts</span> for charts and dashboards
+  - Accessibility: ARIA labels on interactive elements, keyboard navigation
+  - No barrel exports (index.ts re-exports) — direct imports only
+
+<span class="w">Component Guidelines</span>
+  - All components in shared/ are design-system primitives
+  - Module screens import from shared/ — never from other modules
+  - Every screen has: loading skeleton, error boundary, empty state
+  - Tables: server-side pagination and sorting (not client-side for large datasets)
+  - Forms: optimistic updates with rollback on error
+  - Feature gating: useFeatureGate('m2.qoe.asr_routing') returns boolean
+</pre>
+
+<h3>13.3 Git & Branching Strategy</h3>
+<pre class="d">
+<span class="h">GIT WORKFLOW — TRUNK-BASED DEVELOPMENT</span>
+════════════════════════════════════════
+
+<span class="w">Branch Strategy</span>
+  main              ← Production-ready, always deployable
+  release/v1.0      ← Release branch (created from main at release time)
+  feat/HT-123-desc  ← Feature branches (short-lived, < 3 days)
+  fix/HT-456-desc   ← Bug fix branches
+  chore/desc        ← Maintenance (deps, CI, docs)
+
+<span class="w">PR Rules</span>
+  - Every change via PR (no direct commits to main)
+  - 2 approvals required (1 must be senior/lead)
+  - All CI checks must pass before merge
+  - Squash merge to main (clean history)
+  - Branch names include Jira/Linear ticket number
+
+<span class="w">Commit Message Format</span>
+  type(scope): description
+
+  Types: feat, fix, refactor, test, chore, docs, perf, ci
+  Scope: m1, m2, m3, m4, m5, m6, m7, m8, infra, portal, engine, setup
+
+  Examples:
+    feat(m2): implement QoE-based route disable for ASR threshold
+    fix(m1): correct CDR partition creation for month boundary
+    test(m3): add CDR reconciliation matching tolerance tests
+    chore(infra): upgrade PostgreSQL to 16.2 in Docker Compose
+
+<span class="w">CI Pipeline (GitHub Actions)</span>
+  On every PR:
+    1. Lint (golangci-lint + eslint)
+    2. Unit tests (go test ./... + vitest)
+    3. Integration tests (testcontainers — PostgreSQL + Redis)
+    4. Build (Go binary + React bundle)
+    5. Security scan (gosec + trivy)
+    6. API contract validation (OpenAPI)
+
+  On merge to main:
+    7. Build Docker images (multi-arch: amd64, arm64)
+    8. Push to container registry
+    9. Deploy to staging environment
+    10. Run E2E tests (Playwright) against staging
+    11. Run SIPp tests against staging
+
+<span class="w">Release Process</span>
+  1. Create release/vX.Y branch from main
+  2. Version bump (semver)
+  3. Run full test suite including load tests
+  4. Build release Docker images with version tag
+  5. Generate changelog from commits
+  6. Tag release in Git
+  7. Push release images to production registry
+  8. Deploy to production via hypertel-setup upgrade
+</pre>
+
+<h3>13.4 API Versioning Strategy</h3>
+<table class="m">
+<thead><tr><th>Principle</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td><strong>URL-based versioning</strong></td><td><code>/api/v1/</code> prefix for all endpoints</td></tr>
+<tr><td><strong>Backward compatibility</strong></td><td>v1 endpoints never remove fields or change types. New fields are additive.</td></tr>
+<tr><td><strong>Deprecation</strong></td><td>Deprecated endpoints return <code>Sunset</code> header with removal date. 6-month minimum notice.</td></tr>
+<tr><td><strong>Breaking changes</strong></td><td>Create <code>/api/v2/</code> namespace. Run v1 and v2 in parallel for 12 months.</td></tr>
+<tr><td><strong>Internal APIs</strong></td><td><code>/api/internal/</code> namespace for OpenSIPS callbacks. No stability guarantee.</td></tr>
+<tr><td><strong>Rate limiting</strong></td><td>Essentials: 100 req/min. Professional: 500 req/min. Enterprise: 2000 req/min. Platform API: unlimited.</td></tr>
+</tbody>
+</table>
+
+<h3>13.5 Code Review Checklist</h3>
+<ul>
+<li><strong>Correctness:</strong> Does the code do what the story describes? Edge cases handled?</li>
+<li><strong>Security:</strong> SQL injection (parameterized queries only), XSS (React auto-escapes), RBAC check on endpoint, tenant isolation (RLS), no secrets in code</li>
+<li><strong>Performance:</strong> N+1 queries? Missing indexes? Unbounded queries (always paginate)? Redis cache considered?</li>
+<li><strong>Error handling:</strong> All errors wrapped with context? No swallowed errors? User-facing error messages are helpful?</li>
+<li><strong>Testing:</strong> Unit tests for new logic? Integration test for new endpoint? Existing tests still pass?</li>
+<li><strong>Logging:</strong> Structured logs (slog) with request ID, tenant ID? No PII in logs (no passwords, tokens, card numbers)?</li>
+<li><strong>Documentation:</strong> OpenAPI spec updated? Code comments for non-obvious logic?</li>
+<li><strong>License gating:</strong> New feature checks LicenseService for feature toggle?</li>
+<li><strong>Audit trail:</strong> CUD operations emit AuditService events?</li>
+</ul>
+
+<h3>13.6 Dependency Management</h3>
+<table class="m">
+<thead><tr><th>Dependency</th><th>Version Policy</th><th>Update Frequency</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Go standard library</strong></td><td>Latest stable Go release</td><td>Monthly (minor), quarterly (major)</td><td>Go 1.22+ required for range-over-func and enhanced HTTP routing</td></tr>
+<tr><td><strong>pgx/v5</strong></td><td>Latest patch, evaluate minor</td><td>Monthly</td><td>PostgreSQL driver — critical path, test thoroughly before upgrade</td></tr>
+<tr><td><strong>chi router</strong></td><td>Latest stable v5</td><td>Quarterly</td><td>HTTP router — stable API, infrequent breaking changes</td></tr>
+<tr><td><strong>shopspring/decimal</strong></td><td>Latest stable</td><td>Quarterly</td><td>Financial calculations — verify rounding behavior on upgrade</td></tr>
+<tr><td><strong>React</strong></td><td>Latest stable 18.x, evaluate 19</td><td>Monthly (patch), quarterly (minor)</td><td>No early adoption of major versions until ecosystem catches up</td></tr>
+<tr><td><strong>TanStack Query</strong></td><td>Latest stable v5</td><td>Monthly</td><td>API data fetching — core dependency, test cache behavior on upgrade</td></tr>
+<tr><td><strong>Zustand</strong></td><td>Latest stable v4/v5</td><td>Quarterly</td><td>State management — small API surface, low upgrade risk</td></tr>
+<tr><td><strong>Recharts</strong></td><td>Latest stable v2</td><td>Quarterly</td><td>Charts — test visual regression on upgrade</td></tr>
+<tr><td><strong>Docker images</strong></td><td>Pin to specific digest</td><td>Monthly security patches</td><td>OpenSIPS, RTPEngine, PostgreSQL, Redis — pin versions, test before bump</td></tr>
+</tbody>
+</table>
+
+<h3>13.7 Environment Configuration</h3>
+<pre class="d">
+<span class="h">ENVIRONMENT VARIABLES — CONFIGURATION HIERARCHY</span>
+══════════════════════════════════════════════════
+
+<span class="w">Priority (highest to lowest):</span>
+  1. Environment variables (runtime override)
+  2. .env file (deployment-specific)
+  3. config.yaml (default configuration)
+
+<span class="w">Required Environment Variables:</span>
+  HYPERTEL_DB_HOST ............. PostgreSQL host (default: localhost)
+  HYPERTEL_DB_PORT ............. PostgreSQL port (default: 5432)
+  HYPERTEL_DB_NAME ............. Database name (default: hypertel)
+  HYPERTEL_DB_USER ............. Database user
+  HYPERTEL_DB_PASSWORD ......... Database password (from secret manager)
+  HYPERTEL_REDIS_URL ........... Redis connection URL
+  HYPERTEL_ZITADEL_DOMAIN ..... Zitadel instance domain
+  HYPERTEL_ZITADEL_CLIENT_ID .. OIDC client ID
+  HYPERTEL_JWT_SECRET .......... JWT signing secret (256-bit minimum)
+  HYPERTEL_ENCRYPTION_KEY ..... AES-256 key for password/secret encryption
+  HYPERTEL_OPENSIPS_MI_URL .... OpenSIPS MI endpoint (default: http://localhost:8888)
+  HYPERTEL_RTPENGINE_NG_URL ... RTPEngine ng control (default: udp://localhost:2223)
+  HYPERTEL_LICENSE_KEY ......... License activation key (or path to .lic file)
+  HYPERTEL_LOG_LEVEL ........... Logging level: debug, info, warn, error
+  HYPERTEL_LOG_FORMAT .......... Log format: json, text (default: json in prod)
+
+<span class="w">Optional Environment Variables:</span>
+  HYPERTEL_NEXUS_API_URL ...... Nexus BSS API for online license validation
+  HYPERTEL_SMTP_HOST .......... SMTP server for notifications
+  HYPERTEL_SMTP_PORT .......... SMTP port (default: 587)
+  HYPERTEL_SMTP_USER .......... SMTP username
+  HYPERTEL_SMTP_PASSWORD ...... SMTP password
+  HYPERTEL_CLAUDE_API_KEY ..... Claude API key for M8 AI Operations
+  HYPERTEL_CLICKHOUSE_URL ..... ClickHouse URL for CDR analytics (optional)
+  HYPERTEL_HOMER_HEP_URL ..... Homer HEP endpoint for SIP capture
+  HYPERTEL_SNMP_COMMUNITY ..... SNMP community string for trap sending
+  HYPERTEL_SYSLOG_HOST ........ Remote syslog server for event forwarding
+</pre>
+
+<h3>13.8 Monitoring & Observability Standards</h3>
+<table class="m">
+<thead><tr><th>Layer</th><th>Tool</th><th>Metrics / Signals</th><th>Alert Thresholds</th></tr></thead>
+<tbody>
+<tr><td><strong>Application (Go)</strong></td><td>Prometheus exporter (:9100)</td><td>hypertel_active_sessions, hypertel_cps_current, hypertel_route_lookup_duration_seconds, hypertel_cdr_processed_total, hypertel_api_request_duration_seconds</td><td>CPS > 90% capacity, route lookup > 10ms p99, error rate > 1%</td></tr>
+<tr><td><strong>Application (React)</strong></td><td>Browser Performance API</td><td>Page load time, API call latency, WebSocket reconnections, JavaScript errors</td><td>Page load > 3s, JS error rate > 0.1%</td></tr>
+<tr><td><strong>SIP (OpenSIPS)</strong></td><td>OpenSIPS MI + Prometheus exporter</td><td>Active dialogs, registrations, failed transactions, reply codes, load average</td><td>Failed transactions > 5%, memory > 80%, load > 0.8</td></tr>
+<tr><td><strong>Media (RTPEngine)</strong></td><td>RTPEngine stats endpoint</td><td>Active media sessions, transcoding count, packet loss, jitter</td><td>Packet loss > 2%, active sessions > 90% capacity</td></tr>
+<tr><td><strong>Database</strong></td><td>pg_stat_statements + pg_exporter</td><td>Query latency p99, connections active/idle, replication lag, table sizes, deadlocks</td><td>Replication lag > 1s, connections > 80% pool, deadlocks > 0, slow queries > 100ms</td></tr>
+<tr><td><strong>Redis</strong></td><td>Redis exporter</td><td>Memory usage, connected clients, hit/miss ratio, pub/sub channels, keyspace</td><td>Memory > 80%, hit ratio < 90%, connected clients > 500</td></tr>
+<tr><td><strong>Infrastructure</strong></td><td>Node exporter</td><td>CPU usage, memory, disk I/O, network, file descriptors</td><td>CPU > 85%, memory > 90%, disk > 85%, file descriptors > 80%</td></tr>
+<tr><td><strong>Logs</strong></td><td>Structured JSON → stdout → collector</td><td>Error count by service, panic recovery events, auth failures, license violations</td><td>Panic events > 0, auth failures > 10/min, license violations > 0</td></tr>
+</tbody>
+</table>
+
+<h3>13.9 Incident Response Runbook</h3>
+<pre class="d">
+<span class="h">INCIDENT SEVERITY LEVELS</span>
+═════════════════════════
+
+<span class="r">SEV-1: Total System Outage</span>
+  Definition: No calls processing, portal inaccessible
+  Response time: 15 minutes
+  Actions:
+    1. Check Docker container health: docker compose ps
+    2. Check PostgreSQL: hypertel-setup health components postgresql
+    3. Check Redis: hypertel-setup health components redis
+    4. Check OpenSIPS: hypertel-setup health components opensips
+    5. If HA: verify Patroni leader election, trigger manual failover if needed
+    6. Last resort: restore from latest backup
+
+<span class="a">SEV-2: Degraded Service</span>
+  Definition: Calls processing with errors (high failure rate, QoE degradation)
+  Response time: 30 minutes
+  Actions:
+    1. Check route lookup latency (Grafana dashboard)
+    2. Check carrier health (SIP OPTIONS ping status)
+    3. Review recent config changes (audit log)
+    4. If config-related: rollback last config activation
+    5. Check CDR processing backlog in Redis
+
+<span class="p">SEV-3: Feature Malfunction</span>
+  Definition: Specific feature not working (e.g., reports, recording, AI chat)
+  Response time: 2 hours
+  Actions:
+    1. Check specific service logs: docker compose logs hypertel-engine
+    2. Verify feature is licensed and enabled
+    3. Check external dependencies (Claude API, SMTP, SFTP)
+    4. Apply workaround if available, escalate to engineering
+
+<span class="g">SEV-4: Minor Issue</span>
+  Definition: Cosmetic, documentation, or non-blocking issue
+  Response time: Next business day
+  Actions:
+    1. Create ticket in issue tracker
+    2. Assign to next sprint if prioritized
+</pre>
+
+<h3>13.10 Documentation Deliverables</h3>
+<table class="m">
+<thead><tr><th>Document</th><th>Audience</th><th>Delivered By</th><th>Format</th></tr></thead>
+<tbody>
+<tr><td><strong>API Reference</strong></td><td>Developers, API consumers</td><td>Beta (Month 12)</td><td>OpenAPI 3.1 spec + Redoc/Swagger UI hosted at /docs</td></tr>
+<tr><td><strong>Administrator Guide</strong></td><td>IT administrators, operators</td><td>GA (Month 16)</td><td>HTML/PDF — installation, configuration, day-2 operations</td></tr>
+<tr><td><strong>Deployment Guide</strong></td><td>DevOps engineers</td><td>GA (Month 16)</td><td>HTML/PDF — single VM, HA pair, cluster, cloud, on-prem</td></tr>
+<tr><td><strong>User Guide</strong></td><td>End users (carrier operations)</td><td>GA (Month 16)</td><td>HTML/PDF — screen-by-screen walkthrough, common workflows</td></tr>
+<tr><td><strong>Release Notes</strong></td><td>All customers</td><td>Each release</td><td>Changelog — features, fixes, known issues, upgrade instructions</td></tr>
+<tr><td><strong>Architecture Decision Records</strong></td><td>Engineering team</td><td>Ongoing</td><td>Markdown ADRs in /docs/adr/ — decision, context, consequences</td></tr>
+<tr><td><strong>Runbook</strong></td><td>Support engineers, SRE</td><td>GA (Month 16)</td><td>Internal wiki — incident response, common issues, escalation paths</td></tr>
+<tr><td><strong>SIP Interop Matrix</strong></td><td>Pre-sales, support</td><td>GA (Month 16)</td><td>Spreadsheet — tested carrier/platform combinations, known workarounds</td></tr>
+</tbody>
+</table>
+
+<h3>13.11 Definition of Ready (Per Story)</h3>
+<ul>
+<li><strong>Acceptance criteria:</strong> Clear, measurable criteria written in Given/When/Then format</li>
+<li><strong>Design:</strong> Figma mockup approved for screens; API contract defined for backend stories</li>
+<li><strong>Dependencies:</strong> All blocking dependencies identified and either complete or have a known workaround</li>
+<li><strong>Estimation:</strong> Story pointed by at least 2 team members; stories above 8 SP are split</li>
+<li><strong>Test scenarios:</strong> Key test cases identified during grooming (at minimum: happy path + 2 error paths)</li>
+<li><strong>Edition gating:</strong> Feature toggle type (Core/On-Off/Add-on) documented; edition availability confirmed</li>
+<li><strong>Data model:</strong> Any new DB columns or tables documented with types and constraints</li>
+</ul>
+
+<div class="co co-g" style="margin-top:2rem;margin-bottom:1rem">
+<strong>Document Revision History</strong><br>
+Version 1.0 — December 2026 — Initial creation covering all 13 sections.<br>
+This is a living document. Update after each phase milestone with actuals vs. plan.
+</div>
+
+
+</div>
+</body>
+</html>

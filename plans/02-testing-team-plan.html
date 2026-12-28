@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Testing Strategy & Team Resource Plan</title>
+<meta name="claude:search" content="HyperTel SBC comprehensive testing strategy covering test pyramid, module-by-module test matrices for all 8 modules (210 features), RBAC testing for 11 roles across 93 screens, license gating tests, SIP/telecom testing with SIPp, database testing (PostgreSQL RLS, Patroni failover, partitioning), API testing, frontend testing (micro-frontend, dynamic menus), 50 E2E test scenarios, performance benchmarks. Team resource plan with development team structure (20+ roles), 4-phase development timeline, sprint structure, CI/CD pipeline, development environment setup, delivery milestones from MVP to GA.">
+<style>
+:root{
+  --bg:#06090f;--s:#0d1117;--s2:#161b22;--s3:#1c2333;--b:#21262d;--b2:#30363d;
+  --t:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --a:#58a6ff;--a2:#79c0ff;--a3:#388bfd;
+  --g:#3fb950;--gb:rgba(63,185,80,.12);
+  --am:#d29922;--ab:rgba(210,153,34,.12);
+  --r:#f85149;--rb:rgba(248,81,73,.12);
+  --p:#bc8cff;--pb:rgba(188,140,255,.12);
+  --c:#39d2c0;--cb:rgba(57,210,192,.12);
+  --o:#f0883e;--ob:rgba(240,136,62,.12);
+  --pk:#f472b6;--pkb:rgba(244,114,182,.12);
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --fm:'JetBrains Mono','Fira Code',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--ff);background:var(--bg);color:var(--t);line-height:1.65;padding:1.5rem}
+.ctr{max-width:1500px;margin:0 auto}
+h1{font-size:1.75rem;color:#fff;margin-bottom:.35rem}
+h2{font-size:1.3rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--b)}
+h3{font-size:1.05rem;color:var(--a2);margin:1.75rem 0 .75rem}
+h4{font-size:.9rem;color:#fff;margin:1.25rem 0 .5rem}
+.sub{color:var(--t2);font-size:.92rem;margin-bottom:2rem;max-width:120ch}
+p{margin:.6rem 0;max-width:100ch}
+ul,ol{margin:.6rem 0 .6rem 1.5rem;max-width:100ch}
+li{margin:.3rem 0}
+strong{color:#fff}
+a{color:var(--a);text-decoration:none}
+a:hover{text-decoration:underline}
+pre.d{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;overflow-x:auto;font-family:var(--fm);font-size:.82rem;line-height:1.55;margin:1rem 0;color:var(--t2)}
+pre.d .h{color:var(--a2);font-weight:700}
+pre.d .a{color:var(--g)}
+pre.d .w{color:var(--am)}
+pre.d .e{color:var(--r)}
+pre.d .p{color:var(--p)}
+pre.d .c{color:var(--c)}
+pre.d .o{color:var(--o)}
+code{font-family:var(--fm);font-size:.85em;background:var(--s2);padding:.15em .4em;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.85rem}
+th{background:var(--s2);color:var(--a2);padding:.5rem .6rem;text-align:left;border:1px solid var(--b);font-weight:600;white-space:nowrap;font-size:.8rem}
+td{padding:.45rem .6rem;border:1px solid var(--b);vertical-align:top}
+tr:nth-child(even){background:var(--s)}
+td.g{color:var(--g);font-weight:600}
+td.r{color:var(--r);font-weight:600}
+td.am{color:var(--am);font-weight:600}
+td.p{color:var(--p);font-weight:600}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.78rem;font-weight:600}
+.b-g{background:var(--gb);color:var(--g)}
+.b-a{background:var(--ab);color:var(--am)}
+.b-r{background:var(--rb);color:var(--r)}
+.b-p{background:var(--pb);color:var(--p)}
+.b-c{background:var(--cb);color:var(--c)}
+.b-o{background:var(--ob);color:var(--o)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;margin:1rem 0}
+.card h4{margin-top:0}
+.toc{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1.25rem;margin:1.5rem 0}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:.35rem 0}
+.toc a{color:var(--a);font-size:.9rem}
+.note{background:var(--s2);border-left:3px solid var(--a3);padding:.75rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.warn{background:var(--s2);border-left:3px solid var(--am);padding:.75rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.p0{color:var(--r);font-weight:700}
+.p1{color:var(--o);font-weight:600}
+.p2{color:var(--am);font-weight:500}
+.p3{color:var(--t3)}
+.stat-row{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:1rem 1.25rem;flex:1;min-width:140px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:700;color:var(--a)}
+.stat .lbl{font-size:.75rem;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="ctr">
+
+<h1>HyperTel SBC — Testing Strategy & Team Resource Plan</h1>
+<p class="sub">Exhaustive testing strategy covering 210 features across 8 modules, 93 screens, 11 RBAC roles, 3 license editions, 8 add-ons, SIP/telecom compliance, and performance benchmarks. Paired with a complete team resource plan: roles, phases, timeline, CI/CD, and delivery milestones from MVP to GA.</p>
+
+<div class="stat-row">
+<div class="stat"><div class="num">210</div><div class="lbl">Features to Test</div></div>
+<div class="stat"><div class="num">93</div><div class="lbl">Screens</div></div>
+<div class="stat"><div class="num">11</div><div class="lbl">RBAC Roles</div></div>
+<div class="stat"><div class="num">3</div><div class="lbl">Editions</div></div>
+<div class="stat"><div class="num">8</div><div class="lbl">Add-ons</div></div>
+<div class="stat"><div class="num">~2,400</div><div class="lbl">Test Cases (estimated)</div></div>
+</div>
+
+<div class="toc">
+<h3>Contents</h3>
+<ul>
+<li><strong>Part 1: Testing Strategy</strong></li>
+<li><a href="#s1">1. Test Pyramid & Coverage Requirements</a></li>
+<li><a href="#s2">2. Module-by-Module Test Matrix (M1–M8)</a></li>
+<li><a href="#s3">3. RBAC Testing Matrix (11 Roles × 93 Screens)</a></li>
+<li><a href="#s4">4. License Gating Tests (3 Editions × 8 Add-ons)</a></li>
+<li><a href="#s5">5. SIP/Telecom-Specific Testing</a></li>
+<li><a href="#s6">6. Database Testing</a></li>
+<li><a href="#s7">7. API Testing</a></li>
+<li><a href="#s8">8. Frontend Testing</a></li>
+<li><a href="#s9">9. Integration & E2E Test Scenarios (Top 50)</a></li>
+<li><a href="#s10">10. Performance Benchmarks & Targets</a></li>
+<li>&nbsp;</li>
+<li><strong>Part 2: Team Resource Plan</strong></li>
+<li><a href="#s11">11. Development Team Structure</a></li>
+<li><a href="#s12">12. Development Phases & Timeline</a></li>
+<li><a href="#s13">13. Sprint Structure & Definition of Done</a></li>
+<li><a href="#s14">14. CI/CD Pipeline Architecture</a></li>
+<li><a href="#s15">15. Development Environment Setup</a></li>
+<li><a href="#s16">16. Knowledge Requirements & Training</a></li>
+<li><a href="#s17">17. Delivery Milestones (MVP → GA)</a></li>
+</ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- PART 1: TESTING STRATEGY -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+
+<h2 id="s1">1. Test Pyramid & Coverage Requirements</h2>
+
+<pre class="d">
+<span class="h">TEST PYRAMID — HyperTel SBC</span>
+═══════════════════════════════
+
+                    /\
+                   /  \          <span class="e">E2E Tests (SIP + UI + API)</span>
+                  / 5% \         50 scenarios, run on deploy
+                 /──────\
+                / Integr \       <span class="w">Integration Tests</span>
+               /   15%    \      Service ↔ DB, Redis, OpenSIPS, Zitadel
+              /────────────\
+             /  Component   \    <span class="a">Component Tests</span>
+            /     20%        \   React components, Go service handlers
+           /──────────────────\
+          /    Unit Tests       \ <span class="c">Unit Tests (60% of test count)</span>
+         /       60%             \ Go functions, Casbin policies, utils
+        /──────────────────────────\
+</pre>
+
+<table>
+<thead><tr><th>Test Layer</th><th>Target Coverage</th><th>Framework / Tool</th><th>Run Frequency</th><th>Avg Duration</th></tr></thead>
+<tbody>
+<tr><td><strong>Unit Tests</strong></td><td>≥ 80% line coverage</td><td>Go: <code>testing</code> + <code>testify</code> | React: <code>Vitest</code></td><td>Every commit (CI)</td><td>&lt; 2 min</td></tr>
+<tr><td><strong>Component Tests</strong></td><td>All React components, all Go handlers</td><td>React: <code>Testing Library</code> | Go: <code>httptest</code></td><td>Every commit (CI)</td><td>&lt; 3 min</td></tr>
+<tr><td><strong>Integration Tests</strong></td><td>All service boundaries</td><td>Go: <code>testcontainers-go</code> (PostgreSQL, Redis)</td><td>Every PR merge</td><td>&lt; 10 min</td></tr>
+<tr><td><strong>E2E Tests</strong></td><td>50 critical user journeys</td><td><code>Playwright</code> (UI) + <code>SIPp</code> (SIP) + Go API tests</td><td>Nightly + pre-release</td><td>&lt; 30 min</td></tr>
+<tr><td><strong>Performance Tests</strong></td><td>CPS, concurrent sessions, API latency</td><td><code>SIPp</code> (SIP load) + <code>k6</code> (HTTP load)</td><td>Weekly + pre-release</td><td>1–24 hours</td></tr>
+<tr><td><strong>Security Tests</strong></td><td>OWASP Top 10, auth/authz</td><td><code>gosec</code>, <code>Trivy</code>, custom RBAC test suite</td><td>Every PR + weekly scan</td><td>&lt; 15 min</td></tr>
+<tr><td><strong>Contract Tests</strong></td><td>API schema validation</td><td>OpenAPI schema diff + Go <code>httptest</code></td><td>Every PR</td><td>&lt; 1 min</td></tr>
+</tbody>
+</table>
+
+<h3>Coverage Targets by Component</h3>
+<table>
+<thead><tr><th>Component</th><th>Unit Coverage</th><th>Integration Coverage</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td><strong>Go Routing Engine</strong></td><td>≥ 90%</td><td>≥ 80%</td><td>Core business logic — routing decisions, rate lookup, CDR generation</td></tr>
+<tr><td><strong>Casbin Authorization</strong></td><td>100% (all policies)</td><td>≥ 95%</td><td>Security-critical — every role × resource × action must be tested</td></tr>
+<tr><td><strong>License Gate</strong></td><td>100%</td><td>≥ 90%</td><td>Revenue-critical — wrong gating = revenue loss or unauthorized access</td></tr>
+<tr><td><strong>OpenSIPS Integration</strong></td><td>≥ 70%</td><td>≥ 90%</td><td>Heavy integration — unit tests limited, integration tests critical</td></tr>
+<tr><td><strong>React Portal</strong></td><td>≥ 75%</td><td>—</td><td>UI components, hooks, state management</td></tr>
+<tr><td><strong>Micro-Frontend Shell</strong></td><td>≥ 85%</td><td>≥ 80%</td><td>Module loading, routing, auth context propagation</td></tr>
+<tr><td><strong>Database Migrations</strong></td><td>—</td><td>100% (every migration)</td><td>Up + down migration must both succeed on test data</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s2">2. Module-by-Module Test Matrix</h2>
+
+<h3>2.1 M1 — Core SBC (62 features, 39 screens)</h3>
+
+<h4>SIP Signaling (Features #1–#14)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature</th><th>Test Types</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>B2BUA Engine</td><td>Unit, Integration, E2E, Perf</td><td>+ INVITE/BYE flow, + re-INVITE, + topology hiding verification, - malformed SIP, - oversized headers, Edge: 1000 concurrent dialogs</td><td class="p0">P0</td></tr>
+<tr><td>2</td><td>SIP Proxy Mode</td><td>Unit, Integration, E2E</td><td>+ Stateful proxy routing, + stateless pass-through, - missing Via header, Edge: proxy loop detection</td><td class="p0">P0</td></tr>
+<tr><td>3</td><td>SIP Registrar</td><td>Unit, Integration, E2E</td><td>+ REGISTER/200 OK, + auth challenge (401), + expiry refresh, - expired registration, - wrong credentials, Edge: 500 registrations/sec</td><td class="p0">P0</td></tr>
+<tr><td>4</td><td>Multi-Protocol Transport</td><td>Unit, Integration</td><td>+ UDP/TCP/TLS/WSS listening, + per-interface config, - bind to used port, Edge: TLS handshake under load</td><td class="p0">P0</td></tr>
+<tr><td>5</td><td>IPv6 Support</td><td>Integration, E2E</td><td>+ Dual-stack call, + IPv4→IPv6 interworking, - IPv6-only to IPv4-only without NAT, Edge: DNS AAAA resolution</td><td class="p2">P2</td></tr>
+<tr><td>6</td><td>DNS SRV/NAPTR</td><td>Unit, Integration</td><td>+ SRV record resolution, + NAPTR selection, + failover to next SRV, - DNS timeout, Edge: DNS cache TTL expiry during call</td><td class="p1">P1</td></tr>
+<tr><td>7</td><td>SIP OPTIONS Ping</td><td>Unit, Integration</td><td>+ Keepalive success, + failure threshold → carrier down, + recovery detection, - OPTIONS flood, Edge: 100 carriers simultaneous ping</td><td class="p0">P0</td></tr>
+<tr><td>8</td><td>REFER Handling</td><td>Integration, E2E</td><td>+ Passthrough transfer, + consumption (B2BUA handles), + rejection, - REFER to invalid target</td><td class="p2">P2</td></tr>
+<tr><td>9</td><td>100rel (PRACK)</td><td>Integration</td><td>+ PRACK for 183, + negotiation via Supported header, - PRACK timeout</td><td class="p2">P2</td></tr>
+<tr><td>10</td><td>SIP UPDATE</td><td>Integration</td><td>+ Mid-dialog codec change, + hold/unhold, - UPDATE without session</td><td class="p2">P2</td></tr>
+<tr><td>11</td><td>Session Timers</td><td>Unit, Integration</td><td>+ Timer refresh, + session expiry → BYE, + per-trunk override, - timer mismatch between endpoints</td><td class="p1">P1</td></tr>
+<tr><td>12</td><td>Early Media Control</td><td>Integration, E2E</td><td>+ Allow 183 media, + block early media, + gate mode, - early media on rejected calls</td><td class="p2">P2</td></tr>
+<tr><td>13</td><td>Privacy/PAI Handling</td><td>Unit, Integration</td><td>+ Strip P-Asserted-Identity, + anonymous caller, + privacy passthrough, - PAI injection</td><td class="p1">P1</td></tr>
+<tr><td>14</td><td>Interop Mode Presets</td><td>Integration, E2E</td><td>+ BroadSoft preset, + MS Teams preset, + Cisco preset, + Avaya preset, - conflicting presets</td><td class="p2">P2</td></tr>
+</tbody>
+</table>
+
+<h4>Media Handling (Features #15–#27)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature</th><th>Test Types</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>15</td><td>RTPEngine Integration</td><td>Integration, E2E, Perf</td><td>+ Kernel-mode relay, + control socket, + graceful restart, - RTPEngine crash recovery, Edge: 5000 concurrent streams</td><td class="p0">P0</td></tr>
+<tr><td>16</td><td>Media Realms</td><td>Unit, Integration</td><td>+ Zone isolation, + per-realm IP/port ranges, + DSCP marking, - overlapping port ranges</td><td class="p0">P0</td></tr>
+<tr><td>17</td><td>Transcoding</td><td>Integration, E2E</td><td>+ G.711↔G.729, + Opus↔G.711, - unsupported codec pair, Edge: 100 concurrent transcoding sessions</td><td class="p1">P1</td></tr>
+<tr><td>18</td><td>Codec Negotiation</td><td>Unit, Integration</td><td>+ Priority ordering, + deny list enforcement, + ptime negotiation, - no matching codec → 488</td><td class="p0">P0</td></tr>
+<tr><td>19</td><td>DTMF Handling</td><td>Integration, E2E</td><td>+ RFC 2833 passthrough, + in-band detection, + SIP INFO conversion, - DTMF mode mismatch</td><td class="p1">P1</td></tr>
+<tr><td>20</td><td>T.38 Fax Relay</td><td>Integration, E2E</td><td>+ T.38 passthrough, + audio↔T.38 gateway, - fax over compressed codec</td><td class="p2">P2</td></tr>
+<tr><td>21</td><td>SRTP/SDES</td><td>Integration, E2E</td><td>+ SRTP key exchange, + RTP↔SRTP interworking, - SRTP key mismatch, Edge: SRTP + transcoding</td><td class="p1">P1</td></tr>
+<tr><td>22</td><td>DTLS-SRTP</td><td>Integration, E2E</td><td>+ WebRTC DTLS handshake, + ICE-lite, - DTLS certificate mismatch</td><td class="p2">P2</td></tr>
+<tr><td>23</td><td>Silence Suppression</td><td>Integration</td><td>+ VAD enable/disable, + comfort noise, - CNG with incompatible codec</td><td class="p3">P3</td></tr>
+<tr><td>24</td><td>Built-in Recording</td><td>Integration, E2E</td><td>+ Global record-all, + selective policy, + WAV/MP3 output, - recording storage full, Edge: recording + transcoding</td><td class="p1">P1</td></tr>
+<tr><td>25</td><td>SIPREC Protocol</td><td>Integration, E2E</td><td>+ SIPREC session establishment, + metadata exchange, - external recorder unavailable</td><td class="p2">P2</td></tr>
+<tr><td>26</td><td>RTCP Monitoring</td><td>Integration</td><td>+ Jitter/packet loss/RTT collection, + per-session stats, - RTCP disabled endpoint</td><td class="p0">P0</td></tr>
+<tr><td>27</td><td>Video Passthrough</td><td>Integration</td><td>+ H.264 passthrough, + VP8 passthrough, - video + audio-only endpoint</td><td class="p3">P3</td></tr>
+</tbody>
+</table>
+
+<h4>Security (Features #28–#36)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature</th><th>Test Types</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>28</td><td>TLS Management</td><td>Unit, Integration</td><td>+ TLS 1.2/1.3, + cert lifecycle, + CSR generation, + trusted CA, - expired cert, - self-signed rejection</td><td class="p0">P0</td></tr>
+<tr><td>29</td><td>Mutual TLS</td><td>Integration</td><td>+ Client cert verification, + cert chain validation, - revoked client cert</td><td class="p1">P1</td></tr>
+<tr><td>30</td><td>IP Access Control</td><td>Unit, Integration</td><td>+ Whitelist allows, + blacklist denies, + bulk import, - IP spoof attempt</td><td class="p0">P0</td></tr>
+<tr><td>31</td><td>DoS Protection</td><td>Integration, Perf</td><td>+ Rate limiting enforced, + SIPVicious detection, + auto-blacklist, Edge: 10K SIP flood</td><td class="p0">P0</td></tr>
+<tr><td>32</td><td>Trust Tiers</td><td>Unit, Integration</td><td>+ 3-tier model, + auto-demotion, + per-carrier trust, - tier bypass attempt</td><td class="p1">P1</td></tr>
+<tr><td>33</td><td>STIR/SHAKEN</td><td>Integration, E2E</td><td>+ A/B/C attestation signing, + verification, + STI-CA integration, - invalid PASSporT</td><td class="p1">P1</td></tr>
+<tr><td>34</td><td>IP/Number Blacklists</td><td>Unit, Integration</td><td>+ Manual blacklist, + auto-generated, + temp/permanent, + source tracking, - blacklist bypass</td><td class="p0">P0</td></tr>
+<tr><td>35</td><td>Intrusion Detection</td><td>Integration</td><td>+ Pattern detection, + anomaly scoring, + auto-block, - false positive handling</td><td class="p1">P1</td></tr>
+<tr><td>36</td><td>Topology Hiding</td><td>Unit, Integration</td><td>+ Via stripping, + Contact rewrite, + internal IP masking, - topology leak in error responses</td><td class="p0">P0</td></tr>
+</tbody>
+</table>
+
+<h4>SIP Processing (#37–#42), Monitoring (#43–#54), Administration (#55–#62)</h4>
+<table>
+<thead><tr><th>#</th><th>Feature</th><th>Test Types</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>37</td><td>Dynamic SIP Interfaces</td><td>Unit, Integration</td><td>+ Add/remove listener, + multi-protocol, + zero-downtime IP change</td><td class="p0">P0</td></tr>
+<tr><td>38</td><td>SIP Profiles</td><td>Unit, Integration</td><td>+ BroadSoft preset, + custom editor, - conflicting normalization rules</td><td class="p1">P1</td></tr>
+<tr><td>39</td><td>Number Transformation</td><td>Unit, Integration, E2E</td><td>+ Regex rules, + E.164 conversion, + test/preview, + 20 field types, - regex catastrophic backtracking</td><td class="p0">P0</td></tr>
+<tr><td>40</td><td>Header Manipulation</td><td>Unit, Integration</td><td>+ 4-level nesting, + condition-based, + per-carrier, - header injection attempt</td><td class="p1">P1</td></tr>
+<tr><td>41</td><td>Message Rule Tables</td><td>Unit, Integration</td><td>+ Ordered rule evaluation, + drag-reorder, + per-direction, - rule conflict detection</td><td class="p1">P1</td></tr>
+<tr><td>42</td><td>Cause Code Mapping</td><td>Unit, Integration</td><td>+ SIP↔Q.850 mapping, + per-trunk override, - unmapped cause code</td><td class="p1">P1</td></tr>
+<tr><td>43</td><td>Platform Dashboard</td><td>Component, E2E</td><td>+ KPI rendering, + heatmap, + drill-down navigation, - empty state (no data)</td><td class="p0">P0</td></tr>
+<tr><td>44</td><td>Live Session Monitor</td><td>Component, E2E</td><td>+ Auto-refresh, + MOS filter, + export CSV, - 10K sessions rendering perf</td><td class="p0">P0</td></tr>
+<tr><td>45</td><td>SIP Trace / Ladder</td><td>Component, E2E</td><td>+ Ladder rendering, + header expansion, + PCAP export, + failover display</td><td class="p0">P0</td></tr>
+<tr><td>46</td><td>QoE Dashboard</td><td>Component, E2E</td><td>+ ASR/MOS/Jitter/RTD/PDD charting, + carrier comparison, - no RTCP data scenario</td><td class="p0">P0</td></tr>
+<tr><td>47</td><td>Alarms & SNMP</td><td>Unit, Integration, E2E</td><td>+ Alarm severity, + acknowledgment, + SNMP trap, + syslog forwarding</td><td class="p0">P0</td></tr>
+<tr><td>48</td><td>CDR Search & Export</td><td>Component, Integration, E2E</td><td>+ Advanced search, + expandable detail, + SIP trace link, + CSV/JSON export, Edge: 10M CDR search perf</td><td class="p0">P0</td></tr>
+<tr><td>49</td><td>Registration Monitor</td><td>Component, Integration</td><td>+ Status display, + deregister action, + expiry countdown</td><td class="p1">P1</td></tr>
+<tr><td>50</td><td>System Health</td><td>Component, Integration</td><td>+ CPU/memory/disk gauges, + HA sync status, + Prometheus metrics</td><td class="p0">P0</td></tr>
+<tr><td>51–54</td><td>Reports + Announcements</td><td>Component, Integration</td><td>+ Traffic/Quality reports, + audit log, + announcement playback</td><td class="p1">P1</td></tr>
+<tr><td>55</td><td>Config Activation</td><td>Integration, E2E</td><td>+ Save→Activate, + diff view, + rollback, - partial activation failure</td><td class="p0">P0</td></tr>
+<tr><td>56</td><td>Backup & Restore</td><td>Integration, E2E</td><td>+ JSON export, + scheduled backup, + restore to different version</td><td class="p0">P0</td></tr>
+<tr><td>57</td><td>HA Cluster</td><td>Integration, E2E, Perf</td><td>+ Active-standby failover, + config sync, + graceful shutdown, Edge: failover during 500 active calls</td><td class="p0">P0</td></tr>
+<tr><td>58</td><td>Software Updates</td><td>Integration, E2E</td><td>+ Web-based upgrade, + rollback, + version history</td><td class="p1">P1</td></tr>
+<tr><td>59–62</td><td>System Props + RBAC + API + License</td><td>Unit, Integration, E2E</td><td>+ All system settings, + role matrix, + API CRUD, + license validation</td><td class="p0">P0</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 M2 — C4 Routing Engine (52 features, 18 screens)</h3>
+<table>
+<thead><tr><th>Category</th><th>Features</th><th>Test Types</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Carrier Management</strong></td><td>#63–66 (4)</td><td>Unit, Integration, E2E</td><td>+ Carrier CRUD, + 87-field config, + AI detection wizard, + health monitoring, - carrier with invalid IP</td><td class="p0">P0</td></tr>
+<tr><td><strong>Routing Logic</strong></td><td>#67–75 (9)</td><td>Unit, Integration, E2E, Perf</td><td>+ LCR selection, + percentage distribution, + failover chain, + number plan prefix match, + time-based switch, + route simulator accuracy, Edge: 50K prefix table, 100K CPS</td><td class="p0">P0</td></tr>
+<tr><td><strong>QoE Routing</strong></td><td>#76–83 (8)</td><td>Unit, Integration</td><td>+ ASR threshold disable, + MOS threshold, + auto-recovery timer, + quality-based strategy scoring, - insufficient sample size</td><td class="p1">P1</td></tr>
+<tr><td><strong>Rate Decks</strong></td><td>#84–86 (3)</td><td>Unit, Integration</td><td>+ CSV import with column mapping, + version scheduling, + multi-vendor comparison, + LCR rate lookup latency &lt; 1ms</td><td class="p1">P1</td></tr>
+<tr><td><strong>DID Management</strong></td><td>#87–103 (17)</td><td>Unit, Integration, E2E</td><td>+ DID inventory CRUD, + inbound rules (first-match), + 8 match conditions, + 6 actions, + number lists, - rule ordering conflict</td><td class="p1">P1</td></tr>
+<tr><td><strong>Schedules & Thresholds</strong></td><td>#104–114 (11)</td><td>Unit, Integration</td><td>+ Weekly grid + holidays, + CPS/concurrent limits, + notification channels, + webhook delivery + retry</td><td class="p2">P2</td></tr>
+</tbody>
+</table>
+
+<h3>2.3 M3 — Interconnect Management (18 features, 7 screens)</h3>
+<table>
+<thead><tr><th>Category</th><th>Features</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Vendor Profiles</strong></td><td>#115–116, #126–128, #132</td><td>+ CRUD, + 10-phase lifecycle, + scorecard computation (ASR/ACD/MOS/cost), + contact management, + contract alerts</td><td class="p1">P1</td></tr>
+<tr><td><strong>Rate Management</strong></td><td>#117–118, #129–130</td><td>+ Import/versioning, + cross-vendor comparison, + effective date scheduling, + version history diff</td><td class="p1">P1</td></tr>
+<tr><td><strong>CDR Reconciliation</strong></td><td>#119–121, #131</td><td>+ CDR matching (±5sec/±3sec), + 5 result categories, + drill-down, - vendor CDR format mismatch</td><td class="p1">P1</td></tr>
+<tr><td><strong>Dispute & Settlement</strong></td><td>#122–125</td><td>+ Dispute workflow (Open→Review→Resolved→Closed), + evidence linking, + net position calculation, + payment tracking</td><td class="p2">P2</td></tr>
+</tbody>
+</table>
+
+<h3>2.4 M4 — Financial Analytics (14 features, 5 screens)</h3>
+<table>
+<thead><tr><th>Category</th><th>Features</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Revenue</strong></td><td>#133–134</td><td>+ Real-time KPIs, + trend charts, + period comparison, - currency conversion edge cases</td><td class="p1">P1</td></tr>
+<tr><td><strong>Margin</strong></td><td>#135–136</td><td>+ Per-destination margin, + negative-margin flagging, + profit guarantee alerts</td><td class="p1">P1</td></tr>
+<tr><td><strong>Commitments</strong></td><td>#137–138</td><td>+ Actual vs committed tracking, + projection, + shortfall alerts</td><td class="p2">P2</td></tr>
+<tr><td><strong>Invoicing</strong></td><td>#139–141</td><td>+ Invoice generation from rated CDRs, + template rendering, + PDF/email delivery</td><td class="p2">P2</td></tr>
+<tr><td><strong>CDR Export</strong></td><td>#142–146</td><td>+ RADIUS/CSV/DB/Webhook export, + mediation engine, + field transformation, - export target unreachable</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+<h3>2.5 M5 — Recording (10 features) | M6 — Multi-Site (8 features)</h3>
+<table>
+<thead><tr><th>Module</th><th>Features</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>M5 Recording</strong></td><td>#147–156</td><td>+ Global/selective recording, + SIPREC, + PCI masking, + search/playback, + retention/legal hold, + external storage (S3/NFS), - storage full, - recording of encrypted calls</td><td class="p1">P1</td></tr>
+<tr><td><strong>M6 Multi-Site</strong></td><td>#157–164</td><td>+ Peer discovery, + mTLS between peers, + cross-site routing, + failover, + config sync, + conflict resolution, Edge: central hub failure</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+<h3>2.6 M7 — Platform Management (27 features, 11 screens)</h3>
+<table>
+<thead><tr><th>Category</th><th>Features</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Tenant Management</strong></td><td>#165–170</td><td>+ Create tenant, + suspend/reactivate, + usage analytics, + business dashboard KPIs</td><td class="p0">P0</td></tr>
+<tr><td><strong>Instance Management</strong></td><td>#171–177</td><td>+ Shared/Dedicated/On-prem provisioning, + decommission, + health monitoring, - provision with invalid config</td><td class="p0">P0</td></tr>
+<tr><td><strong>License System</strong></td><td>#178–184</td><td>+ 4-step generation wizard, + RSA encryption, + revocation + grace period, + offline .lic file, + validation service heartbeat</td><td class="p0">P0</td></tr>
+<tr><td><strong>Deployment</strong></td><td>#185–187</td><td>+ Cloud shared pool, + dedicated VM, + on-prem registration, - deployment to full region</td><td class="p1">P1</td></tr>
+<tr><td><strong>Subscription</strong></td><td>#188–190</td><td>+ Plan catalog, + billing management, + usage metering, + overage calculation</td><td class="p1">P1</td></tr>
+<tr><td><strong>White-Label</strong></td><td>#191</td><td>+ Custom logo/colors/domain, + CNAME + TLS, + email templates</td><td class="p2">P2</td></tr>
+</tbody>
+</table>
+
+<h3>2.7 M8 — AI Operations (19 features, 7 screens)</h3>
+<table>
+<thead><tr><th>Category</th><th>Features</th><th>Key Scenarios</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>AI Core</strong></td><td>#192–196</td><td>+ AI toggle, + chat interface, + read ops (no approval), + write ops (approval gate), - AI exceeds user RBAC</td><td class="p1">P1</td></tr>
+<tr><td><strong>AI Permissions</strong></td><td>#197–199</td><td>+ 3 permission tiers, + RBAC inheritance, + approval gate enforcement (non-negotiable), - privilege escalation via AI</td><td class="p0">P0</td></tr>
+<tr><td><strong>AI Credits</strong></td><td>#200–202</td><td>+ Credit allocation, + consumption tracking, + overage handling, - negative credit balance</td><td class="p2">P2</td></tr>
+<tr><td><strong>AI Models</strong></td><td>#203–205</td><td>+ Provider registry, + multi-provider, + BYOK, - API key rotation</td><td class="p2">P2</td></tr>
+<tr><td><strong>AI Knowledge</strong></td><td>#206–208</td><td>+ Prompt templates, + RAG retrieval, + response format config</td><td class="p2">P2</td></tr>
+<tr><td><strong>AI Audit</strong></td><td>#209–210</td><td>+ Complete interaction log, + export CSV/JSON, + filter by tenant/user/action</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s3">3. RBAC Testing Matrix (11 Roles × 93 Screens)</h2>
+
+<p>Every cell represents a test case: <span class="b-g">R/W</span> = Read + Write, <span class="b-c">R</span> = Read-only, <span class="b-r">—</span> = No Access (must return 403). Tests verify both API and UI enforcement.</p>
+
+<h3>3.1 Core Screens (S-01 to S-47) — Tenant Roles</h3>
+<table>
+<thead>
+<tr><th>Screen</th><th>tenant-admin</th><th>brand-admin</th><th>operator</th><th>noc-operator</th><th>billing-viewer</th><th>viewer</th></tr>
+</thead>
+<tbody>
+<tr><td>S-01 Dashboard</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-02 Live Sessions</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-03 SIP Trace</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-04 QoE Dashboard</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-05 Alarms</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-06 CDR Search</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-07 Registration</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-08 System Health</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-09 Carriers List</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-10 Carrier Detail</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-11 Create Interconnect</td><td class="g">W</td><td class="g">W</td><td class="g">W</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-12–13 SIP Trunks</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-14–16 Codec/Cause/UAC</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-17–23 Routing Engine</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-24–28 Media</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-29–34 Security</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-35–39 SIP Processing</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+<tr><td>S-40–44 Configuration</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-45–46 Reports</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-47 Audit Log</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="g">R</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 Professional+ Screens (S-48 to S-68)</h3>
+<table>
+<thead>
+<tr><th>Screen</th><th>tenant-admin</th><th>brand-admin</th><th>operator</th><th>noc-operator</th><th>billing-viewer</th><th>viewer</th></tr>
+</thead>
+<tbody>
+<tr><td>S-48–49 Vendor Profiles/Scorecards</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-50–51 Rate Decks</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-52–54 Reconciliation/Disputes/Settlement</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td><td class="g">R</td></tr>
+<tr><td>S-55–56 Revenue/Margin</td><td class="g">R</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="g">R</td><td class="r">—</td></tr>
+<tr><td>S-57 Traffic Commitments</td><td class="g">R/W</td><td class="g">R/W</td><td class="r">—</td><td class="r">—</td><td class="g">R</td><td class="r">—</td></tr>
+<tr><td>S-58–59 Invoices/CDR Export</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="g">R</td><td class="r">—</td></tr>
+<tr><td>S-60–68 DID/Enterprise Routing</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="g">R</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 Platform Screens (S-P01 to S-P11) — Platform Roles</h3>
+<table>
+<thead>
+<tr><th>Screen</th><th>platform-admin</th><th>support-manager</th><th>support-l2</th><th>support-l1</th><th>tenant-admin</th></tr>
+</thead>
+<tbody>
+<tr><td>S-P01 Business Dashboard</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-P02 Tenant List</td><td class="g">R/W</td><td class="g">R</td><td class="g">R (assigned)</td><td class="g">R (assigned)</td><td class="r">—</td></tr>
+<tr><td>S-P03 Tenant Detail</td><td class="g">R/W</td><td class="g">R</td><td class="g">R (assigned)</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-P04–05 Instances</td><td class="g">R/W</td><td class="g">R</td><td class="g">R (assigned)</td><td class="g">R (assigned)</td><td class="r">—</td></tr>
+<tr><td>S-P06–08 License</td><td class="g">R/W</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-P09 Deployment</td><td class="g">R/W</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-P10 Subscriptions</td><td class="g">R/W</td><td class="g">R</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr><td>S-P11 White-Label</td><td class="g">R/W</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 RBAC-Specific Test Scenarios</h3>
+<table>
+<thead><tr><th>Test ID</th><th>Scenario</th><th>Expected Result</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>RBAC-001</td><td>Viewer attempts PUT /api/v1/trunks/{id}</td><td>403 Forbidden</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-002</td><td>NOC-Operator attempts DELETE /api/v1/carriers/{id}</td><td>403 Forbidden</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-003</td><td>Tenant-admin of Org A accesses Org B data</td><td>403 Forbidden (Casbin domain mismatch)</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-004</td><td>Operator with Site-A scope accesses Site-B trunk</td><td>403 Forbidden</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-005</td><td>Machine user (API key) with trunk:read accesses CDRs</td><td>403 Forbidden</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-006</td><td>Support-L1 attempts to impersonate tenant user</td><td>403 Forbidden (only L2+ can impersonate)</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-007</td><td>Impersonated session attempts to modify security settings</td><td>403 Forbidden (impersonation scope restriction)</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-008</td><td>Impersonated session attempts license change</td><td>403 Forbidden</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-009</td><td>Role changed from operator→viewer while session active</td><td>Next API call reflects new role (cached policy invalidated)</td><td class="p1">P1</td></tr>
+<tr><td>RBAC-010</td><td>User disabled in Zitadel while active session</td><td>JWT refresh fails, session terminates within 15 min</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-011</td><td>Platform-admin accesses tenant data with explicit tenant context</td><td>Allowed, audit log records with elevated level</td><td class="p0">P0</td></tr>
+<tr><td>RBAC-012</td><td>Billing-viewer attempts to view SIP Trace (non-billing data)</td><td>403 Forbidden (billing-viewer scoped to CDR/financial screens)</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s4">4. License Gating Tests</h2>
+
+<h3>4.1 Edition-Based Module Access</h3>
+<table>
+<thead><tr><th>Module</th><th>Essentials</th><th>Professional</th><th>Enterprise</th><th>Test: Unlicensed API Call</th><th>Test: Unlicensed UI</th></tr></thead>
+<tbody>
+<tr><td><strong>M1 Core (partial)</strong></td><td class="g">Included</td><td class="g">Included</td><td class="g">Included</td><td>N/A (always available)</td><td>N/A</td></tr>
+<tr><td><strong>M2 Routing (basic)</strong></td><td class="g">Included</td><td class="g">Full</td><td class="g">Full</td><td>Essentials: DID screens → 403</td><td>DID nav items hidden</td></tr>
+<tr><td><strong>M3 Interconnect</strong></td><td class="r">Not included</td><td class="g">Included</td><td class="g">Included</td><td>Essentials: /api/v1/vendors → 403</td><td>Carrier Ops nav hidden</td></tr>
+<tr><td><strong>M4 Financial</strong></td><td class="r">Not included</td><td class="g">Included</td><td class="g">Included</td><td>Essentials: /api/v1/revenue → 403</td><td>Financial nav hidden</td></tr>
+<tr><td><strong>M5 Recording</strong></td><td class="am">Add-on</td><td class="am">Add-on</td><td class="am">Add-on</td><td>Without add-on: /api/v1/recordings → 403</td><td>Recording nav hidden</td></tr>
+<tr><td><strong>M6 Multi-Site</strong></td><td class="r">Not available</td><td class="am">Add-on</td><td class="am">Add-on</td><td>Essentials: /api/v1/sites → 403</td><td>Multi-Site nav hidden</td></tr>
+<tr><td><strong>M7 Platform</strong></td><td class="g">Included</td><td class="g">Included</td><td class="g">Included</td><td>N/A (platform-level)</td><td>N/A</td></tr>
+<tr><td><strong>M8 AI Ops</strong></td><td class="r">Not available</td><td class="am">Add-on</td><td class="am">Add-on</td><td>Without add-on: /api/v1/ai → 403</td><td>AI nav hidden</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 License Lifecycle Test Scenarios</h3>
+<table>
+<thead><tr><th>Test ID</th><th>Scenario</th><th>Expected Behavior</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>LIC-001</td><td>Valid license file uploaded</td><td>Features activate within 60 seconds, no restart</td><td class="p0">P0</td></tr>
+<tr><td>LIC-002</td><td>License expires</td><td>72-hour grace period starts, warning banner shown</td><td class="p0">P0</td></tr>
+<tr><td>LIC-003</td><td>Grace period expires</td><td>All calls continue, config changes blocked, login restricted to admin</td><td class="p0">P0</td></tr>
+<tr><td>LIC-004</td><td>License upgraded (Essentials → Professional)</td><td>M3/M4 features activate, nav items appear, no restart</td><td class="p0">P0</td></tr>
+<tr><td>LIC-005</td><td>License downgraded (Enterprise → Essentials)</td><td>M3/M4 features hidden, existing config preserved, API returns 403</td><td class="p0">P0</td></tr>
+<tr><td>LIC-006</td><td>SSO add-on purchased</td><td>SSO config tab appears, IdP management enabled</td><td class="p1">P1</td></tr>
+<tr><td>LIC-007</td><td>SSO add-on removed</td><td>SSO config tab hidden, existing SSO sessions continue until expiry</td><td class="p1">P1</td></tr>
+<tr><td>LIC-008</td><td>Session cap reached (e.g., 500 for Essentials)</td><td>New calls rejected with 503, existing calls unaffected</td><td class="p0">P0</td></tr>
+<tr><td>LIC-009</td><td>License file tampered (RSA signature invalid)</td><td>License rejected, previous valid license remains active</td><td class="p0">P0</td></tr>
+<tr><td>LIC-010</td><td>License API server unreachable (SaaS mode)</td><td>Cached license used for 24 hours, alert raised</td><td class="p0">P0</td></tr>
+<tr><td>LIC-011</td><td>License file for wrong machine fingerprint (on-prem)</td><td>License rejected with specific error message</td><td class="p0">P0</td></tr>
+<tr><td>LIC-012</td><td>Recording add-on activated during active calls</td><td>New calls recorded per policy, existing calls unaffected</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s5">5. SIP/Telecom-Specific Testing</h2>
+
+<h3>5.1 SIPp Test Scenarios</h3>
+<table>
+<thead><tr><th>ID</th><th>Scenario</th><th>SIPp Config</th><th>Expected Result</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>SIP-001</td><td>Basic INVITE → 200 OK → ACK → BYE</td><td>uac_basic.xml</td><td>Call established, CDR generated with accurate duration</td><td class="p0">P0</td></tr>
+<tr><td>SIP-002</td><td>Call with early media (183)</td><td>uac_early_media.xml</td><td>183 with SDP, media flows, then 200 OK</td><td class="p1">P1</td></tr>
+<tr><td>SIP-003</td><td>Call rejection (486 Busy)</td><td>uac_reject.xml</td><td>CDR with appropriate disconnect cause</td><td class="p0">P0</td></tr>
+<tr><td>SIP-004</td><td>CANCEL during setup</td><td>uac_cancel.xml</td><td>Call cancelled, no CDR (or zero-duration CDR per policy)</td><td class="p0">P0</td></tr>
+<tr><td>SIP-005</td><td>Failover routing (primary trunk → backup)</td><td>uac_failover.xml (uas returns 503)</td><td>Call rerouted to backup carrier, CDR shows failover</td><td class="p0">P0</td></tr>
+<tr><td>SIP-006</td><td>LCR routing verification</td><td>uac_lcr.xml (3 destinations)</td><td>Cheapest carrier selected per rate deck</td><td class="p0">P0</td></tr>
+<tr><td>SIP-007</td><td>Number transformation (E.164)</td><td>uac_transform.xml (non-E.164 caller)</td><td>Outbound INVITE has E.164 formatted numbers</td><td class="p1">P1</td></tr>
+<tr><td>SIP-008</td><td>CPS throttling</td><td>uac_cps.xml (rate=200cps, limit=100)</td><td>Calls above 100 CPS rejected with 503, below threshold succeed</td><td class="p0">P0</td></tr>
+<tr><td>SIP-009</td><td>Codec negotiation G.711→G.729</td><td>uac_codec.xml (offer G.711 only, far-end G.729)</td><td>Transcoding engaged, media flows bidirectionally</td><td class="p1">P1</td></tr>
+<tr><td>SIP-010</td><td>SRTP/TLS encrypted call</td><td>uac_srtp.xml (TLS transport)</td><td>TLS signaling + SRTP media, MOS comparable to unencrypted</td><td class="p1">P1</td></tr>
+<tr><td>SIP-011</td><td>REFER (blind transfer)</td><td>uac_refer.xml</td><td>Call transferred successfully, NOTIFY with 200</td><td class="p2">P2</td></tr>
+<tr><td>SIP-012</td><td>T.38 fax passthrough</td><td>uac_fax.xml</td><td>T.38 negotiated, fax completes</td><td class="p2">P2</td></tr>
+<tr><td>SIP-013</td><td>Emergency call routing (E911)</td><td>uac_emergency.xml (called=911)</td><td>Routed to emergency trunk, bypasses all rate-limiting</td><td class="p0">P0</td></tr>
+<tr><td>SIP-014</td><td>Topology hiding verification</td><td>uac_topo.xml + SIP message capture</td><td>No internal IPs leaked in Via/Contact/Record-Route</td><td class="p0">P0</td></tr>
+<tr><td>SIP-015</td><td>Concurrent call limit enforcement</td><td>uac_concurrent.xml (exceed 500 session cap)</td><td>Call 501 rejected with 503, calls 1–500 unaffected</td><td class="p0">P0</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 Performance Targets by Edition</h3>
+<table>
+<thead><tr><th>Metric</th><th>Essentials</th><th>Professional</th><th>Enterprise</th><th>Test Tool</th></tr></thead>
+<tbody>
+<tr><td><strong>Max CPS</strong></td><td>50 CPS</td><td>200 CPS</td><td>500+ CPS</td><td>SIPp with rate ramping</td></tr>
+<tr><td><strong>Concurrent sessions</strong></td><td>500</td><td>2,000</td><td>10,000+</td><td>SIPp sustained load</td></tr>
+<tr><td><strong>Transcoding sessions</strong></td><td>50</td><td>200</td><td>500</td><td>SIPp with codec mismatch</td></tr>
+<tr><td><strong>RTP latency added</strong></td><td>&lt; 1ms</td><td>&lt; 1ms</td><td>&lt; 1ms</td><td>RTP timestamp analysis</td></tr>
+<tr><td><strong>Failover time (HA)</strong></td><td>—</td><td>&lt; 10s</td><td>&lt; 5s</td><td>Kill primary, measure recovery</td></tr>
+<tr><td><strong>Call setup time (PDD)</strong></td><td>&lt; 100ms (SBC added)</td><td>&lt; 50ms</td><td>&lt; 30ms</td><td>SIPp INVITE→100 Trying delta</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s6">6. Database Testing</h2>
+
+<table>
+<thead><tr><th>Test Area</th><th>Specific Tests</th><th>Tool / Framework</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Schema Migrations</strong></td><td>Every migration up + down on test data, idempotent re-run, out-of-order detection</td><td><code>golang-migrate</code> + testcontainers</td><td class="p0">P0</td></tr>
+<tr><td><strong>RLS Isolation</strong></td><td>Tenant A query returns 0 rows of Tenant B data (every table with tenant_id), superuser bypass works, SET LOCAL test</td><td>Go integration test with 2 tenant contexts</td><td class="p0">P0</td></tr>
+<tr><td><strong>CDR Partitioning</strong></td><td>Monthly partition auto-creation (pg_partman), query spans 2 partitions, old partition detach/archive, partition pruning in EXPLAIN</td><td>Go integration test + pg_partman cron</td><td class="p1">P1</td></tr>
+<tr><td><strong>Connection Pooling</strong></td><td>PgBouncer transaction mode under 500 concurrent Go connections, connection leak detection, pool exhaustion behavior</td><td>k6 or Go benchmark</td><td class="p1">P1</td></tr>
+<tr><td><strong>Patroni Failover</strong></td><td>Kill primary → replica promotes in &lt; 30s, app reconnects via PgBouncer, zero-data-loss with sync replication</td><td>Manual test with monitoring</td><td class="p0">P0</td></tr>
+<tr><td><strong>Backup/Restore</strong></td><td>pgBackRest full backup, incremental backup, PITR to specific timestamp, restore to new instance</td><td>pgBackRest + scripted test</td><td class="p0">P0</td></tr>
+<tr><td><strong>Data Integrity</strong></td><td>FK constraint violation → error, trigger execution, index usage in EXPLAIN, unique constraint enforcement</td><td>Go integration tests</td><td class="p0">P0</td></tr>
+<tr><td><strong>Performance</strong></td><td>CDR search over 10M rows &lt; 2s, concurrent INSERT rate &gt; 5K CDRs/sec, dashboard query &lt; 500ms</td><td>Go benchmark + pgbench</td><td class="p1">P1</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s7">7. API Testing</h2>
+
+<h3>7.1 API Test Matrix (per endpoint pattern)</h3>
+<table>
+<thead><tr><th>Test Type</th><th>Test</th><th>Expected</th><th>Applied To</th></tr></thead>
+<tbody>
+<tr><td><strong>Happy Path</strong></td><td>Valid request with proper auth</td><td>200/201 with correct response schema</td><td>Every endpoint</td></tr>
+<tr><td><strong>Auth Missing</strong></td><td>Request without Authorization header</td><td>401 Unauthorized</td><td>Every endpoint</td></tr>
+<tr><td><strong>Auth Invalid</strong></td><td>Expired or malformed JWT</td><td>401 Unauthorized</td><td>Every endpoint</td></tr>
+<tr><td><strong>AuthZ Denied</strong></td><td>Valid JWT but insufficient role</td><td>403 Forbidden with <code>error: "insufficient_permissions"</code></td><td>Every write endpoint</td></tr>
+<tr><td><strong>License Denied</strong></td><td>Valid auth but feature not licensed</td><td>403 Forbidden with <code>error: "feature_not_licensed"</code></td><td>Every gated endpoint</td></tr>
+<tr><td><strong>Rate Limited</strong></td><td>Exceed API rate limit</td><td>429 Too Many Requests with <code>Retry-After</code> header</td><td>Every endpoint</td></tr>
+<tr><td><strong>Validation</strong></td><td>Missing required fields</td><td>400 Bad Request with field-level errors</td><td>Every POST/PUT</td></tr>
+<tr><td><strong>SQL Injection</strong></td><td>SQL in query params: <code>?name='; DROP TABLE--</code></td><td>400 Bad Request (parameterized queries prevent)</td><td>Every search/filter</td></tr>
+<tr><td><strong>XSS</strong></td><td>Script tags in text fields</td><td>Stored safely, rendered safely (CSP + escaping)</td><td>Every text input</td></tr>
+<tr><td><strong>Pagination</strong></td><td>Large dataset with page/limit params</td><td>Correct page, total count, next/prev links</td><td>Every list endpoint</td></tr>
+<tr><td><strong>Sorting</strong></td><td>Sort by various fields ASC/DESC</td><td>Correctly ordered results</td><td>Every list endpoint</td></tr>
+<tr><td><strong>Concurrency</strong></td><td>Two users update same resource simultaneously</td><td>Optimistic locking: second update gets 409 Conflict</td><td>Every PUT endpoint</td></tr>
+<tr><td><strong>Not Found</strong></td><td>Request non-existent resource ID</td><td>404 Not Found</td><td>Every detail endpoint</td></tr>
+<tr><td><strong>Cross-Tenant</strong></td><td>Tenant A requests Tenant B's resource by ID</td><td>404 Not Found (not 403, to prevent ID enumeration)</td><td>Every tenant-scoped endpoint</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 API Endpoint Count by Module</h3>
+<table>
+<thead><tr><th>Module</th><th>Resources</th><th>Endpoints (est.)</th><th>Test Cases (est.)</th></tr></thead>
+<tbody>
+<tr><td>M1 Core SBC</td><td>Trunks, Codecs, Interfaces, ACLs, Certs, Sessions, CDRs, Alarms, Health</td><td>~65</td><td>~910</td></tr>
+<tr><td>M2 Routing</td><td>Carriers, Routes, Number Plans, DIDs, Rules, Schedules, Thresholds</td><td>~50</td><td>~700</td></tr>
+<tr><td>M3 Interconnect</td><td>Vendors, Rate Decks, Reconciliation, Disputes, Settlements</td><td>~25</td><td>~350</td></tr>
+<tr><td>M4 Financial</td><td>Revenue, Margins, Commitments, Invoices, CDR Exports</td><td>~20</td><td>~280</td></tr>
+<tr><td>M5 Recording</td><td>Policies, Recordings, Retention</td><td>~12</td><td>~168</td></tr>
+<tr><td>M6 Multi-Site</td><td>Peers, Cross-Site Routes, Config Sync</td><td>~10</td><td>~140</td></tr>
+<tr><td>M7 Platform</td><td>Tenants, Instances, Licenses, Subscriptions, Deployments</td><td>~35</td><td>~490</td></tr>
+<tr><td>M8 AI</td><td>Config, Chat, Permissions, Credits, Models, Knowledge, Audit</td><td>~20</td><td>~280</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>~237 endpoints</strong></td><td><strong>~3,318 test cases</strong></td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s8">8. Frontend Testing</h2>
+
+<h3>8.1 Micro-Frontend Testing Strategy</h3>
+<table>
+<thead><tr><th>Test Area</th><th>What to Test</th><th>Tool</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>Shell App</strong></td><td>Module loading, routing, auth context propagation, error boundaries, fallback UI</td><td>Vitest + Testing Library</td><td class="p0">P0</td></tr>
+<tr><td><strong>Module Federation</strong></td><td>Each micro-frontend loads independently, shared dependencies (React, router), version mismatch handling</td><td>Vitest + Playwright</td><td class="p0">P0</td></tr>
+<tr><td><strong>Dynamic Menu</strong></td><td>Menu items render from API data (not static), license-gated items hidden, role-gated items hidden, menu updates on license/role change</td><td>Vitest + Playwright</td><td class="p0">P0</td></tr>
+<tr><td><strong>Auth Context</strong></td><td>JWT stored securely (httpOnly cookie or memory, not localStorage), refresh flow, impersonation banner, session timeout</td><td>Vitest + Playwright</td><td class="p0">P0</td></tr>
+<tr><td><strong>Component Library</strong></td><td>All shared UI components (tables, forms, charts, modals) render correctly, accessibility, theme support</td><td>Vitest + Storybook</td><td class="p1">P1</td></tr>
+<tr><td><strong>WebSocket</strong></td><td>Live data updates (sessions, alarms), reconnection on disconnect, stale data detection</td><td>Vitest (mock WS) + Playwright</td><td class="p1">P1</td></tr>
+<tr><td><strong>License Gating UI</strong></td><td>Unlicensed features show greyed-out with "Upgrade" badge, upgrade dialog renders, clicking navigates to billing</td><td>Vitest + Playwright</td><td class="p0">P0</td></tr>
+<tr><td><strong>RBAC Gating UI</strong></td><td>Buttons/actions hidden or disabled based on role, write endpoints not callable from UI for read-only roles</td><td>Vitest + Playwright</td><td class="p0">P0</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 Cross-Browser & Performance</h3>
+<table>
+<thead><tr><th>Test</th><th>Target</th><th>Tool</th></tr></thead>
+<tbody>
+<tr><td>Chrome (latest 2 versions)</td><td>Full functionality</td><td>Playwright</td></tr>
+<tr><td>Firefox (latest 2 versions)</td><td>Full functionality</td><td>Playwright</td></tr>
+<tr><td>Safari (latest 2 versions)</td><td>Full functionality</td><td>Playwright (WebKit)</td></tr>
+<tr><td>Edge (latest 2 versions)</td><td>Full functionality (Chromium-based)</td><td>Covered by Chrome tests</td></tr>
+<tr><td>Mobile responsive (768px, 1024px)</td><td>Readable, navigable (not full feature parity)</td><td>Playwright viewport tests</td></tr>
+<tr><td>Initial load time</td><td>&lt; 3 seconds (LCP) on 4G</td><td>Lighthouse CI</td></tr>
+<tr><td>Bundle size (shell + core module)</td><td>&lt; 500KB gzipped</td><td>Webpack Bundle Analyzer</td></tr>
+<tr><td>Bundle size (per micro-frontend)</td><td>&lt; 200KB gzipped each</td><td>Webpack Bundle Analyzer</td></tr>
+<tr><td>Accessibility (WCAG 2.1 AA)</td><td>No critical violations</td><td>axe-core + Playwright</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s9">9. Integration & E2E Test Scenarios (Top 50)</h2>
+
+<table>
+<thead><tr><th>#</th><th>Scenario</th><th>Steps</th><th>Verification</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>E2E-01</td><td><strong>User Provisioning Flow</strong></td><td>Admin creates user → user receives email → clicks link → sets password → enables 2FA → logs in</td><td>User appears in user list, can access portal, 2FA enforced</td><td class="p0">P0</td></tr>
+<tr><td>E2E-02</td><td><strong>Trunk Creation → Call Test</strong></td><td>Admin creates trunk in portal → config activated → SIPp sends INVITE → call connects</td><td>Trunk in OpenSIPS, SIPp call succeeds, CDR generated</td><td class="p0">P0</td></tr>
+<tr><td>E2E-03</td><td><strong>Call Routing → CDR Generation</strong></td><td>SIPp call → Go engine routes → OpenSIPS connects → call ends → CDR written</td><td>CDR in PostgreSQL with correct fields, searchable in portal</td><td class="p0">P0</td></tr>
+<tr><td>E2E-04</td><td><strong>License Activation (On-Prem)</strong></td><td>Upload .lic file → Go engine validates RSA signature → features activate</td><td>Licensed features accessible, unlicensed return 403</td><td class="p0">P0</td></tr>
+<tr><td>E2E-05</td><td><strong>License Activation (SaaS)</strong></td><td>Admin purchases plan → Nexus API → Go engine polls → features activate</td><td>Features available within 60 seconds</td><td class="p0">P0</td></tr>
+<tr><td>E2E-06</td><td><strong>HA Failover During Calls</strong></td><td>500 active calls → kill primary → standby takes over</td><td>Active calls preserved (OpenSIPS dialog persistence), new calls route to standby</td><td class="p0">P0</td></tr>
+<tr><td>E2E-07</td><td><strong>PostgreSQL Failover</strong></td><td>Active traffic → kill primary DB → Patroni promotes replica</td><td>Go engine reconnects via PgBouncer, CDRs continue, &lt; 30s outage</td><td class="p0">P0</td></tr>
+<tr><td>E2E-08</td><td><strong>Config Activation with Rollback</strong></td><td>Change trunk config → activate → verify → rollback → verify original</td><td>Config changes apply atomically, rollback restores exact previous state</td><td class="p0">P0</td></tr>
+<tr><td>E2E-09</td><td><strong>Rate Deck Import → LCR Routing</strong></td><td>Import rate deck CSV → LCR strategy active → SIPp call → cheapest carrier selected</td><td>Call routes to lowest-rate carrier, margin positive</td><td class="p1">P1</td></tr>
+<tr><td>E2E-10</td><td><strong>QoE Auto-Disable Carrier</strong></td><td>Carrier ASR drops below 50% → auto-disable → calls reroute → carrier recovers → auto-re-enable</td><td>QoE rule triggers, carrier disabled, traffic shifts, recovery detected</td><td class="p1">P1</td></tr>
+<tr><td>E2E-11</td><td><strong>Multi-Site: Central Hub Failure</strong></td><td>3 sites active → central hub fails → Sites B/C continue operating → central recovers → CDR sync</td><td>Active calls unaffected, management unavailable, CDRs sync on recovery</td><td class="p0">P0</td></tr>
+<tr><td>E2E-12</td><td><strong>Multi-Site: Config Push</strong></td><td>Change config at central → push to sites → verify all sites match</td><td>Config identical across all sites, audit log at each site</td><td class="p1">P1</td></tr>
+<tr><td>E2E-13</td><td><strong>Impersonation Flow</strong></td><td>Support manager impersonates tenant user → views their dashboard → all actions logged under own identity</td><td>Impersonation banner visible, audit log shows impersonator, restricted actions blocked</td><td class="p0">P0</td></tr>
+<tr><td>E2E-14</td><td><strong>SSO Login (OIDC)</strong></td><td>Tenant configures Okta IdP → user clicks "Sign in with Okta" → redirected → authenticated → JWT issued</td><td>User logged in with correct roles from Okta groups</td><td class="p1">P1</td></tr>
+<tr><td>E2E-15</td><td><strong>Machine User API Access</strong></td><td>Create machine user → download key → sign JWT → call trunk API → verify access</td><td>Machine user can read/update assigned trunks, cannot access other resources</td><td class="p1">P1</td></tr>
+<tr><td>E2E-16</td><td><strong>Tenant Creation (SaaS)</strong></td><td>Platform admin creates tenant → Zitadel org created → instance provisioned → first user invited</td><td>Tenant visible in list, portal accessible, first user can log in</td><td class="p0">P0</td></tr>
+<tr><td>E2E-17</td><td><strong>Tenant Suspension</strong></td><td>Platform admin suspends tenant → all users locked out → instances stopped → reactivate → users can log in again</td><td>Suspended: 403 on all API calls. Reactivated: full access restored</td><td class="p0">P0</td></tr>
+<tr><td>E2E-18</td><td><strong>Recording: Search + Playback</strong></td><td>Call recorded → search by caller → find recording → play in browser → download</td><td>Audio plays correctly, waveform renders, download produces valid file</td><td class="p1">P1</td></tr>
+<tr><td>E2E-19</td><td><strong>Backup & Restore</strong></td><td>Create full backup → make changes → restore from backup → verify restored state</td><td>All config matches backup point, CDR data preserved</td><td class="p0">P0</td></tr>
+<tr><td>E2E-20</td><td><strong>DoS Attack Mitigation</strong></td><td>SIPp flood at 10K requests/sec → DoS protection engages → auto-blacklists source → legitimate calls continue</td><td>Attack source blacklisted, legitimate traffic unaffected</td><td class="p0">P0</td></tr>
+<tr><td>E2E-21</td><td><strong>STIR/SHAKEN Attestation</strong></td><td>Outbound call → SBC signs PASSporT (A-level) → far end verifies</td><td>Identity header present, valid signature, attestation level correct</td><td class="p1">P1</td></tr>
+<tr><td>E2E-22</td><td><strong>CDR Reconciliation</strong></td><td>Import vendor CDRs → run matching → review discrepancies → create dispute → resolve</td><td>Match results categorized, dispute workflow completes, settlement reflects resolution</td><td class="p2">P2</td></tr>
+<tr><td>E2E-23</td><td><strong>Invoice Generation</strong></td><td>Rated CDRs accumulate → generate invoice → review line items → email to customer</td><td>Invoice correct, PDF renders, email delivered</td><td class="p2">P2</td></tr>
+<tr><td>E2E-24</td><td><strong>Vendor Onboarding</strong></td><td>Create vendor → import rate deck → create trunk → test call → activate in production</td><td>End-to-end vendor lifecycle, calls route to new vendor</td><td class="p1">P1</td></tr>
+<tr><td>E2E-25</td><td><strong>DID Inbound Rule Matching</strong></td><td>Configure inbound rule (DID match + schedule condition) → call during hours → routes, call after hours → different action</td><td>First-match rule selects correctly based on time</td><td class="p1">P1</td></tr>
+<tr><td>E2E-26</td><td><strong>AI Chat: Read Operation</strong></td><td>User asks AI "Show me trunk status" → AI queries API → returns formatted response</td><td>Response accurate, matches actual trunk state, no approval needed</td><td class="p2">P2</td></tr>
+<tr><td>E2E-27</td><td><strong>AI Chat: Write Operation</strong></td><td>User asks AI "Disable carrier X" → AI proposes change → user approves → executed</td><td>Approval gate shown, change applied only after approval, audit logged</td><td class="p1">P1</td></tr>
+<tr><td>E2E-28</td><td><strong>Vendor Access Control (On-Prem)</strong></td><td>Customer admin grants vendor access → vendor logs in → works within allowed hours → access expires</td><td>Vendor can access during allowed hours, locked out after expiry</td><td class="p1">P1</td></tr>
+<tr><td>E2E-29</td><td><strong>White-Label Branding</strong></td><td>Configure custom logo + colors + domain → user logs in → sees branded portal</td><td>No HyperTel branding visible, custom domain works with TLS</td><td class="p2">P2</td></tr>
+<tr><td>E2E-30</td><td><strong>Role Change Mid-Session</strong></td><td>Admin changes user role operator→viewer → user's next API call reflects new permissions</td><td>Casbin policy reloaded, new role enforced within 60 seconds</td><td class="p1">P1</td></tr>
+<tr><td>E2E-31</td><td><strong>Go Engine Hot Reload</strong></td><td>Update routing config → SIGHUP → new config active → active calls unaffected</td><td>New calls use new config, existing calls on old config</td><td class="p0">P0</td></tr>
+<tr><td>E2E-32</td><td><strong>Go Engine Rolling Restart</strong></td><td>Deploy new binary → graceful drain (30s) → new instance starts → zero dropped calls</td><td>No calls dropped during restart, all CDRs complete</td><td class="p0">P0</td></tr>
+<tr><td>E2E-33</td><td><strong>Redis Failover (Sentinel)</strong></td><td>Kill Redis primary → Sentinel promotes replica → Go engine reconnects</td><td>Session cache continues, CPS counters preserved, &lt; 5s interruption</td><td class="p1">P1</td></tr>
+<tr><td>E2E-34</td><td><strong>Cross-Site Routing (Multi-Site)</strong></td><td>Local carrier down → cross-site routing to remote carrier → call connects via peer</td><td>Call routed via remote SBC, CDR shows cross-site flag</td><td class="p1">P1</td></tr>
+<tr><td>E2E-35</td><td><strong>Config Conflict Resolution</strong></td><td>Two sites modify same route → sync → conflict detected → admin resolves</td><td>Conflict displayed with diff, resolution applied to both sites</td><td class="p2">P2</td></tr>
+<tr><td>E2E-36</td><td><strong>Legal Hold on Recording</strong></td><td>Mark recording for legal hold → retention policy runs → recording NOT deleted</td><td>Held recording persists beyond retention period</td><td class="p2">P2</td></tr>
+<tr><td>E2E-37</td><td><strong>PCI DTMF Masking</strong></td><td>Call with DTMF tones → recording created → playback → DTMF masked</td><td>Recording audio has masked DTMF sections</td><td class="p2">P2</td></tr>
+<tr><td>E2E-38</td><td><strong>Announcement Play + Route</strong></td><td>Inbound call matches rule → announcement plays → call routes to destination</td><td>Audio plays before routing, call connects after announcement</td><td class="p2">P2</td></tr>
+<tr><td>E2E-39</td><td><strong>Software Update + Rollback</strong></td><td>Upload new version → upgrade → verify → rollback → verify previous version</td><td>Upgrade succeeds, rollback restores exact previous state</td><td class="p1">P1</td></tr>
+<tr><td>E2E-40</td><td><strong>SNMP Trap Delivery</strong></td><td>Alarm triggers → SNMP trap sent → NMS receives trap</td><td>Trap received with correct OID and severity</td><td class="p2">P2</td></tr>
+<tr><td>E2E-41</td><td><strong>Webhook CDR Export</strong></td><td>Call completes → CDR generated → webhook fires → target receives JSON</td><td>Webhook delivered within 5s, JSON matches CDR schema</td><td class="p1">P1</td></tr>
+<tr><td>E2E-42</td><td><strong>AI Credit Depletion</strong></td><td>Tenant uses all AI credits → next AI request → credit exhausted error → admin adds credits → AI works again</td><td>Graceful error message, no AI access without credits</td><td class="p2">P2</td></tr>
+<tr><td>E2E-43</td><td><strong>Percentage Routing Distribution</strong></td><td>Route plan 60/40 split → 1000 calls → verify distribution</td><td>Distribution within ±5% of configured percentages</td><td class="p1">P1</td></tr>
+<tr><td>E2E-44</td><td><strong>Time-Based Route Switch</strong></td><td>Call during business hours → routes to Carrier A. Call after hours → routes to Carrier B</td><td>Correct carrier selected based on schedule</td><td class="p1">P1</td></tr>
+<tr><td>E2E-45</td><td><strong>Route Simulator Accuracy</strong></td><td>Simulate call in portal → compare result to actual call routing</td><td>Simulator prediction matches actual routing decision</td><td class="p1">P1</td></tr>
+<tr><td>E2E-46</td><td><strong>Bulk DID Import</strong></td><td>Import 10K DIDs via CSV → verify all in inventory → assign to group → test inbound rules</td><td>All DIDs imported, groups correct, rules match</td><td class="p2">P2</td></tr>
+<tr><td>E2E-47</td><td><strong>Header Manipulation Chain</strong></td><td>Configure 4-level nested header rules → call → verify headers modified at each level</td><td>All 4 levels of manipulation applied in correct order</td><td class="p2">P2</td></tr>
+<tr><td>E2E-48</td><td><strong>Soak Test (24h)</strong></td><td>Sustained 100 CPS for 24 hours → monitor memory, CPU, CDR queue, error rate</td><td>No memory leak, error rate &lt; 0.1%, CDR queue empty at end</td><td class="p0">P0</td></tr>
+<tr><td>E2E-49</td><td><strong>Full Platform Cold Start</strong></td><td>docker compose up → all services healthy → first admin login → first trunk → first call</td><td>All services start, portal accessible, call succeeds within 5 minutes</td><td class="p0">P0</td></tr>
+<tr><td>E2E-50</td><td><strong>Disaster Recovery</strong></td><td>All containers destroyed → restore from backup → verify full recovery</td><td>All config, CDRs, users restored. Calls resume after recovery.</td><td class="p0">P0</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s10">10. Performance Benchmarks & Targets</h2>
+
+<table>
+<thead><tr><th>Category</th><th>Metric</th><th>Target</th><th>Measurement Method</th></tr></thead>
+<tbody>
+<tr><td rowspan="4"><strong>API Response Time</strong></td><td>Read endpoints (GET list)</td><td>p95 &lt; 200ms</td><td>k6 load test</td></tr>
+<tr><td>Read endpoints (GET detail)</td><td>p95 &lt; 100ms</td><td>k6 load test</td></tr>
+<tr><td>Write endpoints (POST/PUT)</td><td>p95 &lt; 300ms</td><td>k6 load test</td></tr>
+<tr><td>CDR search (10M rows)</td><td>p95 &lt; 2000ms</td><td>Go benchmark</td></tr>
+<tr><td rowspan="3"><strong>SIP Performance</strong></td><td>Call setup (SBC-added PDD)</td><td>&lt; 50ms (p95)</td><td>SIPp timestamp analysis</td></tr>
+<tr><td>CPS throughput</td><td>500 CPS sustained (Enterprise)</td><td>SIPp rate test</td></tr>
+<tr><td>Concurrent sessions</td><td>10,000 (Enterprise)</td><td>SIPp sustained load</td></tr>
+<tr><td rowspan="3"><strong>UI Performance</strong></td><td>Dashboard load (LCP)</td><td>&lt; 2.5s</td><td>Lighthouse CI</td></tr>
+<tr><td>Navigation between screens</td><td>&lt; 500ms</td><td>Playwright timing</td></tr>
+<tr><td>WebSocket latency (live data)</td><td>&lt; 100ms</td><td>Custom WS benchmark</td></tr>
+<tr><td rowspan="3"><strong>Authorization</strong></td><td>Casbin Enforce() call</td><td>&lt; 0.1ms (p95)</td><td>Go benchmark</td></tr>
+<tr><td>Full authz pipeline (JWT + license + Casbin + scope)</td><td>&lt; 0.4ms (p95)</td><td>Go benchmark</td></tr>
+<tr><td>Policy reload</td><td>&lt; 100ms for 5K policies</td><td>Go benchmark</td></tr>
+<tr><td rowspan="2"><strong>Database</strong></td><td>CDR INSERT rate</td><td>&gt; 5,000 CDRs/sec</td><td>pgbench custom script</td></tr>
+<tr><td>Patroni failover time</td><td>&lt; 30 seconds</td><td>Kill primary, measure recovery</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- PART 2: TEAM RESOURCE PLAN -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+
+<h2 id="s11">11. Development Team Structure</h2>
+
+<h3>11.1 Core Team Composition (20 members)</h3>
+<table>
+<thead><tr><th>Role</th><th>Count</th><th>Level</th><th>Required Skills</th><th>Primary Responsibilities</th></tr></thead>
+<tbody>
+<tr><td><strong>Technical Lead / Architect</strong></td><td>1</td><td>Senior (10+ yrs)</td><td>Go, distributed systems, SIP/VoIP, PostgreSQL, system design</td><td>Architecture decisions, code reviews, technical direction, ADRs</td></tr>
+<tr><td><strong>Backend Go Developer (SIP)</strong></td><td>2</td><td>Senior (5+ yrs)</td><td>Go, OpenSIPS/Kamailio, SIP RFC 3261, RTPEngine, FreeSWITCH</td><td>OpenSIPS integration, SIP processing, media handling, call routing</td></tr>
+<tr><td><strong>Backend Go Developer (Platform)</strong></td><td>3</td><td>Mid-Senior (3-5 yrs)</td><td>Go, PostgreSQL, Redis, gRPC, REST API design, Casbin</td><td>Go routing engine services, API endpoints, Casbin authorization, CDR processing</td></tr>
+<tr><td><strong>Backend Go Developer (Integration)</strong></td><td>1</td><td>Mid (3+ yrs)</td><td>Go, Zitadel API, license management, webhook/notification systems</td><td>Zitadel integration, license validation, notification channels, CDR export</td></tr>
+<tr><td><strong>Frontend Developer (Shell/Core)</strong></td><td>2</td><td>Senior (5+ yrs)</td><td>React 18+, TypeScript, Module Federation, micro-frontend architecture, WebSocket</td><td>Shell app, micro-frontend infrastructure, auth context, dynamic menus, shared components</td></tr>
+<tr><td><strong>Frontend Developer (Modules)</strong></td><td>3</td><td>Mid (3+ yrs)</td><td>React, TypeScript, data visualization (Recharts/D3), form libraries</td><td>Module micro-frontends (M1-M8 screens), charts, tables, forms</td></tr>
+<tr><td><strong>DevOps / Infrastructure</strong></td><td>2</td><td>Mid-Senior (4+ yrs)</td><td>Docker, Docker Compose, CI/CD (GitHub Actions), Patroni, PgBouncer, monitoring (Prometheus/Grafana)</td><td>Container orchestration, CI/CD pipeline, HA configuration, deployment automation</td></tr>
+<tr><td><strong>QA Engineer (Automation)</strong></td><td>2</td><td>Mid (3+ yrs)</td><td>Go testing, Playwright, SIPp, k6, API testing, CI integration</td><td>Test framework, E2E suite, SIP test scenarios, performance tests, CI integration</td></tr>
+<tr><td><strong>QA Engineer (Manual/Exploratory)</strong></td><td>1</td><td>Mid (3+ yrs)</td><td>SIP/VoIP domain knowledge, telecom testing, regression testing</td><td>Exploratory testing, regression, UAT coordination, test case review</td></tr>
+<tr><td><strong>Security Engineer</strong></td><td>1</td><td>Mid-Senior (4+ yrs)</td><td>OWASP, penetration testing, TLS/mTLS, JWT security, SIP security (RFC 3261 security)</td><td>Security audits, vulnerability scanning, RBAC validation, SIP security testing</td></tr>
+<tr><td><strong>UI/UX Designer</strong></td><td>1</td><td>Mid (3+ yrs)</td><td>Figma, design systems, data-heavy dashboards, accessibility (WCAG 2.1)</td><td>Screen designs, component library, responsive layouts, usability testing</td></tr>
+<tr><td><strong>Product Manager</strong></td><td>1</td><td>Senior (5+ yrs)</td><td>Telecom/VoIP industry, B2B SaaS, product roadmap, stakeholder management</td><td>Requirements, prioritization, customer feedback, release planning, go-to-market</td></tr>
+</tbody>
+</table>
+
+<h3>11.2 Extended Team (Part-time / Advisory)</h3>
+<table>
+<thead><tr><th>Role</th><th>Allocation</th><th>Responsibilities</th></tr></thead>
+<tbody>
+<tr><td><strong>OpenSIPS Consultant</strong></td><td>20% (Phase 1-2), 10% ongoing</td><td>OpenSIPS config review, performance tuning, edge-case SIP behavior advisory</td></tr>
+<tr><td><strong>PostgreSQL DBA</strong></td><td>20% (Phase 1), 10% ongoing</td><td>Schema review, Patroni setup, partitioning strategy, query optimization</td></tr>
+<tr><td><strong>Project Manager</strong></td><td>50-100%</td><td>Sprint coordination, milestone tracking, resource allocation, risk management</td></tr>
+<tr><td><strong>Technical Writer</strong></td><td>50% (Phase 3-4)</td><td>API documentation, user guides, admin manuals, knowledge base</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s12">12. Development Phases & Timeline</h2>
+
+<pre class="d">
+<span class="h">TIMELINE OVERVIEW (52 weeks / 12 months)</span>
+══════════════════════════════════════════
+
+<span class="a">Phase 1: Foundation</span>        Weeks 1-12   (3 months)
+<span class="w">Phase 2: Core SBC</span>          Weeks 13-26  (3.5 months)
+<span class="p">Phase 3: Advanced</span>          Weeks 27-40  (3.5 months)
+<span class="c">Phase 4: Enterprise</span>        Weeks 41-52  (3 months)
+
+  W1    W6    W12   W18   W26   W32   W40   W48   W52
+  |─────|─────|─────|─────|─────|─────|─────|─────|
+  |<span class="a"> Phase 1 ─────</span>|           |           |           |
+  |     MVP ──┤           |           |           |
+  |           |<span class="w"> Phase 2 ──────────</span>|           |           |
+  |           |     Alpha ────────┤           |           |
+  |           |           |       |<span class="p"> Phase 3 ──────────</span>|     |
+  |           |           |       |     Beta ─────────┤     |
+  |           |           |       |           |       |<span class="c"> P4 ─────</span>|
+  |           |           |       |           |       |   GA ┤
+</pre>
+
+<h3>Phase 1: Foundation (Weeks 1–12)</h3>
+<div class="card">
+<h4>Deliverables</h4>
+<ul>
+<li>Docker Compose development stack (PostgreSQL + Redis + Zitadel + Go engine + React shell)</li>
+<li>Go routing engine scaffold: 12 service interfaces, gRPC internal bus, config loader</li>
+<li>PostgreSQL schema: M1 Core + M7 Platform tables (30+ tables), migrations, RLS policies</li>
+<li>Zitadel integration: JWT validation, user management proxy, org/project/role setup</li>
+<li>Casbin authorization: model definition, policy storage adapter, middleware chain</li>
+<li>React shell app: Module Federation, dynamic menu from API, auth context, shared components</li>
+<li>OpenSIPS base config: B2BUA mode, REST API integration, dialog module, dr_module</li>
+<li>CI/CD pipeline: GitHub Actions (lint, test, build, container publish)</li>
+<li>M1 screens: Dashboard (S-01), System Health (S-08), System Properties (S-40)</li>
+<li>M7 screens: Tenant List (S-P02), Tenant Detail (S-P03)</li>
+</ul>
+<h4>Team Allocation</h4>
+<table>
+<thead><tr><th>Role</th><th>Focus</th></tr></thead>
+<tbody>
+<tr><td>Tech Lead</td><td>Architecture, Go service interfaces, Casbin model, ADRs</td></tr>
+<tr><td>Go SIP (2)</td><td>OpenSIPS config, B2BUA setup, REST API integration</td></tr>
+<tr><td>Go Platform (3)</td><td>Service scaffold, PostgreSQL schema, Zitadel proxy, auth middleware</td></tr>
+<tr><td>Go Integration (1)</td><td>Zitadel API integration, license validation, config service</td></tr>
+<tr><td>Frontend Shell (2)</td><td>Module Federation, shell app, auth flow, dynamic menu</td></tr>
+<tr><td>Frontend Modules (3)</td><td>Shared component library, Dashboard (S-01), Tenant screens</td></tr>
+<tr><td>DevOps (2)</td><td>Docker Compose stack, CI/CD pipeline, Patroni setup</td></tr>
+<tr><td>QA (2)</td><td>Test framework setup, first integration tests, SIPp baseline</td></tr>
+</tbody>
+</table>
+<h4>Milestone: MVP (Week 12)</h4>
+<p>Minimal system: tenant created → user logged in → one trunk configured → one call routed → CDR generated.</p>
+</div>
+
+<h3>Phase 2: Core SBC (Weeks 13–26)</h3>
+<div class="card">
+<h4>Deliverables</h4>
+<ul>
+<li>M1 complete: All 62 features, all 39 screens</li>
+<li>M2 complete: Routing engine (52 features), carrier management, LCR, QoE routing, number plans, inbound rules</li>
+<li>OpenSIPS full: Trunks, codec negotiation, security (TLS/DoS/ACL), media realms, RTPEngine integration</li>
+<li>Redis: Session state, CPS counters, QoE metrics, config cache</li>
+<li>HA cluster: OpenSIPS keepalived, Patroni PostgreSQL HA, Redis Sentinel</li>
+<li>Config Activation: Save→Activate model, diff view, rollback</li>
+<li>CDR engine: Generation, partitioned storage, search, export (CSV/JSON)</li>
+<li>Monitoring: Live sessions, SIP trace/ladder, alarms, QoE dashboard, system health</li>
+<li>All M1 + M2 API endpoints with full RBAC enforcement</li>
+<li>50% of E2E test suite automated</li>
+</ul>
+<h4>Milestone: Alpha (Week 26)</h4>
+<p>Fully functional SBC for single-tenant deployment: carrier management, routing, monitoring, CDRs, security, HA.</p>
+</div>
+
+<h3>Phase 3: Advanced (Weeks 27–40)</h3>
+<div class="card">
+<h4>Deliverables</h4>
+<ul>
+<li>M3 Interconnect Management: Vendor profiles, rate decks, reconciliation, disputes, settlements</li>
+<li>M4 Financial Analytics: Revenue dashboard, margin analysis, commitments, invoicing, CDR mediation</li>
+<li>M5 Recording: Policy engine, SIPREC, search/playback, retention, legal hold</li>
+<li>M7 License system: Generation wizard, RSA encryption, offline .lic, validation service, Nexus integration</li>
+<li>SSO add-on: OIDC/SAML integration via Zitadel, IdP configuration, license gating</li>
+<li>White-label: Custom domain, branding, login page customization</li>
+<li>Multi-tenant SaaS infrastructure: Shared/dedicated instances, subscription management</li>
+<li>Performance testing: SIPp load tests at scale, k6 API tests</li>
+<li>Security audit: Penetration testing, OWASP scan, RBAC full matrix validation</li>
+<li>90% of E2E test suite automated</li>
+</ul>
+<h4>Milestone: Beta (Week 40)</h4>
+<p>Feature-complete for Professional edition. Ready for pilot customer deployment.</p>
+</div>
+
+<h3>Phase 4: Enterprise (Weeks 41–52)</h3>
+<div class="card">
+<h4>Deliverables</h4>
+<ul>
+<li>M6 Multi-Site Federation: Peer discovery, cross-site routing, config sync, conflict resolution</li>
+<li>M8 AI Operations: Chat interface, RBAC-gated AI, approval gate, credit system, model registry, RAG</li>
+<li>On-prem deployment: Provisioning engine, setup wizard, vendor access control</li>
+<li>STIR/SHAKEN: Full attestation signing/verification</li>
+<li>Advanced DID management: Full inbound rules engine with all 8 conditions and 6 actions</li>
+<li>Deployment manager: Terraform/Ansible for cloud provisioning</li>
+<li>24-hour soak tests at Enterprise scale (500 CPS, 10K sessions)</li>
+<li>Documentation: API reference, admin guide, user guide, deployment guide</li>
+<li>100% E2E test suite, full regression automation</li>
+</ul>
+<h4>Milestone: GA (Week 52)</h4>
+<p>Production-ready for all 3 editions + all add-ons. On-prem and SaaS deployment validated.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s13">13. Sprint Structure & Definition of Done</h2>
+
+<h3>13.1 Sprint Configuration</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><strong>Sprint Duration</strong></td><td>2 weeks</td></tr>
+<tr><td><strong>Planning</strong></td><td>Monday of Sprint Day 1, 2 hours</td></tr>
+<tr><td><strong>Daily Standup</strong></td><td>15 min, async (Slack thread) with optional sync call</td></tr>
+<tr><td><strong>Demo / Review</strong></td><td>Friday of Sprint Day 10, 1 hour</td></tr>
+<tr><td><strong>Retrospective</strong></td><td>Friday of Sprint Day 10, 30 min (after review)</td></tr>
+<tr><td><strong>Backlog Refinement</strong></td><td>Wednesday of Sprint Day 8, 1 hour</td></tr>
+</tbody>
+</table>
+
+<h3>13.2 Definition of Done</h3>
+<table>
+<thead><tr><th>Artifact</th><th>Definition of Done</th></tr></thead>
+<tbody>
+<tr><td><strong>Backend Feature</strong></td><td>Go code passes lint + unit tests (≥ 80% coverage), integration test passes, API endpoint matches OpenAPI spec, Casbin policies updated with tests, migration up+down verified, PR reviewed by 1+ developer</td></tr>
+<tr><td><strong>Frontend Feature</strong></td><td>React component tests pass (Vitest), license gating verified, RBAC gating verified, responsive at 768/1024/1440px, accessibility check passes, Storybook story created for shared components, PR reviewed</td></tr>
+<tr><td><strong>E2E Feature</strong></td><td>Playwright test for golden path, SIPp test if SIP-related, manual exploratory test by QA, all existing E2E tests still pass</td></tr>
+<tr><td><strong>Bug Fix</strong></td><td>Root cause identified, regression test added, fix verified in staging, no new warnings in CI</td></tr>
+<tr><td><strong>Schema Change</strong></td><td>Migration up + down tested, RLS policy updated if tenant-scoped, existing data migration verified, rollback tested</td></tr>
+</tbody>
+</table>
+
+<h3>13.3 Code Review Requirements</h3>
+<ul>
+<li>All PRs require 1 approval (2 for security-related changes)</li>
+<li>Tech Lead reviews all architecture changes, schema changes, and Casbin policy changes</li>
+<li>Security Engineer reviews all auth/authz/crypto/TLS changes</li>
+<li>CI must pass: lint, unit tests, integration tests, security scan</li>
+<li>No force-pushes to <code>main</code> or <code>develop</code></li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s14">14. CI/CD Pipeline Architecture</h2>
+
+<pre class="d">
+<span class="h">CI/CD PIPELINE — GitHub Actions</span>
+═════════════════════════════════
+
+<span class="a">On Pull Request:</span>
+  ┌────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐
+  │  Go Lint   │  │  Go Unit     │  │  React Lint  │  │  React     │
+  │  (golangci │  │  Tests       │  │  + TypeCheck │  │  Unit Tests│
+  │  -lint)    │  │  (testify)   │  │  (ESLint+tsc)│  │  (Vitest)  │
+  └──────┬─────┘  └──────┬───────┘  └──────┬───────┘  └──────┬─────┘
+         └──────────┬─────┘                 └──────────┬──────┘
+                    ▼                                  ▼
+         ┌──────────────────┐              ┌────────────────────┐
+         │  Go Integration  │              │  Security Scan     │
+         │  Tests           │              │  (gosec + Trivy    │
+         │  (testcontainers)│              │   + npm audit)     │
+         └──────────┬───────┘              └────────────┬───────┘
+                    └─────────────┬──────────────────────┘
+                                 ▼
+                    ┌──────────────────────┐
+                    │  OpenAPI Schema      │
+                    │  Validation          │
+                    └──────────────────────┘
+
+<span class="w">On Merge to develop:</span>
+  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐
+  │  Build Go    │  │  Build React │  │  Build Docker    │
+  │  Binary      │  │  Bundle      │  │  Images          │
+  │  (multi-arch)│  │  (Vite)      │  │  (multi-stage)   │
+  └──────┬───────┘  └──────┬───────┘  └──────┬───────────┘
+         └──────────┬──────┘                 │
+                    ▼                        ▼
+         ┌──────────────────┐    ┌───────────────────────┐
+         │  Push to Dev     │    │  Deploy to Staging     │
+         │  Container Reg.  │    │  (docker compose up)   │
+         └──────────────────┘    └───────────┬───────────┘
+                                             ▼
+                                 ┌───────────────────────┐
+                                 │  E2E Tests (Playwright │
+                                 │  + SIPp + API tests)   │
+                                 └───────────────────────┘
+
+<span class="p">On Tag (release):</span>
+  ┌──────────────┐  ┌──────────────────┐  ┌──────────────────┐
+  │  Build Prod  │  │  Performance     │  │  Security        │
+  │  Images      │  │  Tests (SIPp+k6) │  │  Audit           │
+  └──────┬───────┘  └──────┬───────────┘  └──────┬───────────┘
+         └──────────┬──────┘                     │
+                    ▼                            ▼
+         ┌──────────────────┐    ┌───────────────────────┐
+         │  Push to Prod    │    │  Deploy to Production  │
+         │  Container Reg.  │    │  (Blue-Green / Rolling)│
+         └──────────────────┘    └───────────────────────┘
+</pre>
+
+<h3>14.1 Docker Container Inventory</h3>
+<table>
+<thead><tr><th>Container</th><th>Image Base</th><th>Exposed Ports</th><th>Role</th><th>HA Strategy</th></tr></thead>
+<tbody>
+<tr><td><code>nginx</code></td><td>nginx:alpine</td><td>443 (HTTPS)</td><td>Reverse proxy, TLS termination, Zitadel hiding</td><td>Active-standby (keepalived)</td></tr>
+<tr><td><code>portal</code></td><td>node:alpine (build) → nginx:alpine (serve)</td><td>3000 (internal)</td><td>React micro-frontend shell + modules</td><td>Stateless, multiple replicas</td></tr>
+<tr><td><code>go-engine</code></td><td>golang:alpine (build) → scratch/distroless</td><td>9000 (API), 9001 (gRPC)</td><td>Go routing engine + API</td><td>Rolling restart, graceful drain</td></tr>
+<tr><td><code>opensips</code></td><td>Custom (opensips:3.5)</td><td>5060 (UDP/TCP), 5061 (TLS)</td><td>SIP signaling, B2BUA</td><td>Active-standby (keepalived VIP)</td></tr>
+<tr><td><code>rtpengine</code></td><td>Custom (rtpengine:latest)</td><td>UDP range (10000-60000)</td><td>RTP relay, media proxy</td><td>Follows OpenSIPS (same VIP)</td></tr>
+<tr><td><code>postgresql</code></td><td>postgres:16-alpine</td><td>5432 (internal)</td><td>Primary data store</td><td>Patroni (auto-failover)</td></tr>
+<tr><td><code>pgbouncer</code></td><td>pgbouncer:latest</td><td>6432 (internal)</td><td>Connection pooling</td><td>Follows Patroni leader</td></tr>
+<tr><td><code>redis</code></td><td>redis:7-alpine</td><td>6379 (internal)</td><td>Cache, session state, pub/sub</td><td>Redis Sentinel (auto-failover)</td></tr>
+<tr><td><code>zitadel</code></td><td>ghcr.io/zitadel/zitadel</td><td>8080 (internal)</td><td>Authentication engine</td><td>Stateless, shared DB with Patroni</td></tr>
+<tr><td><code>zitadel-db</code></td><td>cockroachdb (or PostgreSQL)</td><td>26257 (internal)</td><td>Zitadel's own database</td><td>CockroachDB cluster (or separate Patroni)</td></tr>
+</tbody>
+</table>
+
+<h3>14.2 Deployment Configurations</h3>
+<table>
+<thead><tr><th>Configuration</th><th>VMs</th><th>Containers</th><th>Use Case</th></tr></thead>
+<tbody>
+<tr><td><strong>Single VM (Dev/Small)</strong></td><td>1</td><td>All containers on one host</td><td>Development, demo, small on-prem (&lt; 100 sessions)</td></tr>
+<tr><td><strong>HA Pair (Standard On-Prem)</strong></td><td>2</td><td>Active + Standby with shared storage</td><td>Production on-prem (100-2000 sessions)</td></tr>
+<tr><td><strong>3-Node Cluster (Enterprise)</strong></td><td>3</td><td>SIP pair + dedicated DB node</td><td>Enterprise on-prem (2000+ sessions)</td></tr>
+<tr><td><strong>SaaS Cluster</strong></td><td>5+</td><td>SIP pool + API pool + DB cluster + Redis cluster</td><td>Multi-tenant SaaS (10K+ sessions)</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s15">15. Development Environment Setup</h2>
+
+<h3>15.1 Developer Workstation</h3>
+<table>
+<thead><tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr></thead>
+<tbody>
+<tr><td>CPU</td><td>4 cores</td><td>8+ cores</td></tr>
+<tr><td>RAM</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Storage</td><td>100 GB SSD</td><td>256 GB NVMe</td></tr>
+<tr><td>OS</td><td>macOS 13+ / Ubuntu 22.04+ / WSL2</td><td>macOS 14+ / Ubuntu 24.04</td></tr>
+<tr><td>Docker</td><td>Docker Desktop 4.x or Colima</td><td>8 GB RAM allocated to Docker</td></tr>
+<tr><td>Go</td><td>1.22+</td><td>Latest stable</td></tr>
+<tr><td>Node.js</td><td>20 LTS</td><td>22 LTS</td></tr>
+<tr><td>Editor</td><td>VS Code or GoLand</td><td>GoLand (backend), VS Code (frontend)</td></tr>
+</tbody>
+</table>
+
+<h3>15.2 Local Development Stack</h3>
+<pre class="d">
+<span class="h">docker-compose.dev.yml</span>
+════════════════════════
+
+<span class="a"># All services run locally for development</span>
+<span class="a"># Hot-reload enabled for Go (Air) and React (Vite HMR)</span>
+
+services:
+  <span class="w">postgresql:</span>      # Port 5432 — seeded with test data
+  <span class="w">redis:</span>            # Port 6379 — empty on start
+  <span class="w">zitadel:</span>          # Port 8080 — pre-configured with dev org/project
+  <span class="w">opensips:</span>         # Port 5060 — basic B2BUA config
+  <span class="w">rtpengine:</span>        # Port range 10000-20000
+  <span class="a">go-engine:</span>        # Port 9000 — Air hot-reload
+  <span class="a">portal:</span>           # Port 3000 — Vite dev server with HMR
+  <span class="c">sipp:</span>             # SIPp test runner (on-demand)
+  <span class="c">pgadmin:</span>          # Port 5050 — database UI
+  <span class="c">mailhog:</span>          # Port 8025 — email capture for dev
+
+<span class="p">make dev-up</span>       # Start all services
+<span class="p">make dev-seed</span>     # Seed test data (tenants, users, trunks, routes)
+<span class="p">make dev-test</span>     # Run SIPp basic call test
+<span class="p">make dev-down</span>     # Tear down
+</pre>
+
+<h3>15.3 Shared Environments</h3>
+<table>
+<thead><tr><th>Environment</th><th>Purpose</th><th>Data</th><th>Access</th></tr></thead>
+<tbody>
+<tr><td><strong>Dev (Shared)</strong></td><td>Integration testing, feature demos</td><td>Synthetic test data, 3 tenants, 5 carriers</td><td>All developers</td></tr>
+<tr><td><strong>Staging</strong></td><td>Pre-release validation, E2E tests</td><td>Production-like data volume (100K CDRs)</td><td>QA + Tech Lead</td></tr>
+<tr><td><strong>Performance</strong></td><td>Load testing, soak tests</td><td>Generated via SIPp + pgbench</td><td>DevOps + QA</td></tr>
+<tr><td><strong>Demo</strong></td><td>Customer demos, sales</td><td>Curated showcase data</td><td>Product + Sales</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s16">16. Knowledge Requirements & Training</h2>
+
+<table>
+<thead><tr><th>Topic</th><th>Who Needs It</th><th>Method</th><th>Duration</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><strong>SIP Fundamentals (RFC 3261)</strong></td><td>All backend devs, QA</td><td>Internal workshop by SIP engineers</td><td>2 days</td><td>Week 1</td></tr>
+<tr><td><strong>OpenSIPS Architecture</strong></td><td>Go SIP devs, DevOps</td><td>OpenSIPS training (online) + internal workshop</td><td>3 days</td><td>Week 1-2</td></tr>
+<tr><td><strong>RTPEngine Operation</strong></td><td>Go SIP devs, DevOps</td><td>Documentation review + hands-on lab</td><td>1 day</td><td>Week 2</td></tr>
+<tr><td><strong>Go Best Practices</strong></td><td>All Go devs</td><td>Internal code standards doc + review</td><td>1 day</td><td>Week 1</td></tr>
+<tr><td><strong>PostgreSQL Advanced</strong></td><td>Go Platform devs, DevOps</td><td>RLS, partitioning, Patroni workshop</td><td>2 days</td><td>Week 2-3</td></tr>
+<tr><td><strong>Casbin Authorization</strong></td><td>Go Platform devs</td><td>Official docs + internal model walkthrough</td><td>1 day</td><td>Week 3</td></tr>
+<tr><td><strong>Zitadel Integration</strong></td><td>Go Integration dev, Frontend Shell devs</td><td>Zitadel docs + API walkthrough</td><td>2 days</td><td>Week 3-4</td></tr>
+<tr><td><strong>Micro-Frontend Architecture</strong></td><td>All frontend devs</td><td>Module Federation workshop + internal arch doc</td><td>2 days</td><td>Week 1-2</td></tr>
+<tr><td><strong>SIPp Testing</strong></td><td>QA, Go SIP devs</td><td>SIPp tutorial + scenario writing workshop</td><td>1 day</td><td>Week 4</td></tr>
+<tr><td><strong>Docker / Compose</strong></td><td>All devs (basics), DevOps (advanced)</td><td>Internal Docker standard + compose walkthrough</td><td>1 day</td><td>Week 1</td></tr>
+<tr><td><strong>Domain Knowledge (Telecom Billing)</strong></td><td>All team members</td><td>Product Manager-led workshop: CDRs, rate decks, settlements, LCR</td><td>2 days</td><td>Week 2</td></tr>
+</tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2 id="s17">17. Delivery Milestones</h2>
+
+<table>
+<thead><tr><th>Milestone</th><th>Week</th><th>Features Included</th><th>Acceptance Criteria</th><th>Test Requirements</th></tr></thead>
+<tbody>
+<tr>
+<td><strong>MVP</strong></td>
+<td>12</td>
+<td>Zitadel login, 1 tenant, 1 trunk, basic routing, CDR generation, dashboard, system health</td>
+<td>End-to-end: login → create trunk → SIPp call → CDR visible in portal</td>
+<td>Unit tests 80%+, 10 E2E scenarios pass, SIPp basic call works</td>
+</tr>
+<tr>
+<td><strong>Alpha</strong></td>
+<td>26</td>
+<td>M1 complete (62 features), M2 complete (52 features), HA cluster, full monitoring, config activation</td>
+<td>Functional single-tenant SBC: carrier management, routing (LCR+QoE), all 47 M1/M2 screens, 200 CPS sustained</td>
+<td>Unit 80%+, Integration 70%+, 30 E2E scenarios, SIPp 15 test cases, Patroni failover test, RBAC matrix 100%</td>
+</tr>
+<tr>
+<td><strong>Beta</strong></td>
+<td>40</td>
+<td>M3+M4 (carrier ops, financial), M5 (recording), M7 (platform, license), SSO, white-label, multi-tenant SaaS</td>
+<td>Pilot customer deployment: multi-tenant, license gating works, SSO with Okta, recording with playback, invoicing</td>
+<td>All previous + M3/M4/M5/M7 E2E, license gating full matrix, security audit passed, performance: 500 CPS sustained</td>
+</tr>
+<tr>
+<td><strong>GA</strong></td>
+<td>52</td>
+<td>M6 (multi-site), M8 (AI), on-prem deployment, STIR/SHAKEN, full DID management, documentation</td>
+<td>All 210 features, all 93 screens, all 3 editions, all 8 add-ons. On-prem + SaaS validated. 24h soak test passed.</td>
+<td>All 50 E2E scenarios, full RBAC matrix (11 roles × 93 screens), full license matrix, 24h soak at 500 CPS, security re-audit, documentation complete</td>
+</tr>
+</tbody>
+</table>
+
+<div class="note">
+<strong>Post-GA:</strong> Monthly release cycle with 2-week sprints. Hotfix process for P0 bugs (same-day patch). Feature releases quarterly after GA. Customer feedback loop via support tickets and product advisory board.
+</div>
+
+
+</div>
+</body>
+</html>

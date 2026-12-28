@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC — Commercial Packaging & Module Strategy</title>
+<meta name="claude:search" content="Commercial packaging strategy for HyperTel SBC+C4 platform. Defines 6 product modules (Core SBC, C4 Routing Engine, Interconnect Management, Financial Analytics, Recording & Compliance, Multi-Site Federation) bundled into 3 commercial editions (Essentials $500/mo, Professional $2000/mo, Enterprise $5000/mo). Maps all 75 screens and 164 features to modules. Includes Announcements add-on, DID management, inbound rules engine, threshold framework. Per-session capacity pricing, competitive comparison with Ribbon/Oracle/AudioCodes, land-and-expand strategy, buyer persona targeting. FINALIZED version with complete modular feature map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e4ebf7;--sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --b1:#dde3ec;--b2:#c4cddb;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --kpi-n:#0c2a5e;
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --org:#e8710a;--org-bg:#fef3e5;--org-dk:#9a4e00;
+  --font:'Google Sans','Google Sans Text',Roboto,system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,monospace;
+  --r-card:16px;--r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;color:var(--t1);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1320px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;font-weight:700;color:var(--kpi-n);letter-spacing:-.02em}
+.subtitle{font-size:14px;color:var(--t3);margin-top:4px;margin-bottom:28px}
+h2{font-size:20px;font-weight:700;color:var(--kpi-n);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+h3{font-size:16px;font-weight:600;color:var(--t1);margin:22px 0 10px}
+h4{font-size:14px;font-weight:600;color:var(--acc-dk);margin:14px 0 6px}
+
+.card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cb{padding:16px 18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top}
+tbody tr:hover{background:var(--sur2)}
+
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);display:inline-flex;align-items:center;white-space:nowrap;margin:1px 2px}
+.t-ess{background:var(--acc-bg);color:var(--acc-dk)}
+.t-pro{background:var(--pur-bg);color:var(--pur-dk)}
+.t-ent{background:var(--org-bg);color:var(--org-dk)}
+.t-add{background:var(--tl-bg);color:var(--tl-dk)}
+.t-mod{background:var(--grn-bg);color:var(--grn-dk)}
+.t-inc{background:#e8f0fe;color:#0b57d0}
+.t-not{background:var(--sur2);color:var(--t3)}
+
+.callout{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.65;margin-bottom:14px}
+.callout strong{font-weight:600}
+.c-acc{background:var(--acc-bg);color:var(--acc-dk)}
+.c-grn{background:var(--grn-bg);color:var(--grn-dk)}
+.c-amb{background:var(--amb-bg);color:var(--amb-dk)}
+.c-red{background:var(--red-bg);color:var(--red-dk)}
+.c-pur{background:var(--pur-bg);color:var(--pur-dk)}
+
+.insight{background:var(--sur);border:1px solid var(--b1);border-left:4px solid var(--acc);border-radius:0 var(--r-card) var(--r-card) 0;padding:14px 16px;margin:14px 0;font-size:13px}
+.insight strong{color:var(--acc-dk)}
+
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.tier-card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column}
+.tier-card.featured{border:2px solid var(--pur);box-shadow:0 4px 24px rgba(132,48,206,.12)}
+.tier-head{padding:20px 18px;text-align:center}
+.tier-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.tier-desc{font-size:12px;color:var(--t3)}
+.tier-price{padding:16px 18px;text-align:center;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--sur2)}
+.tier-price .amount{font-size:28px;font-weight:700;color:var(--kpi-n)}
+.tier-price .period{font-size:12px;color:var(--t3)}
+.tier-price .session{font-size:13px;color:var(--acc);margin-top:4px;font-weight:500}
+.tier-features{padding:16px 18px;flex:1}
+.tier-features ul{list-style:none;padding:0}
+.tier-features li{padding:5px 0;font-size:12px;color:var(--t2);display:flex;align-items:flex-start;gap:6px}
+.tier-features li::before{content:'✓';color:var(--grn);font-weight:700;flex-shrink:0}
+.tier-features li.no::before{content:'—';color:var(--b2)}
+.tier-cta{padding:16px 18px;border-top:1px solid var(--b1);text-align:center}
+.tier-cta .btn{display:inline-block;padding:10px 28px;border-radius:var(--r-pill);font-size:13px;font-weight:600;text-decoration:none}
+.btn-outline{border:1px solid var(--acc);color:var(--acc);background:transparent}
+.btn-fill{border:none;color:#fff;background:var(--pur)}
+.btn-dark{border:none;color:#fff;background:var(--kpi-n)}
+
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.mod-card{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:18px;border-top:3px solid var(--acc)}
+.mod-card.m1{border-top-color:var(--acc)}
+.mod-card.m2{border-top-color:var(--pur)}
+.mod-card.m3{border-top-color:var(--org)}
+.mod-card.m4{border-top-color:var(--tl)}
+.mod-card.m5{border-top-color:var(--grn)}
+.mod-card.m6{border-top-color:var(--red)}
+.mod-card h4{margin-top:0;font-size:14px;font-weight:700}
+.mod-card .mod-id{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.mod-card p{font-size:12px;color:var(--t3);margin:6px 0 10px}
+.mod-card ul{list-style:none;padding:0;font-size:12px;color:var(--t2)}
+.mod-card li{padding:3px 0;padding-left:14px;position:relative}
+.mod-card li::before{content:'•';position:absolute;left:0;color:var(--acc)}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.vs-col{background:var(--sur);border:1px solid var(--b1);border-radius:var(--r-card);padding:16px;overflow:hidden}
+.vs-col.them{border-top:3px solid var(--red)}
+.vs-col.us{border-top:3px solid var(--grn)}
+.vs-col h4{margin-top:0}
+.vs-col ol,.vs-col ul{padding-left:20px;font-size:13px;color:var(--t2)}
+.vs-col li{padding:4px 0}
+
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin:12px 0}
+.fstep{background:var(--sur);border:1px solid var(--b1);border-radius:10px;padding:10px 14px;flex:1 1 150px;min-width:130px}
+.fstep.ess{border-color:var(--acc);background:var(--acc-bg)}
+.fstep.pro{border-color:var(--pur);background:var(--pur-bg)}
+.fstep.ent{border-color:var(--org);background:var(--org-bg)}
+.fstep .sn{font-size:10px;font-weight:700;margin-bottom:2px}
+.fstep.ess .sn{color:var(--acc-dk)}
+.fstep.pro .sn{color:var(--pur-dk)}
+.fstep.ent .sn{color:var(--org-dk)}
+.fstep .st{font-size:12px;font-weight:600;color:var(--t1)}
+.fstep .sd{font-size:11px;color:var(--t3);margin-top:2px}
+.farrow{display:flex;align-items:center;color:var(--b2);font-size:18px;flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Commercial Packaging & Module Strategy</h1>
+<p class="subtitle">How we bundle 75 screens and 164 features into sellable product modules · 6 modules · 3 editions · 6 add-ons · Land-and-expand · Competitor pricing · FINALIZED</p>
+
+<!-- ══════════════════════════════════════════
+     PACKAGING PHILOSOPHY
+     ══════════════════════════════════════════ -->
+<h2>Packaging Philosophy</h2>
+
+<div class="callout c-acc">
+  <strong>Core principle:</strong> Package by <em>business outcome</em>, not by feature count. Each module solves a distinct operational problem. Each edition tier targets a specific buyer profile. The upgrade path is natural — customers grow into the next tier as their business scales. No customer should feel they're paying for features they don't need, and no customer should hit a wall where they need functionality that's locked behind an unreasonable jump.
+</div>
+
+<div class="insight">
+  <strong>How incumbents package (and where they fail):</strong> Ribbon sells SBC Edge (small/mid) and SBC Core (carrier) as completely separate products — different codebases, different UIs, different training. Oracle bundles everything but charges per-session at $15-25/session. AudioCodes sells hardware appliances with perpetual licenses. <strong>All of them require a separate billing system ($30K-$150K/yr).</strong> Our packaging advantage: one platform, one codebase, three editions — with the interconnect management layer that eliminates the need for a separate billing system included in the top tier.
+</div>
+
+<!-- ══════════════════════════════════════════
+     THE 6 MODULES
+     ══════════════════════════════════════════ -->
+<h2>The 6 Product Modules</h2>
+
+<p style="font-size:13px;color:var(--t3);margin-bottom:14px">Every feature in our 75-screen, 164-feature platform belongs to exactly one module. Modules are the building blocks — editions are bundles of modules. Each feature is independently enable/disable via the feature toggle system.</p>
+
+<div class="mod-grid">
+  <div class="mod-card m1">
+    <div class="mod-id">Module 1 · 62 features</div>
+    <h4>Core SBC</h4>
+    <p>Session border control — the foundation. SIP signaling, media handling, security, monitoring, thresholds, notifications.</p>
+    <ul>
+      <li>SIP trunk management (B2BUA + proxy)</li>
+      <li>Media transcoding & codec negotiation</li>
+      <li>TLS/SRTP/mTLS encryption</li>
+      <li>Access control, rate limiting, DoS protection</li>
+      <li>STIR/SHAKEN attestation</li>
+      <li>Fraud detection & dynamic blacklists</li>
+      <li>Real-time dashboard & live sessions</li>
+      <li>CDR search, SIP trace, quality analytics</li>
+      <li>Basic thresholds (trunk-level limits)</li>
+      <li>Notification channels (webhook, email, SNMP)</li>
+      <li>Report builder & scheduled reports</li>
+      <li>Config staging, backup, audit log</li>
+    </ul>
+    <p style="font-size:11px;color:var(--acc);font-weight:600;margin-top:8px">28 screens · 62 features (14 core, 48 toggleable)</p>
+  </div>
+  <div class="mod-card m2">
+    <div class="mod-id">Module 2 · 52 features</div>
+    <h4>C4 Routing Engine</h4>
+    <p>Class 4 intelligence — routing, DID management, inbound rules, QoE, rate decks, schedules, advanced thresholds.</p>
+    <ul>
+      <li>Least Cost Routing (10 strategies)</li>
+      <li>QoE-based route selection (ASR/ACD/PDD/MOS)</li>
+      <li>DID inventory, groups & tags</li>
+      <li>Inbound rules engine (8 conditions, 6 actions)</li>
+      <li>Schedule manager & holiday calendars</li>
+      <li>Advanced thresholds (per-DID, per-dest)</li>
+      <li>Rate deck import, versioning, effective dates</li>
+      <li>Route simulator & carrier groups</li>
+      <li>Auto-failover & auto-recover</li>
+      <li>REST API (full CRUD) & webhook subscriptions</li>
+    </ul>
+    <p style="font-size:11px;color:var(--pur);font-weight:600;margin-top:8px">17 screens · 52 features (5 core, 47 toggleable)</p>
+  </div>
+  <div class="mod-card m3">
+    <div class="mod-id">Module 3 · 18 features</div>
+    <h4>Interconnect Management</h4>
+    <p>Business operations layer — vendor lifecycle, CDR reconciliation, settlement, rate management.</p>
+    <ul>
+      <li>Vendor profiles (commercial terms)</li>
+      <li>Vendor scorecards (quality + cost)</li>
+      <li>Rate deck manager (import, compare, version)</li>
+      <li>Rate comparison (multi-vendor)</li>
+      <li>CDR reconciliation engine</li>
+      <li>Dispute management workflow</li>
+      <li>Settlement tracking & approval</li>
+    </ul>
+    <p style="font-size:11px;color:var(--org);font-weight:600;margin-top:8px">7 screens · S-48 to S-54</p>
+  </div>
+  <div class="mod-card m4">
+    <div class="mod-id">Module 4 · 14 features</div>
+    <h4>Financial Analytics</h4>
+    <p>Revenue intelligence — real-time margin visibility, traffic commitment tracking, customer invoicing.</p>
+    <ul>
+      <li>Revenue dashboard (real-time)</li>
+      <li>Margin analysis (per-route, per-destination)</li>
+      <li>Traffic commitment tracking</li>
+      <li>Customer invoice generation</li>
+      <li>CDR export & mediation (to external billing)</li>
+      <li>Profit guarantee enforcement</li>
+      <li>Period-over-period comparison</li>
+    </ul>
+    <p style="font-size:11px;color:var(--tl);font-weight:600;margin-top:8px">5 screens · S-55 to S-59</p>
+  </div>
+  <div class="mod-card m5">
+    <div class="mod-id">Module 5 · 10 features</div>
+    <h4>Recording & Compliance</h4>
+    <p>Call recording, compliance, and audit — SIPREC, selective recording, PCI masking, retention policies.</p>
+    <ul>
+      <li>Built-in recording (RTPEngine)</li>
+      <li>SIPREC to external recorders</li>
+      <li>Selective recording rules (by trunk, by number)</li>
+      <li>PCI-DSS DTMF masking</li>
+      <li>Recording search & playback</li>
+      <li>Retention policy management</li>
+      <li>Compliance audit trails</li>
+    </ul>
+    <p style="font-size:11px;color:var(--grn);font-weight:600;margin-top:8px">4 screens · S-30 to S-33</p>
+  </div>
+  <div class="mod-card m6">
+    <div class="mod-id">Module 6 · 8 features</div>
+    <h4>Multi-Site Federation</h4>
+    <p>Geo-distributed deployment — peer multiple HyperTel nodes into a carrier-grade mesh.</p>
+    <ul>
+      <li>Peer node discovery & registration</li>
+      <li>Full-mesh SIP trunk peering</li>
+      <li>Mutual TLS between sites</li>
+      <li>Distributed routing table sync</li>
+      <li>Cross-site failover & overflow</li>
+      <li>Config sync via REST API</li>
+      <li>Per-site monitoring aggregate</li>
+    </ul>
+    <p style="font-size:11px;color:var(--red);font-weight:600;margin-top:8px">3 screens · S-44 to S-46</p>
+  </div>
+</div>
+
+<div class="card"><div class="ch">Module-to-Module Dependencies</div><div class="cb">
+  <p style="font-family:var(--mono);font-size:12px;background:var(--sur2);padding:16px;border-radius:8px;line-height:2">
+┌─────────────────────────────────────────────────────────────────┐<br>
+│                      MODULE DEPENDENCY TREE                      │<br>
+├─────────────────────────────────────────────────────────────────┤<br>
+│                                                                  │<br>
+│  ┌──────────────┐                                                │<br>
+│  │ M1: Core SBC │ ← REQUIRED (included in all editions)         │<br>
+│  └──────┬───────┘                                                │<br>
+│         │                                                        │<br>
+│    ┌────┴────┬──────────────┬──────────────┐                    │<br>
+│    │         │              │              │                      │<br>
+│    ▼         ▼              ▼              ▼                      │<br>
+│  ┌────┐  ┌──────┐  ┌───────────┐  ┌───────────┐                │<br>
+│  │ M2 │  │  M5  │  │    M6     │  │  REST API │                │<br>
+│  │ C4 │  │ Rec. │  │ Multi-Site│  │  (always  │                │<br>
+│  │    │  │      │  │           │  │  included)│                │<br>
+│  └──┬─┘  └──────┘  └───────────┘  └───────────┘                │<br>
+│     │                                                            │<br>
+│     │  REQUIRES M2 (C4 Routing Engine)                          │<br>
+│     │                                                            │<br>
+│     ├──────────────┐                                            │<br>
+│     ▼              ▼                                            │<br>
+│  ┌──────┐  ┌───────────┐                                        │<br>
+│  │  M3  │  │    M4     │                                        │<br>
+│  │ ICM  │──│ Financial │  ← M4 can run standalone or with M3   │<br>
+│  │      │  │ Analytics │                                        │<br>
+│  └──────┘  └───────────┘                                        │<br>
+│                                                                  │<br>
+│  KEY: M3 and M4 require M2 because rating and reconciliation    │<br>
+│       need the rate tables and carrier definitions from C4.      │<br>
+│       M4 works alone (revenue/margin) or with M3 (reconcil.)    │<br>
+│       M5 (Recording) and M6 (Multi-Site) are independent.       │<br>
+└─────────────────────────────────────────────────────────────────┘<br>
+  </p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     THE 3 EDITIONS
+     ══════════════════════════════════════════ -->
+<h2>Three Commercial Editions</h2>
+
+<div class="tier-grid">
+  <!-- ESSENTIALS -->
+  <div class="tier-card">
+    <div class="tier-head" style="background:var(--acc-bg)">
+      <div class="tier-name" style="color:var(--acc-dk)">SBC Essentials</div>
+      <div class="tier-desc">Pure session border controller. Replaces Ribbon Edge, AudioCodes SBC.</div>
+    </div>
+    <div class="tier-price">
+      <div class="amount">$500</div>
+      <div class="period">/month platform fee</div>
+      <div class="session">+ $1.00 /session/month</div>
+    </div>
+    <div class="tier-features">
+      <ul>
+        <li>Module 1: Core SBC (62 features, 28 screens)</li>
+        <li>SIP trunk management (up to 10 trunks)</li>
+        <li>Media transcoding & codec negotiation</li>
+        <li>TLS/SRTP/mTLS/STIR-SHAKEN security</li>
+        <li>Fraud detection & dynamic blacklists</li>
+        <li>Real-time dashboard, live sessions, quality analytics</li>
+        <li>CDR search, SIP trace & ladder diagrams</li>
+        <li>Basic thresholds (trunk-level limits)</li>
+        <li>Notification channels (webhook, email, SNMP)</li>
+        <li>REST API (read-only)</li>
+        <li>SIP manipulation (basic header rules)</li>
+        <li class="no">No LCR / route optimization</li>
+        <li class="no">No DID management / inbound rules</li>
+        <li class="no">No announcements</li>
+        <li class="no">No recording or multi-site</li>
+      </ul>
+    </div>
+    <div class="tier-cta"><a class="btn btn-outline">Start Free Trial</a></div>
+  </div>
+
+  <!-- PROFESSIONAL -->
+  <div class="tier-card featured">
+    <div class="tier-head" style="background:var(--pur-bg)">
+      <div class="tier-name" style="color:var(--pur-dk)">SBC Professional</div>
+      <div class="tier-desc">SBC + C4 routing engine. Replaces Ribbon Core + PSX, Oracle OCSBC.</div>
+    </div>
+    <div class="tier-price">
+      <div class="amount">$2,000</div>
+      <div class="period">/month platform fee</div>
+      <div class="session">+ $2.00 /session/month</div>
+    </div>
+    <div class="tier-features">
+      <ul>
+        <li><strong>Everything in Essentials, plus:</strong></li>
+        <li>Module 2: C4 Routing Engine (52 features, 17 screens)</li>
+        <li>LCR (10 strategies), QoE routing, auto-failover</li>
+        <li>DID inventory, groups, tags & number lists</li>
+        <li>Inbound rules engine (8 conditions, 6 actions)</li>
+        <li>Schedule manager & holiday calendars</li>
+        <li>Advanced thresholds (per-DID, per-destination)</li>
+        <li>Rate deck import, versioning & effective dates</li>
+        <li>Module 4: Financial Analytics (5 screens)</li>
+        <li>Revenue dashboard, margin analysis, CDR export</li>
+        <li>Unlimited trunks · REST API (full CRUD)</li>
+        <li class="no">No reconciliation or settlement</li>
+        <li class="no">No multi-site federation</li>
+        <li class="no">No announcements (add-on)</li>
+      </ul>
+    </div>
+    <div class="tier-cta"><a class="btn btn-fill">Most Popular</a></div>
+  </div>
+
+  <!-- ENTERPRISE -->
+  <div class="tier-card">
+    <div class="tier-head" style="background:var(--org-bg)">
+      <div class="tier-name" style="color:var(--org-dk)">SBC Enterprise</div>
+      <div class="tier-desc">Complete carrier platform. Replaces Ribbon + PortaBilling + Excel.</div>
+    </div>
+    <div class="tier-price">
+      <div class="amount">$5,000</div>
+      <div class="period">/month platform fee</div>
+      <div class="session">+ $3.00 /session/month</div>
+    </div>
+    <div class="tier-features">
+      <ul>
+        <li><strong>Everything in Professional, plus:</strong></li>
+        <li>Module 3: Interconnect Mgmt (18 features, 7 screens)</li>
+        <li>CDR reconciliation, dispute mgmt, settlement</li>
+        <li>Vendor scorecards & lifecycle management</li>
+        <li>Rate comparison (multi-vendor), profit guard</li>
+        <li>Module 4 Full: Commitments, invoicing, re-rating</li>
+        <li>Module 6: Multi-Site Federation (8 features, 3 screens)</li>
+        <li>Geo-distributed peering, cross-site routing</li>
+        <li>Config sync, rate table replication</li>
+        <li>Premium support (4-hour SLA)</li>
+        <li>Terraform provider · SSO (SAML/OIDC)</li>
+        <li class="no">Announcements still add-on</li>
+      </ul>
+    </div>
+    <div class="tier-cta"><a class="btn btn-dark">Contact Sales</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADD-ONS
+     ══════════════════════════════════════════ -->
+<h2>Add-On Modules (Available on Any Edition)</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Add-On</th><th>Module</th><th>Min. Edition</th><th>Price</th><th>What It Adds</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Announcements</strong></td><td>M2 (sub)</td><td>Professional</td><td>$300/mo</td><td>Audio file manager, play+route, play+disconnect, scheduled announcements. Requires M2 C4. (1 screen: S-66)</td></tr>
+    <tr><td><strong>Recording & Compliance</strong></td><td>M5</td><td>Essentials</td><td>$500/mo + $0.50/session</td><td>Built-in recording, SIPREC, PCI masking, retention policies, search & playback (4 screens)</td></tr>
+    <tr><td><strong>Multi-Site Federation</strong></td><td>M6</td><td>Professional</td><td>$1,000/mo per additional node</td><td>Peer node management, cross-site routing, config sync, distributed monitoring (3 screens)</td></tr>
+    <tr><td><strong>Interconnect Management</strong></td><td>M3</td><td>Professional</td><td>$1,500/mo</td><td>CDR reconciliation, vendor scorecards, dispute mgmt, settlement (7 screens). Enterprise includes this.</td></tr>
+    <tr><td><strong>High Availability</strong></td><td>—</td><td>Essentials</td><td>$500/mo</td><td>Active-passive failover pair with automatic promotion. Cluster health monitoring.</td></tr>
+    <tr><td><strong>Premium Support</strong></td><td>—</td><td>Essentials</td><td>$1,000/mo</td><td>4-hour SLA, dedicated TAM, quarterly reviews, priority bug fixes. Enterprise includes this.</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN-TO-MODULE MAP
+     ══════════════════════════════════════════ -->
+<h2>Complete Screen-to-Module-to-Edition Map</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Screen</th><th>ID</th><th>Module</th><th>Essentials</th><th>Professional</th><th>Enterprise</th></tr></thead>
+  <tbody>
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Home</td></tr>
+    <tr><td>Dashboard</td><td>S-01</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Monitor (7 screens)</td></tr>
+    <tr><td>Live Sessions</td><td>S-02</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Session Detail</td><td>S-03</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Quality Analytics</td><td>S-04</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Alarms</td><td>S-05</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>CDR Search</td><td>S-06</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>CDR Detail</td><td>S-07</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>SIP Trace</td><td>S-08</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Interconnects (8 screens)</td></tr>
+    <tr><td>Carrier List</td><td>S-09</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Carrier Detail</td><td>S-10</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Create Interconnect Wizard</td><td>S-11</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Trunk Groups</td><td>S-12</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Trunk Group Detail</td><td>S-13</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>SIP Profiles</td><td>S-14</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>SIP Profile Detail</td><td>S-15</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Codec Profiles</td><td>S-16</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Routing Engine (7 screens)</td></tr>
+    <tr><td>Dial Plans</td><td>S-17</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Route Plans</td><td>S-18</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Rate Decks</td><td>S-19</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Number Translation</td><td>S-20</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Carrier Groups</td><td>S-21</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>QoE Rules</td><td>S-22</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Route Simulator</td><td>S-23</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Media (5 screens)</td></tr>
+    <tr><td>Media Config</td><td>S-24</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Transcoding Profiles</td><td>S-25</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>SRTP Settings</td><td>S-26</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>NAT Traversal</td><td>S-27</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>DTMF Settings</td><td>S-28</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Security (6 screens)</td></tr>
+    <tr><td>Access Control</td><td>S-29</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>TLS Certificates</td><td>S-30</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>STIR/SHAKEN</td><td>S-31</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Rate Limiting</td><td>S-32</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Fraud Detection</td><td>S-33</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Blacklists</td><td>S-34</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">SIP Processing (5 screens)</td></tr>
+    <tr><td>Transformation Rules</td><td>S-35</td><td>M1 Core</td><td><span class="tag t-inc">Basic</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Header Manipulation</td><td>S-36</td><td>M1 Core</td><td><span class="tag t-inc">Basic</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Message Rules</td><td>S-37</td><td>M1 Core</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Regex Tester</td><td>S-38</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>SIP Manipulation Debugger</td><td>S-39</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Configuration (5 screens)</td></tr>
+    <tr><td>System Settings</td><td>S-40</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Users & Roles</td><td>S-41</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Backup & Restore</td><td>S-42</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Activation & Staging</td><td>S-43</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Audit Log</td><td>S-44</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--sur2);font-weight:600"><td colspan="6">Reports (3 screens)</td></tr>
+    <tr><td>Traffic Reports</td><td>S-45</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Report Builder</td><td>S-46</td><td>M1 Core</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Scheduled Reports</td><td>S-47</td><td>M1 Core</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--pur-bg);font-weight:600"><td colspan="6">Interconnect Management (7 screens) — NEW</td></tr>
+    <tr><td>Vendor Profiles</td><td>S-48</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Vendor Scorecards</td><td>S-49</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Rate Deck Manager</td><td>S-50</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Rate Comparison</td><td>S-51</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>CDR Reconciliation</td><td>S-52</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Dispute Manager</td><td>S-53</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Settlement Summary</td><td>S-54</td><td>M3 ICM</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--tl-bg);font-weight:600"><td colspan="6">Financial Analytics (5 screens) — NEW</td></tr>
+    <tr><td>Revenue Dashboard</td><td>S-55</td><td>M4 Finance</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Margin Analysis</td><td>S-56</td><td>M4 Finance</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Traffic Commitments</td><td>S-57</td><td>M4 Finance</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Customer Invoices</td><td>S-58</td><td>M4 Finance</td><td><span class="tag t-not">—</span></td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>CDR Export & Mediation</td><td>S-59</td><td>M4 Finance</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--acc-bg);font-weight:600"><td colspan="6">Enterprise Routing (9 screens) — DID Mgmt + Inbound Rules + Thresholds</td></tr>
+    <tr><td>DID Inventory</td><td>S-60</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>DID Groups</td><td>S-61</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Number Lists</td><td>S-62</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Inbound Rules</td><td>S-63</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Rule Editor</td><td>S-64</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Schedules & Holidays</td><td>S-65</td><td>M2 C4</td><td><span class="tag t-not">—</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Announcements</td><td>S-66</td><td>M2 (sub)</td><td><span class="tag t-not">—</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td></tr>
+    <tr><td>Threshold Rules</td><td>S-67</td><td>M1+M2</td><td><span class="tag t-inc">Basic</span></td><td><span class="tag t-inc">✓ Full</span></td><td><span class="tag t-inc">✓ Full</span></td></tr>
+    <tr><td>Notification Channels</td><td>S-68</td><td>M1 Core</td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td><td><span class="tag t-inc">✓</span></td></tr>
+
+    <tr style="background:var(--grn-bg);font-weight:600"><td colspan="6">Recording & Compliance (Add-On)</td></tr>
+    <tr><td>Recording Config</td><td>S-R1</td><td>M5 Record</td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td></tr>
+    <tr><td>Recording Search</td><td>S-R2</td><td>M5 Record</td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td></tr>
+    <tr><td>Recording Playback</td><td>S-R3</td><td>M5 Record</td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td></tr>
+    <tr><td>Retention Policies</td><td>S-R4</td><td>M5 Record</td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-add">Add-on</span></td></tr>
+
+    <tr style="background:var(--red-bg);font-weight:600"><td colspan="6">Multi-Site Federation (Enterprise or Add-On)</td></tr>
+    <tr><td>Peer Nodes</td><td>S-F1</td><td>M6 Multi</td><td><span class="tag t-not">—</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Cross-Site Routing</td><td>S-F2</td><td>M6 Multi</td><td><span class="tag t-not">—</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+    <tr><td>Config Sync</td><td>S-F3</td><td>M6 Multi</td><td><span class="tag t-not">—</span></td><td><span class="tag t-add">Add-on</span></td><td><span class="tag t-inc">✓</span></td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     PRICING MATH
+     ══════════════════════════════════════════ -->
+<h2>Pricing Examples — What Customers Actually Pay</h2>
+
+<div class="card"><div class="ch">Total Monthly Cost by Customer Size</div><div class="cb">
+<table>
+  <thead><tr><th>Customer Profile</th><th>Sessions</th><th>Edition</th><th>Add-Ons</th><th>Platform Fee</th><th>Session Fee</th><th>Add-On Fee</th><th>Total/Mo</th><th>Per-Session</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Small ITSP</strong><br><span style="font-size:11px;color:var(--t3)">Regional provider, 2 carriers</span></td><td>100</td><td>Essentials</td><td>—</td><td>$500</td><td>$100</td><td>—</td><td><strong>$600</strong></td><td>$6.00</td></tr>
+    <tr><td><strong>Mid-Tier ITSP</strong><br><span style="font-size:11px;color:var(--t3)">National, 5-8 carriers, needs LCR</span></td><td>500</td><td>Professional</td><td>—</td><td>$2,000</td><td>$1,000</td><td>—</td><td><strong>$3,000</strong></td><td>$6.00</td></tr>
+    <tr><td><strong>Wholesale Carrier</strong><br><span style="font-size:11px;color:var(--t3)">10+ vendors, needs reconciliation</span></td><td>1,000</td><td>Enterprise</td><td>Rec + Ann</td><td>$5,000</td><td>$3,000</td><td>$1,300</td><td><strong>$9,300</strong></td><td>$9.30</td></tr>
+    <tr><td><strong>Large Enterprise</strong><br><span style="font-size:11px;color:var(--t3)">Multi-site, 3 locations, compliance</span></td><td>2,000</td><td>Enterprise</td><td>Rec+Ann+2 nodes</td><td>$5,000</td><td>$6,000</td><td>$3,300</td><td><strong>$14,300</strong></td><td>$7.15</td></tr>
+    <tr><td><strong>Tier-2 Carrier</strong><br><span style="font-size:11px;color:var(--t3)">Heavy traffic, 4 POPs, full suite</span></td><td>5,000</td><td>Enterprise</td><td>Rec+Ann+3 nodes</td><td>$5,000</td><td>$15,000</td><td>$4,300</td><td><strong>$24,300</strong></td><td>$4.86</td></tr>
+  </tbody>
+</table>
+<p style="font-size:11px;color:var(--t3);margin-top:8px"><strong>Volume discounts:</strong> Over 2,000 sessions → 10% off session fee. Over 5,000 → 20% off. Over 10,000 → custom pricing. Annual commitment → 15% off total.</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     COMPETITIVE PRICING COMPARISON
+     ══════════════════════════════════════════ -->
+<h2>Competitive Pricing Comparison</h2>
+
+<div class="callout c-amb">
+  <strong>Pricing positioning:</strong> 40-60% below incumbents for the COMPLETE solution. The key comparison isn't just SBC vs. SBC — it's SBC+Billing+Reconciliation vs. our single platform. When you add the billing system cost that Ribbon/Oracle customers must pay separately, our total cost advantage is even larger.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Component</th><th>Ribbon SBC</th><th>Oracle OCSBC</th><th>AudioCodes</th><th>HyperTel Enterprise</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SBC License (1,000 sessions)</strong></td><td>$12,000-$18,000/mo</td><td>$15,000-$25,000/mo</td><td>$8,000-$12,000/mo (HW)</td><td rowspan="4" style="vertical-align:middle;background:var(--grn-bg);text-align:center;font-weight:700;font-size:16px;color:var(--grn-dk)">$9,000/mo<br><span style="font-size:11px;font-weight:400">Everything included</span></td></tr>
+    <tr><td><strong>PSX/Routing Add-on</strong></td><td>$3,000-$5,000/mo</td><td>Included</td><td>N/A (no LCR)</td></tr>
+    <tr><td><strong>Billing System</strong></td><td>$3,000-$8,000/mo</td><td>$3,000-$8,000/mo</td><td>$3,000-$8,000/mo</td></tr>
+    <tr><td><strong>Reconciliation Tool</strong></td><td>$1,000-$3,000/mo</td><td>$1,000-$3,000/mo</td><td>$1,000-$3,000/mo</td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600">
+      <td>Total (1,000 sessions)</td>
+      <td>$19,000-$34,000/mo</td>
+      <td>$19,000-$36,000/mo</td>
+      <td>$12,000-$23,000/mo</td>
+      <td style="color:var(--grn-dk)">$9,000/mo</td>
+    </tr>
+    <tr style="background:var(--grn-bg);font-weight:600">
+      <td>HyperTel Savings</td>
+      <td style="color:var(--grn-dk)">53-74%</td>
+      <td style="color:var(--grn-dk)">53-75%</td>
+      <td style="color:var(--grn-dk)">25-61%</td>
+      <td>—</td>
+    </tr>
+  </tbody>
+</table>
+<p style="font-size:11px;color:var(--t3);margin-top:10px"><strong>Note:</strong> Ribbon/Oracle prices are typical street prices for hosted/subscription deployments. Hardware-based pricing (AudioCodes) includes amortized capex. Billing system cost based on PortaBilling ($3K) to CSG/Amdocs ($8K+). All exclude professional services and support.</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     BUYER PERSONAS
+     ══════════════════════════════════════════ -->
+<h2>Buyer Persona Targeting</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Persona</th><th>Title</th><th>Buys</th><th>Cares About</th><th>Migration From</th><th>Key Objection</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The SMB ITSP</strong></td><td>Owner/CTO</td><td><span class="tag t-ess">Essentials</span></td><td>Cost. Simplicity. Time-to-deploy. Modern UI vs. AudioCodes WebUI.</td><td>AudioCodes SBC, FreePBX, manual iptables</td><td>"We're small, we don't need enterprise features." → <em>That's why Essentials exists. $600/mo, nothing you don't need.</em></td></tr>
+    <tr><td><strong>The Growth ITSP</strong></td><td>VP Engineering</td><td><span class="tag t-pro">Professional</span></td><td>LCR optimization. Carrier quality. Rate management. Scaling without complexity.</td><td>Yeti Switch, VOS, manual routing</td><td>"We built our own routing." → <em>Demo QoE routing + rate deck import. Show time saved vs. their custom scripts.</em></td></tr>
+    <tr><td><strong>The Wholesale Carrier</strong></td><td>VP Network / Dir. Interconnect</td><td><span class="tag t-ent">Enterprise</span></td><td>Reconciliation. Vendor management. Margin visibility. Settlement speed.</td><td>Ribbon SBC + PortaBilling + Excel</td><td>"We've invested years in our billing system." → <em>Keep it. CDR Export feeds it. But try our reconciliation for one month — see how much time you save.</em></td></tr>
+    <tr><td><strong>The Enterprise IT</strong></td><td>Dir. Telecom / IT Manager</td><td><span class="tag t-pro">Professional</span> + <span class="tag t-add">Recording</span></td><td>Compliance. Recording. STIR/SHAKEN. Vendor consolidation.</td><td>Oracle OCSBC, Ribbon Edge + analog gateways</td><td>"We need on-prem." → <em>Deploy on your own VMs. Same platform, your datacenter.</em></td></tr>
+    <tr><td><strong>The Multi-Site Carrier</strong></td><td>CTO / VP Infrastructure</td><td><span class="tag t-ent">Enterprise</span> + <span class="tag t-add">Multi-Site</span></td><td>Geo-redundancy. Cross-site routing. Central management. Config sync.</td><td>Ribbon Core (multi-node), Oracle + RAMP</td><td>"Ribbon's RAMP manages our 4 nodes." → <em>We replace RAMP's $50K/yr license with built-in federation. Demo config sync.</em></td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     LAND AND EXPAND
+     ══════════════════════════════════════════ -->
+<h2>Land & Expand Strategy</h2>
+
+<div class="callout c-grn">
+  <strong>Goal:</strong> Every customer enters at a tier that solves their immediate problem. As their business grows, they naturally need the next tier's capabilities. The upgrade is a configuration change, not a migration. Same platform, same data, same UI — just more screens unlocked.
+</div>
+
+<h3>Expansion Triggers — When Customers Upgrade</h3>
+
+<div class="flow">
+  <div class="fstep ess">
+    <div class="sn">LAND: ESSENTIALS</div>
+    <div class="st">Pure SBC</div>
+    <div class="sd">Customer needs border control, media handling, basic monitoring</div>
+  </div>
+  <div class="farrow">→</div>
+  <div class="fstep">
+    <div class="sn">TRIGGER</div>
+    <div class="st">3+ Carriers</div>
+    <div class="sd">Manual routing becomes painful. Wants LCR.</div>
+  </div>
+  <div class="farrow">→</div>
+  <div class="fstep pro">
+    <div class="sn">EXPAND: PROFESSIONAL</div>
+    <div class="st">SBC + C4 Routing</div>
+    <div class="sd">LCR, QoE routing, rate management, margin visibility</div>
+  </div>
+  <div class="farrow">→</div>
+  <div class="fstep">
+    <div class="sn">TRIGGER</div>
+    <div class="st">10+ Vendors</div>
+    <div class="sd">Monthly reconciliation in Excel is consuming 2+ days per vendor</div>
+  </div>
+  <div class="farrow">→</div>
+  <div class="fstep ent">
+    <div class="sn">EXPAND: ENTERPRISE</div>
+    <div class="st">Full Carrier Platform</div>
+    <div class="sd">Reconciliation, settlement, vendor scorecards, multi-site</div>
+  </div>
+</div>
+
+<h3>Add-On Expansion Triggers</h3>
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Add-On</th><th>Trigger Event</th><th>Signal to Watch</th><th>Typical Timeline</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Announcements</strong></td><td>Enterprise inbound routing needs (play closed message, holiday greetings, overflow notifications)</td><td>Customer asks about playing audio before routing, or scheduled on/off messages</td><td>Month 2-6 (enterprise customers needing DID-level announcements)</td></tr>
+    <tr><td><strong>Recording</strong></td><td>Compliance requirement (MiFID II, PCI, legal hold)</td><td>Customer asks about SIPREC integration or CDR retention</td><td>Month 1-3 (often at initial purchase for regulated industries)</td></tr>
+    <tr><td><strong>Multi-Site</strong></td><td>Second datacenter/POP deployment</td><td>Customer asks about failover or geo-routing</td><td>Month 6-12</td></tr>
+    <tr><td><strong>Interconnect Mgmt</strong></td><td>Spending 2+ days/month on Excel reconciliation</td><td>Customer mentions vendor disputes or billing discrepancies</td><td>Month 3-6 (Pro customers)</td></tr>
+    <tr><td><strong>HA Pair</strong></td><td>First production outage or SLA requirement from customer</td><td>Customer asks about uptime guarantee</td><td>Month 1-3</td></tr>
+    <tr><td><strong>Premium Support</strong></td><td>Customer's business becomes mission-critical</td><td>Call volume exceeds 500 concurrent, or regulatory audit</td><td>Month 6-12</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     UPSELL INDICATORS
+     ══════════════════════════════════════════ -->
+<h3>In-Product Upsell Indicators</h3>
+
+<div class="insight">
+  <strong>Smart upselling:</strong> The platform itself generates upgrade signals. These are NOT annoying pop-ups — they are contextual hints that appear when the customer is doing something that would be easier with the next tier.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>Current Tier</th><th>What They're Doing</th><th>What We Show</th><th>Upgrade To</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag t-ess">Essentials</span></td><td>Adding a 4th trunk group manually</td><td>Info banner: "With C4 Routing Engine, automatically route across all carriers with least-cost or quality-based logic"</td><td>Professional</td></tr>
+    <tr><td><span class="tag t-ess">Essentials</span></td><td>Exporting CDRs to CSV repeatedly</td><td>Info banner: "Professional includes real-time revenue dashboard and automated CDR export to your billing system"</td><td>Professional</td></tr>
+    <tr><td><span class="tag t-pro">Professional</span></td><td>Downloading CDRs for Excel reconciliation</td><td>Info banner: "Enterprise includes built-in CDR reconciliation — import vendor CDRs and match in seconds"</td><td>Enterprise</td></tr>
+    <tr><td><span class="tag t-pro">Professional</span></td><td>Managing 10+ carriers</td><td>Info banner: "Enterprise includes vendor scorecards — rank your carriers by quality and cost per destination"</td><td>Enterprise</td></tr>
+    <tr><td>Any tier</td><td>No recording configured, compliance industry detected</td><td>Subtle nav item: "Recording" with lock icon and "Add Recording" tooltip</td><td>Recording add-on</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     API PACKAGING
+     ══════════════════════════════════════════ -->
+<h2>API Access by Edition</h2>
+
+<div class="callout c-acc">
+  <strong>API-first principle:</strong> Every screen in the UI is backed by a REST API. The API is not an add-on — it's part of the platform. What differs by edition is the <em>scope</em> of API access and the rate limits.
+</div>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>API Capability</th><th>Essentials</th><th>Professional</th><th>Enterprise</th></tr></thead>
+  <tbody>
+    <tr><td>Read APIs (monitoring, CDR query, status)</td><td>✓ (100 req/min)</td><td>✓ (500 req/min)</td><td>✓ (2,000 req/min)</td></tr>
+    <tr><td>Write APIs (config changes, trunk management)</td><td>—</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Routing APIs (route plans, rate decks, carrier mgmt)</td><td>—</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Financial APIs (revenue, margin, reconciliation)</td><td>—</td><td>Partial (export)</td><td>✓</td></tr>
+    <tr><td>Webhook notifications</td><td>5 webhooks</td><td>25 webhooks</td><td>Unlimited</td></tr>
+    <tr><td>Terraform provider</td><td>—</td><td>—</td><td>✓</td></tr>
+    <tr><td>Bulk operations (batch import/export)</td><td>—</td><td>✓</td><td>✓</td></tr>
+    <tr><td>SSO (SAML/OIDC)</td><td>—</td><td>—</td><td>✓</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     PACKAGING RULES
+     ══════════════════════════════════════════ -->
+<h2>Packaging Rules (Internal)</h2>
+
+<div class="card"><div class="ch">Rules That Prevent Packaging Mistakes</div><div class="cb">
+<table>
+  <thead><tr><th>#</th><th>Rule</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><strong>Security is never gated.</strong> Every security feature (TLS, ACLs, rate limiting, STIR/SHAKEN, fraud detection, blacklists) is in Essentials.</td><td>A customer who can't afford Professional still deserves a secure SBC. Gating security creates liability.</td></tr>
+    <tr><td>2</td><td><strong>Monitoring is never gated.</strong> Dashboard, live sessions, alarms, CDR search, SIP trace — all in Essentials.</td><td>Customers must be able to troubleshoot regardless of tier. A blind SBC is a dangerous SBC.</td></tr>
+    <tr><td>3</td><td><strong>Recording and Announcements are always add-ons, never bundled.</strong> Even Enterprise doesn't include them by default.</td><td>Recording has storage costs (we pass through). Announcements require audio file storage. Not every customer needs them. Including them inflates the base price for customers who don't use them.</td></tr>
+    <tr><td>4</td><td><strong>Financial Analytics basic (Revenue Dashboard + Margin + CDR Export) is in Professional.</strong> Advanced features (Commitments, Invoicing) are Enterprise.</td><td>Every C4 customer needs to know their margin. But commitment tracking and invoicing are enterprise operations.</td></tr>
+    <tr><td>5</td><td><strong>Rate deck import is in Professional (C4 module).</strong> Rate deck comparison and advanced management is in Enterprise (ICM module).</td><td>You need rate decks for LCR. But comparing multiple vendor rate decks is an enterprise workflow.</td></tr>
+    <tr><td>6</td><td><strong>No feature-crippling.</strong> If a screen is included, it's the full screen. No "Essentials gets CDR search but limited to 7 days" — that frustrates customers.</td><td>Exception: data retention limits (CDRs stored 30/90/365 days by tier) are an infrastructure constraint, not a feature gate.</td></tr>
+    <tr><td>7</td><td><strong>Upgrade is instant.</strong> No re-deployment, no data migration, no downtime. Edition change = license key update → new screens appear in nav.</td><td>Friction kills upgrades. If a customer has to schedule a maintenance window to upgrade, they'll defer it forever.</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     COMPETITIVE TEARDOWN
+     ══════════════════════════════════════════ -->
+<h2>How Competitors Package (What We're Disrupting)</h2>
+
+<div class="card"><div class="ch">Competitor Packaging Models</div><div class="cb">
+<table>
+  <thead><tr><th>Vendor</th><th>Packaging Model</th><th>What's Wrong With It</th><th>Our Advantage</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Ribbon</strong></td>
+      <td>
+        <strong>Two completely separate products:</strong><br>
+        • SBC Edge (1-250 sessions, HTML5 WebUI)<br>
+        • SBC Core (1,000+ sessions, Java EMA)<br>
+        • PSX (routing add-on, separate license)<br>
+        • RAMP (management platform, separate license)<br>
+        Different codebases, different UIs, different training.
+      </td>
+      <td>Customer at 200 sessions outgrows Edge → must migrate to Core (new product, new training, re-configuration). PSX and RAMP each add $20-50K/yr.</td>
+      <td>One product, one UI. Scale from 50 to 50,000 sessions. No migration. Routing built-in (no PSX equivalent needed).</td>
+    </tr>
+    <tr>
+      <td><strong>Oracle</strong></td>
+      <td>
+        <strong>Monolithic enterprise licensing:</strong><br>
+        • Per-session perpetual license ($100-200/session)<br>
+        • + Annual support (20% of license)<br>
+        • OR subscription ($15-25/session/mo)<br>
+        Everything included but everything expensive.
+      </td>
+      <td>Small customer pays enterprise price. No entry-level tier. 500-session deployment = $7,500-$12,500/mo before billing system.</td>
+      <td>Tiered pricing starts at $600/mo. Small customer pays small price. Same platform, grows into enterprise features.</td>
+    </tr>
+    <tr>
+      <td><strong>AudioCodes</strong></td>
+      <td>
+        <strong>Hardware appliance + perpetual license:</strong><br>
+        • Mediant 500/800/2600/4000 (fixed capacity)<br>
+        • $2,000-$80,000 upfront per appliance<br>
+        • + Session license packs<br>
+        • + Annual maintenance
+      </td>
+      <td>Capital expenditure model. Outgrowing a box means buying a new box. No LCR, no routing intelligence. Pure SBC only.</td>
+      <td>OpEx model, no hardware. Cloud or on-prem VM. Scale up/down without replacing hardware.</td>
+    </tr>
+    <tr>
+      <td><strong>ConnexCS (C4)</strong></td>
+      <td>
+        <strong>All-inclusive subscription:</strong><br>
+        • $500-$1,500/mo based on channels<br>
+        • Everything included (routing, billing, CDR)<br>
+        • Cloud-only
+      </td>
+      <td>Cloud-only (no on-prem option). Limited SBC features (no transcoding, basic media). No multi-site federation. No enterprise support.</td>
+      <td>Cloud + on-prem. Full SBC media handling. Enterprise-grade with carrier support SLAs.</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     SKU STRUCTURE
+     ══════════════════════════════════════════ -->
+<h2>SKU Structure (For Sales & Billing System)</h2>
+
+<div class="card"><div class="cb">
+<table>
+  <thead><tr><th>SKU</th><th>Name</th><th>Type</th><th>Unit</th><th>Price</th></tr></thead>
+  <tbody>
+    <tr style="background:var(--acc-bg)"><td colspan="5"><strong>Edition Platform Fees (pick one)</strong></td></tr>
+    <tr><td>HT-SBC-ESS</td><td>SBC Essentials — Platform</td><td>Recurring</td><td>/month</td><td>$500</td></tr>
+    <tr><td>HT-SBC-PRO</td><td>SBC Professional — Platform</td><td>Recurring</td><td>/month</td><td>$2,000</td></tr>
+    <tr><td>HT-SBC-ENT</td><td>SBC Enterprise — Platform</td><td>Recurring</td><td>/month</td><td>$5,000</td></tr>
+
+    <tr style="background:var(--acc-bg)"><td colspan="5"><strong>Session Capacity (per edition)</strong></td></tr>
+    <tr><td>HT-SES-ESS</td><td>Essentials Session Pack</td><td>Recurring</td><td>/session/month</td><td>$1.00</td></tr>
+    <tr><td>HT-SES-PRO</td><td>Professional Session Pack</td><td>Recurring</td><td>/session/month</td><td>$2.00</td></tr>
+    <tr><td>HT-SES-ENT</td><td>Enterprise Session Pack</td><td>Recurring</td><td>/session/month</td><td>$3.00</td></tr>
+
+    <tr style="background:var(--grn-bg)"><td colspan="5"><strong>Add-On Modules</strong></td></tr>
+    <tr><td>HT-ADD-ANN</td><td>Announcements</td><td>Recurring</td><td>/month</td><td>$300</td></tr>
+    <tr><td>HT-ADD-REC</td><td>Recording & Compliance</td><td>Recurring</td><td>/month</td><td>$500</td></tr>
+    <tr><td>HT-ADD-REC-SES</td><td>Recording Session Surcharge</td><td>Recurring</td><td>/session/month</td><td>$0.50</td></tr>
+    <tr><td>HT-ADD-FED</td><td>Multi-Site Federation Node</td><td>Recurring</td><td>/node/month</td><td>$1,000</td></tr>
+    <tr><td>HT-ADD-ICM</td><td>Interconnect Management</td><td>Recurring</td><td>/month</td><td>$1,500</td></tr>
+    <tr><td>HT-ADD-HA</td><td>High Availability Pair</td><td>Recurring</td><td>/month</td><td>$500</td></tr>
+    <tr><td>HT-ADD-SUP</td><td>Premium Support</td><td>Recurring</td><td>/month</td><td>$1,000</td></tr>
+
+    <tr style="background:var(--amb-bg)"><td colspan="5"><strong>Professional Services (One-Time)</strong></td></tr>
+    <tr><td>HT-PS-DEPLOY</td><td>Deployment & Configuration</td><td>One-time</td><td>per engagement</td><td>$5,000-$15,000</td></tr>
+    <tr><td>HT-PS-MIGRATE</td><td>Migration from Competitor</td><td>One-time</td><td>per engagement</td><td>$10,000-$30,000</td></tr>
+    <tr><td>HT-PS-TRAIN</td><td>Training (Remote, 2-Day)</td><td>One-time</td><td>per session</td><td>$3,000</td></tr>
+    <tr><td>HT-PS-CUSTOM</td><td>Custom Development</td><td>One-time</td><td>/day</td><td>$2,000</td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     REVENUE MODEL
+     ══════════════════════════════════════════ -->
+<h2>Revenue Model — ARR Projections</h2>
+
+<div class="card"><div class="ch">Year 1 Target: 50 Customers, $2.4M ARR</div><div class="cb">
+<table>
+  <thead><tr><th>Segment</th><th>Customers</th><th>Avg. Edition</th><th>Avg. Sessions</th><th>Avg. MRR</th><th>Annual Revenue</th></tr></thead>
+  <tbody>
+    <tr><td>Small ITSP (Essentials)</td><td>25</td><td>Essentials</td><td>150</td><td>$650</td><td>$195,000</td></tr>
+    <tr><td>Mid-Tier ITSP (Professional)</td><td>15</td><td>Professional</td><td>500</td><td>$3,000</td><td>$540,000</td></tr>
+    <tr><td>Wholesale/Enterprise</td><td>8</td><td>Enterprise</td><td>2,000</td><td>$12,000</td><td>$1,152,000</td></tr>
+    <tr><td>Large Carrier</td><td>2</td><td>Enterprise + Add-ons</td><td>5,000</td><td>$24,000</td><td>$576,000</td></tr>
+    <tr style="background:var(--acc-bg);font-weight:600"><td>Total</td><td>50</td><td></td><td></td><td>$200K/mo</td><td><strong>$2,463,000</strong></td></tr>
+  </tbody>
+</table>
+<p style="font-size:11px;color:var(--t3);margin-top:8px"><strong>Expansion revenue:</strong> Target 30% of Year 1 customers upgrade or add modules by Month 12. Net revenue retention target: 120%+</p>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     SALES SHEET SUMMARY
+     ══════════════════════════════════════════ -->
+<h2>One-Page Sales Summary</h2>
+
+<div class="card" style="border:2px solid var(--acc)"><div class="cb" style="padding:24px">
+  <h3 style="text-align:center;margin-bottom:16px;color:var(--kpi-n)">HyperTel SBC+C4 — The Complete Carrier Platform</h3>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin:16px 0">
+    <div style="text-align:center;padding:16px;background:var(--acc-bg);border-radius:12px">
+      <div style="font-size:28px;font-weight:700;color:var(--acc-dk)">1</div>
+      <div style="font-size:13px;font-weight:600;color:var(--t1)">Platform</div>
+      <div style="font-size:11px;color:var(--t3)">Replaces SBC + Billing + Reconciliation</div>
+    </div>
+    <div style="text-align:center;padding:16px;background:var(--grn-bg);border-radius:12px">
+      <div style="font-size:28px;font-weight:700;color:var(--grn-dk)">75</div>
+      <div style="font-size:13px;font-weight:600;color:var(--t1)">Screens</div>
+      <div style="font-size:11px;color:var(--t3)">164 features · SBC to vendor settlement</div>
+    </div>
+    <div style="text-align:center;padding:16px;background:var(--pur-bg);border-radius:12px">
+      <div style="font-size:28px;font-weight:700;color:var(--pur-dk)">40-60%</div>
+      <div style="font-size:13px;font-weight:600;color:var(--t1)">Cost Savings</div>
+      <div style="font-size:11px;color:var(--t3)">vs. Ribbon/Oracle + billing system</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px">
+    <div>
+      <h4 style="font-size:12px;color:var(--acc-dk);margin-bottom:4px">SBC Essentials — $500/mo</h4>
+      <p style="font-size:11px;color:var(--t3)">Pure SBC. SIP routing, media, security, monitoring. For small ITSPs replacing AudioCodes/FreePBX.</p>
+    </div>
+    <div>
+      <h4 style="font-size:12px;color:var(--pur-dk);margin-bottom:4px">SBC Professional — $2,000/mo</h4>
+      <p style="font-size:11px;color:var(--t3)">SBC + C4. LCR, QoE routing, rate management, margin visibility. For growing carriers.</p>
+    </div>
+    <div>
+      <h4 style="font-size:12px;color:var(--org-dk);margin-bottom:4px">SBC Enterprise — $5,000/mo</h4>
+      <p style="font-size:11px;color:var(--t3)">Complete platform. Reconciliation, settlement, multi-site, vendor lifecycle. For wholesale carriers.</p>
+    </div>
+  </div>
+
+  <p style="text-align:center;font-size:12px;color:var(--t3);margin-top:16px">+ per-session capacity ($1-3/session/mo) · Add-ons: Announcements, Recording, Multi-Site, HA, Premium Support · Annual discount: 15%</p>
+</div></div>
+
+</div>
+</body>
+</html>

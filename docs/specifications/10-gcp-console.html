@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperTel SBC Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   HyperTel SBC Console — Reimagined
+   Built on HiperTeam M3 tokens, inspired by Google Cloud Console,
+   with added warmth, delight, and "home" feeling.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#e4ebf7;
+  --sur:#ffffff;--sur2:#f3f6fb;--sur3:#e6edf8;
+  --card:#ffffff;--kpi:#ffffff;
+  --head:#101828;--kpi-n:#0c2a5e;
+  --tonal:#dce8fd;--tonal-t:#0a3d91;--tonal-hover:#cfe0fb;
+  --b1:#dde3ec;--b2:#c4cddb;--b3:#8e918f;--b-ctl:#767b87;
+  --t1:#1f1f1f;--t2:#444746;--t3:#5f6368;--t4:#c4c7c5;
+  --acc:#0b57d0;--acc-bg:#e8f0fe;--acc-dk:#041e49;--acc-lt:#d3e3fd;
+  --nav-sel:#c3d6f7;--nav-sel-t:#062a66;
+  --state-hover:rgba(31,31,31,.08);--state-press:rgba(31,31,31,.12);
+  --grn:#188038;--grn-bg:#e6f4ea;--grn-dk:#0d652d;--grn-lt:#ceead6;
+  --amb:#e37400;--amb-bg:#fef7e0;--amb-dk:#8a4b00;--amb-lt:#fde293;
+  --red:#d93025;--red-bg:#fce8e6;--red-dk:#a50e0e;
+  --pur:#8430ce;--pur-bg:#f3e8fd;--pur-dk:#681da8;
+  --tl:#129eaf;--tl-bg:#d8f1f5;--tl-dk:#007b83;
+  --font:'Google Sans','Google Sans Text',Roboto,'Segoe UI',system-ui,sans-serif;
+  --mono:'Roboto Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --fs-base:14px;--fs-sm:12px;--fs-xs:11px;--fs-title:24px;--fs-sub:13px;
+  --r-card:16px;--r-canvas:22px;--r-ctl:8px;--r-btn:999px;--r-pill:999px;--r-nav:999px;
+  --ctl-h:40px;--ctl-h-sm:32px;--btn-h:40px;--btn-px:24px;
+  --nav-w:256px;--nav-item-h:40px;
+  --shadow-1:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+  --shadow-pop:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+  --shadow-soft:0 1px 6px rgba(60,64,67,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:var(--font);font-size:var(--fs-base);color:var(--t1);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden;}
+button,input,select,textarea{font-family:inherit;}
+
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* ═══ FADE-IN ANIMATION ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ═══ TOP NAV ═══ */
+.tnav{height:64px;min-height:64px;background:var(--bg);display:flex;align-items:center;padding:0 16px;gap:6px;}
+.ham{width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);}
+.ham:hover{background:var(--state-hover);}
+.ham svg{width:20px;height:20px;}
+.brand{display:flex;align-items:center;gap:8px;padding:0 12px;}
+.brand-logo{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#4285f4,var(--acc));display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;}
+.brand-name{font-size:17px;font-weight:500;color:var(--t1);letter-spacing:-.01em;}
+.brand-name span{color:var(--t3);font-weight:400;}
+.proj-sel{height:34px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--b2);background:var(--sur);color:var(--t1);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;margin-left:8px;transition:all .15s;}
+.proj-sel:hover{border-color:var(--acc);background:var(--acc-bg);}
+.proj-sel svg{width:12px;height:12px;color:var(--t3);}
+.tnav-mid{flex:1;display:flex;justify-content:center;}
+.srch{height:40px;width:420px;max-width:100%;border:none;border-radius:var(--r-pill);background:rgba(255,255,255,.72);display:flex;align-items:center;padding:0 16px;gap:10px;color:var(--t3);transition:all .2s;backdrop-filter:blur(8px);}
+.srch:focus-within{background:#fff;box-shadow:var(--shadow-1);width:480px;}
+.srch svg{width:16px;height:16px;flex-shrink:0;}
+.srch input{border:none;background:transparent;outline:none;flex:1;font-size:13px;color:var(--t1);font-family:var(--font);}
+.srch input::placeholder{color:var(--t3);}
+.srch kbd{font-size:10px;padding:2px 6px;border:1px solid var(--b2);border-radius:4px;color:var(--t3);font-family:var(--mono);background:var(--sur2);}
+.nr{display:flex;align-items:center;gap:4px;}
+.ibt{width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);position:relative;transition:background .12s;}
+.ibt:hover{background:var(--state-hover);}
+.ibt svg{width:18px;height:18px;}
+.ibt .dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--bg);}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;background:var(--acc);cursor:pointer;margin-left:4px;transition:transform .15s;}
+.av:hover{transform:scale(1.08);}
+
+/* ═══ BODY ═══ */
+.body{display:flex;flex:1;overflow:hidden;}
+
+/* ═══ LEFT NAV ═══ */
+.sb{width:var(--nav-w);min-width:var(--nav-w);background:var(--bg);display:flex;flex-direction:column;padding:4px 12px 12px;overflow-y:auto;gap:2px;scrollbar-width:thin;scrollbar-color:var(--b2) transparent;}
+.sb-sec{font-size:var(--fs-xs);font-weight:600;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;padding:16px 16px 4px;display:flex;align-items:center;gap:6px;}
+.ni{min-height:var(--nav-item-h);border-radius:var(--r-nav);display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--t2);font-size:14px;font-weight:500;letter-spacing:.1px;cursor:pointer;transition:all .15s;border:none;background:transparent;width:100%;text-align:left;}
+.ni:hover{background:var(--state-hover);color:var(--t1);}
+.ni.on{background:var(--nav-sel);color:var(--nav-sel-t);font-weight:600;}
+.ni svg{width:20px;height:20px;color:inherit;flex-shrink:0;opacity:.7;}
+.ni.on svg{opacity:1;}
+.nb{margin-left:auto;font-size:var(--fs-xs);font-weight:600;padding:1px 8px;border-radius:var(--r-pill);}
+.nb.red{background:var(--red);color:#fff;}
+.nb.grn{background:var(--grn-bg);color:var(--grn-dk);}
+.nb.neu{background:var(--sur3);color:var(--t2);}
+.sb-fav{padding:6px 16px;font-size:12px;color:var(--t3);display:flex;align-items:center;gap:6px;margin-top:4px;}
+.sb-fav svg{width:14px;height:14px;}
+.sb-ver{margin-top:auto;padding:14px 16px 4px;font-size:11px;color:var(--t4);line-height:1.5;}
+
+/* ═══ MAIN CONTENT (canvas) ═══ */
+.main{flex:1;overflow-y:auto;background:var(--sur);border-radius:var(--r-canvas);margin:0 10px 10px 0;scroll-behavior:smooth;}
+
+/* ═══ VIEWS ═══ */
+.view{display:none;padding:0;}
+.view.on{display:block;}
+
+/* ═══════════════════════════════════════
+   HOME / WELCOME VIEW
+   The heart of the "home feeling" —
+   warm greeting, quick context, easy access
+   ═══════════════════════════════════════ */
+.welcome{padding:32px 36px 24px;position:relative;overflow:hidden;}
+.welcome-deco{position:absolute;top:0;right:0;width:380px;height:280px;pointer-events:none;opacity:.6;}
+.deco-dot{position:absolute;border-radius:50%;}
+.d1{width:48px;height:48px;background:var(--acc);top:40px;right:120px;opacity:.12;}
+.d2{width:24px;height:24px;background:var(--grn);top:80px;right:220px;opacity:.18;}
+.d3{width:16px;height:16px;background:var(--amb);top:120px;right:160px;opacity:.22;}
+.d4{width:60px;height:60px;border:2px solid var(--b2);top:30px;right:40px;opacity:.15;transform:rotate(15deg);border-radius:0;}
+.d5{width:36px;height:36px;background:var(--pur);top:150px;right:80px;opacity:.08;}
+.welcome h1{font-size:28px;font-weight:400;color:var(--t1);line-height:1.3;animation:fadeUp .5s ease;}
+.welcome h1 strong{font-weight:700;}
+.welcome-ctx{margin-top:10px;font-size:14px;color:var(--t3);display:flex;align-items:center;gap:8px;flex-wrap:wrap;animation:fadeUp .5s ease .05s both;}
+.welcome-ctx .proj-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1px solid var(--acc-lt);border-radius:var(--r-pill);color:var(--acc-dk);font-weight:500;font-size:12px;background:var(--acc-bg);cursor:pointer;transition:all .15s;}
+.welcome-ctx .proj-chip:hover{background:var(--acc-lt);}
+.welcome-ctx .proj-chip svg{width:12px;height:12px;}
+.welcome-id{margin-top:6px;font-size:12px;color:var(--t4);font-family:var(--mono);display:flex;gap:16px;animation:fadeUp .5s ease .1s both;}
+.welcome-id span{cursor:pointer;display:flex;align-items:center;gap:4px;}
+.welcome-id span:hover{color:var(--t3);}
+.welcome-id svg{width:12px;height:12px;}
+
+.welcome-tabs{display:flex;gap:2px;margin-top:16px;border-bottom:1px solid var(--b1);animation:fadeUp .5s ease .12s both;}
+.wt{padding:12px 16px;font-size:14px;font-weight:500;color:var(--t3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:inherit;}
+.wt:hover{color:var(--t1);}
+.wt.on{color:var(--acc);border-bottom-color:var(--acc);}
+
+/* ═══ STATUS NARRATIVE ═══ */
+.status-story{padding:24px 36px;animation:fadeUp .5s ease .15s both;}
+.ss-banner{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;background:linear-gradient(135deg,var(--grn-bg) 0%,#f0f7f1 100%);border:1px solid var(--grn-lt);margin-bottom:20px;}
+.ss-banner.warn{background:linear-gradient(135deg,var(--amb-bg) 0%,#fffcf0 100%);border-color:var(--amb-lt);}
+.ss-pulse{width:12px;height:12px;border-radius:50%;background:var(--grn);animation:pulse 2s ease infinite;flex-shrink:0;}
+.ss-banner.warn .ss-pulse{background:var(--amb);}
+.ss-text{flex:1;}
+.ss-text strong{font-size:15px;font-weight:600;color:var(--grn-dk);display:block;}
+.ss-banner.warn .ss-text strong{color:var(--amb-dk);}
+.ss-text span{font-size:12.5px;color:var(--t2);line-height:1.5;}
+.ss-actions{display:flex;gap:6px;}
+.ss-btn{height:34px;padding:0 16px;border-radius:var(--r-btn);font-size:12px;font-weight:500;cursor:pointer;border:none;display:flex;align-items:center;gap:5px;transition:all .12s;}
+.ss-btn-p{background:var(--grn);color:#fff;}
+.ss-btn-p:hover{filter:brightness(1.1);}
+.ss-banner.warn .ss-btn-p{background:var(--amb);}
+.ss-btn-g{background:transparent;color:var(--grn-dk);border:1px solid var(--grn-lt);}
+.ss-banner.warn .ss-btn-g{color:var(--amb-dk);border-color:var(--amb-lt);}
+.ss-btn-g:hover{background:rgba(0,0,0,.03);}
+
+/* ═══ KPI ROW ═══ */
+.krow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px;}
+.kcard{background:var(--kpi);border:1px solid var(--b1);border-radius:var(--r-card);padding:18px 20px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;animation:fadeUp .4s ease both;}
+.kcard:nth-child(1){animation-delay:.18s}
+.kcard:nth-child(2){animation-delay:.22s}
+.kcard:nth-child(3){animation-delay:.26s}
+.kcard:nth-child(4){animation-delay:.30s}
+.kcard:nth-child(5){animation-delay:.34s}
+.kcard:hover{border-color:var(--acc);box-shadow:var(--shadow-soft);transform:translateY(-1px);}
+.kcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 var(--r-card) var(--r-card);opacity:0;transition:opacity .2s;}
+.kcard:hover::after{opacity:1;}
+.kc-lbl{font-size:12px;font-weight:500;color:var(--t3);letter-spacing:.1px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.kc-lbl svg{width:16px;height:16px;opacity:.6;}
+.kc-val{font-size:30px;font-weight:700;color:var(--kpi-n);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.kc-val small{font-size:14px;font-weight:500;color:var(--t3);}
+.kc-sub{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px;color:var(--t3);}
+.kc-sub .up{color:var(--grn-dk);font-weight:600;}
+.kc-sub .dn{color:var(--red-dk);font-weight:600;}
+.sparkline{margin-top:10px;height:28px;}
+.sparkline svg{width:100%;height:100%;}
+.k-green::after{background:var(--grn);}
+.k-blue::after{background:var(--acc);}
+.k-teal::after{background:var(--tl);}
+.k-pur::after{background:var(--pur);}
+.k-amb::after{background:var(--amb);}
+
+/* ═══ QUICK ACCESS (like GCP Welcome) ═══ */
+.quick-sec{margin-bottom:24px;animation:fadeUp .4s ease .35s both;}
+.quick-title{font-size:16px;font-weight:500;color:var(--head);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.quick-title svg{width:18px;height:18px;color:var(--t3);}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}
+.qcard{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--b1);border-radius:var(--r-card);cursor:pointer;transition:all .18s;background:var(--sur);}
+.qcard:hover{border-color:var(--acc);background:var(--acc-bg);box-shadow:var(--shadow-soft);}
+.qcard:hover .qi{background:var(--acc);color:#fff;}
+.qi{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.qi svg{width:18px;height:18px;}
+.qi-blue{background:var(--acc-bg);color:var(--acc);}
+.qi-grn{background:var(--grn-bg);color:var(--grn);}
+.qi-pur{background:var(--pur-bg);color:var(--pur);}
+.qi-tl{background:var(--tl-bg);color:var(--tl);}
+.qi-amb{background:var(--amb-bg);color:var(--amb);}
+.qcard-t{font-size:13px;font-weight:500;color:var(--t1);}
+
+/* ═══ MAIN GRID (dashboard + sidebar) ═══ */
+.dash-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:0 36px 32px;animation:fadeUp .4s ease .4s both;}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r-card);overflow:hidden;margin-bottom:14px;transition:border-color .15s;}
+.card:hover{border-color:var(--b2);}
+.ch{padding:14px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.ch-lbl{font-size:14px;font-weight:500;color:var(--t1);letter-spacing:.1px;display:flex;align-items:center;gap:7px;}
+.ch-lbl svg{width:16px;height:16px;color:var(--t3);}
+.ch-act{font-size:12px;color:var(--acc);cursor:pointer;font-weight:500;display:flex;align-items:center;gap:4px;transition:color .12s;}
+.ch-act:hover{color:var(--acc-dk);}
+.ch-act svg{width:14px;height:14px;}
+.cbody{padding:16px 18px;}
+
+/* ═══ CHIPS ═══ */
+.chip{font-size:var(--fs-xs);font-weight:500;padding:3px 10px;letter-spacing:.1px;border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.chip-grn{background:var(--grn-bg);color:var(--grn-dk);}
+.chip-grn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--grn);flex:none;}
+.chip-amb{background:var(--amb-bg);color:var(--amb-dk);}
+.chip-amb::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amb);flex:none;}
+.chip-red{background:var(--red-bg);color:var(--red-dk);}
+.chip-red::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);flex:none;}
+.chip-pur{background:var(--pur-bg);color:var(--pur-dk);}
+.chip-tl{background:var(--tl-bg);color:var(--tl-dk);}
+.chip-acc{background:var(--acc-bg);color:var(--acc-dk);}
+.chip-neu{background:var(--sur3);color:var(--t2);}
+
+/* ═══ BUTTONS (pill) ═══ */
+.btn{height:var(--btn-h);padding:0 var(--btn-px);border-radius:var(--r-btn);font-size:14px;font-weight:500;letter-spacing:.1px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:none;transition:all .15s;user-select:none;}
+.btn svg{width:16px;height:16px;}
+.btn:hover{box-shadow:var(--shadow-1);}
+.btn-p{background:var(--acc);color:#fff;}
+.btn-p:hover{filter:brightness(1.06);}
+.btn-g{background:var(--tonal);color:var(--tonal-t);}
+.btn-g:hover{background:var(--tonal-hover);box-shadow:none;}
+.btn-o{background:transparent;border:1px solid var(--b2);color:var(--t2);}
+.btn-o:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-bg);box-shadow:none;}
+
+/* ═══ CARRIER HEALTH HEATMAP ═══ */
+.heatmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
+.hm{padding:12px 8px;border-radius:12px;text-align:center;cursor:pointer;border:1px solid;transition:all .18s;}
+.hm:hover{box-shadow:var(--shadow-1);transform:translateY(-1px);}
+.hm.ok{background:var(--grn-bg);border-color:var(--grn-lt);}
+.hm.mid{background:var(--amb-bg);border-color:var(--amb-lt);}
+.hm.bad{background:var(--red-bg);border-color:#f5c6cb;}
+.hm-nm{font-size:11px;font-weight:500;color:var(--t1);}
+.hm-v{font-size:17px;font-weight:700;margin-top:2px;line-height:1;}
+.hm.ok .hm-v{color:var(--grn-dk);}
+.hm.mid .hm-v{color:var(--amb-dk);}
+.hm.bad .hm-v{color:var(--red-dk);}
+.hm-s{font-size:9.5px;color:var(--t3);margin-top:2px;}
+
+/* ═══ ACTIVITY FEED ═══ */
+.act{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--b1);transition:background .12s;border-radius:8px;margin:0 -8px;padding-left:8px;padding-right:8px;}
+.act:last-child{border-bottom:none;}
+.act:hover{background:var(--sur2);}
+.act-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.act-ic svg{width:14px;height:14px;}
+.act-ic.i-err{background:var(--red-bg);color:var(--red-dk);}
+.act-ic.i-warn{background:var(--amb-bg);color:var(--amb-dk);}
+.act-ic.i-ok{background:var(--grn-bg);color:var(--grn-dk);}
+.act-ic.i-info{background:var(--acc-bg);color:var(--acc-dk);}
+.act-b{flex:1;min-width:0;}
+.act-t{font-size:13px;line-height:1.5;}
+.act-t strong{font-weight:500;}
+.act-m{font-size:11px;color:var(--t3);margin-top:1px;}
+
+/* ═══ SYSTEM INFO ═══ */
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.sys-row{padding:10px 14px;border-bottom:1px solid var(--b1);border-right:1px solid var(--b1);}
+.sys-row:nth-child(even){border-right:none;}
+.sys-row .sl{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.05em;}
+.sys-row .sv{font-size:13px;font-weight:600;color:var(--t1);margin-top:2px;}
+
+/* ═══ CHART ═══ */
+.chart-area{height:100px;}
+.chart-area svg{width:100%;height:100%;}
+.chart-legend{display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--t3);}
+.chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle;}
+
+/* ═══ CONTEXTUAL TIP ═══ */
+.tip{display:flex;gap:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,var(--pur-bg),#f8f0ff);border:1px solid #e8d6f8;margin-bottom:14px;animation:fadeUp .4s ease .6s both;}
+.tip-ic{width:36px;height:36px;border-radius:10px;background:var(--pur);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tip-ic svg{width:18px;height:18px;}
+.tip-body{flex:1;}
+.tip-body strong{font-size:13px;font-weight:600;color:var(--pur-dk);display:block;margin-bottom:2px;}
+.tip-body p{font-size:12.5px;color:var(--t2);line-height:1.5;margin:0;}
+.tip-body a{color:var(--pur);font-weight:600;cursor:pointer;text-decoration:none;}
+.tip-body a:hover{text-decoration:underline;}
+.tip-close{width:28px;height:28px;border:none;background:none;border-radius:50%;cursor:pointer;color:var(--t3);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.tip-close:hover{background:rgba(0,0,0,.06);}
+
+/* ═══ RIGHT SIDEBAR PANELS ═══ */
+.rsb{display:flex;flex-direction:column;gap:14px;}
+.rsb .card{margin-bottom:0;}
+
+/* Recommendation card */
+.rec{padding:14px 16px;}
+.rec-title{font-size:12px;font-weight:600;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.rec-title svg{width:14px;height:14px;}
+.rec-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1);cursor:pointer;transition:background .12s;border-radius:6px;margin:0 -6px;padding-left:6px;padding-right:6px;}
+.rec-item:last-child{border-bottom:none;}
+.rec-item:hover{background:var(--sur2);}
+.rec-ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+.rec-body{flex:1;min-width:0;}
+.rec-body strong{font-size:12.5px;font-weight:500;color:var(--acc);display:block;}
+.rec-body span{font-size:11px;color:var(--t3);line-height:1.4;}
+
+/* ═══════════════════════════════════════
+   CARRIERS VIEW
+   ═══════════════════════════════════════ */
+.pg-head{padding:24px 36px 0;}
+.crumbs{font-size:12px;color:var(--t3);margin-bottom:8px;}
+.crumbs a{color:var(--t3);cursor:pointer;text-decoration:none;}
+.crumbs a:hover{color:var(--acc);}
+.crumbs b{color:var(--t1);font-weight:600;}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.ph-l .pt{font-size:var(--fs-title);font-weight:700;letter-spacing:-.01em;color:var(--head);display:flex;align-items:center;gap:9px;}
+.ph-l .ps{font-size:var(--fs-sub);color:var(--t3);margin-top:4px;}
+.ph-r{display:flex;gap:7px;}
+.pg-body{padding:0 36px 32px;}
+
+/* FILTER BAR */
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--b1);flex-wrap:wrap;}
+.fchip{height:var(--ctl-h-sm);padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--b1);background:var(--sur);color:var(--t2);font-size:var(--fs-sub);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:var(--font);transition:all .12s;}
+.fchip:hover{background:var(--sur3);}
+.fchip.on{background:var(--acc-bg);border-color:var(--acc-lt);color:var(--acc-dk);font-weight:600;}
+.fsrch{flex:1;min-width:200px;height:var(--ctl-h-sm);border:1px solid var(--b1);border-radius:var(--r-ctl);padding:0 10px;display:flex;align-items:center;gap:6px;background:var(--sur);transition:border-color .15s;}
+.fsrch:focus-within{border-color:var(--acc);}
+.fsrch svg{width:14px;height:14px;color:var(--t3);flex-shrink:0;}
+.fsrch input{border:none;outline:none;flex:1;font-size:var(--fs-sub);color:var(--t1);background:transparent;font-family:var(--font);}
+.fsrch input::placeholder{color:var(--t4);}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{text-align:left;font-size:12px;font-weight:500;color:var(--t2);letter-spacing:.1px;padding:12px 16px;border-bottom:1px solid var(--b1);background:var(--sur2);white-space:nowrap;}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{transition:background .1s;}
+tbody tr:hover{background:var(--sur2);cursor:pointer;}
+td .nm{font-weight:600;color:var(--acc);cursor:pointer;transition:color .1s;}
+td .nm:hover{color:var(--acc-dk);text-decoration:underline;}
+.mono{font-family:var(--mono);font-size:12px;}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}
+
+/* ASR bar */
+.asr{display:flex;align-items:center;gap:8px;}
+.asr-track{width:48px;height:6px;background:var(--sur3);border-radius:3px;overflow:hidden;}
+.asr-fill{height:100%;border-radius:3px;transition:width .3s;}
+
+/* PAGER */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--b1);font-size:13px;color:var(--t2);}
+.pg-range b{color:var(--t1);font-weight:500;}
+.pg-ctl{display:flex;align-items:center;gap:12px;}
+.pg-per{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2);}
+.pg-per select{font-size:13px;padding:5px 8px;border:1px solid var(--b-ctl);border-radius:var(--r-ctl);background:var(--sur);color:var(--t1);font-family:var(--font);}
+.pg-nav{display:flex;align-items:center;gap:2px;}
+.pg-btn{min-width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--t2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s;}
+.pg-btn:hover:not(:disabled){background:var(--state-hover);}
+.pg-btn:disabled{opacity:.38;cursor:default;}
+.pg-btn svg{width:18px;height:18px;}
+
+.rmenu{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;background:none;cursor:pointer;color:var(--t3);font-size:16px;transition:background .12s;}
+.rmenu:hover{background:var(--state-hover);}
+
+/* ═══ DETAIL PANEL ═══ */
+.dpanel{width:380px;flex-shrink:0;background:var(--sur);border-left:1px solid var(--b1);display:none;flex-direction:column;overflow-y:auto;animation:slideIn .25s ease;}
+.dpanel.open{display:flex;}
+.dp-head{padding:18px 20px;border-bottom:1px solid var(--b1);display:flex;align-items:flex-start;gap:8px;}
+.dp-title{font-size:16px;font-weight:600;color:var(--head);flex:1;}
+.dp-close{width:32px;height:32px;border:none;background:none;border-radius:50%;cursor:pointer;color:var(--t3);display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .12s;}
+.dp-close:hover{background:var(--state-hover);}
+.dp-tabs{display:flex;border-bottom:1px solid var(--b1);}
+.dp-tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;border:none;background:none;font-family:inherit;}
+.dp-tab:hover{color:var(--t1);}
+.dp-tab.on{color:var(--acc);border-bottom-color:var(--acc);}
+.dp-body{padding:16px 20px;flex:1;overflow-y:auto;}
+.dp-prop{display:flex;padding:9px 0;border-bottom:1px solid var(--b1);font-size:13px;}
+.dp-prop:last-child{border-bottom:none;}
+.dp-k{width:120px;flex-shrink:0;color:var(--t3);font-weight:400;}
+.dp-v{color:var(--t1);font-weight:500;word-break:break-all;}
+
+/* ═══════════════════════════════════════
+   LIVE SESSIONS VIEW
+   ═══════════════════════════════════════ */
+.sess-krow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}
+.sess-k{background:var(--kpi);border:1px solid var(--b1);border-radius:var(--r-card);padding:14px 16px;text-align:center;transition:all .15s;}
+.sess-k:hover{border-color:var(--acc);box-shadow:var(--shadow-soft);}
+.sess-k .sl{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;}
+.sess-k .sv{font-size:22px;font-weight:700;color:var(--kpi-n);font-variant-numeric:tabular-nums;}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:6px;animation:pulse 2s ease infinite;}
+
+/* ═══════════════════════════════════════
+   SIP TRACE VIEW
+   ═══════════════════════════════════════ */
+.ladder{padding:20px 18px;}
+.ladder-ep{display:flex;justify-content:space-around;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--b1);}
+.lep{text-align:center;}
+.lep-name{font-size:12px;font-weight:600;color:var(--t1);}
+.lep-addr{font-family:var(--mono);font-size:10px;color:var(--t3);}
+.lm{display:flex;align-items:center;padding:3px 0;}
+.lm-ts{font-family:var(--mono);font-size:10px;color:var(--t3);width:80px;text-align:right;padding-right:12px;flex-shrink:0;}
+.lm-arrow{flex:1;height:22px;position:relative;display:flex;align-items:center;justify-content:center;}
+.lm-arrow::before{content:'';position:absolute;top:50%;left:10%;right:10%;height:1px;}
+.lm-arrow.a-req::before{background:var(--acc);}
+.lm-arrow.a-res::before{background:var(--grn);}
+.lm-arrow.a-err::before{background:var(--red);}
+.lm-arrow.a-fo::before{background:var(--amb);}
+.lm-pill{position:relative;z-index:1;padding:2px 10px;border-radius:var(--r-pill);font-size:11px;font-weight:500;white-space:nowrap;}
+.a-req .lm-pill{background:var(--acc-bg);color:var(--acc-dk);}
+.a-res .lm-pill{background:var(--grn-bg);color:var(--grn-dk);}
+.a-err .lm-pill{background:var(--red-bg);color:var(--red-dk);}
+.a-fo .lm-pill{background:var(--amb-bg);color:var(--amb-dk);}
+.ladder-meta{display:flex;gap:24px;flex-wrap:wrap;padding-top:14px;margin-top:12px;border-top:1px solid var(--b1);font-size:12px;color:var(--t3);}
+.ladder-meta strong{font-weight:500;color:var(--t2);}
+
+/* ═══ WIZARD ═══ */
+.ovl{position:fixed;inset:0;background:rgba(31,31,31,.35);display:none;align-items:center;justify-content:flex-end;z-index:50;backdrop-filter:blur(2px);animation:fadeIn .15s ease;}
+.ovl.open{display:flex;}
+.wiz{width:540px;height:100%;background:var(--sur);display:flex;flex-direction:column;box-shadow:var(--shadow-pop);animation:slideIn .25s ease;}
+.wiz-head{padding:24px 24px 12px;border-bottom:1px solid var(--b1);}
+.wiz-title{font-size:20px;font-weight:500;color:var(--head);}
+.wiz-desc{font-size:var(--fs-sub);color:var(--t3);margin-top:4px;}
+.wiz-tabs{display:flex;border-bottom:1px solid var(--b1);}
+.wiz-tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;border:none;background:none;font-family:inherit;transition:all .12s;}
+.wiz-tab.on{color:var(--acc);border-bottom-color:var(--acc);}
+.wiz-body{flex:1;padding:24px;overflow-y:auto;}
+.wiz-foot{padding:14px 24px;border-top:1px solid var(--b1);display:flex;justify-content:space-between;}
+.wiz-foot-r{display:flex;gap:8px;}
+.frow{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.frow label{font-size:12px;font-weight:500;color:var(--t2);letter-spacing:.1px;}
+.frow .req{color:var(--red);}
+.inp{height:var(--ctl-h);border:1px solid var(--b-ctl);border-radius:var(--r-ctl);padding:0 12px;font-size:14px;color:var(--t1);background:var(--sur);outline:none;font-family:inherit;width:100%;transition:border-color .15s,box-shadow .15s;}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hint{font-size:10.5px;color:var(--t3);}
+.ai-box{display:flex;gap:10px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,var(--pur-bg),#f8f0ff);border:1px solid #e8d6f8;color:var(--pur-dk);font-size:12.5px;line-height:1.5;margin:14px 0;}
+.ai-box svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}
+.ai-box strong{font-weight:600;}
+.ai-box a{color:var(--pur);font-weight:600;cursor:pointer;text-decoration:none;}
+.ai-box a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════ TOP NAV ═══════ -->
+<nav class="tnav">
+  <button class="ham" title="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="brand">
+    <div class="brand-logo">H</div>
+    <span class="brand-name">HyperTel <span>SBC</span></span>
+  </div>
+  <button class="proj-sel">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3V2a1 1 0 011-1h2a1 1 0 011 1v1"/></svg>
+    Production Cluster
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,4.5 6,7.5 9,4.5"/></svg>
+  </button>
+  <div class="tnav-mid">
+    <div class="srch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16" y1="16" x2="21" y2="21" stroke-linecap="round"/></svg>
+      <input placeholder="Search carriers, routes, CDRs and more">
+      <kbd>/</kbd>
+    </div>
+  </div>
+  <div class="nr">
+    <button class="ibt" title="Quick actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button class="ibt" title="AI Assistant"><svg viewBox="0 0 24 24" fill="currentColor" opacity=".7"><path d="M12 2L14.5 8.5 21 10 14.5 12 12 18.5 9.5 12 3 10 9.5 8.5z"/></svg></button>
+    <button class="ibt" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 00-6 6v4l-2 2v1h16v-1l-2-2V9a6 6 0 00-6-6z"/><path d="M10 21a2 2 0 004 0"/></svg><span class="dot"></span></button>
+    <button class="ibt" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/></svg></button>
+    <div class="av" title="Profile">NM</div>
+  </div>
+</nav>
+
+<div class="body">
+
+<!-- ═══════ LEFT NAV ═══════ -->
+<aside class="sb">
+  <div class="sb-sec">Overview</div>
+  <button class="ni on" onclick="showView('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l2-2m0 0l7-7 7 7m-9-5v12a2 2 0 002 2h4a2 2 0 002-2v-5m-6 0h6"/></svg>
+    Home
+  </button>
+  <button class="ni" onclick="showView('sessions',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    Live Sessions
+    <span class="nb grn">847</span>
+  </button>
+
+  <div class="sb-sec">Monitor</div>
+  <button class="ni" onclick="showView('siptrace',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M20 4v16M4 8l16 4M20 16L4 12"/></svg>
+    SIP Trace
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3,17 7,11 11,14 15,7 21,12"/></svg>
+    Quality Metrics
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Alarms
+    <span class="nb red">3</span>
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4M7 12h2M7 16h6M15 8v8"/></svg>
+    CDR Search
+  </button>
+
+  <div class="sb-sec">Interconnects</div>
+  <button class="ni" onclick="showView('carriers',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="6" height="10" rx="1"/><rect x="16" y="7" width="6" height="10" rx="1"/><path d="M8 12h8"/></svg>
+    Carriers
+    <span class="nb neu">20</span>
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 10h16M4 14h12M4 18h8"/></svg>
+    SIP Trunks
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    Registration
+  </button>
+
+  <div class="sb-sec">Routing</div>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 003 3h6a3 3 0 003-3V9"/></svg>
+    Route Plans
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
+    Number Plans
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7l5 5-5 5M12 7l5 5-5 5"/></svg>
+    Failover Rules
+  </button>
+
+  <div class="sb-sec">Configure</div>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="9" width="20" height="6" rx="2"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/></svg>
+    SIP Interfaces
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+    SIP Profiles
+  </button>
+  <button class="ni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Security & TLS
+  </button>
+
+  <div class="sb-ver">HyperTel · v2.4.1<br>one engine</div>
+</aside>
+
+<!-- ═══════ MAIN CANVAS ═══════ -->
+<div class="main">
+
+  <!-- ══════════════════════════════════════════════
+       HOME VIEW — The warm, welcoming dashboard
+       ══════════════════════════════════════════════ -->
+  <div class="view on" id="v-home">
+
+    <!-- Welcome Header (like GCP Welcome page) -->
+    <div class="welcome">
+      <div class="welcome-deco">
+        <div class="deco-dot d1"></div>
+        <div class="deco-dot d2"></div>
+        <div class="deco-dot d3"></div>
+        <div class="deco-dot d4"></div>
+        <div class="deco-dot d5"></div>
+      </div>
+      <h1>Good afternoon, <strong>Numan</strong></h1>
+      <div class="welcome-ctx">
+        You're working in
+        <span class="proj-chip">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3V2a1 1 0 011-1h2a1 1 0 011 1v1"/></svg>
+          Production SBC Cluster
+        </span>
+      </div>
+      <div class="welcome-id">
+        <span>Cluster ID: sbc-prod-eu-01 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M4 8V3a1 1 0 011-1h5"/></svg></span>
+        <span>Region: EU-West-1 · Frankfurt</span>
+      </div>
+
+      <div class="welcome-tabs">
+        <button class="wt on">Dashboard</button>
+        <button class="wt">Activity</button>
+        <button class="wt">Recommendations</button>
+      </div>
+    </div>
+
+    <!-- Status Narrative Banner -->
+    <div class="status-story">
+      <div class="ss-banner warn">
+        <div class="ss-pulse"></div>
+        <div class="ss-text">
+          <strong>1 carrier needs attention</strong>
+          <span>Telia Finland ASR dropped to 34.2% — auto-failover to Telenor is active. Etisalat OPTIONS timeout detected 12 min ago. All other 18 carriers are healthy.</span>
+        </div>
+        <div class="ss-actions">
+          <button class="ss-btn ss-btn-p">View details</button>
+          <button class="ss-btn ss-btn-g">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="krow">
+        <div class="kcard k-blue">
+          <div class="kc-lbl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Active Sessions
+          </div>
+          <div class="kc-val">847</div>
+          <div class="kc-sub"><span class="up">↑ 12%</span> vs average</div>
+          <div class="sparkline"><svg viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="rgba(11,87,208,.06)" stroke="none" points="0,28 0,22 10,20 20,18 30,20 40,16 50,14 60,17 70,12 80,10 90,8 100,5 110,4 120,3 120,28"/><polyline fill="none" stroke="var(--acc)" stroke-width="1.5" points="0,22 10,20 20,18 30,20 40,16 50,14 60,17 70,12 80,10 90,8 100,5 110,4 120,3"/></svg></div>
+        </div>
+        <div class="kcard k-green">
+          <div class="kc-lbl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/></svg>
+            Platform ASR
+          </div>
+          <div class="kc-val">67.4<small>%</small></div>
+          <div class="kc-sub"><span class="up">↑ 2.1%</span> this hour</div>
+          <div class="sparkline"><svg viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="none" stroke="var(--grn)" stroke-width="1.5" points="0,16 10,18 20,14 30,16 40,12 50,14 60,10 70,12 80,10 90,8 100,10 110,8 120,8"/></svg></div>
+        </div>
+        <div class="kcard k-teal">
+          <div class="kc-lbl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            Avg. ACD
+          </div>
+          <div class="kc-val">4:12</div>
+          <div class="kc-sub">— steady</div>
+        </div>
+        <div class="kcard k-pur">
+          <div class="kc-lbl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+            Calls/sec
+          </div>
+          <div class="kc-val">48.3<small> CPS</small></div>
+          <div class="kc-sub"><span class="up">peak: 72</span></div>
+          <div class="sparkline"><svg viewBox="0 0 120 28" preserveAspectRatio="none"><polyline fill="rgba(132,48,206,.06)" stroke="none" points="0,28 0,20 10,16 20,12 30,18 40,10 50,5 60,9 70,7 80,14 90,10 100,12 110,8 120,7 120,28"/><polyline fill="none" stroke="var(--pur)" stroke-width="1.5" points="0,20 10,16 20,12 30,18 40,10 50,5 60,9 70,7 80,14 90,10 100,12 110,8 120,7"/></svg></div>
+        </div>
+        <div class="kcard k-amb">
+          <div class="kc-lbl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+            Carriers
+          </div>
+          <div class="kc-val">18<small>/20</small></div>
+          <div class="kc-sub"><span class="dn">2 need attention</span></div>
+          <div class="sparkline" style="display:flex;align-items:center;gap:3px;height:28px">
+            <div style="flex:18;height:8px;background:var(--grn);border-radius:4px 0 0 4px;transition:flex .3s"></div>
+            <div style="flex:1;height:8px;background:var(--amb);transition:flex .3s"></div>
+            <div style="flex:1;height:8px;background:var(--red);border-radius:0 4px 4px 0;transition:flex .3s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access (inspired by GCP Welcome) -->
+      <div class="quick-sec">
+        <div class="quick-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+          Quick access
+        </div>
+        <div class="quick-grid">
+          <div class="qcard" onclick="openWiz()">
+            <div class="qi qi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+            <span class="qcard-t">Create interconnect</span>
+          </div>
+          <div class="qcard" onclick="showView('siptrace',document.querySelectorAll('.ni')[3])">
+            <div class="qi qi-grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M20 4v16M4 8l16 4M20 16L4 12"/></svg></div>
+            <span class="qcard-t">Start SIP trace</span>
+          </div>
+          <div class="qcard">
+            <div class="qi qi-pur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4M7 12h2M7 16h6M15 8v8"/></svg></div>
+            <span class="qcard-t">Search CDRs</span>
+          </div>
+          <div class="qcard">
+            <div class="qi qi-tl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 003 3h6a3 3 0 003-3V9"/></svg></div>
+            <span class="qcard-t">Route plans</span>
+          </div>
+          <div class="qcard">
+            <div class="qi qi-amb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <span class="qcard-t">Security & TLS</span>
+          </div>
+          <div class="qcard" onclick="showView('sessions',document.querySelectorAll('.ni')[2])">
+            <div class="qi qi-grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <span class="qcard-t">View live sessions</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid: content + sidebar -->
+      <div class="dash-grid">
+        <div>
+          <!-- Traffic Chart -->
+          <div class="card">
+            <div class="ch">
+              <span class="ch-lbl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3,17 7,11 11,14 15,7 21,12"/></svg>
+                Traffic — Sessions (last 6h)
+              </span>
+              <span class="ch-act">Customize <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="2" cy="7" r="1"/></svg></span>
+            </div>
+            <div class="cbody">
+              <div class="chart-area"><svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--acc)" stop-opacity=".10"/><stop offset="100%" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="25" x2="400" y2="25" stroke="var(--b1)" stroke-width="0.5"/><line x1="0" y1="50" x2="400" y2="50" stroke="var(--b1)" stroke-width="0.5"/><line x1="0" y1="75" x2="400" y2="75" stroke="var(--b1)" stroke-width="0.5"/>
+                <polyline fill="url(#g1)" stroke="none" points="0,100 0,70 30,65 60,72 90,58 120,52 150,45 180,55 210,42 240,38 270,30 300,25 330,20 360,15 400,12 400,100"/>
+                <polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="0,70 30,65 60,72 90,58 120,52 150,45 180,55 210,42 240,38 270,30 300,25 330,20 360,15 400,12"/>
+              </svg></div>
+              <div class="chart-legend"><span><span class="chart-dot" style="background:var(--acc)"></span>Active sessions</span></div>
+            </div>
+          </div>
+
+          <!-- Carrier Health Heatmap -->
+          <div class="card">
+            <div class="ch"><span class="ch-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="2" y="7" width="6" height="10" rx="1"/><rect x="16" y="7" width="6" height="10" rx="1"/><path d="M8 12h8"/></svg> Carrier health</span><span class="ch-act" onclick="showView('carriers',document.querySelectorAll('.ni')[7])">View all →</span></div>
+            <div class="cbody">
+              <div class="heatmap">
+                <div class="hm ok"><div class="hm-nm">AT&T</div><div class="hm-v">72%</div><div class="hm-s">142 active</div></div>
+                <div class="hm ok"><div class="hm-nm">Lumen</div><div class="hm-v">68%</div><div class="hm-s">98 active</div></div>
+                <div class="hm mid"><div class="hm-nm">Telia FI</div><div class="hm-v">34%</div><div class="hm-s">failover</div></div>
+                <div class="hm ok"><div class="hm-nm">Telenor</div><div class="hm-v">71%</div><div class="hm-s">89 active</div></div>
+                <div class="hm ok"><div class="hm-nm">BICS</div><div class="hm-v">65%</div><div class="hm-s">187 active</div></div>
+                <div class="hm ok"><div class="hm-nm">Tata</div><div class="hm-v">63%</div><div class="hm-s">45 active</div></div>
+                <div class="hm mid"><div class="hm-nm">Bharti</div><div class="hm-v">48%</div><div class="hm-s">12 active</div></div>
+                <div class="hm ok"><div class="hm-nm">IDT</div><div class="hm-v">69%</div><div class="hm-s">67 active</div></div>
+                <div class="hm ok"><div class="hm-nm">Vonage</div><div class="hm-v">74%</div><div class="hm-s">34 active</div></div>
+                <div class="hm bad"><div class="hm-nm">Etisalat</div><div class="hm-v">22%</div><div class="hm-s">down</div></div>
+                <div class="hm ok"><div class="hm-nm">du UAE</div><div class="hm-v">61%</div><div class="hm-s">28 active</div></div>
+                <div class="hm ok"><div class="hm-nm">Orange</div><div class="hm-v">70%</div><div class="hm-s">51 active</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Info -->
+          <div class="card">
+            <div class="ch"><span class="ch-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/></svg> System</span><span class="ch-act">Settings</span></div>
+            <div class="sys-grid">
+              <div class="sys-row"><div class="sl">SBC Engine</div><div class="sv">OpenSIPS 4.0 B2BUA</div></div>
+              <div class="sys-row"><div class="sl">Media Engine</div><div class="sv">RTPEngine 12.5</div></div>
+              <div class="sys-row"><div class="sl">Routing Engine</div><div class="sv">Go Binary v2.4.1</div></div>
+              <div class="sys-row"><div class="sl">License</div><div class="sv">Enterprise · 1,000 sessions</div></div>
+              <div class="sys-row"><div class="sl">Uptime</div><div class="sv" style="font-family:var(--mono)">47d 12h 34m</div></div>
+              <div class="sys-row"><div class="sl">HA Status</div><div class="sv"><span class="chip chip-grn">Active-Standby</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="rsb">
+          <!-- AI Tip -->
+          <div class="tip">
+            <div class="tip-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 8.5 21 10 14.5 12 12 18.5 9.5 12 3 10 9.5 8.5z"/></svg></div>
+            <div class="tip-body">
+              <strong>AI Insight</strong>
+              <p>Telia Finland's ASR has been trending down for 3 days. Consider reviewing their trunk configuration or switching to a backup route. <a>View analysis →</a></p>
+            </div>
+            <button class="tip-close">✕</button>
+          </div>
+
+          <!-- Activity Feed -->
+          <div class="card">
+            <div class="ch"><span class="ch-lbl">Recent activity</span><span class="ch-act">View all</span></div>
+            <div class="cbody" style="padding:8px 14px;">
+              <div class="act"><div class="act-ic i-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17h8M13 12h8M13 7h8M6 7v10M2 7l4-4 4 4"/></svg></div><div class="act-b"><div class="act-t"><strong>Auto-failover:</strong> Telia FI → Telenor</div><div class="act-m">3 min ago · System</div></div></div>
+              <div class="act"><div class="act-ic i-warn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="act-b"><div class="act-t"><strong>Down:</strong> Etisalat OPTIONS timeout</div><div class="act-m">12 min ago</div></div></div>
+              <div class="act"><div class="act-ic i-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg></div><div class="act-b"><div class="act-t"><strong>Created:</strong> Orange France — TLS, 500 ch</div><div class="act-m">2h ago · Ahmed K.</div></div></div>
+              <div class="act"><div class="act-ic i-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div class="act-b"><div class="act-t"><strong>Config:</strong> BICS codecs + G.729</div><div class="act-m">4h ago</div></div></div>
+              <div class="act"><div class="act-ic i-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg></div><div class="act-b"><div class="act-t"><strong>HA sync:</strong> Active-Standby, 0 drift</div><div class="act-m">6h ago</div></div></div>
+            </div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="card">
+            <div class="cbody" style="padding:14px 16px;">
+              <div class="rec-title"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l2.2 5.5L16 6.5l-4 3.8L13 16l-5-3-5 3 1-5.7L0 6.5l5.8-1z"/></svg> Recommended for you</div>
+              <div class="rec-item">
+                <div class="rec-ic" style="background:var(--acc-bg);color:var(--acc);">📊</div>
+                <div class="rec-body"><strong>Set up quality alerts</strong><span>Get notified when MOS drops below 3.5 on any carrier</span></div>
+              </div>
+              <div class="rec-item">
+                <div class="rec-ic" style="background:var(--grn-bg);color:var(--grn);">🔒</div>
+                <div class="rec-body"><strong>Enable TLS on 3 trunks</strong><span>UDP trunks detected — upgrade to TLS for security</span></div>
+              </div>
+              <div class="rec-item">
+                <div class="rec-ic" style="background:var(--pur-bg);color:var(--pur);">⚡</div>
+                <div class="rec-body"><strong>Review capacity planning</strong><span>Peak usage hit 72 CPS — plan for 100+ growth</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       CARRIERS VIEW
+       ══════════════════════════════════════════════ -->
+  <div class="view" id="v-carriers">
+    <div class="pg-head">
+      <div class="crumbs"><a onclick="showView('home',document.querySelector('.ni'))">HyperTel</a> › <a>Interconnects</a> › <b>Carriers</b></div>
+      <div class="ph"><div class="ph-l"><div class="pt">Carrier Resources</div><div class="ps">20 interconnects · 18 online · 2 need attention</div></div><div class="ph-r"><button class="btn btn-o">Import</button><button class="btn btn-p" onclick="openWiz()"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="4" x2="9" y2="14"/><line x1="4" y1="9" x2="14" y2="9"/></svg> Create interconnect</button></div></div>
+    </div>
+    <div class="pg-body">
+      <div class="card" style="display:flex;overflow:visible">
+        <div style="flex:1;min-width:0">
+          <div class="fbar"><button class="fchip on">All (20)</button><button class="fchip">Vendors (12)</button><button class="fchip">Customers (8)</button><button class="fchip">Unhealthy (3)</button><div style="flex:1"></div><div class="fsrch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="13" y2="13" stroke-linecap="round"/></svg><input placeholder="Filter by name, IP, or status..."></div></div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Health</th><th>Transport</th><th>ASR</th><th>ACD</th><th class="num">Active</th><th class="num">Channels</th><th style="width:36px"></th></tr></thead>
+            <tbody>
+              <tr onclick="openDetail()"><td><span class="nm">AT&T Transit</span></td><td><span class="chip chip-pur">Vendor</span></td><td><span class="chip chip-grn">Healthy</span></td><td class="mono">TLS:5061</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:72%;background:var(--grn)"></div></div><span class="mono">72.1%</span></div></td><td class="mono">4:32</td><td class="num mono">142</td><td class="num mono">142/500</td><td><button class="rmenu">⋮</button></td></tr>
+              <tr><td><span class="nm">Lumen Voice</span></td><td><span class="chip chip-pur">Vendor</span></td><td><span class="chip chip-grn">Healthy</span></td><td class="mono">TCP:5060</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:68%;background:var(--grn)"></div></div><span class="mono">68.3%</span></div></td><td class="mono">3:48</td><td class="num mono">98</td><td class="num mono">98/300</td><td><button class="rmenu">⋮</button></td></tr>
+              <tr><td><span class="nm">Telia Finland</span></td><td><span class="chip chip-pur">Vendor</span></td><td><span class="chip chip-amb">Degraded</span></td><td class="mono">UDP:5060</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:34%;background:var(--red)"></div></div><span class="mono" style="color:var(--red)">34.2%</span></div></td><td class="mono">1:12</td><td class="num mono">23</td><td class="num mono">23/200</td><td><button class="rmenu">⋮</button></td></tr>
+              <tr><td><span class="nm">BICS</span></td><td><span class="chip chip-pur">Vendor</span></td><td><span class="chip chip-grn">Healthy</span></td><td class="mono">TLS:5061</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:65%;background:var(--grn)"></div></div><span class="mono">65.4%</span></div></td><td class="mono">5:11</td><td class="num mono">187</td><td class="num mono">187/1K</td><td><button class="rmenu">⋮</button></td></tr>
+              <tr><td><span class="nm">Etisalat</span></td><td><span class="chip chip-pur">Vendor</span></td><td><span class="chip chip-red">Down</span></td><td class="mono">UDP:5060</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:22%;background:var(--red)"></div></div><span class="mono" style="color:var(--red)">22.1%</span></div></td><td class="mono">0:48</td><td class="num mono">3</td><td class="num mono">3/200</td><td><button class="rmenu">⋮</button></td></tr>
+              <tr><td><span class="nm">MegaTel Corp</span></td><td><span class="chip chip-tl">Customer</span></td><td><span class="chip chip-grn">Healthy</span></td><td class="mono">TLS:5061</td><td><div class="asr"><div class="asr-track"><div class="asr-fill" style="width:69%;background:var(--grn)"></div></div><span class="mono">68.9%</span></div></td><td class="mono">3:55</td><td class="num mono">87</td><td class="num mono">87/200</td><td><button class="rmenu">⋮</button></td></tr>
+            </tbody>
+          </table>
+          <div class="pager"><span class="pg-range">Showing <b>1–6</b> of <b>20</b></span><div class="pg-ctl"><div class="pg-per">Rows <select><option>10</option><option>25</option><option>50</option></select></div><div class="pg-nav"><button class="pg-btn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15,18 9,12 15,6"/></svg></button><button class="pg-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,6 15,12 9,18"/></svg></button></div></div></div>
+        </div>
+        <div class="dpanel" id="dpanel">
+          <div class="dp-head"><div><div class="dp-title">AT&T Transit</div><div style="margin-top:5px"><span class="chip chip-grn">Healthy</span></div></div><button class="dp-close" onclick="closeDetail()">✕</button></div>
+          <div class="dp-tabs"><button class="dp-tab on">Details</button><button class="dp-tab">Monitoring</button><button class="dp-tab">Config</button><button class="dp-tab">Logs</button></div>
+          <div class="dp-body">
+            <div class="dp-prop"><span class="dp-k">Type</span><span class="dp-v"><span class="chip chip-pur">Vendor</span></span></div>
+            <div class="dp-prop"><span class="dp-k">SIP address</span><span class="dp-v mono">sip.att-transit.net</span></div>
+            <div class="dp-prop"><span class="dp-k">Transport</span><span class="dp-v">TLS:5061</span></div>
+            <div class="dp-prop"><span class="dp-k">Auth</span><span class="dp-v">Mutual TLS</span></div>
+            <div class="dp-prop"><span class="dp-k">ASR</span><span class="dp-v">72.1%</span></div>
+            <div class="dp-prop"><span class="dp-k">ACD</span><span class="dp-v">4:32</span></div>
+            <div class="dp-prop"><span class="dp-k">Active/Max</span><span class="dp-v">142 / 500</span></div>
+            <div class="dp-prop"><span class="dp-k">Codec group</span><span class="dp-v">G.711a, G.711u, G.729</span></div>
+            <div class="dp-prop"><span class="dp-k">Media realm</span><span class="dp-v">WAN-A</span></div>
+            <div class="dp-prop"><span class="dp-k">Keep-alive</span><span class="dp-v">OPTIONS (30s)</span></div>
+            <div class="dp-prop"><span class="dp-k">Created</span><span class="dp-v">Aug 15, 2026</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LIVE SESSIONS VIEW
+       ══════════════════════════════════════════════ -->
+  <div class="view" id="v-sessions">
+    <div class="pg-head">
+      <div class="crumbs"><a onclick="showView('home',document.querySelector('.ni'))">HyperTel</a> › <a>Monitor</a> › <b>Live Sessions</b></div>
+      <div class="ph"><div class="ph-l"><div class="pt"><span class="live-dot"></span>Live Sessions</div><div class="ps">Real-time active calls · Auto-refreshing every 5s</div></div><div class="ph-r"><button class="btn btn-o">Pause</button><button class="btn btn-g">Export CSV</button></div></div>
+    </div>
+    <div class="pg-body">
+      <div class="sess-krow">
+        <div class="sess-k"><div class="sl">ACTIVE</div><div class="sv">847</div></div>
+        <div class="sess-k"><div class="sl">CONNECTING</div><div class="sv">23</div></div>
+        <div class="sess-k"><div class="sl">RINGING</div><div class="sv">41</div></div>
+        <div class="sess-k"><div class="sl">PEAK TODAY</div><div class="sv">1,204</div></div>
+        <div class="sess-k"><div class="sl">TOTAL TODAY</div><div class="sv">28.4K</div></div>
+      </div>
+      <div class="card">
+        <div class="fbar"><button class="fchip on">All</button><button class="fchip">Inbound</button><button class="fchip">Outbound</button><button class="fchip">MOS &lt; 3.5</button><div style="flex:1"></div><div class="fsrch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="13" y2="13" stroke-linecap="round"/></svg><input placeholder="Filter by number, carrier, or Call-ID..."></div></div>
+        <table>
+          <thead><tr><th>Dir</th><th>From</th><th>To</th><th>Carrier</th><th>Duration</th><th>Codec</th><th>MOS</th><th style="width:50px"></th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip chip-grn" style="padding:2px 8px">IN</span></td><td class="mono">+1-212-555-0142</td><td class="mono">+44-20-7946-0958</td><td>AT&T</td><td class="mono" style="color:var(--grn)">04:32</td><td class="mono" style="font-size:11px">G.711a</td><td class="mono" style="color:var(--grn)">4.3</td><td><span class="nm" style="font-size:12px">Trace</span></td></tr>
+            <tr><td><span class="chip chip-acc" style="padding:2px 8px">OUT</span></td><td class="mono">+44-7700-900123</td><td class="mono">+92-321-555-7890</td><td>BICS</td><td class="mono" style="color:var(--grn)">01:17</td><td class="mono" style="font-size:11px">G.729</td><td class="mono" style="color:var(--grn)">4.1</td><td><span class="nm" style="font-size:12px">Trace</span></td></tr>
+            <tr><td><span class="chip chip-grn" style="padding:2px 8px">IN</span></td><td class="mono">+971-50-123-4567</td><td class="mono">+1-305-555-0199</td><td>Telenor</td><td class="mono">00:48</td><td class="mono" style="font-size:11px">G.711u</td><td class="mono" style="color:var(--amb)">3.6</td><td><span class="nm" style="font-size:12px">Trace</span></td></tr>
+            <tr><td><span class="chip chip-acc" style="padding:2px 8px">OUT</span></td><td class="mono">+49-30-1234-5678</td><td class="mono">+91-98-7654-3210</td><td>Tata</td><td class="mono" style="color:var(--grn)">02:05</td><td class="mono" style="font-size:11px">G.729</td><td class="mono" style="color:var(--grn)">4.0</td><td><span class="nm" style="font-size:12px">Trace</span></td></tr>
+          </tbody>
+        </table>
+        <div class="pager"><span class="pg-range">Showing <b>1–4</b> of <b>847</b></span><div class="pg-ctl"><div class="pg-per">Rows <select><option>10</option><option>25</option></select></div><div class="pg-nav"><button class="pg-btn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15,18 9,12 15,6"/></svg></button><button class="pg-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,6 15,12 9,18"/></svg></button></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SIP TRACE VIEW
+       ══════════════════════════════════════════════ -->
+  <div class="view" id="v-siptrace">
+    <div class="pg-head">
+      <div class="crumbs"><a onclick="showView('home',document.querySelector('.ni'))">HyperTel</a> › <a>Monitor</a> › <b>SIP Trace</b></div>
+      <div class="ph"><div class="ph-l"><div class="pt">SIP Trace</div><div class="ps">Call-ID: <span class="mono">a84b4c76e66710@203.0.113.10</span></div></div><div class="ph-r"><button class="btn btn-o">Export pcap</button><button class="btn btn-g">Share</button><button class="btn btn-p">New capture</button></div></div>
+    </div>
+    <div class="pg-body">
+      <div class="card"><div class="cbody">
+        <div class="ladder">
+          <div class="ladder-ep">
+            <div class="lep"><div class="lep-name">Caller (MegaTel)</div><div class="lep-addr">203.0.113.10:5060</div></div>
+            <div class="lep"><div class="lep-name">HyperTel SBC</div><div class="lep-addr">198.51.100.1:5060</div></div>
+            <div class="lep"><div class="lep-name">Telia (Primary)</div><div class="lep-addr">192.0.2.50:5060</div></div>
+            <div class="lep"><div class="lep-name">Telenor (Backup)</div><div class="lep-addr">192.0.2.80:5060</div></div>
+          </div>
+          <div style="padding:0 60px">
+            <div class="lm"><span class="lm-ts">12:34:01.123</span><div style="width:25%"><div class="lm-arrow a-req"><span class="lm-pill">INVITE</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:01.125</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow a-req"><span class="lm-pill">INVITE</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:01.340</span><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow a-err"><span class="lm-pill">503 Unavailable</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:01.342</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow a-fo"><span class="lm-pill">INVITE (failover)</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:01.890</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow a-res"><span class="lm-pill">100 Trying</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:02.100</span><div style="width:25%"><div class="lm-arrow a-res"><span class="lm-pill">180 Ringing</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:05.432</span><div style="width:25%"></div><div style="width:25%"></div><div style="width:25%"><div class="lm-arrow a-res"><span class="lm-pill">200 OK</span></div></div></div>
+            <div class="lm"><span class="lm-ts">12:34:05.434</span><div style="width:25%"><div class="lm-arrow a-res"><span class="lm-pill">200 OK</span></div></div></div>
+          </div>
+          <div class="ladder-meta">
+            <span><strong>Call-ID:</strong> <span class="mono">a84b4c76e66710</span></span>
+            <span><strong>Duration:</strong> 4:32</span>
+            <span><strong>Result:</strong> <span style="color:var(--grn);font-weight:600">Connected via failover</span></span>
+            <span><strong>Failover:</strong> <span style="color:var(--red)">503 from Telia</span></span>
+            <span><strong>Codec:</strong> G.711a</span>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /body -->
+</div><!-- /app -->
+
+<!-- ═══════ WIZARD ═══════ -->
+<div class="ovl" id="wizOvl">
+  <div class="wiz">
+    <div class="wiz-head"><div class="wiz-title">Create Interconnect</div><div class="wiz-desc">The system auto-creates SIP interface, media realm, proxy set, and codec group.</div></div>
+    <div class="wiz-tabs"><button class="wiz-tab on">Basics</button><button class="wiz-tab">Capacity</button><button class="wiz-tab">Routing</button><button class="wiz-tab">Review</button></div>
+    <div class="wiz-body">
+      <div class="fgrid2">
+        <div class="frow"><label>Carrier name <span class="req">*</span></label><input class="inp" placeholder="e.g., AT&T Transit"></div>
+        <div class="frow"><label>Type <span class="req">*</span></label><select class="inp"><option>Vendor (Termination)</option><option>Vendor (Origination)</option><option>Customer</option><option>Bilateral</option></select></div>
+      </div>
+      <div class="fgrid2">
+        <div class="frow"><label>SIP address <span class="req">*</span></label><input class="inp" placeholder="IP or FQDN"><div class="hint">Supports IP, FQDN, SRV lookup</div></div>
+        <div class="frow"><label>Port</label><input class="inp" value="5060"></div>
+      </div>
+      <div class="fgrid2">
+        <div class="frow"><label>Transport</label><select class="inp"><option>UDP</option><option>TCP</option><option>TLS</option><option>WSS</option></select></div>
+        <div class="frow"><label>Authentication</label><select class="inp"><option>IP-Based</option><option>Digest</option><option>IP + Digest</option><option>Mutual TLS</option></select></div>
+      </div>
+      <div class="ai-box">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 8.5 21 10 14.5 12 12 18.5 9.5 12 3 10 9.5 8.5z"/></svg>
+        <div><strong>AI suggestion</strong> — Detected "AT&T" carrier profile. Recommended: TLS transport, 500 channels, G.711/G.729 codecs. <a>Apply defaults →</a></div>
+      </div>
+      <details>
+        <summary style="font-size:13px;color:var(--t3);cursor:pointer;font-weight:500;padding:4px 0">Advanced settings (87 fields — auto-configured)</summary>
+        <div style="padding:14px 0 0">
+          <div class="fgrid2"><div class="frow"><label>Session timer</label><input class="inp" value="1800"></div><div class="frow"><label>Min-SE</label><input class="inp" value="90"></div></div>
+          <div class="fgrid2"><div class="frow"><label>Keep-alive</label><select class="inp"><option>OPTIONS</option><option>None</option><option>CRLF</option></select></div><div class="frow"><label>Interval (sec)</label><input class="inp" value="30"></div></div>
+          <p class="hint" style="padding:8px 0">... 83 more fields auto-configured from carrier profile</p>
+        </div>
+      </details>
+    </div>
+    <div class="wiz-foot"><button class="btn btn-o" onclick="closeWiz()">Cancel</button><div class="wiz-foot-r"><button class="btn btn-g" disabled style="opacity:.5">Previous</button><button class="btn btn-p">Next: Capacity →</button></div></div>
+  </div>
+</div>
+
+<script>
+function showView(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  var v=document.getElementById('v-'+id);if(v)v.classList.add('on');
+  if(el)el.classList.add('on');
+  closeDetail();
+  document.querySelector('.main').scrollTop=0;
+}
+function openWiz(){document.getElementById('wizOvl').classList.add('open');}
+function closeWiz(){document.getElementById('wizOvl').classList.remove('open');}
+document.getElementById('wizOvl').addEventListener('click',function(e){if(e.target.id==='wizOvl')closeWiz();});
+function openDetail(){document.getElementById('dpanel').classList.add('open');}
+function closeDetail(){document.getElementById('dpanel').classList.remove('open');}
+document.querySelectorAll('.fchip').forEach(function(c){c.addEventListener('click',function(){c.closest('.fbar').querySelectorAll('.fchip').forEach(function(x){x.classList.remove('on');});c.classList.add('on');});});
+document.querySelectorAll('.dp-tab').forEach(function(t){t.addEventListener('click',function(){t.closest('.dp-tabs').querySelectorAll('.dp-tab').forEach(function(x){x.classList.remove('on');});t.classList.add('on');});});
+document.querySelectorAll('.wt').forEach(function(t){t.addEventListener('click',function(){t.closest('.welcome-tabs').querySelectorAll('.wt').forEach(function(x){x.classList.remove('on');});t.classList.add('on');});});
+</script>
+</body>
+</html>
