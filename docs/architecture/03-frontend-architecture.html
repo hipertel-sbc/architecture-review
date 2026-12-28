@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HiperTel SBC — Frontend Architecture</title>
-<meta name="claude:search" content="HiperTel SBC frontend architecture document. React TypeScript micro-frontend SPA with Vite Module Federation, 93 screens across 8 modules (M1-M8). App shell with data-driven dynamic menu, TanStack Query v5, Radix UI, Tailwind CSS dark theme, Zitadel OIDC PKCE authentication, Casbin RBAC authorization, WebSocket real-time updates, license-gated module loading, pnpm workspace, Playwright E2E testing.">
+<meta name="claude:search" content="HiperTel SBC frontend architecture document. React TypeScript single-page React application with route-based code-splitting, 93 screens across 8 modules (M1-M8). App shell with data-driven dynamic menu, TanStack Query v5, Radix UI, Tailwind CSS dark theme, Zitadel OIDC PKCE authentication, Casbin RBAC authorization, WebSocket real-time updates, license-gated module loading, pnpm workspace, Playwright E2E testing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -67,13 +67,13 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <div class="ctr">
 
 <h1>HiperTel SBC — Frontend Architecture</h1>
-<p class="sub">Complete blueprint for the React/TypeScript micro-frontend portal. Covers Vite Module Federation, app shell design, data-driven dynamic menu system, all 93 screens mapped to 8 module packages, TanStack Query v5 state management, Radix UI + Tailwind component library, Zitadel OIDC authentication, Casbin-based authorization in UI, WebSocket real-time updates, license-gated module loading, testing strategy, build/deployment pipeline, and feature toggle architecture. This is the definitive frontend development reference — all decisions are final.</p>
+<p class="sub">Complete blueprint for the React/TypeScript portal. Covers route-based code-splitting, app shell design, data-driven dynamic menu system, all screens mapped to 8 code-split route modules, TanStack Query v5 state management, Radix UI + Tailwind component library, Zitadel OIDC authentication, Casbin-based authorization in UI, WebSocket real-time updates, license-gated module loading, testing strategy, build/deployment pipeline, and feature toggle architecture. This is the definitive frontend development reference — all decisions are final.</p>
 
 <div class="toc">
 <h3>Contents</h3>
 <ol>
 <li><a href="#s1">Architecture Overview</a></li>
-<li><a href="#s2">Module Federation Configuration</a></li>
+<li><a href="#s2">Code-Splitting &amp; Module Loading</a></li>
 <li><a href="#s3">App Shell Architecture</a></li>
 <li><a href="#s4">Data-Driven Dynamic Menu System</a></li>
 <li><a href="#s5">Screen-to-Module Mapping (All 93 Screens)</a></li>
@@ -94,7 +94,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h2 id="s1">1. Architecture Overview</h2>
 
 <div class="co co-g">
-<strong>Architecture principle:</strong> Micro-frontend SPA built with Vite Module Federation. A thin App Shell hosts 8 independently-deployable module packages (one per M1-M8), plus a shared component library. Modules are loaded dynamically based on the tenant's license — unlicensed modules are never downloaded. The shell owns routing, layout, authentication (Zitadel OIDC PKCE), WebSocket connection, and global contexts (auth, license, notifications). All server state is managed via TanStack Query v5 — no Redux.
+<strong>Architecture principle:</strong> Single-page React application with route-based code-splitting (ADR-012). The App Shell contains 8 lazy-loaded route modules (one per M1-M8), plus a shared component library. Modules are loaded dynamically based on the tenant's license — unlicensed modules are never downloaded. The shell owns routing, layout, authentication (Zitadel OIDC PKCE), WebSocket connection, and global contexts (auth, license, notifications). All server state is managed via TanStack Query v5 — no Redux.
 </div>
 
 <pre class="d">
@@ -133,11 +133,11 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
                     │                                                                  │
                     └──────────────────────────────────────────────────────────────────┘
 
-<span class="a">WHY MICRO-FRONTEND WITH MODULE FEDERATION:</span>
+<span class="a">WHY CODE-SPLITTING WITH LAZY LOADING:</span>
   1. <span class="g">License-gated loading</span>  — Unlicensed modules never downloaded (saves bandwidth, hides code)
-  2. <span class="g">Independent deploy</span>    — M3 hotfix ships without touching M1
-  3. <span class="g">Team autonomy</span>         — Routing team owns M2 package end-to-end
-  4. <span class="g">Incremental adoption</span>  — New modules (M8: AI Ops) added without full rebuild
+  2. <span class="g">Single deployment    — All modules build together, deploy as one artifact
+  3. <span class="g">Module isolation    — Each route module has its own directory and dependencies
+  4. <span class="g">Incremental loading  — New modules added as lazy routes without increasing initial bundle
   5. <span class="g">Code splitting</span>        — Each module is a separate Vite chunk, loaded on demand
 </pre>
 
@@ -149,7 +149,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>Framework</strong></td><td>React</td><td>18+</td><td>Component model, concurrent features</td></tr>
 <tr><td><strong>Language</strong></td><td>TypeScript</td><td>5.3+</td><td>Type safety, IDE support</td></tr>
 <tr><td><strong>Build</strong></td><td>Vite</td><td>5+</td><td>Fast dev server, optimized production builds</td></tr>
-<tr><td><strong>Module Federation</strong></td><td>@module-federation/vite</td><td>Latest</td><td>Micro-frontend runtime module sharing</td></tr>
+<tr><td><strong>Code-Splitting</strong><td>React.lazy() + Suspense</td><td>Built-in</td><td>Route-based lazy loading per module</td></tr>
 <tr><td><strong>Routing</strong></td><td>React Router</td><td>v6</td><td>File-system-like nested routing</td></tr>
 <tr><td><strong>Server State</strong></td><td>TanStack Query</td><td>v5</td><td>Server state, caching, background refetch</td></tr>
 <tr><td><strong>UI Primitives</strong></td><td>Radix UI</td><td>Latest</td><td>Accessible, unstyled headless components</td></tr>
@@ -197,7 +197,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
 
 <!-- ================================================================ -->
-<h2 id="s2">2. Module Federation Configuration</h2>
+<h2 id="s2">2. Code-Splitting &amp; Module Loading</h2>
 
 <h3>2.1 Workspace Structure</h3>
 
@@ -211,7 +211,7 @@ portal/
 ├── <span class="g">tsconfig.base.json</span>        <span class="a">shared TypeScript config (paths, strict mode)</span>
 ├── <span class="g">tailwind.config.ts</span>        <span class="a">shared Tailwind config (design tokens)</span>
 ├── <span class="g">packages/</span>
-│   ├── <span class="pk">shell/</span>                <span class="a">App Shell — HOST (Vite Module Federation host)</span>
+│   ├── <span class="pk">shell/</span>                <span class="a">App Shell — entry point, router, layout, providers</span>
 │   │   ├── src/
 │   │   │   ├── App.tsx             <span class="a">Root component, providers, layout</span>
 │   │   │   ├── router.tsx          <span class="a">React Router config — dynamic route registration</span>
@@ -229,26 +229,26 @@ portal/
 │   │   │   │   ├── RequireAuth.tsx        <span class="a">Route-level auth guard</span>
 │   │   │   │   ├── RequireRole.tsx        <span class="a">RBAC component guard</span>
 │   │   │   │   └── RequireFeature.tsx     <span class="a">License feature gate guard</span>
-│   │   │   └── bootstrap.tsx       <span class="a">Module federation bootstrap entry</span>
-│   │   ├── vite.config.ts          <span class="a">Host federation config</span>
+│   │   │   └── bootstrap.tsx       <span class="a">Application bootstrap entry</span>
+│   │   ├── vite.config.ts          <span class="a">Vite build config</span>
 │   │   └── package.json
 │   │
-│   ├── <span class="g">core-sbc/</span>             <span class="a">M1: Core SBC — 39 screens (REMOTE)</span>
+│   ├── <span class="g">core-sbc/</span>             <span class="a">M1: Core SBC — 39 screens (lazy-loaded)</span>
 │   │   ├── src/
 │   │   │   ├── routes.tsx          <span class="a">Module route definitions</span>
 │   │   │   ├── screens/            <span class="a">39 screen components</span>
 │   │   │   ├── components/         <span class="a">Module-specific components</span>
 │   │   │   └── hooks/              <span class="a">Module-specific hooks</span>
-│   │   ├── vite.config.ts          <span class="a">Remote federation config</span>
+│   │   ├── vite.config.ts          <span class="a">Vite build config (module)</span>
 │   │   └── package.json
 │   │
-│   ├── <span class="c">routing/</span>              <span class="a">M2: Routing Engine — 18 screens (REMOTE)</span>
-│   ├── <span class="p">interconnect/</span>         <span class="a">M3: Interconnect Management — 7 screens (REMOTE)</span>
-│   ├── <span class="o">financial/</span>            <span class="a">M4: Financial Analytics — 5 screens (REMOTE)</span>
-│   ├── <span class="r">recording/</span>            <span class="a">M5: Recording &amp; Compliance — 4 screens (REMOTE)</span>
-│   ├── <span class="a">multisite/</span>            <span class="a">M6: Multi-Site Federation — 3 screens (REMOTE)</span>
-│   ├── <span class="pk">platform/</span>             <span class="a">M7: Platform Management — 11 screens (REMOTE)</span>
-│   ├── <span class="p">ai-ops/</span>               <span class="a">M8: AI Operations — 7 screens (REMOTE)</span>
+│   ├── <span class="c">routing/</span>              <span class="a">M2: Routing Engine — 18 screens (lazy-loaded)</span>
+│   ├── <span class="p">interconnect/</span>         <span class="a">M3: Interconnect Management — 7 screens (lazy-loaded)</span>
+│   ├── <span class="o">financial/</span>            <span class="a">M4: Financial Analytics — 5 screens (lazy-loaded)</span>
+│   ├── <span class="r">recording/</span>            <span class="a">M5: Recording &amp; Compliance — 4 screens (lazy-loaded)</span>
+│   ├── <span class="a">multisite/</span>            <span class="a">M6: Multi-Site Federation — 3 screens (lazy-loaded)</span>
+│   ├── <span class="pk">platform/</span>             <span class="a">M7: Platform Management — 11 screens (lazy-loaded)</span>
+│   ├── <span class="p">ai-ops/</span>               <span class="a">M8: AI Operations — 7 screens (lazy-loaded)</span>
 │   │
 │   └── <span class="g">shared/</span>               <span class="a">Shared library — components, hooks, utils, types</span>
 │       ├── src/
@@ -265,114 +265,101 @@ portal/
 └── <span class="g">.storybook/</span>               <span class="a">Storybook for shared component library</span>
 </pre>
 
-<h3>2.2 Vite Module Federation — Host Configuration (Shell)</h3>
+<h3>2.2 Vite Build Configuration</h3>
 
 <pre class="d">
 <span class="h">// packages/shell/vite.config.ts</span>
 
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
-import { federation } from '@module-federation/vite';
 
 export default defineConfig({
-  plugins: [
-    react(),
-    federation({
-      <span class="g">name: 'shell'</span>,
-      <span class="a">remotes: {
-        // Remotes loaded DYNAMICALLY based on license — not statically here.
-        // See dynamic loading in Section 2.4 below.
-      }</span>,
-      <span class="c">shared: {
-        'react':            { singleton: true, requiredVersion: '^18.0.0' },
-        'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
-        'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
-        '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-        '@hipertel/shared': { singleton: true },
-      }</span>,
-    }),
-  ],
+  plugins: [react()],
   build: {
     target: 'esnext',
     minify: 'esbuild',
+    <span class="a">rollupOptions: {
+      output: {
+        // Each module gets its own chunk via React.lazy() dynamic imports
+        manualChunks: undefined,  // let Vite split on dynamic import() boundaries
+      },
+    }</span>,
   },
+  <span class="c">resolve: {
+    alias: {
+      '@hipertel/shared': '/packages/shared/src',
+      '@hipertel/core-sbc': '/packages/core-sbc/src',
+      '@hipertel/routing': '/packages/routing/src',
+      // ... one alias per module
+    },
+  }</span>,
 });
 </pre>
 
-<h3>2.3 Vite Module Federation — Remote Configuration (Module)</h3>
+<h3>2.3 Module Route Definitions</h3>
 
 <pre class="d">
-<span class="h">// packages/core-sbc/vite.config.ts (example for M1)</span>
+<span class="h">// packages/core-sbc/src/routes.tsx (example for M1)</span>
 
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react-swc';
-import { federation } from '@module-federation/vite';
+<span class="a">// Each module exports its route definitions as a default export.
+// The shell imports these lazily via React.lazy().</span>
 
-export default defineConfig({
-  plugins: [
-    react(),
-    federation({
-      <span class="g">name: 'coreSbc'</span>,
-      <span class="a">filename: 'remoteEntry.js'</span>,
-      <span class="c">exposes: {
-        './routes': './src/routes.tsx',         // Route definitions
-        './screens': './src/screens/index.ts',  // Lazy screen exports
-      }</span>,
-      shared: {
-        'react':            { singleton: true, requiredVersion: '^18.0.0' },
-        'react-dom':        { singleton: true, requiredVersion: '^18.0.0' },
-        'react-router-dom': { singleton: true, requiredVersion: '^6.0.0' },
-        '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-        '@hipertel/shared': { singleton: true },
-      },
-    }),
-  ],
-  build: {
-    target: 'esnext',
-  },
-});
+import { RouteObject } from 'react-router-dom';
+import { lazy } from 'react';
+
+<span class="g">// Screens are lazy-loaded individually — only the requested screen is fetched</span>
+const TrunkList = lazy(() =&gt; import('./screens/TrunkList'));
+const TrunkCreate = lazy(() =&gt; import('./screens/TrunkCreate'));
+const TrunkDetail = lazy(() =&gt; import('./screens/TrunkDetail'));
+<span class="a">// ... remaining 36 screens</span>
+
+export default [
+  { path: 'trunks',       element: &lt;TrunkList /&gt; },
+  { path: 'trunks/new',   element: &lt;TrunkCreate /&gt; },
+  { path: 'trunks/:id',   element: &lt;TrunkDetail /&gt; },
+  <span class="a">// ... remaining routes</span>
+] satisfies RouteObject[];
 </pre>
 
-<h3>2.4 Dynamic Module Loading Based on License</h3>
+<h3>2.4 License-Gated Route Registration</h3>
 
 <pre class="d">
 <span class="h">// packages/shell/src/module-loader.ts</span>
 
-<span class="w">interface ModuleManifest {</span>
+<span class="w">interface ModuleEntry {</span>
   id: string;             <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
   name: string;           <span class="a">// 'core-sbc' | 'routing' | ...</span>
-  remoteEntry: string;    <span class="a">// URL to remoteEntry.js</span>
-  scope: string;          <span class="a">// Module federation scope name</span>
+  loader: () =&gt; Promise&lt;{ default: RouteObject[] }&gt;;  <span class="a">// lazy import()</span>
 <span class="w">}</span>
 
-<span class="a">// Module registry — maps module IDs to their federation config</span>
-const MODULE_REGISTRY: Record&lt;string, ModuleManifest&gt; = {
-  M1: { id: 'M1', name: 'coreSbc',       remoteEntry: '/modules/core-sbc/remoteEntry.js',    scope: 'coreSbc' },
-  M2: { id: 'M2', name: 'routing',       remoteEntry: '/modules/routing/remoteEntry.js',     scope: 'routing' },
-  M3: { id: 'M3', name: 'interconnect',  remoteEntry: '/modules/interconnect/remoteEntry.js', scope: 'interconnect' },
-  M4: { id: 'M4', name: 'financial',     remoteEntry: '/modules/financial/remoteEntry.js',    scope: 'financial' },
-  M5: { id: 'M5', name: 'recording',     remoteEntry: '/modules/recording/remoteEntry.js',    scope: 'recording' },
-  M6: { id: 'M6', name: 'multisite',     remoteEntry: '/modules/multisite/remoteEntry.js',    scope: 'multisite' },
-  M7: { id: 'M7', name: 'platform',      remoteEntry: '/modules/platform/remoteEntry.js',     scope: 'platform' },
-  M8: { id: 'M8', name: 'aiOps',         remoteEntry: '/modules/ai-ops/remoteEntry.js',       scope: 'aiOps' },
+<span class="a">// Module registry — maps module IDs to their lazy route loaders</span>
+const MODULE_REGISTRY: Record&lt;string, ModuleEntry&gt; = {
+  M1: { id: 'M1', name: 'coreSbc',      loader: () =&gt; import('@hipertel/core-sbc/routes') },
+  M2: { id: 'M2', name: 'routing',      loader: () =&gt; import('@hipertel/routing/routes') },
+  M3: { id: 'M3', name: 'interconnect', loader: () =&gt; import('@hipertel/interconnect/routes') },
+  M4: { id: 'M4', name: 'financial',    loader: () =&gt; import('@hipertel/financial/routes') },
+  M5: { id: 'M5', name: 'recording',    loader: () =&gt; import('@hipertel/recording/routes') },
+  M6: { id: 'M6', name: 'multisite',    loader: () =&gt; import('@hipertel/multisite/routes') },
+  M7: { id: 'M7', name: 'platform',     loader: () =&gt; import('@hipertel/platform/routes') },
+  M8: { id: 'M8', name: 'aiOps',        loader: () =&gt; import('@hipertel/ai-ops/routes') },
 };
 
 <span class="g">/**
- * Dynamically loads only the modules that are licensed for the current tenant.
+ * Registers routes only for licensed modules.
  * Called once at app bootstrap after license data is retrieved.
- * Unlicensed modules are NEVER fetched — their remoteEntry.js is never requested.
+ * Unlicensed modules are never imported — their code is never fetched.
+ * Vite code-splits on dynamic import() boundaries automatically.
  */</span>
 export async function loadLicensedModules(licensedModules: string[]): Promise&lt;LoadedModule[]&gt; {
-  const modules = licensedModules
+  const entries = licensedModules
     .filter(id =&gt; id in MODULE_REGISTRY)
     .map(id =&gt; MODULE_REGISTRY[id]);
 
   const loaded = await Promise.allSettled(
-    modules.map(async (mod) =&gt; {
-      <span class="a">// Dynamic import of remote entry</span>
-      const container = await loadRemoteEntry(mod.remoteEntry, mod.scope);
-      const routeModule = await container.get('./routes');
-      return { ...mod, routes: routeModule.default };
+    entries.map(async (entry) =&gt; {
+      <span class="a">// Dynamic import() — Vite creates a separate chunk per module</span>
+      const routeModule = await entry.loader();
+      return { ...entry, routes: routeModule.default };
     })
   );
 
@@ -497,7 +484,7 @@ export async function loadLicensedModules(licensedModules: string[]): Promise&lt
   10. Menu data stored in context (drives sidebar rendering)
 
 <span class="w">Phase 4: Module Loading (2000-3000ms)</span>
-  11. loadLicensedModules() fetches remoteEntry.js for each licensed module
+  11. loadLicensedModules() dynamically imports routes for each licensed module
   12. Route definitions extracted from each loaded module
   13. React Router updated with merged route tree
   14. <span class="g">App is interactive — user sees dashboard</span>
@@ -1850,11 +1837,11 @@ Data sources:
   │
   └── modules/
       ├── core-sbc/
-      │   ├── remoteEntry.js       <span class="a">← M1 federation manifest</span>
+      │   ├── index.js           ← M1 module chunk</span>
       │   └── assets/
       │       └── core-sbc-[hash].js  <span class="a">← M1 bundle (~200KB gz)</span>
       ├── routing/
-      │   ├── remoteEntry.js       <span class="a">← M2 federation manifest</span>
+      │   ├── index.js           ← M2 module chunk</span>
       │   └── assets/
       │       └── routing-[hash].js   <span class="a">← M2 bundle (~150KB gz)</span>
       ├── interconnect/            <span class="a">← M3 (~80KB gz)</span>
@@ -1868,7 +1855,7 @@ Data sources:
   - Updating M3 (interconnect) = replace modules/interconnect/ folder only
   - Shell and other modules untouched
   - Browser cache busted via content hash in filenames
-  - remoteEntry.js is never cached (Cache-Control: no-cache)
+  - Module chunks use content-hash filenames for cache busting
 </pre>
 
 <h3>11.3 CI/CD Pipeline</h3>
@@ -2283,15 +2270,14 @@ the UpgradePrompt component renders in place of the screen content:
   is_degraded:  boolean;
 <span class="w">}</span>
 
-<span class="a">// ─── Module Federation ──────────────────────────────────────</span>
-<span class="w">interface ModuleFederationConfig {</span>
+<span class="a">// ─── Module Loading ──────────────────────────────────────</span>
+<span class="w">interface ModuleConfig {</span>
   id:          string;        <span class="a">// 'M1' | 'M2' | ... | 'M8'</span>
-  name:        string;        <span class="a">// federation scope name</span>
-  remoteEntry: string;        <span class="a">// URL to remoteEntry.js</span>
-  scope:       string;        <span class="a">// module scope name</span>
+  name:        string;        <span class="a">// module name</span>
+  loader:      () =&gt; Promise&lt;{ default: RouteObject[] }&gt;;  <span class="a">// lazy import function</span>
 <span class="w">}</span>
 
-<span class="w">interface LoadedModule extends ModuleFederationConfig {</span>
+<span class="w">interface LoadedModule extends ModuleConfig {</span>
   routes: RouteObject[];      <span class="a">// React Router route definitions from the module</span>
 <span class="w">}</span>
 
@@ -2533,7 +2519,7 @@ the UpgradePrompt component renders in place of the screen content:
   — API 500 → Toast: "Server error, retrying..." (auto-retry 2x)
   — Network error → Toast: "Connection lost" + auto-retry
 
-<span class="w">Layer 3: Module Federation Error</span>
+<span class="w">Layer 3: Module Loading Error</span>
   — Remote module fails to load → Show module-level error card
   — "Module unavailable. Please refresh or contact support."
   — Does NOT crash the shell — other modules continue to work
@@ -2620,7 +2606,7 @@ export const api = ky.create({
   - All analytics data stays within the HiperTel platform (no third-party)
 
 <span class="w">Module Load Metrics:</span>
-  - remoteEntry.js load time per module
+  - Module chunk load time
   - Module init time (from load to first render)
   - Failed module loads tracked + alerted
   - Helps identify slow or broken module deploys
