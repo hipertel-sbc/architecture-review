@@ -56,11 +56,15 @@
 | Component | Technology | Version | License | Purpose |
 |-----------|-----------|---------|---------|---------|
 | Containers | Docker | Latest | Apache-2.0 | All component containerization |
-| Orchestration | Docker Compose | Latest | Apache-2.0 | Multi-container deployment |
+| Orchestration (dev/lab) | Docker Compose | Latest | Apache-2.0 | Multi-container deployment (dev/lab only) |
+| Orchestration (prod) | systemd + hipertel CLI | Latest | — | On-prem production: systemd units with dependency ordering, hipertel CLI for rolling upgrades |
 | CI/CD | GitHub Actions | — | — | Build, test, deploy pipeline |
 | Reverse Proxy | Nginx | Latest | BSD-2 | TLS termination, path routing |
 | HA (Network) | keepalived | Latest | GPL-2.0 | Virtual IP failover |
-| Monitoring | Prometheus | Latest | Apache-2.0 | Metrics collection (backend only) |
+| Monitoring | Prometheus | Latest | Apache-2.0 | Metrics collection from all services |
+| Alerting | Prometheus Alertmanager | Latest | Apache-2.0 | Headless alert engine (dedup, escalation, silencing, routing). No customer-facing UI — portal is the UI. Go engine adds SBC-specific alert templates. |
+| Firewall | nftables (Linux kernel) | Latest | GPL-2.0 | Built-in SBC firewall: zone management, per-trunk ACLs, rate limiting, RTP pinholes |
+| Firewall (Go lib) | github.com/google/nftables | Latest | Apache-2.0 | Programmatic nftables rule management via netlink API (no shell-out) |
 | Internal Dashboards | Grafana | Latest | AGPL-3.0 | HiperTel DevOps ONLY, never customer-facing |
 | Log Aggregation | Loki | Latest | AGPL-3.0 | Centralized logging |
 
@@ -70,7 +74,7 @@
 | Ant Design | Dilutes brand identity, 1.2MB bundle bloat, fights customization |
 | Material UI | Same issues as Ant Design |
 | Grafana (customer-facing) | Customers need unified portal, not separate URLs |
-| Prometheus AlertManager | Too generic, doesn't understand SBC/telecom metrics |
+| Prometheus AlertManager (standalone/customer-facing) | Runs headless only — portal is the customer UI. Go engine adds SBC-specific semantics. See v1 scope doc Section 5. |
 | Kubernetes | Overkill for on-prem deployments, Docker Compose sufficient |
 | Kamailio | Less B2BUA capability than OpenSIPS for SBC use case |
 | FreeSWITCH | Class 5 oriented, overkill for SBC |
