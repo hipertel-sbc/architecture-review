@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — Architecture Approval Package</title>
+<meta name="claude:search" content="HiperTel SBC architecture review and approval package for external consultants. Master index linking all 30+ architecture documents, specifications, and plans. Includes technology stack, ADR summaries, repository structure, review checklist, and signature section for consultant sign-off before development begins.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: #1a2035;
+    --bg-card-hover: #1e2642;
+    --border: #2a3454;
+    --border-accent: #3b82f6;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-light: #60a5fa;
+    --accent-dark: #1d4ed8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --purple: #a78bfa;
+    --teal: #2dd4bf;
+    --orange: #fb923c;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+  /* Cover Section */
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover-content { position: relative; z-index: 1; }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--warning);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+  }
+
+  .cover h1 {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cover-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    max-width: 700px;
+  }
+
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    max-width: 800px;
+  }
+
+  .meta-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .meta-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .meta-value {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .meta-value a {
+    color: var(--accent-light);
+    text-decoration: none;
+  }
+
+  .meta-value a:hover { text-decoration: underline; }
+
+  /* TOC */
+  .toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin: 3rem 0;
+  }
+
+  .toc h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--accent-light);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    transition: background 0.15s;
+  }
+
+  .toc-link:hover { background: rgba(59, 130, 246, 0.1); }
+
+  .toc-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    min-width: 2rem;
+  }
+
+  /* Sections */
+  section {
+    margin: 3rem 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+  }
+
+  .section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  /* Document Index Table */
+  .doc-category {
+    margin-bottom: 2.5rem;
+  }
+
+  .doc-category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .doc-category-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .doc-category-icon.arch { background: rgba(59, 130, 246, 0.15); color: var(--accent-light); }
+  .doc-category-icon.spec { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+  .doc-category-icon.plan { background: rgba(45, 212, 191, 0.15); color: var(--teal); }
+  .doc-category-icon.new { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+
+  .doc-category h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .doc-category h3 span {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 0.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th:first-child { border-radius: 0.5rem 0 0 0; }
+  thead th:last-child { border-radius: 0 0.5rem 0 0; }
+
+  tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(42, 52, 84, 0.5);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:hover td { background: rgba(59, 130, 246, 0.03); }
+
+  .doc-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .doc-file {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .reviewer-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin: 0.1rem;
+  }
+
+  .reviewer-badge.arch { background: rgba(59, 130, 246, 0.15); color: var(--accent-light); }
+  .reviewer-badge.sip { background: rgba(244, 114, 182, 0.15); color: var(--pink); }
+  .reviewer-badge.sec { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+  .reviewer-badge.all { background: rgba(45, 212, 191, 0.15); color: var(--teal); }
+  .reviewer-badge.devops { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+
+  /* Tech Stack */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .tech-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .tech-card h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-light);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tech-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    font-size: 0.8rem;
+  }
+
+  .tech-name { color: var(--text-primary); font-weight: 500; }
+  .tech-detail { color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; }
+
+  /* ADR List */
+  .adr-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .adr-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .adr-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(59, 130, 246, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .adr-content h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .adr-content p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .adr-status {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--success);
+    background: rgba(34, 197, 94, 0.1);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Repo Structure */
+  .repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  .repo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: border-color 0.15s;
+  }
+
+  .repo-card:hover { border-color: var(--border-accent); }
+
+  .repo-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .repo-icon {
+    font-size: 1.2rem;
+    width: 2rem;
+    text-align: center;
+  }
+
+  .repo-card h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .repo-lang {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .repo-lang.go { background: rgba(0, 173, 216, 0.15); color: #00add8; }
+  .repo-lang.ts { background: rgba(59, 130, 246, 0.15); color: var(--accent-light); }
+  .repo-lang.sip { background: rgba(244, 114, 182, 0.15); color: var(--pink); }
+  .repo-lang.yaml { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+  .repo-lang.docs { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+
+  .repo-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Checklist */
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .check-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: default;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .check-item:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+  }
+
+  .check-box {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--border);
+    border-radius: 0.25rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .check-item.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .check-item.checked .check-box::after {
+    content: '\2713';
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .check-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .check-detail {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: block;
+    font-weight: 400;
+  }
+
+  /* Approval */
+  .approval-section {
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
+    border-radius: 1rem;
+    padding: 2.5rem;
+    margin: 3rem 0;
+  }
+
+  .approval-section h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .approval-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .signature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .sig-block {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    background: var(--bg-card);
+  }
+
+  .sig-role {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+  }
+
+  .sig-line {
+    border-bottom: 1px solid var(--text-muted);
+    height: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .sig-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .sig-field-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .sig-field-line {
+    border-bottom: 1px solid var(--border);
+    height: 1.5rem;
+  }
+
+  .notes-area {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+  }
+
+  .notes-area h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  .notes-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .note-line {
+    border-bottom: 1px solid var(--border);
+    height: 0.5rem;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    margin-top: 4rem;
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .cover h1 { font-size: 1.75rem; }
+    .container { padding: 0 1rem; }
+    .cover { padding: 2rem 0; }
+    .cover-meta { grid-template-columns: 1fr; }
+    .tech-grid { grid-template-columns: 1fr; }
+    .repo-grid { grid-template-columns: 1fr; }
+    .checklist { grid-template-columns: 1fr; }
+    .signature-grid { grid-template-columns: 1fr; }
+    .toc-grid { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+
+  @media print {
+    body { background: white; color: #1a1a1a; }
+    .cover { background: white; border-bottom: 2px solid #1a1a1a; }
+    .cover h1 { -webkit-text-fill-color: #1a1a1a; background: none; }
+    .check-item, .repo-card, .adr-item, .tech-card, .meta-item, .sig-block, .notes-area, .toc, .approval-section {
+      background: white; border-color: #ccc;
+    }
+    .section-header { border-color: #ccc; }
+    .sig-line { border-color: #333; }
+    * { color: #1a1a1a !important; -webkit-text-fill-color: #1a1a1a !important; }
+    .cover-badge { border-color: #666; }
+    .reviewer-badge { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER ==================== -->
+<div class="cover">
+  <div class="container cover-content">
+    <div class="cover-badge">&#9888; Pending Consultant Approval</div>
+    <h1>HiperTel SBC<br>Architecture Review &amp; Approval Package</h1>
+    <p class="cover-subtitle">Complete technical architecture documentation for review before development commencement. This package contains all architecture decisions, specifications, plans, and technology choices for the HiperTel Session Border Controller product.</p>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <div class="meta-label">Document Version</div>
+        <div class="meta-value">1.0 &mdash; December 2026</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Organization</div>
+        <div class="meta-value"><a href="https://github.com/hipertel-sbc" target="_blank" rel="noopener">hipertel-sbc</a></div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Status</div>
+        <div class="meta-value" style="color: #f59e0b;">Pending Approval</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Total Documents</div>
+        <div class="meta-value">30+ Architecture &amp; Specification Documents</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <div class="toc-grid">
+    <a href="#executive-summary" class="toc-link"><span class="toc-num">01</span>Executive Summary</a>
+    <a href="#document-index" class="toc-link"><span class="toc-num">02</span>Document Index</a>
+    <a href="#technology-stack" class="toc-link"><span class="toc-num">03</span>Technology Stack</a>
+    <a href="#architecture-decisions" class="toc-link"><span class="toc-num">04</span>Architecture Decisions (ADRs)</a>
+    <a href="#repository-structure" class="toc-link"><span class="toc-num">05</span>Repository Structure</a>
+    <a href="#review-checklist" class="toc-link"><span class="toc-num">06</span>Review Checklist</a>
+    <a href="#approval" class="toc-link"><span class="toc-num">07</span>Approval &amp; Sign-Off</a>
+  </div>
+</div>
+
+<!-- ==================== 01: EXECUTIVE SUMMARY ==================== -->
+<section id="executive-summary">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Executive Summary</h2>
+  </div>
+  <p>HiperTel SBC is a carrier-grade Session Border Controller product designed for telecommunications service providers, enterprises, and wholesale carriers. Built on a modern stack of OpenSIPS (SIP proxy/B2BUA) + RTPEngine (media engine) + Go (backend services) + React (management portal), the product supports deployment scenarios ranging from a single on-premises node to multi-site high-availability clusters and fully multi-tenant SaaS operation. The architecture prioritizes operator reliability, real-time SIP performance, and secure multi-tenancy using PostgreSQL Row-Level Security and Zitadel-powered authentication.</p>
+
+  <p>The product is organized into 8 functional modules comprising 210 features and 93 management screens, covering: system configuration, trunk &amp; carrier management, intelligent routing, billing &amp; CDR, security &amp; compliance, multi-site federation, call recording, and an integrated AI copilot. The management portal is built on a custom HiperTel UI Kit with a frame-based architecture (8 reusable frame types) where screens are defined as schema configurations rather than individual React components. The product includes a first-class CLI for automation and emergency recovery, built-in monitoring and alerting (not dependent on external Grafana), and comprehensive backup/restore with encrypted configuration snapshots. Three commercial editions (Core, Professional, Enterprise) address different market segments with feature gating controlled at the authorization layer.</p>
+</section>
+
+<!-- ==================== 02: DOCUMENT INDEX ==================== -->
+<section id="document-index">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Document Index</h2>
+  </div>
+  <p>All architecture, specification, and planning documents are listed below, organized by category. Each document is available in the <a href="https://github.com/hipertel-sbc/hipertel-sbc-architecture" target="_blank" rel="noopener" style="color: var(--accent-light);">hipertel-sbc-architecture</a> repository.</p>
+
+  <!-- Architecture Documents -->
+  <div class="doc-category">
+    <div class="doc-category-header">
+      <div class="doc-category-icon arch">&#9881;</div>
+      <h3>Architecture Documents <span>10 documents</span></h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%">#</th>
+          <th style="width:28%">Document</th>
+          <th style="width:37%">Description &amp; Scope</th>
+          <th style="width:15%">Reviewers</th>
+          <th style="width:15%">File</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><span class="doc-name">Backend Services Architecture</span></td>
+          <td>21 Go services compiled into single binary, gRPC internal communication, service boundaries, API gateway design, middleware pipeline</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">architecture/01-backend-services-architecture.html</span></td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><span class="doc-name">Backend Services Deployment</span></td>
+          <td>Scaling from single node to cluster, container orchestration, resource allocation, horizontal scaling strategy, deployment automation</td>
+          <td><span class="reviewer-badge arch">Architecture</span><span class="reviewer-badge devops">DevOps</span></td>
+          <td><span class="doc-file">architecture/02-backend-services-deployment.html</span></td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><span class="doc-name">Frontend Architecture</span></td>
+          <td>React micro-frontend architecture, Webpack Module Federation, 8 MFE apps, shell application, 93 screens, shared state management</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">architecture/03-frontend-architecture.html</span></td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><span class="doc-name">Frontend CI/CD Pipeline</span></td>
+          <td>Build pipeline, MFE independent deployment, versioning strategy, CDN, feature flag integration, staging environments</td>
+          <td><span class="reviewer-badge devops">DevOps</span></td>
+          <td><span class="doc-file">architecture/04-frontend-cicd.html</span></td>
+        </tr>
+        <tr>
+          <td>05</td>
+          <td><span class="doc-name">Data Architecture</span></td>
+          <td>81 PostgreSQL tables, Redis caching strategy, Row-Level Security for multi-tenancy, CDR partitioning, Patroni HA, pgBackRest, materialized views</td>
+          <td><span class="reviewer-badge arch">Architecture</span><span class="reviewer-badge sec">Security</span></td>
+          <td><span class="doc-file">architecture/05-data-architecture.html</span></td>
+        </tr>
+        <tr>
+          <td>06</td>
+          <td><span class="doc-name">Authorization Framework</span></td>
+          <td>Casbin v3 RBAC-with-domains, 4-layer authorization pipeline (JWT &rarr; Casbin &rarr; License &rarr; Site), impersonation support, API key auth</td>
+          <td><span class="reviewer-badge arch">Architecture</span><span class="reviewer-badge sec">Security</span></td>
+          <td><span class="doc-file">architecture/06-authorization-framework.html</span></td>
+        </tr>
+        <tr>
+          <td>07</td>
+          <td><span class="doc-name">Production Architecture</span></td>
+          <td>OpenSIPS + Go integration, SIP call flow, media handling via RTPEngine, B2BUA dialog management, kernel-mode media forwarding, HA failover</td>
+          <td><span class="reviewer-badge arch">Architecture</span><span class="reviewer-badge sip">SIP/Telecom</span></td>
+          <td><span class="doc-file">architecture/07-production-architecture.html</span></td>
+        </tr>
+        <tr>
+          <td>08</td>
+          <td><span class="doc-name">Platform Architecture</span></td>
+          <td>Platform-level services, CDR processing pipeline, event bus, audit logging, background job system, metrics collection</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">architecture/08-platform-architecture.html</span></td>
+        </tr>
+        <tr>
+          <td>09</td>
+          <td><span class="doc-name">Deployment Scenarios</span></td>
+          <td>On-premises single node, on-premises HA, SaaS multi-tenant, Zitadel white-labeling, DNS failover, hub-spoke multi-site federation</td>
+          <td><span class="reviewer-badge arch">Architecture</span><span class="reviewer-badge devops">DevOps</span><span class="reviewer-badge sip">SIP/Telecom</span></td>
+          <td><span class="doc-file">architecture/09-deployment-scenarios.html</span></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><span class="doc-name">DevOps Infrastructure</span></td>
+          <td>CI/CD pipeline with GitHub Actions, Docker containerization (18 containers), Ansible provisioning, Prometheus + Loki monitoring, backup automation</td>
+          <td><span class="reviewer-badge devops">DevOps</span></td>
+          <td><span class="doc-file">architecture/10-devops-infrastructure.html</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Specification Documents -->
+  <div class="doc-category">
+    <div class="doc-category-header">
+      <div class="doc-category-icon spec">&#9733;</div>
+      <h3>Specification Documents <span>10 documents</span></h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%">#</th>
+          <th style="width:28%">Document</th>
+          <th style="width:37%">Description &amp; Scope</th>
+          <th style="width:15%">Reviewers</th>
+          <th style="width:15%">File</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><span class="doc-name">Complete Specification</span><br><span style="color: var(--warning); font-size: 0.7rem; font-weight: 600;">MASTER SPEC</span></td>
+          <td>210 features across 8 modules (M1&ndash;M8), 93 screen definitions, 3 commercial editions, feature matrix, module dependency map</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">specifications/01-complete-specification.html</span></td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><span class="doc-name">Platform AI Specification</span></td>
+          <td>AI copilot design, natural language query engine, anomaly detection, predictive analytics, ML model deployment</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">specifications/02-platform-ai-specification.html</span></td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><span class="doc-name">Screen Blueprint</span></td>
+          <td>Screen-by-screen implementation blueprint for all 93 screens, data flow per screen, component mapping, navigation structure</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">specifications/03-screen-blueprint.html</span></td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><span class="doc-name">Commercial Packaging</span></td>
+          <td>Core, Professional, Enterprise editions, feature gating per edition, pricing model, license enforcement, upgrade paths</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">specifications/04-commercial-packaging.html</span></td>
+        </tr>
+        <tr>
+          <td>05</td>
+          <td><span class="doc-name">Enterprise Routing</span></td>
+          <td>Advanced routing engine, LCR, time-based routing, percentage distribution, failover chains, regex pattern matching</td>
+          <td><span class="reviewer-badge sip">SIP/Telecom</span></td>
+          <td><span class="doc-file">specifications/05-enterprise-routing.html</span></td>
+        </tr>
+        <tr>
+          <td>06</td>
+          <td><span class="doc-name">Carrier Operations</span></td>
+          <td>Carrier management, trunk provisioning, rate management, quality monitoring, carrier scorecards, SLA tracking</td>
+          <td><span class="reviewer-badge sip">SIP/Telecom</span></td>
+          <td><span class="doc-file">specifications/06-carrier-operations.html</span></td>
+        </tr>
+        <tr>
+          <td>07</td>
+          <td><span class="doc-name">Operational Workflows</span></td>
+          <td>Day-to-day operator workflows, alerting procedures, escalation paths, maintenance windows, capacity planning</td>
+          <td><span class="reviewer-badge sip">SIP/Telecom</span><span class="reviewer-badge devops">DevOps</span></td>
+          <td><span class="doc-file">specifications/07-operational-workflows.html</span></td>
+        </tr>
+        <tr>
+          <td>08</td>
+          <td><span class="doc-name">UI Mockup</span></td>
+          <td>Visual mockups for key management portal screens, design system preview, layout patterns, interaction design</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">specifications/08-ui-mockup.html</span></td>
+        </tr>
+        <tr>
+          <td>09</td>
+          <td><span class="doc-name">Console Mockup</span></td>
+          <td>Console design for administrative and monitoring interfaces, CLI visual design, terminal UI patterns</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">specifications/09-console-mockup.html</span></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><span class="doc-name">GCP Console Reference</span></td>
+          <td>Google Cloud Console-inspired design patterns, navigation structure, help panel design, density and information hierarchy</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span class="doc-file">specifications/10-gcp-console.html</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Planning Documents -->
+  <div class="doc-category">
+    <div class="doc-category-header">
+      <div class="doc-category-icon plan">&#9776;</div>
+      <h3>Planning Documents <span>4 documents</span></h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%">#</th>
+          <th style="width:28%">Document</th>
+          <th style="width:37%">Description &amp; Scope</th>
+          <th style="width:15%">Reviewers</th>
+          <th style="width:15%">File</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><span class="doc-name">Implementation Plan</span></td>
+          <td>18-month development timeline, 4 phases (Alpha/Beta/RC/GA), resource allocation, milestone definitions, dependencies</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">plans/01-implementation-plan.html</span></td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><span class="doc-name">Testing &amp; Team Plan</span></td>
+          <td>Test matrices (unit/integration/e2e/SIP), team structure, role definitions, skill requirements, hiring timeline</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">plans/02-testing-team-plan.html</span></td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><span class="doc-name">Actionable Development Plan</span></td>
+          <td>Week-by-week development tasks, 35-week breakdown, sprint assignments, role-to-task mapping, success criteria per phase</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">plans/03-actionable-development-plan.md</span></td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><span class="doc-name">Architecture Decision Records</span></td>
+          <td>11 formal ADRs documenting all major technology and architecture choices with rationale and alternatives evaluated</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span class="doc-file">DECISIONS.md</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Supporting Documents -->
+  <div class="doc-category">
+    <div class="doc-category-header">
+      <div class="doc-category-icon new">&#9998;</div>
+      <h3>Supporting Documents <span>In development</span></h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%">#</th>
+          <th style="width:28%">Document</th>
+          <th style="width:37%">Description &amp; Scope</th>
+          <th style="width:15%">Reviewers</th>
+          <th style="width:15%">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><span class="doc-name">UI Kit Architecture</span></td>
+          <td>8 frame types (DataTable, Form, Detail, Dashboard, Wizard, Settings, Monitor, Tree), schema-driven screen rendering, design token system</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span style="color: var(--success); font-size: 0.75rem; font-weight: 600;">Complete</span></td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><span class="doc-name">Development Standards &amp; Code Rules</span></td>
+          <td>Code standards per language (Go, TypeScript, OpenSIPS), testing rules, commit conventions, review requirements</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span style="color: var(--warning); font-size: 0.75rem; font-weight: 600;">In Progress</span></td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><span class="doc-name">Agent Personas &amp; Communication Protocol</span></td>
+          <td>Developer agent personas, skill sets, CLAUDE.md specifications, inter-agent communication protocol, PM/PO/QA roles</td>
+          <td><span class="reviewer-badge all">All Reviewers</span></td>
+          <td><span style="color: var(--warning); font-size: 0.75rem; font-weight: 600;">In Progress</span></td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><span class="doc-name">Final UI Design</span></td>
+          <td>Finalized portal layout, runtime help panel (Google Cloud Console style), AI copilot placement and interaction design</td>
+          <td><span class="reviewer-badge arch">Architecture</span></td>
+          <td><span style="color: var(--warning); font-size: 0.75rem; font-weight: 600;">In Progress</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== 03: TECHNOLOGY STACK ==================== -->
+<section id="technology-stack">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Technology Stack Summary</h2>
+  </div>
+  <p>All technology choices have been formally evaluated with alternatives documented in Architecture Decision Records. The stack is production-proven, open-source (Apache-2.0 or MIT preferred), and avoids GPL licensing for components embedded in the on-premises product binary.</p>
+
+  <div class="tech-grid">
+    <div class="tech-card">
+      <h4>Core SIP / Media</h4>
+      <div class="tech-row"><span class="tech-name">SIP Proxy / B2BUA</span><span class="tech-detail">OpenSIPS 3.x (GPL-2.0)</span></div>
+      <div class="tech-row"><span class="tech-name">Media Engine</span><span class="tech-detail">RTPEngine (GPL-3.0)</span></div>
+      <div class="tech-row"><span class="tech-name">SIP Load Testing</span><span class="tech-detail">SIPp (GPL-2.0)</span></div>
+    </div>
+
+    <div class="tech-card">
+      <h4>Backend Services</h4>
+      <div class="tech-row"><span class="tech-name">Language</span><span class="tech-detail">Go 1.22+ (BSD-3)</span></div>
+      <div class="tech-row"><span class="tech-name">Internal RPC</span><span class="tech-detail">gRPC + Protobuf</span></div>
+      <div class="tech-row"><span class="tech-name">CLI Framework</span><span class="tech-detail">Cobra</span></div>
+      <div class="tech-row"><span class="tech-name">HTTP Router</span><span class="tech-detail">Chi or Gin</span></div>
+      <div class="tech-row"><span class="tech-name">Configuration</span><span class="tech-detail">Viper (YAML)</span></div>
+      <div class="tech-row"><span class="tech-name">Authorization</span><span class="tech-detail">Casbin v3 (Apache-2.0)</span></div>
+    </div>
+
+    <div class="tech-card">
+      <h4>Database &amp; Cache</h4>
+      <div class="tech-row"><span class="tech-name">Primary Database</span><span class="tech-detail">PostgreSQL 16+</span></div>
+      <div class="tech-row"><span class="tech-name">Database HA</span><span class="tech-detail">Patroni + etcd</span></div>
+      <div class="tech-row"><span class="tech-name">Connection Pool</span><span class="tech-detail">PgBouncer</span></div>
+      <div class="tech-row"><span class="tech-name">Backup</span><span class="tech-detail">pgBackRest (PITR)</span></div>
+      <div class="tech-row"><span class="tech-name">Cache / Queue</span><span class="tech-detail">Redis 7+ Sentinel</span></div>
+    </div>
+
+    <div class="tech-card">
+      <h4>Authentication &amp; Authorization</h4>
+      <div class="tech-row"><span class="tech-name">IAM Engine</span><span class="tech-detail">Zitadel (Apache-2.0)</span></div>
+      <div class="tech-row"><span class="tech-name">Authorization</span><span class="tech-detail">Casbin v3 in-process</span></div>
+      <div class="tech-row"><span class="tech-name">Token Format</span><span class="tech-detail">JWT RS256 (RFC 7519)</span></div>
+      <div class="tech-row"><span class="tech-name">Impersonation</span><span class="tech-detail">RFC 8693 Token Exchange</span></div>
+    </div>
+
+    <div class="tech-card">
+      <h4>Frontend &amp; UI</h4>
+      <div class="tech-row"><span class="tech-name">Framework</span><span class="tech-detail">React 18+ / TypeScript 5+</span></div>
+      <div class="tech-row"><span class="tech-name">Bundler</span><span class="tech-detail">Webpack 5 (Module Fed.)</span></div>
+      <div class="tech-row"><span class="tech-name">Styling</span><span class="tech-detail">Tailwind CSS 3+</span></div>
+      <div class="tech-row"><span class="tech-name">UI Primitives</span><span class="tech-detail">Radix UI (headless)</span></div>
+      <div class="tech-row"><span class="tech-name">Charts</span><span class="tech-detail">Tremor</span></div>
+      <div class="tech-row"><span class="tech-name">Data Tables</span><span class="tech-detail">TanStack Table v8</span></div>
+      <div class="tech-row"><span class="tech-name">Typography</span><span class="tech-detail">DM Sans + IBM Plex Mono</span></div>
+    </div>
+
+    <div class="tech-card">
+      <h4>DevOps &amp; Infrastructure</h4>
+      <div class="tech-row"><span class="tech-name">Containers</span><span class="tech-detail">Docker + Compose</span></div>
+      <div class="tech-row"><span class="tech-name">CI/CD</span><span class="tech-detail">GitHub Actions</span></div>
+      <div class="tech-row"><span class="tech-name">Reverse Proxy</span><span class="tech-detail">Nginx (TLS termination)</span></div>
+      <div class="tech-row"><span class="tech-name">HA (Network)</span><span class="tech-detail">keepalived (VIP)</span></div>
+      <div class="tech-row"><span class="tech-name">Metrics</span><span class="tech-detail">Prometheus (backend)</span></div>
+      <div class="tech-row"><span class="tech-name">Logging</span><span class="tech-detail">Loki (centralized)</span></div>
+    </div>
+  </div>
+
+  <div class="tech-card" style="margin-top:0.5rem;">
+    <h4>Explicitly Rejected Technologies</h4>
+    <div class="tech-row"><span class="tech-name">Ant Design / Material UI</span><span class="tech-detail">Brand dilution, 1.2MB bloat, fights customization</span></div>
+    <div class="tech-row"><span class="tech-name">Grafana (customer-facing)</span><span class="tech-detail">Customers need unified portal, not separate URLs</span></div>
+    <div class="tech-row"><span class="tech-name">Kubernetes</span><span class="tech-detail">Overkill for on-prem; Docker Compose sufficient</span></div>
+    <div class="tech-row"><span class="tech-name">Kamailio</span><span class="tech-detail">Less B2BUA capability than OpenSIPS for SBC</span></div>
+    <div class="tech-row"><span class="tech-name">FreeSWITCH</span><span class="tech-detail">Class 5 oriented, overkill for SBC role</span></div>
+    <div class="tech-row"><span class="tech-name">MySQL (for SBC)</span><span class="tech-detail">No RLS, GPL risk for on-prem, no JSONB</span></div>
+    <div class="tech-row"><span class="tech-name">Keycloak</span><span class="tech-detail">Java/heavy, 1.5GB+ RAM, complex multi-tenancy</span></div>
+    <div class="tech-row"><span class="tech-name">OPA/Rego, SpiceDB, Cerbos</span><span class="tech-detail">Wrong authorization model for strict role hierarchies</span></div>
+  </div>
+</section>
+
+<!-- ==================== 04: ARCHITECTURE DECISIONS ==================== -->
+<section id="architecture-decisions">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>Architecture Decision Records</h2>
+  </div>
+  <p>All major architecture decisions are recorded as immutable ADRs. To change a decision, a new ADR must be created that explicitly supersedes it. Full details are in <code style="background: var(--bg-card); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;">DECISIONS.md</code>.</p>
+
+  <div class="adr-list">
+    <div class="adr-item">
+      <span class="adr-id">ADR-001</span>
+      <div class="adr-content">
+        <h4>SIP Engine &mdash; OpenSIPS + RTPEngine</h4>
+        <p>OpenSIPS as SIP proxy/B2BUA with RTPEngine for kernel-mode media forwarding. Evaluated Kamailio and FreeSWITCH.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-002</span>
+      <div class="adr-content">
+        <h4>Backend Language &mdash; Go Single Binary</h4>
+        <p>21 internal services in one Go binary with gRPC boundaries. CGRateS-inspired multi-service-in-one-binary pattern.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-003</span>
+      <div class="adr-content">
+        <h4>Database &mdash; PostgreSQL + Redis</h4>
+        <p>PostgreSQL for persistence (Patroni HA, RLS, JSONB, CDR partitioning). Redis for caching/sessions/queues.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-004</span>
+      <div class="adr-content">
+        <h4>Authentication &mdash; Zitadel (White-Labeled)</h4>
+        <p>Zitadel hidden behind Go API. Native multi-tenancy, impersonation (RFC 8693), machine users, ~512 MB footprint.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-005</span>
+      <div class="adr-content">
+        <h4>Authorization &mdash; Casbin v3 + Custom Middleware</h4>
+        <p>In-process RBAC evaluation at &lt;0.1ms. 4-layer pipeline: JWT &rarr; Casbin &rarr; License &rarr; Site-scope.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-006</span>
+      <div class="adr-content">
+        <h4>Frontend &mdash; React + Webpack Module Federation</h4>
+        <p>8 MFE apps (one per module) + shared shell. Independent deployment per module. License-based module loading.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-007</span>
+      <div class="adr-content">
+        <h4>UI Kit &mdash; Custom HiperTel Design System</h4>
+        <p>Radix UI + Tailwind + Tremor + TanStack Table. Frame-based architecture where screens are schema, not code. Ant Design explicitly rejected.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-008</span>
+      <div class="adr-content">
+        <h4>CI/CD &mdash; GitHub Actions + Docker</h4>
+        <p>GitHub Actions pipeline, Docker containers for all components, Docker Compose for deployment. No Kubernetes.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-009</span>
+      <div class="adr-content">
+        <h4>Monitoring &mdash; Custom Portal (NOT Grafana)</h4>
+        <p>Built-in Tremor charts in portal. Prometheus backend only. Grafana for HiperTel DevOps ONLY, never customer-facing.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-010</span>
+      <div class="adr-content">
+        <h4>Backup &mdash; Built-in Configuration Snapshots</h4>
+        <p>YAML config snapshots, AES-256-GCM encrypted, RSA signed. Automatic snapshots on every config change.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
+      <span class="adr-id">ADR-011</span>
+      <div class="adr-content">
+        <h4>CLI &mdash; First-Class Interface</h4>
+        <p>Comprehensive <code style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem;">hipertel</code> CLI in same Go binary. API mode (remote) + local mode (direct DB, emergency recovery).</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 05: REPOSITORY STRUCTURE ==================== -->
+<section id="repository-structure">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>Repository Structure</h2>
+  </div>
+  <p>The codebase is organized into 6 repositories under the <a href="https://github.com/hipertel-sbc" target="_blank" rel="noopener" style="color: var(--accent-light);">hipertel-sbc</a> GitHub organization.</p>
+
+  <div class="repo-grid">
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#128218;</span>
+        <h4>hipertel-sbc-architecture</h4>
+        <span class="repo-lang docs">Docs</span>
+      </div>
+      <p>Single source of truth for all architecture, specifications, and plans. 30+ documents. Read before writing code, update before changing architecture.</p>
+    </div>
+
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#9881;</span>
+        <h4>hipertel-engine</h4>
+        <span class="repo-lang go">Go</span>
+      </div>
+      <p>Go backend &mdash; single binary with 21 internal services, API server, routing engine, CLI (<code style="font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;">cmd/hipertel/</code>), gRPC services, PostgreSQL migrations.</p>
+    </div>
+
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#127760;</span>
+        <h4>hipertel-portal</h4>
+        <span class="repo-lang ts">TypeScript</span>
+      </div>
+      <p>React micro-frontend &mdash; shell app + 8 module MFEs (M1&ndash;M8). 93 screen schemas, shared types, API client, auth context.</p>
+    </div>
+
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#127912;</span>
+        <h4>hipertel-ui-kit</h4>
+        <span class="repo-lang ts">TypeScript</span>
+      </div>
+      <p>Shared component library &mdash; 8 frame types, Radix-based primitives, Tremor charts, design tokens, Storybook docs. Published as <code style="font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;">@hipertel/ui-kit</code>.</p>
+    </div>
+
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#128222;</span>
+        <h4>hipertel-opensips</h4>
+        <span class="repo-lang sip">SIP Config</span>
+      </div>
+      <p>OpenSIPS + RTPEngine config templates, TLS management, keepalived HA, SIPp test scenarios, reload and failover scripts.</p>
+    </div>
+
+    <div class="repo-card">
+      <div class="repo-card-header">
+        <span class="repo-icon">&#9729;</span>
+        <h4>hipertel-infra</h4>
+        <span class="repo-lang yaml">YAML / Bash</span>
+      </div>
+      <p>Infrastructure as Code &mdash; Docker Compose (dev/prod/SaaS), Ansible playbooks, GitHub Actions CI/CD, Prometheus rules, Patroni, Redis Sentinel, Nginx, backup scripts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 06: REVIEW CHECKLIST ==================== -->
+<section id="review-checklist">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Review Checklist for Consultants</h2>
+  </div>
+  <p>Please review each area and confirm by checking the corresponding item. All items should be reviewed before granting development approval.</p>
+
+  <div class="checklist">
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">SIP Architecture</span>
+        <span class="check-detail">OpenSIPS B2BUA + RTPEngine kernel-mode media</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Go Backend Services</span>
+        <span class="check-detail">21 services, single binary, gRPC internal</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Database Design</span>
+        <span class="check-detail">81 tables, RLS multi-tenancy, Patroni HA, CDR partitioning</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Authentication</span>
+        <span class="check-detail">Zitadel white-labeled, MFA, SSO, machine users</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Authorization</span>
+        <span class="check-detail">Casbin v3, 4-layer pipeline, &lt;0.1ms evaluation</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Frontend Architecture</span>
+        <span class="check-detail">Micro-frontend, Module Federation, frame-based UI Kit</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Monitoring Architecture</span>
+        <span class="check-detail">Built-in portal charts, NOT external Grafana</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Multi-Site Architecture</span>
+        <span class="check-detail">Hub-spoke federation, gRPC sync, site-scoped auth</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Backup &amp; Restore Design</span>
+        <span class="check-detail">AES-256-GCM encrypted snapshots, automatic on change</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">CLI &amp; Emergency Access</span>
+        <span class="check-detail">API mode + local mode, break-glass recovery</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Deployment Scenarios</span>
+        <span class="check-detail">On-prem single/HA, SaaS multi-tenant, hub-spoke</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">CI/CD Pipeline</span>
+        <span class="check-detail">GitHub Actions, Docker, automated testing gates</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Security Architecture</span>
+        <span class="check-detail">TLS everywhere, JWT RS256, RLS, encrypted backups</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Commercial Packaging</span>
+        <span class="check-detail">Core / Professional / Enterprise editions, feature gating</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">Development Standards</span>
+        <span class="check-detail">Code rules, testing requirements, review process</span>
+      </div>
+    </div>
+
+    <div class="check-item" onclick="this.classList.toggle('checked')">
+      <div class="check-box"></div>
+      <div>
+        <span class="check-label">UI Design</span>
+        <span class="check-detail">Final layout, help panel, AI copilot placement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 07: APPROVAL ==================== -->
+<div class="approval-section" id="approval">
+  <h2>Architecture Approval &amp; Sign-Off</h2>
+  <p class="approval-subtitle">This section is to be completed by each reviewing consultant after thorough review of all architecture documents listed in this package.</p>
+
+  <div class="signature-grid">
+    <div class="sig-block">
+      <div class="sig-role">Architecture Consultant</div>
+      <div class="sig-line"></div>
+      <div class="sig-fields">
+        <div>
+          <div class="sig-field-label">Name</div>
+          <div class="sig-field-line"></div>
+        </div>
+        <div>
+          <div class="sig-field-label">Date</div>
+          <div class="sig-field-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sig-block">
+      <div class="sig-role">SIP / Telecom Consultant</div>
+      <div class="sig-line"></div>
+      <div class="sig-fields">
+        <div>
+          <div class="sig-field-label">Name</div>
+          <div class="sig-field-line"></div>
+        </div>
+        <div>
+          <div class="sig-field-label">Date</div>
+          <div class="sig-field-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sig-block">
+      <div class="sig-role">Security Consultant</div>
+      <div class="sig-line"></div>
+      <div class="sig-fields">
+        <div>
+          <div class="sig-field-label">Name</div>
+          <div class="sig-field-line"></div>
+        </div>
+        <div>
+          <div class="sig-field-label">Date</div>
+          <div class="sig-field-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sig-block">
+      <div class="sig-role">DevOps / Infrastructure Consultant</div>
+      <div class="sig-line"></div>
+      <div class="sig-fields">
+        <div>
+          <div class="sig-field-label">Name</div>
+          <div class="sig-field-line"></div>
+        </div>
+        <div>
+          <div class="sig-field-label">Date</div>
+          <div class="sig-field-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes-area">
+    <h4>Conditions, Notes &amp; Required Changes Before Development</h4>
+    <div class="notes-lines">
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+      <div class="note-line"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>
+  <div class="container">
+    <p>HiperTel SBC &mdash; Architecture Approval Package v1.0 &mdash; December 2026</p>
+    <p style="margin-top: 0.5rem;">GitHub Organization: <a href="https://github.com/hipertel-sbc" target="_blank" rel="noopener" style="color: var(--accent-light); text-decoration: none;">github.com/hipertel-sbc</a></p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', function() {
+      this.classList.toggle('checked');
+    });
+  });
+</script>
+</body>
+</html>

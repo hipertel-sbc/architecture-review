@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiperTel SBC — Development Standards &amp; Code Rules</title>
+<meta name="claude:search" content="Complete development standards, code rules, testing requirements, and architecture change control for the HiperTel SBC telecom platform. Covers Go backend, React frontend, UI Kit, OpenSIPS SIP, and infrastructure conventions across all six repositories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-code: #f0ede8;
+  --bg-highlight: #faf9f6;
+  --text: #1a1a2e;
+  --text-muted: #5a5a72;
+  --text-dim: #8a8a9e;
+  --accent: #2d5aa0;
+  --accent-light: #e8eff8;
+  --green: #1a7a4c;
+  --green-bg: #e6f5ed;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --amber: #b8860b;
+  --amber-bg: #fef8e8;
+  --purple: #7b2d8e;
+  --purple-bg: #f5eaf8;
+  --border: #e0ddd6;
+  --border-strong: #c8c4ba;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --bg-highlight: #16162a;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #b06cc8;
+  --purple-bg: #2a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0e0e1a;
+  --bg-surface: #1a1a2e;
+  --bg-code: #12121f;
+  --bg-highlight: #16162a;
+  --text: #e8e6e0;
+  --text-muted: #a0a0b8;
+  --text-dim: #6a6a82;
+  --accent: #5b8fd4;
+  --accent-light: #1a2a40;
+  --green: #3dcc80;
+  --green-bg: #0d2a1c;
+  --red: #e06050;
+  --red-bg: #2a1212;
+  --amber: #d4a830;
+  --amber-bg: #2a2210;
+  --purple: #b06cc8;
+  --purple-bg: #2a1230;
+  --border: #2a2a3e;
+  --border-strong: #3a3a52;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* Header */
+.doc-header {
+  text-align: center;
+  padding: 3rem 0 2.5rem;
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: 2.5rem;
+}
+.doc-header .brand { font-size: 0.85rem; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.doc-header h1 { font-size: 2.2rem; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 0.5rem; }
+.doc-header .subtitle { font-size: 1.05rem; color: var(--text-muted); }
+.doc-header .meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem; }
+
+/* Table of Contents */
+.toc {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 2rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--shadow);
+}
+.toc h2 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 1rem; }
+.toc ol { list-style: none; counter-reset: toc; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 2rem; }
+.toc li { counter-increment: toc; }
+.toc li a { text-decoration: none; color: var(--accent); font-size: 0.9rem; font-weight: 500; display: flex; gap: 0.5rem; }
+.toc li a::before { content: counter(toc, decimal-leading-zero); color: var(--text-dim); font-weight: 600; font-size: 0.8rem; min-width: 1.5em; }
+.toc li a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .toc ol { grid-template-columns: 1fr; } }
+
+/* Sections */
+.section { margin-bottom: 2.5rem; }
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.section-num {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section-header h2 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+
+h3 { font-size: 1.05rem; font-weight: 600; color: var(--text); margin: 1.5rem 0 0.75rem; }
+h4 { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin: 1rem 0 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; }
+p { margin-bottom: 0.75rem; color: var(--text); font-size: 0.92rem; }
+
+/* Rule cards */
+.rule-group { margin-bottom: 1.5rem; }
+.rule {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  box-shadow: var(--shadow);
+}
+.rule .icon { flex-shrink: 0; font-size: 0.75rem; margin-top: 0.15rem; width: 1.2rem; text-align: center; }
+.rule .icon.must { color: var(--red); }
+.rule .icon.should { color: var(--amber); }
+.rule .icon.do { color: var(--green); }
+.rule .icon.info { color: var(--accent); }
+.rule .text { flex: 1; }
+.rule .text strong { font-weight: 600; }
+.rule code, p code, li code, td code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82em;
+  background: var(--bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+  word-break: break-word;
+}
+
+/* Severity legend */
+.legend {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.legend span { display: flex; align-items: center; gap: 0.3rem; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+th, td { padding: 0.6rem 0.8rem; text-align: left; border: 1px solid var(--border); }
+th { background: var(--accent-light); font-weight: 600; color: var(--text); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+td { background: var(--bg-surface); }
+tr:hover td { background: var(--bg-highlight); }
+
+/* Code blocks */
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin: 0.75rem 0 1rem;
+}
+
+/* Callouts */
+.callout {
+  border-left: 3px solid;
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.88rem;
+}
+.callout.critical { border-color: var(--red); background: var(--red-bg); }
+.callout.warning { border-color: var(--amber); background: var(--amber-bg); }
+.callout.info { border-color: var(--accent); background: var(--accent-light); }
+.callout.success { border-color: var(--green); background: var(--green-bg); }
+.callout strong { font-weight: 600; }
+
+/* Lists */
+ul, ol { margin: 0.5rem 0 1rem 1.5rem; font-size: 0.9rem; }
+li { margin-bottom: 0.3rem; }
+
+/* Flow diagram */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+  font-size: 0.82rem;
+}
+.flow .step {
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flow .arrow { color: var(--text-dim); padding: 0 0.3rem; font-size: 1.1rem; }
+
+/* Badge */
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+.badge.required { background: var(--red-bg); color: var(--red); }
+.badge.recommended { background: var(--green-bg); color: var(--green); }
+.badge.optional { background: var(--amber-bg); color: var(--amber); }
+
+/* Footer */
+.doc-footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--border);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Print */
+@media print {
+  body { background: #fff; }
+  .container { max-width: 100%; }
+  .section { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<header class="doc-header">
+  <div class="brand">HiperTel SBC</div>
+  <h1>Development Standards &amp; Code Rules</h1>
+  <div class="subtitle">Mandatory standards for all contributors across all six repositories</div>
+  <div class="meta">Version 1.0 &middot; December 2026 &middot; Applies to: Alpha → GA</div>
+</header>
+
+<!-- Severity Legend -->
+<div class="legend">
+  <span><strong style="color:var(--red)">&#9679;</strong> MUST — mandatory, blocks merge</span>
+  <span><strong style="color:var(--amber)">&#9679;</strong> SHOULD — expected, exceptions need justification</span>
+  <span><strong style="color:var(--green)">&#9679;</strong> DO — positive pattern to follow</span>
+  <span><strong style="color:var(--accent)">&#9679;</strong> INFO — reference / context</span>
+</div>
+
+<!-- Table of Contents -->
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">General Development Rules</a></li>
+    <li><a href="#s2">Backend Rules — Go</a></li>
+    <li><a href="#s3">Frontend Rules — React</a></li>
+    <li><a href="#s4">UI Kit Rules</a></li>
+    <li><a href="#s5">SIP Rules — OpenSIPS</a></li>
+    <li><a href="#s6">Infrastructure Rules</a></li>
+    <li><a href="#s7">Testing Standards</a></li>
+    <li><a href="#s8">Documentation Standards</a></li>
+    <li><a href="#s9">Architecture Change Control</a></li>
+    <li><a href="#s10">Release Process</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>General Development Rules</h2>
+  </div>
+
+  <h3>Git Branching Strategy</h3>
+  <div class="flow">
+    <span class="step">main</span>
+    <span class="arrow">→</span>
+    <span class="step">develop</span>
+    <span class="arrow">→</span>
+    <span class="step">feature/MODULE-ISSUE-desc</span>
+  </div>
+
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Protected branches:</strong> <code>main</code> and <code>develop</code> are protected. No direct pushes. All changes via pull request only.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Branch naming:</strong> <code>feature/MODULE-ISSUE-short-desc</code>, <code>fix/MODULE-ISSUE-short-desc</code>, <code>refactor/MODULE-ISSUE-short-desc</code>. Example: <code>feature/PORTAL-42-trunk-list-screen</code></div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No orphan work:</strong> Every branch must reference a GitHub issue number. No code without a linked issue.</div></div>
+    <div class="rule"><span class="icon do">&#9679;</span><div class="text"><strong>Short-lived branches:</strong> Feature branches should not live longer than one sprint (2 weeks). Break large features into sub-issues.</div></div>
+  </div>
+
+  <h3>Commit Message Format</h3>
+  <div class="callout info"><strong>Conventional Commits</strong> — All repositories follow the <a href="https://www.conventionalcommits.org/">Conventional Commits</a> specification.</div>
+  <pre>type(scope): short description
+
+[optional body]
+
+[optional footer(s)]
+Refs: #ISSUE_NUMBER</pre>
+
+  <table>
+    <thead><tr><th>Type</th><th>When to Use</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>feat</code></td><td>New feature or capability</td><td><code>feat(trunks): add SIP trunk creation API</code></td></tr>
+      <tr><td><code>fix</code></td><td>Bug fix</td><td><code>fix(auth): correct JWT expiry validation</code></td></tr>
+      <tr><td><code>refactor</code></td><td>Code restructuring, no behavior change</td><td><code>refactor(cdr): extract query builder</code></td></tr>
+      <tr><td><code>test</code></td><td>Adding or updating tests</td><td><code>test(trunks): add SIPp scenario for TLS trunk</code></td></tr>
+      <tr><td><code>docs</code></td><td>Documentation only</td><td><code>docs(api): update OpenAPI spec for v1.2</code></td></tr>
+      <tr><td><code>chore</code></td><td>Build, CI, deps, tooling</td><td><code>chore(deps): bump Go to 1.22.4</code></td></tr>
+      <tr><td><code>perf</code></td><td>Performance improvement</td><td><code>perf(cdr): add composite index for date range</code></td></tr>
+      <tr><td><code>ci</code></td><td>CI/CD pipeline changes</td><td><code>ci: add golangci-lint to PR workflow</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Pull Request Requirements</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Linked issue:</strong> Every PR must reference at least one GitHub issue using <code>Closes #NNN</code> or <code>Refs #NNN</code>.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Reviewer approval:</strong> Minimum 1 reviewer approval required. For architecture-impacting changes, 2 approvals required (including architect).</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>CI passing:</strong> All CI checks (lint, test, build) must pass before merge. No "merge anyway" bypasses.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No force-push to shared branches:</strong> Never force-push to <code>develop</code> or <code>main</code>. Rebase your feature branch locally.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>PR size:</strong> Keep PRs under 400 lines changed. Split larger work into stacked PRs.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>PR description:</strong> Include: what changed, why, how to test, screenshots for UI changes.</div></div>
+  </div>
+
+  <h3>Code Review Checklist</h3>
+  <table>
+    <thead><tr><th>Category</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>Correctness</td><td>Does the code do what the issue describes? Are edge cases handled?</td></tr>
+      <tr><td>Security</td><td>No SQL injection, XSS, hardcoded secrets, or auth bypasses?</td></tr>
+      <tr><td>Tests</td><td>Are new code paths covered? Do tests actually assert behavior?</td></tr>
+      <tr><td>Naming</td><td>Are names descriptive and consistent with existing patterns?</td></tr>
+      <tr><td>Architecture</td><td>Does it follow the established patterns? Any unauthorized architectural change?</td></tr>
+      <tr><td>Performance</td><td>No N+1 queries, unbounded loops, or missing pagination?</td></tr>
+      <tr><td>Error handling</td><td>Are errors propagated with context? No swallowed errors?</td></tr>
+      <tr><td>Documentation</td><td>Is the OpenAPI spec / Storybook / ADR updated if needed?</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Environment &amp; Secrets</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No secrets in code:</strong> Passwords, API keys, tokens, certificates — NEVER committed to any repository. Use environment variables or secret management.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>.gitignore:</strong> Every repo must include <code>.env</code>, <code>*.pem</code>, <code>*.key</code>, <code>credentials.*</code>, and IDE-specific files in its <code>.gitignore</code>.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No production data:</strong> No real customer data, IP addresses, or trunk credentials in test fixtures or documentation.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Backend Rules — Go (hipertel-engine)</h2>
+  </div>
+
+  <h3>Language &amp; Toolchain</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon info">&#9679;</span><div class="text"><strong>Go version:</strong> 1.22+ (use latest stable patch release). Module path: <code>github.com/hipertel-sbc/hipertel-engine</code></div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Linting:</strong> <code>golangci-lint</code> with strict config: <code>errcheck</code>, <code>gosec</code>, <code>govet</code>, <code>staticcheck</code>, <code>revive</code>, <code>ineffassign</code>, <code>unused</code>. Zero warnings policy — lint failures block CI.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Formatting:</strong> <code>gofmt</code> / <code>goimports</code> enforced by CI. No style debates — the tool decides.</div></div>
+  </div>
+
+  <h3>Project Layout</h3>
+  <pre>hipertel-engine/
+├── cmd/                  # Application entrypoints
+│   └── hipertel/         # Main binary
+│       └── main.go
+├── internal/             # Private application code
+│   ├── api/              # HTTP/gRPC handlers
+│   │   ├── handler/      # Request handlers by domain
+│   │   ├── middleware/    # Auth, logging, CORS, rate-limit
+│   │   └── router.go     # Route registration
+│   ├── service/          # Business logic layer
+│   ├── repository/       # Database access layer
+│   ├── model/            # Domain types and entities
+│   ├── auth/             # JWT + Casbin integration
+│   └── opensips/         # OpenSIPS MI client
+├── api/                  # API contracts
+│   ├── openapi/          # OpenAPI 3.0 specs
+│   └── proto/            # Protobuf definitions
+├── pkg/                  # Public reusable packages
+├── migrations/           # SQL migration files (goose)
+├── config/               # Default config files
+└── test/                 # Integration test suites</pre>
+
+  <h3>Naming Conventions</h3>
+  <table>
+    <thead><tr><th>Element</th><th>Convention</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Files</td><td><code>snake_case.go</code></td><td><code>trunk_handler.go</code></td></tr>
+      <tr><td>Exported types</td><td><code>PascalCase</code></td><td><code>TrunkService</code></td></tr>
+      <tr><td>Unexported</td><td><code>camelCase</code></td><td><code>validateTrunkConfig</code></td></tr>
+      <tr><td>Constants</td><td><code>PascalCase</code></td><td><code>MaxConcurrentCalls</code></td></tr>
+      <tr><td>Interfaces</td><td>Descriptive noun/verb</td><td><code>TrunkRepository</code>, <code>Authenticator</code></td></tr>
+      <tr><td>Test files</td><td><code>*_test.go</code></td><td><code>trunk_handler_test.go</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Error Handling</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Wrap errors:</strong> Always add context using <code>fmt.Errorf("operation: %w", err)</code>. Never return bare <code>err</code> from a function boundary.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No panic:</strong> Never use <code>panic()</code> in production code. Only acceptable in <code>init()</code> for truly unrecoverable startup failures.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Sentinel errors:</strong> Define domain errors as package-level variables: <code>var ErrTrunkNotFound = errors.New("trunk not found")</code></div></div>
+    <div class="rule"><span class="icon do">&#9679;</span><div class="text"><strong>Error types:</strong> Use typed errors for errors that callers need to inspect: <code>type ValidationError struct { Field, Message string }</code></div></div>
+  </div>
+
+  <h3>Logging</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Structured logging:</strong> Use <code>log/slog</code> (stdlib). JSON output in production, text in development.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Log levels:</strong> <code>Debug</code> — developer trace; <code>Info</code> — business events; <code>Warn</code> — recoverable issues; <code>Error</code> — failures requiring attention.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No sensitive data:</strong> Never log passwords, tokens, SIP credentials, or full call content. Mask trunk passwords in logs.</div></div>
+    <div class="rule"><span class="icon do">&#9679;</span><div class="text"><strong>Context fields:</strong> Always include <code>request_id</code>, <code>tenant_id</code>, and <code>user_id</code> in log entries within request scope.</div></div>
+  </div>
+
+  <h3>API Conventions</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Versioned endpoints:</strong> All REST endpoints under <code>/api/v1/</code>. Version bump only for breaking changes.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Standard error envelope:</strong>
+      <pre>{ "error": { "code": "TRUNK_NOT_FOUND", "message": "...", "details": [] } }</pre></div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>HTTP status codes:</strong> 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Entity, 500 Internal Server Error. No other codes without architect approval.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Pagination:</strong> All list endpoints support <code>?page=1&per_page=25</code>. Default 25, max 100. Response includes <code>total</code>, <code>page</code>, <code>per_page</code>.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Filtering &amp; sorting:</strong> List endpoints support <code>?sort=name&order=asc&filter[status]=active</code>.</div></div>
+  </div>
+
+  <h3>Database</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No raw SQL in handlers:</strong> All database access goes through the repository layer. Handlers call services, services call repositories.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Query generation:</strong> Use <code>sqlc</code> for type-safe query generation. SQL files in <code>internal/repository/queries/</code>.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Migrations:</strong> Use <code>goose</code>. Sequential numbered files. Never modify a deployed migration — add a new one.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Transactions:</strong> Multi-step operations must be wrapped in transactions. Use a <code>WithTx</code> helper pattern.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Multi-tenant isolation:</strong> Every query must include <code>tenant_id</code> in its WHERE clause. No cross-tenant data leaks.</div></div>
+  </div>
+
+  <h3>Authentication &amp; Authorization</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>JWT required:</strong> Every endpoint except <code>/health</code>, <code>/ready</code>, <code>/metrics</code>, and <code>/api/v1/auth/login</code> requires a valid JWT.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Casbin enforcement:</strong> Every endpoint checks Casbin permission. No "skip auth for now" — if you're building the endpoint, you're wiring up the policy.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Zitadel integration:</strong> Authentication delegates to Zitadel. No custom user/password storage in the engine.</div></div>
+  </div>
+
+  <h3>OpenSIPS Integration</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Typed MI client:</strong> All Management Interface commands go through the typed Go client in <code>internal/opensips/</code>. Never call MI via raw HTTP from handlers.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Timeout &amp; retry:</strong> MI calls must have a timeout (default 5s) and retry policy (max 2 retries for idempotent operations).</div></div>
+  </div>
+
+  <h3>Configuration</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Viper:</strong> All configuration via Viper. YAML config file + environment variable overrides. No hardcoded values.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Env prefix:</strong> All env vars prefixed with <code>HT_</code>. Example: <code>HT_DATABASE_HOST</code>, <code>HT_OPENSIPS_MI_URL</code>.</div></div>
+  </div>
+
+  <h3>Testing</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Table-driven tests:</strong> Use table-driven test pattern for all unit tests with meaningful sub-test names.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Coverage:</strong> &gt;80% line coverage for <code>internal/service/</code> packages. Measured by CI.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Integration tests:</strong> API endpoints tested against real PostgreSQL (via testcontainers-go). No mocking the database.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Test naming:</strong> <code>Test_ServiceName_MethodName_Scenario</code>. Example: <code>Test_TrunkService_Create_DuplicateNameReturnsConflict</code></div></div>
+    <div class="rule"><span class="icon do">&#9679;</span><div class="text"><strong>Test helpers:</strong> Shared test fixtures in <code>test/fixtures/</code>. Factory functions over raw struct literals.</div></div>
+  </div>
+
+  <h3>gRPC</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Proto definitions:</strong> All <code>.proto</code> files in <code>api/proto/</code>. Generated Go code committed to the repo (run <code>buf generate</code>).</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Backward compatibility:</strong> Never remove or renumber proto fields. Mark deprecated fields with <code>[deprecated = true]</code>.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Frontend Rules — React (hipertel-portal)</h2>
+  </div>
+
+  <div class="callout critical"><strong>CRITICAL:</strong> No direct React component creation for screens. ALL screens are rendered by the UI Kit frame system from schema definitions. If you're writing JSX for a screen, you're doing it wrong.</div>
+
+  <h3>Language &amp; Framework</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon info">&#9679;</span><div class="text"><strong>Stack:</strong> React 18+ &middot; TypeScript 5+ (strict mode) &middot; Vite &middot; Module Federation (Rspack)</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>TypeScript strict:</strong> <code>"strict": true</code> in <code>tsconfig.json</code>. No <code>any</code> type. No <code>@ts-ignore</code>. No <code>@ts-expect-error</code> without an expiring issue reference.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No console.log:</strong> No <code>console.log</code>, <code>console.warn</code>, or <code>console.error</code> in production code. Use the structured logger utility.</div></div>
+  </div>
+
+  <h3>Screen Development — Frame Schemas</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Schema-driven screens:</strong> Every screen is a TypeScript schema file in <code>schemas/</code> directory. The UI Kit frame renders it. No custom React components per screen.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>One file per screen:</strong> <code>schemas/trunks/trunk-list.schema.ts</code>, <code>schemas/trunks/trunk-detail.schema.ts</code>, etc.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Frame types only:</strong> Use only the 8 registered frame types: <code>DataTableFrame</code>, <code>FormFrame</code>, <code>DetailFrame</code>, <code>DashboardFrame</code>, <code>WizardFrame</code>, <code>SettingsFrame</code>, <code>MonitorFrame</code>, <code>TreeFrame</code>.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No ad-hoc UI:</strong> If a screen doesn't fit any frame type, file an architecture change request to add a new frame type. Do NOT build a one-off component.</div></div>
+  </div>
+
+  <h3>State Management</h3>
+  <table>
+    <thead><tr><th>State Type</th><th>Tool</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Global app state</td><td>Zustand</td><td>Auth token, user profile, theme, menu state, tenant context</td></tr>
+      <tr><td>Server/API data</td><td>TanStack Query</td><td>Trunk list, CDR records, user list, config data</td></tr>
+      <tr><td>Form state</td><td>React Hook Form</td><td>Create trunk form, settings form</td></tr>
+      <tr><td>URL state</td><td>React Router params</td><td>Current page, filters, selected item ID</td></tr>
+    </tbody>
+  </table>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No prop drilling:</strong> If data passes through more than 2 levels, use Zustand store or React context.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No direct fetch():</strong> All API calls go through the centralized API client (<code>lib/api-client.ts</code>). Never call <code>fetch()</code> or <code>axios</code> directly from components.</div></div>
+  </div>
+
+  <h3>Routing</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Data-driven menu:</strong> Routes are loaded from <code>/api/v1/menu</code> at login. No hardcoded route definitions. The menu API returns routes based on the user's role and permissions.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Lazy loading:</strong> Every module is a lazy-loaded MFE. Use <code>React.lazy</code> + <code>Suspense</code> with a consistent loading skeleton.</div></div>
+  </div>
+
+  <h3>Module Federation</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Independent MFEs:</strong> Each module (Trunks, CDR, Routing, Monitoring, Settings, Admin) is an independent micro-frontend.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Shared via shell only:</strong> MFEs share data only through the shell's context providers (auth, theme, tenant). No direct imports between MFEs.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Version alignment:</strong> All MFEs share React, React-DOM, and UI Kit at the same version via Module Federation shared scope.</div></div>
+  </div>
+
+  <h3>Styling</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Tailwind only:</strong> Utility classes via Tailwind CSS. No inline <code>style</code> props. No CSS modules. No styled-components.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Design tokens:</strong> Colors, spacing, and typography come from the UI Kit's CSS custom properties. Never hardcode hex colors.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Responsive:</strong> All screens must work on 1024px+ viewport. Dashboard and monitoring screens should work at 1366px+ minimum.</div></div>
+  </div>
+
+  <h3>Accessibility</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>WCAG 2.1 AA:</strong> All screens must meet WCAG 2.1 Level AA. Use <code>axe-core</code> in CI for automated checks.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Radix primitives:</strong> All interactive components (dialogs, dropdowns, tabs, toggles) must use Radix UI primitives from the UI Kit. No custom ARIA implementations.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Keyboard navigation:</strong> Every interactive element reachable via keyboard. Focus management for modals and drawers.</div></div>
+  </div>
+
+  <h3>Testing</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Unit:</strong> React Testing Library for component and schema rendering tests. Test what the user sees, not implementation details.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>E2E:</strong> Playwright for critical user flows. Runs against a real backend in CI.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Visual regression:</strong> Chromatic for Storybook stories. Catches unintended visual changes.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>UI Kit Rules (hipertel-ui-kit)</h2>
+  </div>
+
+  <div class="callout info"><strong>Package:</strong> Published as <code>@hipertel/ui-kit</code> on npm. Consumed by <code>hipertel-portal</code> as a dependency. The UI Kit is the ONLY way screens are rendered.</div>
+
+  <h3>Component Requirements</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Storybook story:</strong> Every component must have a Storybook story with all variants, states (loading, error, empty, populated), and interactive controls.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Unit test:</strong> Every component has a unit test covering rendering, interaction, and edge states.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Dark/light theme:</strong> Every component must support both themes via CSS custom properties. Test both in Storybook.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Accessible:</strong> Full keyboard navigation, screen reader support, correct ARIA attributes. All built on Radix UI primitives.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>TypeScript props:</strong> All component props fully typed. Export prop types for consumers. No <code>any</code>.</div></div>
+  </div>
+
+  <h3>Design Token System</h3>
+  <pre>// theme.ts — SINGLE SOURCE OF TRUTH
+export const tokens = {
+  colors: {
+    primary:    { light: '#2d5aa0', dark: '#5b8fd4' },
+    surface:    { light: '#ffffff', dark: '#1a1a2e' },
+    background: { light: '#f8f7f4', dark: '#0e0e1a' },
+    text:       { light: '#1a1a2e', dark: '#e8e6e0' },
+    // ... full token set
+  },
+  spacing: { xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem' },
+  typography: { fontFamily: "'Inter', sans-serif", mono: "'JetBrains Mono', monospace" },
+  radius: { sm: '4px', md: '6px', lg: '8px', full: '9999px' },
+}</pre>
+
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Single source:</strong> <code>theme.ts</code> is the ONLY place colors, spacing, typography, and radii are defined. Components reference tokens, never raw values.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>CSS custom properties:</strong> Tokens are injected as <code>--ht-primary</code>, <code>--ht-bg</code>, etc. White-labeling = override these properties.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No hardcoded values:</strong> If you write a hex color, pixel value, or font family directly in a component, it's a bug.</div></div>
+  </div>
+
+  <h3>Field Registry</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Registration required:</strong> New field types (e.g., <code>sip-uri</code>, <code>codec-selector</code>) must be registered in the field registry with their renderer, validator, and schema definition.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Schema-compatible:</strong> Every field type must be representable in a screen schema. If it can't be described in JSON, it doesn't belong in the frame system.</div></div>
+  </div>
+
+  <h3>Versioning</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Semantic versioning:</strong> Breaking changes = major bump. New features = minor bump. Bug fixes = patch bump.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Breaking change process:</strong> File an ADR in the architecture repo → get architect approval → implement with migration guide → major version bump.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Changelog:</strong> Every version includes a changelog entry. Auto-generated from conventional commits.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>SIP Rules — OpenSIPS (hipertel-opensips)</h2>
+  </div>
+
+  <h3>Configuration Standards</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Templated config:</strong> All OpenSIPS config files use variables. Never hardcode IP addresses, ports, domain names, or credentials.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Modular structure:</strong> Config split into logical files: <code>globals.cfg</code>, <code>modules.cfg</code>, <code>routing.cfg</code>, <code>dialogs.cfg</code>, <code>tls.cfg</code>. Main config includes them.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Comments:</strong> Every routing rule must have a comment explaining the business purpose (e.g., "Route to carrier based on LCR result").</div></div>
+  </div>
+
+  <h3>Testing</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>SIPp scenarios:</strong> Every trunk type (inbound, outbound, ITSP, enterprise) has a corresponding SIPp test scenario that validates registration, call setup, media, and teardown.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>TLS testing:</strong> TLS configuration tested with valid certs, expired certs, self-signed certs, and cipher suite verification.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>RTPEngine quality:</strong> Media path changes tested for audio quality using MOS scoring (target ≥ 4.0).</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>HA failover:</strong> High availability changes tested with failover scenarios: primary down, split-brain, reconnection.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Load testing:</strong> CPS (calls per second) and concurrent session targets validated with SIPp before each milestone.</div></div>
+  </div>
+
+  <h3>Security</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>TLS best practices:</strong> TLS 1.2 minimum. Strong cipher suites only. Certificate rotation documented.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Digest auth:</strong> All SIP authentication via digest. No plaintext credentials in SIP messages.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Rate limiting:</strong> SIP flood protection enabled by default. REGISTER and INVITE rate limits per source IP.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Infrastructure Rules (hipertel-infra)</h2>
+  </div>
+
+  <h3>Docker</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Multi-stage builds:</strong> All Dockerfiles use multi-stage builds. Build stage compiles; final stage uses minimal base (<code>alpine</code> or <code>distroless</code>).</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Non-root user:</strong> Every container runs as non-root. Add <code>USER 1001</code> in Dockerfile.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Health checks:</strong> Every service in Docker Compose has a <code>healthcheck</code> definition. Dependent services use <code>depends_on: condition: service_healthy</code>.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Image tagging:</strong> Never use <code>:latest</code> in production. Tag with git SHA + semantic version: <code>hipertel-engine:v1.2.3-abc1234</code>.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Image scanning:</strong> Run <code>trivy</code> or <code>grype</code> in CI. Block deployment on critical/high CVEs.</div></div>
+  </div>
+
+  <h3>Ansible</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Idempotent playbooks:</strong> Every playbook can be run multiple times without side effects. Test idempotency in CI.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Molecule testing:</strong> Every role has Molecule test scenarios. Runs in CI with Docker driver.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Ansible Vault:</strong> All secrets encrypted with <code>ansible-vault</code>. Vault password via CI secret, never committed.</div></div>
+  </div>
+
+  <h3>CI/CD</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>GitHub Actions:</strong> All CI/CD pipelines defined as GitHub Actions workflows. No manual deployments.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Pipeline stages:</strong> Lint → Test → Build → Scan → Deploy (staging) → E2E → Deploy (production).</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No secrets in workflows:</strong> Use GitHub encrypted secrets and OIDC for cloud provider auth. No hardcoded credentials.</div></div>
+  </div>
+
+  <h3>Monitoring</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Prometheus metrics:</strong> Every service exposes <code>/metrics</code> in Prometheus format. Include: request duration, error rate, active connections.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Standard labels:</strong> All metrics include labels: <code>service</code>, <code>version</code>, <code>tenant_id</code> (where applicable).</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Alerting rules:</strong> Critical alerts: service down, error rate &gt;5%, disk &gt;90%. Warning alerts: latency p99 &gt;500ms, memory &gt;80%.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>Testing Standards</h2>
+  </div>
+
+  <h3>Test Pyramid</h3>
+  <table>
+    <thead><tr><th>Level</th><th>Tool</th><th>What It Covers</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Unit</strong></td><td>Go: <code>testing</code> &middot; JS: <code>vitest</code> + RTL</td><td>Business logic, services, components, utilities</td><td><span class="badge required">MUST</span> &gt;80% coverage on service layer</td></tr>
+      <tr><td><strong>Integration</strong></td><td>Go: <code>testcontainers</code> &middot; JS: MSW</td><td>API endpoints, DB queries, OpenSIPS MI commands</td><td><span class="badge required">MUST</span> Every API endpoint</td></tr>
+      <tr><td><strong>E2E</strong></td><td>Playwright</td><td>Critical user flows: login, create trunk, make call, view CDR</td><td><span class="badge required">MUST</span> Golden paths</td></tr>
+      <tr><td><strong>SIP</strong></td><td>SIPp</td><td>Call flows: register, invite, BYE, re-INVITE, failover</td><td><span class="badge required">MUST</span> Every trunk type</td></tr>
+      <tr><td><strong>Load</strong></td><td>SIPp + k6</td><td>CPS targets, concurrent sessions, API throughput</td><td><span class="badge recommended">SHOULD</span> Per milestone</td></tr>
+      <tr><td><strong>Security</strong></td><td>OWASP ZAP, <code>gosec</code>, <code>npm audit</code></td><td>OWASP Top 10, dependency vulnerabilities</td><td><span class="badge required">MUST</span> Per release</td></tr>
+      <tr><td><strong>RBAC</strong></td><td>Go integration tests</td><td>Every role × every endpoint permission matrix</td><td><span class="badge required">MUST</span> Full matrix</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Naming Convention</h3>
+  <pre>// Go
+func Test_TrunkService_Create_ValidInputReturnsSuccess(t *testing.T) {}
+func Test_TrunkService_Create_DuplicateNameReturnsConflict(t *testing.T) {}
+func Test_TrunkService_Delete_NonExistentReturnsNotFound(t *testing.T) {}
+
+// TypeScript
+describe('TrunkListScreen', () => {
+  it('renders trunk table with pagination', () => {});
+  it('filters trunks by status when filter is applied', () => {});
+  it('shows empty state when no trunks exist', () => {});
+});</pre>
+
+  <h3>Test Data</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>No production data:</strong> All test data is synthetic. Never copy real customer data, IPs, or credentials into test fixtures.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Deterministic:</strong> Tests must not depend on external services, network, or time. Use dependency injection and time helpers.</div></div>
+    <div class="rule"><span class="icon do">&#9679;</span><div class="text"><strong>Factory pattern:</strong> Use factory functions (<code>NewTestTrunk(opts ...Option)</code>) over raw struct initialization for test data.</div></div>
+  </div>
+
+  <h3>CI Integration</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Tests run on every PR:</strong> Unit + integration + lint on every pull request. E2E on merge to develop.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Flaky test policy:</strong> A test that fails intermittently gets quarantined (marked skip + issue filed) within 24 hours. No ignoring flakes.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Coverage reports:</strong> Coverage uploaded to Codecov (or equivalent) on every PR. Coverage decrease blocks merge.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2>Documentation Standards</h2>
+  </div>
+
+  <h3>What Must Be Documented</h3>
+  <table>
+    <thead><tr><th>Artifact</th><th>Documentation Type</th><th>Location</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td>Go service package</td><td>Package-level doc comment</td><td>Package <code>doc.go</code></td><td>Backend developer</td></tr>
+      <tr><td>REST API endpoint</td><td>OpenAPI 3.0 spec</td><td><code>api/openapi/</code> (auto-generated)</td><td>Backend developer</td></tr>
+      <tr><td>gRPC service</td><td>Proto comments + buf docs</td><td><code>api/proto/</code></td><td>Backend developer</td></tr>
+      <tr><td>Screen schema</td><td>JSDoc with field descriptions</td><td><code>schemas/</code> files</td><td>Frontend developer</td></tr>
+      <tr><td>UI Kit component</td><td>Storybook with usage examples</td><td>Storybook deployment</td><td>UI Kit developer</td></tr>
+      <tr><td>Architecture decision</td><td>ADR (Architecture Decision Record)</td><td><code>hipertel-sbc-architecture</code> repo</td><td>Architect</td></tr>
+      <tr><td>Operational procedure</td><td>Runbook</td><td><code>docs/runbooks/</code></td><td>DevOps engineer</td></tr>
+      <tr><td>Database schema</td><td>Migration + ER diagram</td><td><code>migrations/</code> + architecture repo</td><td>Backend developer</td></tr>
+      <tr><td>SIP call flow</td><td>Sequence diagram + SIPp scenario</td><td><code>docs/call-flows/</code></td><td>SIP engineer</td></tr>
+      <tr><td>Deployment config</td><td>README per environment</td><td><code>hipertel-infra</code> repo</td><td>DevOps engineer</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Documentation Rules</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>API spec auto-generated:</strong> OpenAPI specs generated from code annotations (swaggo or oapi-codegen). Manual spec edits are overwritten — fix the source code.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Storybook is the UI docs:</strong> No separate component docs. Storybook IS the documentation. If a component isn't in Storybook, it doesn't exist.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>ADRs are immutable:</strong> Once an ADR is accepted, it cannot be edited. To change a decision, create a new ADR that supersedes the old one.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Runbooks for operations:</strong> Every operational procedure (deploy, rollback, DB migration, certificate rotation, OpenSIPS restart) must have a step-by-step runbook.</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text"><strong>Diagrams as code:</strong> Architecture diagrams in Mermaid or PlantUML, committed alongside docs. No opaque image-only diagrams.</div></div>
+  </div>
+
+  <h3>Documentation Per Persona</h3>
+  <table>
+    <thead><tr><th>Persona</th><th>Documentation They Receive</th></tr></thead>
+    <tbody>
+      <tr><td>End User (operator)</td><td>Runtime help panel content, screen-level tooltips, getting-started guide</td></tr>
+      <tr><td>Administrator</td><td>Admin guide, RBAC matrix, tenant setup walkthrough</td></tr>
+      <tr><td>Integrator / API consumer</td><td>OpenAPI spec, authentication guide, webhook reference, SDK examples</td></tr>
+      <tr><td>SIP engineer</td><td>Trunk configuration guide, call flow diagrams, SIP trace reference</td></tr>
+      <tr><td>DevOps / installer</td><td>Deployment guide, runbooks, infrastructure requirements, upgrade procedures</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <span class="section-num">09</span>
+    <h2>Architecture Change Control</h2>
+  </div>
+
+  <div class="callout critical"><strong>ZERO TOLERANCE:</strong> No code changes to any of the following without completing the full change control process. "I'll document it later" is not acceptable — document FIRST, implement SECOND.</div>
+
+  <h3>What Requires Change Control</h3>
+  <table>
+    <thead><tr><th>Change Type</th><th>Examples</th><th>Approval Required</th></tr></thead>
+    <tbody>
+      <tr><td>Database schema</td><td>New table, column change, index change, migration</td><td>Architect + Backend Lead</td></tr>
+      <tr><td>API contract</td><td>New endpoint, field rename, response structure change, deprecation</td><td>Architect + Frontend Lead</td></tr>
+      <tr><td>Service boundaries</td><td>New microservice, service merge, responsibility shift</td><td>Architect + Product Owner</td></tr>
+      <tr><td>Auth flow</td><td>New role, permission change, auth provider change</td><td>Architect + Security</td></tr>
+      <tr><td>Deployment topology</td><td>New container, port change, networking change</td><td>Architect + DevOps Lead</td></tr>
+      <tr><td>Technology choice</td><td>New library, framework change, tool replacement</td><td>Architect</td></tr>
+      <tr><td>UI frame type</td><td>New frame type, frame schema changes</td><td>Architect + UI Lead</td></tr>
+      <tr><td>SIP routing logic</td><td>New call flow, codec negotiation change</td><td>Architect + SIP Lead</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Change Control Process</h3>
+  <div class="flow">
+    <span class="step">1. Issue</span>
+    <span class="arrow">→</span>
+    <span class="step">2. ADR Draft</span>
+    <span class="arrow">→</span>
+    <span class="step">3. Review</span>
+    <span class="arrow">→</span>
+    <span class="step">4. Approve</span>
+    <span class="arrow">→</span>
+    <span class="step">5. Update Docs</span>
+    <span class="arrow">→</span>
+    <span class="step">6. Implement</span>
+  </div>
+
+  <ol>
+    <li><strong>Create issue</strong> in <code>hipertel-sbc-architecture</code> repo with label <code>type:architecture-change</code>. Describe the change, rationale, and impact.</li>
+    <li><strong>Write ADR draft</strong> using the ADR template (<code>templates/adr-template.md</code>). Include: context, decision, consequences, alternatives considered.</li>
+    <li><strong>Review</strong> — the ADR is reviewed by required approvers (see table above). Minimum 48-hour review window for significant changes.</li>
+    <li><strong>Approve</strong> — required approvers sign off on the GitHub issue. ADR status changes from "Proposed" to "Accepted".</li>
+    <li><strong>Update architecture documents</strong> — the relevant architecture HTML document in <code>docs/architecture/</code> is updated to reflect the new decision.</li>
+    <li><strong>Implement</strong> — only now can code be written. The implementing PR references the ADR and architecture issue.</li>
+  </ol>
+
+  <h3>Breaking API Changes</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Deprecation period:</strong> Minimum 1 sprint (2 weeks) between deprecation announcement and removal. Deprecated endpoints return a <code>Sunset</code> header.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Version bump:</strong> Breaking changes trigger an API version bump (<code>/api/v1/</code> → <code>/api/v2/</code>). Old version continues to work during deprecation.</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text"><strong>Migration guide:</strong> Every breaking change includes a migration guide for API consumers.</div></div>
+  </div>
+
+  <h3>Emergency Changes</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon info">&#9679;</span><div class="text"><strong>Hotfix exception:</strong> Production-down incidents can bypass the full process. Requirements: verbal architect approval + retrospective ADR within 48 hours + post-incident review.</div></div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 10 ==================== -->
+<section class="section" id="s10">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <h2>Release Process</h2>
+  </div>
+
+  <h3>Release Timeline</h3>
+  <div class="flow">
+    <span class="step">Feature Freeze (T-2d)</span>
+    <span class="arrow">→</span>
+    <span class="step">Release Branch</span>
+    <span class="arrow">→</span>
+    <span class="step">QA Sign-off</span>
+    <span class="arrow">→</span>
+    <span class="step">Changelog</span>
+    <span class="arrow">→</span>
+    <span class="step">Tag &amp; Build</span>
+    <span class="arrow">→</span>
+    <span class="step">Deploy</span>
+  </div>
+
+  <h3>Steps</h3>
+  <table>
+    <thead><tr><th>Step</th><th>Action</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td>1. Feature freeze</td><td>No new feature merges to <code>develop</code>. Only bug fixes.</td><td>Project Manager</td></tr>
+      <tr><td>2. Release branch</td><td>Create <code>release/vX.Y.Z</code> from <code>develop</code>.</td><td>DevOps</td></tr>
+      <tr><td>3. QA testing</td><td>Full regression suite. QA signs off on release checklist document.</td><td>QA Agent</td></tr>
+      <tr><td>4. Changelog</td><td>Auto-generate from conventional commits. Review and edit for clarity.</td><td>Product Owner</td></tr>
+      <tr><td>5. Version bump</td><td>Update version in <code>version.go</code>, <code>package.json</code>, Docker tags.</td><td>DevOps</td></tr>
+      <tr><td>6. Tag</td><td>Create annotated git tag: <code>git tag -a vX.Y.Z -m "Release vX.Y.Z"</code></td><td>DevOps</td></tr>
+      <tr><td>7. Build &amp; publish</td><td>Docker images built, scanned, pushed to registry.</td><td>CI Pipeline</td></tr>
+      <tr><td>8. Deploy staging</td><td>Deploy to staging. Run E2E + SIP tests against staging.</td><td>CI Pipeline</td></tr>
+      <tr><td>9. Deploy production</td><td>Blue-green or rolling deploy to production.</td><td>DevOps (manual trigger)</td></tr>
+      <tr><td>10. Architecture docs</td><td>Architecture docs version-pinned to this release.</td><td>Architect</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Milestones</h3>
+  <table>
+    <thead><tr><th>Milestone</th><th>Target</th><th>Criteria</th></tr></thead>
+    <tbody>
+      <tr><td>Alpha</td><td>Week 14</td><td>Core APIs working, basic UI rendering, single trunk type, dev-only deployment</td></tr>
+      <tr><td>Beta</td><td>Week 22</td><td>All trunk types, CDR, monitoring, RBAC, multi-tenant, staging deployment</td></tr>
+      <tr><td>RC (Release Candidate)</td><td>Week 30</td><td>Full feature set, performance targets met, security audit passed, production-ready</td></tr>
+      <tr><td>GA (General Availability)</td><td>Week 35</td><td>Documentation complete, operator training done, SLA commitments possible</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Release Checklist</h3>
+  <div class="rule-group">
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">All CI checks pass on the release branch</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">No open P0 or P1 bugs for this milestone</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">E2E test suite passes on staging</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">SIPp regression suite passes</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">Security scan: no critical/high CVEs</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">CHANGELOG.md updated</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">OpenAPI spec matches implementation</div></div>
+    <div class="rule"><span class="icon must">&#9679;</span><div class="text">QA agent signs off on release checklist</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text">Load test results within target thresholds</div></div>
+    <div class="rule"><span class="icon should">&#9679;</span><div class="text">Runbooks updated for any new operational procedures</div></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="doc-footer">
+  <p><strong>HiperTel SBC</strong> — Development Standards v1.0</p>
+  <p>These standards are mandatory for all contributors. Violations block merge.<br>
+  To propose a change to these standards, follow the Architecture Change Control process (Section 9).</p>
+  <p style="margin-top:0.75rem">hipertel-sbc organization &middot; github.com/hipertel-sbc</p>
+</footer>
+
+</div>
+</body>
+</html>
