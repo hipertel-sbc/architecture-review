@@ -722,15 +722,15 @@ services:
       - engine-config:/etc/hipertel
       - go-cache:/root/.cache/go-build
     environment:
-      HYPERTEL_ENV: "development"
-      HYPERTEL_LOG_LEVEL: "debug"
-      HYPERTEL_DB_URL: "postgres://hipertel:hipertel@pgbouncer:6432/hipertel?sslmode=disable"
-      HYPERTEL_REDIS_URL: "redis://redis:6379/0"
-      HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
-      HYPERTEL_ZITADEL_JWT_ISSUER: "http://localhost:8080"
-      HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
-      HYPERTEL_LICENSE_MODE: "development"
-      HYPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
+      HIPERTEL_ENV: "development"
+      HIPERTEL_LOG_LEVEL: "debug"
+      HIPERTEL_DB_URL: "postgres://hipertel:hipertel@pgbouncer:6432/hipertel?sslmode=disable"
+      HIPERTEL_REDIS_URL: "redis://redis:6379/0"
+      HIPERTEL_ZITADEL_URL: "http://zitadel:8080"
+      HIPERTEL_ZITADEL_JWT_ISSUER: "http://localhost:8080"
+      HIPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
+      HIPERTEL_LICENSE_MODE: "development"
+      HIPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
     depends_on:
       pgbouncer:
         condition: service_healthy

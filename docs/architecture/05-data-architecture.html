@@ -787,7 +787,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <h3>3.3 CDR Table — The Critical High-Volume Table</h3>
 
 <pre class="d">
-<span class="r">── CDRs — PARTITIONED BY MONTH ──</span>
+<span class="r">── CDRs — PARTITIONED BY DAY ──</span>
 <span class="g">cdrs</span>  <span class="r">PARTITIONED BY RANGE (start_time)</span>
   id                 UUID        DEFAULT gen_random_uuid()
   tenant_id          UUID        NOT NULL
@@ -848,9 +848,9 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   INDEX: (disconnect_code) WHERE disconnect_code >= 400
 
 <span class="a">  -- Auto-create daily partitions:</span>
-<span class="a">  -- cdrs_2026_12, cdrs_2027_01, cdrs_2027_02, ...</span>
+<span class="a">  -- cdrs_2027_01_15, cdrs_2027_01_16, cdrs_2027_01_17, ...</span>
 <span class="a">  -- Managed by pg_partman extension or Go background worker</span>
-<span class="a">  -- Retention: DROP partition after configurable months (default 24)</span>
+<span class="a">  -- Retention: DROP partition after configurable days (default 365)</span>
 </pre>
 
 <h3>3.4 M3 — Interconnect Management (9 tables)</h3>
@@ -1857,11 +1857,11 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   CREATE TABLE cdrs (...) PARTITION BY RANGE (start_time);
   SELECT partman.create_parent('public.cdrs', 'start_time', 'native', 'daily');
 
-  Retention: configurable per tenant (default 24 months)
-  → DROP PARTITION cdrs_2025_01;  (instant, no vacuum needed)
+  Retention: configurable per tenant (default 365 days)
+  → DROP PARTITION cdrs_2025_01_15;  (instant, no vacuum needed)
 
   At 10K calls/sec × 86400 sec/day = 864M CDRs/day
-  Monthly partition: ~26B rows → partition pruning eliminates 23/24 partitions
+  Daily partition: ~864M rows → partition pruning eliminates 364/365 partitions
 
 <span class="g">2. RATE DECK OPTIMIZATION</span>
 ──────────────────────────
