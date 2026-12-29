@@ -57,7 +57,8 @@
 |-----------|-----------|---------|---------|---------|
 | Containers | Docker | Latest | Apache-2.0 | All component containerization |
 | Orchestration (dev/lab) | Docker Compose | Latest | Apache-2.0 | Multi-container deployment (dev/lab only) |
-| Orchestration (prod) | systemd + hipertel CLI | Latest | — | On-prem production: systemd units with dependency ordering, hipertel CLI for rolling upgrades |
+| Orchestration (prod) | k3s | Latest | Apache-2.0 | Unified lightweight Kubernetes for on-prem and cloud (ADR-016). hipertel CLI wraps all k3s operations. |
+| Orchestration (fallback) | systemd + hipertel CLI | Latest | — | Appliance-mode fallback for air-gapped/policy-restricted environments (ADR-013). Tested quarterly. |
 | CI/CD | GitHub Actions | — | — | Build, test, deploy pipeline |
 | Reverse Proxy | Nginx | Latest | BSD-2 | TLS termination, path routing |
 | HA (Network) | keepalived | Latest | GPL-2.0 | Virtual IP failover |
@@ -75,7 +76,7 @@
 | Material UI | Same issues as Ant Design |
 | Grafana (customer-facing) | Customers need unified portal, not separate URLs |
 | Prometheus AlertManager (standalone/customer-facing) | Runs headless only — portal is the customer UI. Go engine adds SBC-specific semantics. See v1 scope doc Section 5. |
-| Kubernetes | Overkill for on-prem deployments, Docker Compose sufficient |
+| Full Kubernetes (EKS/GKE/AKS) | k3s chosen instead (ADR-016) — full k8s distributions carry unnecessary overhead for single-product SBC deployments |
 | Kamailio | Less B2BUA capability than OpenSIPS for SBC use case |
 | FreeSWITCH | Class 5 oriented, overkill for SBC |
 | MySQL (for SBC) | No RLS, GPL licensing risk for on-prem, no JSONB |

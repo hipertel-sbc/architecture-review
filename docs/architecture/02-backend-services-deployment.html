@@ -404,7 +404,7 @@ type CDRService interface {
 <h4>Dependencies</h4>
 <ul>
 <li><strong>Filesystem</strong>: Reads flat-file CDRs from db_flatstore spool directory (OpenSIPS acc module output)</li>
-<li><strong>PostgreSQL</strong>: <code>cdrs</code> table (monthly partitioned via pg_partman), <code>rate_decks</code>, <code>rates</code> for rating</li>
+<li><strong>PostgreSQL</strong>: <code>cdrs</code> table (daily partitioned via pg_partman), <code>rate_decks</code>, <code>rates</code> for rating</li>
 <li><strong>Routing Service</strong>: Rate deck lookup for CDR rating</li>
 <li><strong>Notification Service</strong>: Triggers alerts on CDR anomalies (spike detection, zero-duration bursts)</li>
 </ul>
@@ -414,7 +414,7 @@ type CDRService interface {
 <tbody>
 <tr><td><code>cdr.batch_size</code></td><td>100</td><td>Number of CDRs to process per batch from flat-file spool</td></tr>
 <tr><td><code>cdr.poll_interval</code></td><td>500ms</td><td>Redis RPOP polling interval</td></tr>
-<tr><td><code>cdr.partition_months_ahead</code></td><td>3</td><td>Create partitions this many months in advance</td></tr>
+<tr><td><code>cdr.partition_days_ahead</code></td><td>90</td><td>Create partitions this many days in advance</td></tr>
 <tr><td><code>cdr.retention_months</code></td><td>24</td><td>Detach and archive partitions older than this</td></tr>
 <tr><td><code>cdr.radius.enabled</code></td><td>false</td><td>Enable RADIUS CDR export</td></tr>
 <tr><td><code>cdr.radius.server</code></td><td>—</td><td>RADIUS server address</td></tr>
@@ -969,7 +969,7 @@ Cross-realm bridging: public↔private (NAT traversal)
 <!-- ======================================================================= -->
 <h2 id="s5">5. PostgreSQL Architecture</h2>
 
-<p>PostgreSQL 16 serves as the primary persistent data store with 81 tables across 8 modules. High availability is provided by Patroni (3-node cluster), connection pooling by PgBouncer (transaction mode), multi-tenancy by Row Level Security (RLS), and CDR history by monthly partitioning via pg_partman.</p>
+<p>PostgreSQL 16 serves as the primary persistent data store with 81 tables across 8 modules. High availability is provided by Patroni (3-node cluster), connection pooling by PgBouncer (transaction mode), multi-tenancy by Row Level Security (RLS), and CDR history by daily partitioning via pg_partman.</p>
 
 <h3>5.1 Patroni Cluster (3-Node)</h3>
 <pre class="d">

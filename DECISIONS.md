@@ -91,7 +91,7 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Document:** [hipertel-sbc-v1-scope.html](plans/hipertel-sbc-v1-scope.html)
 
 ## ADR-013: systemd + CLI Orchestration Replaces Compose Deployment
-**Status:** Accepted  
+**Status:** Accepted (Superseded by ADR-016 for primary deployment; retained as appliance-mode fallback)  
 **Date:** 2026-12-28  
 **Supersedes:** ADR-008 (deployment section)  
 **Decision:** On-prem production deployment uses systemd service units with explicit start ordering, managed by the `hipertel` CLI tool for upgrades, health checks, and rollback. Docker Compose is demoted to development/lab use only.  
@@ -113,3 +113,17 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Decision:** v1.0 ships 7 core features: (1) trunk management, (2) routing engine, (3) security/firewall, (4) CDR pipeline, (5) monitoring with Alertmanager, (6) single-site HA (3-node minimum), (7) management portal + CLI. One edition (Core), 34 screens, ~36 database tables. Target: 7–8 months (accounting for HA hardening buffer and soak-fix-resoak cycle). Multi-site federation, AI copilot, Enterprise/Carrier editions, recording with SIPREC, WebRTC gateway, advanced analytics (ClickHouse), white-labeling, and SaaS multi-tenancy are deferred to v1.5/v2.  
 **Rationale:** 210 features across 93 screens and 8 modules is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA — that is what carriers buy. Everything else is differentiator, not table stakes. Ship-everything v1 plans in telecom end one way: GA slips, and the SIP core — the only part customers actually purchase — gets squeezed by portal work. The 72-hour soak test, interop validation, and failover drills in the GA gate checklist require a hardening buffer that a 6-month timeline does not provide; 7–8 months is the honest estimate.  
 **Document:** [hipertel-sbc-v1-scope.html](plans/hipertel-sbc-v1-scope.html)
+
+## ADR-016: k3s Unified Container Runtime
+**Status:** Accepted  
+**Date:** 2026-12-29  
+**Supersedes:** ADR-013 (deployment section — systemd retained as appliance-mode fallback)  
+**Decision:** Use k3s (lightweight Kubernetes) as the unified container orchestration runtime for all deployment targets — on-premises, cloud/SaaS, and development. The `hipertel` CLI wraps all k3s operations so customers never interact with Kubernetes directly. Docker images are the single packaging format; k3s is the single orchestration mechanism.  
+**Rationale:** Maintaining two deployment paths (systemd for on-prem, Kubernetes for SaaS) doubles testing, doubles upgrade procedures, and creates drift. k3s provides a single-binary Kubernetes distribution that installs in 30 seconds, runs on 3 nodes with ~2 GB RAM overhead, and supports the same Helm charts and manifests as full Kubernetes. The customer sees `hipertel deploy`, `hipertel scale`, `hipertel upgrade` — the same commands everywhere. The dual-path cost recorded in ADR-013 is eliminated.  
+**Key constraints:**
+- OpenSIPS and RTPEngine run as host-network pods — never behind kube-proxy/CNI NAT
+- RTPEngine kernel module loaded via init-container (DKMS + modprobe pattern, same as NVIDIA/Cilium)
+- Media nodes are a dedicated node pool with node selector `hipertel.io/role: media`
+- PostgreSQL managed by Patroni operator (CloudNativePG/Zalando), not cloud-managed DB
+- Appliance-mode fallback: for environments that cannot run k3s (air-gapped, policy-restricted), systemd deployment (ADR-013) remains supported as a secondary path, tested quarterly  
+**Document:** [10-devops-infrastructure.html](docs/architecture/10-devops-infrastructure.html), [hipertel-sbc-rtpengine-pool.md](docs/architecture/hipertel-sbc-rtpengine-pool.md)

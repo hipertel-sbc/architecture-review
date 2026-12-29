@@ -933,12 +933,12 @@ td.p{color:var(--p);font-weight:600}
 <tr><td><code>portal</code></td><td>node:alpine (build) → nginx:alpine (serve)</td><td>3000 (internal)</td><td>React micro-frontend shell + modules</td><td>Stateless, multiple replicas</td></tr>
 <tr><td><code>go-engine</code></td><td>golang:alpine (build) → scratch/distroless</td><td>9000 (API), 9001 (gRPC)</td><td>Go routing engine + API</td><td>Rolling restart, graceful drain</td></tr>
 <tr><td><code>opensips</code></td><td>Custom (opensips:3.5)</td><td>5060 (UDP/TCP), 5061 (TLS)</td><td>SIP signaling, B2BUA</td><td>Active-standby (keepalived VIP)</td></tr>
-<tr><td><code>rtpengine</code></td><td>Custom (rtpengine:latest)</td><td>UDP range (10000-60000)</td><td>RTP relay, media proxy</td><td>Follows OpenSIPS (same VIP)</td></tr>
+<tr><td><code>rtpengine</code></td><td>Custom (rtpengine:latest)</td><td>UDP range (20000-60000)</td><td>RTP relay, media proxy</td><td>Follows OpenSIPS (same VIP)</td></tr>
 <tr><td><code>postgresql</code></td><td>postgres:16-alpine</td><td>5432 (internal)</td><td>Primary data store</td><td>Patroni (auto-failover)</td></tr>
 <tr><td><code>pgbouncer</code></td><td>pgbouncer:latest</td><td>6432 (internal)</td><td>Connection pooling</td><td>Follows Patroni leader</td></tr>
 <tr><td><code>redis</code></td><td>redis:7-alpine</td><td>6379 (internal)</td><td>Cache, session state, pub/sub</td><td>Redis Sentinel (auto-failover)</td></tr>
 <tr><td><code>zitadel</code></td><td>ghcr.io/zitadel/zitadel</td><td>8080 (internal)</td><td>Authentication engine</td><td>Stateless, shared DB with Patroni</td></tr>
-<tr><td><code>zitadel-db</code></td><td>cockroachdb (or PostgreSQL)</td><td>26257 (internal)</td><td>Zitadel's own database</td><td>CockroachDB cluster (or separate Patroni)</td></tr>
+<!-- zitadel-db removed: Zitadel uses a separate "zitadel" database within the Patroni-managed PostgreSQL cluster (no separate container) -->
 </tbody>
 </table>
 

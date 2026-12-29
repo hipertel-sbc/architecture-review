@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HiperTel SBC — DevOps, Infrastructure & Deployment Architecture</title>
-<meta name="claude:search" content="HiperTel SBC DevOps infrastructure: CI/CD pipeline design (GitHub Actions, 12-stage build), Docker architecture (18 containers with full specs), Docker Compose for dev/staging/production, provisioning engine (Ansible + SaaS API), HA for every component (OpenSIPS, PostgreSQL Patroni, Redis Sentinel, Zitadel, Nginx keepalived), multi-site deployment, monitoring (Prometheus/Grafana/Loki/Homer), database operations (goose migrations, pgBackRest), security hardening (mTLS, secrets management, container security), scaling strategy (CPS calculator), disaster recovery (RTO/RPO targets).">
+<meta name="claude:search" content="HiperTel SBC DevOps infrastructure: CI/CD pipeline design (GitHub Actions, 12-stage build), Docker architecture (containers with full specs, host networking for OpenSIPS/RTPEngine), Docker Compose for dev/staging/production, systemd for production orchestration, provisioning engine (Ansible + SaaS API), HA for every component (OpenSIPS, PostgreSQL Patroni, Redis Sentinel, Zitadel via Patroni, Nginx keepalived, Alertmanager headless per ADR-014), multi-site deployment, monitoring (Prometheus/Alertmanager/Grafana/Loki/Homer), database operations (goose migrations, pgBackRest, daily CDR partitioning), security hardening (mTLS, nftables firewall, secrets management, container security), DKMS kernel module for RTPEngine, scaling strategy (CPS calculator), disaster recovery (RTO/RPO targets).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -460,7 +460,7 @@ hipertel-sbc/
 <tr>
   <td><strong>rtpengine</strong></td>
   <td>debian:bookworm-slim</td>
-  <td>2223 (ng protocol), 10000-60000/udp (RTP range)</td>
+  <td>2223 (ng protocol), 20000-60000/udp (RTP range)</td>
   <td>2-8 CPU / 1-4GB</td>
   <td>echo "ping" | nc -u localhost 2223</td>
   <td>unless-stopped</td>
@@ -529,14 +529,7 @@ hipertel-sbc/
   <td>GET /debug/healthz :8080</td>
   <td>unless-stopped</td>
 </tr>
-<tr>
-  <td><strong>zitadel-db</strong></td>
-  <td>postgres:17-bookworm</td>
-  <td>5433 (non-standard to avoid clash)</td>
-  <td>1 CPU / 512MB</td>
-  <td>pg_isready -U zitadel -p 5433</td>
-  <td>unless-stopped</td>
-</tr>
+<!-- zitadel-db removed: Zitadel uses the Patroni cluster (separate schema in same PostgreSQL) -->
 <tr>
   <td><strong>nginx</strong></td>
   <td>nginx:1.27-alpine</td>
@@ -601,7 +594,7 @@ hipertel-sbc/
 <tr><td><strong>postgresql-replica</strong></td><td>pg-replica-data</td><td>/var/lib/postgresql/data</td><td>Replica data</td></tr>
 <tr><td><strong>etcd</strong></td><td>etcd-data</td><td>/etcd-data</td><td>etcd consensus state</td></tr>
 <tr><td><strong>redis-primary</strong></td><td>redis-data</td><td>/data</td><td>Redis AOF + RDB persistence</td></tr>
-<tr><td><strong>zitadel-db</strong></td><td>zitadel-pg-data</td><td>/var/lib/postgresql/data</td><td>Zitadel database</td></tr>
+<!-- zitadel-db removed: Zitadel uses the Patroni cluster -->
 <tr><td><strong>prometheus</strong></td><td>prometheus-data</td><td>/prometheus</td><td>Metrics storage (15-day retention)</td></tr>
 <tr><td><strong>grafana</strong></td><td>grafana-data</td><td>/var/lib/grafana</td><td>Dashboards, data sources</td></tr>
 <tr><td><strong>loki</strong></td><td>loki-data</td><td>/loki</td><td>Log chunks + index</td></tr>
@@ -618,7 +611,7 @@ hipertel-sbc/
 
 <span class="w">sip-net</span> (bridge, external access)
   ├── opensips         ← SIP traffic (5060/5061)
-  ├── rtpengine        ← RTP media (10000-60000/udp)
+  ├── rtpengine        ← RTP media (20000-60000/udp, host-network mode)
   └── hipertel-engine  ← OpenSIPS calls Go REST API
 
 <span class="w">web-net</span> (bridge, external access via nginx only)
@@ -635,7 +628,7 @@ hipertel-sbc/
   ├── etcd
   ├── redis-primary
   ├── redis-sentinel
-  ├── zitadel-db
+  ├── alertmanager
   └── hipertel-engine  ← Connects to all data stores
 
 <span class="w">monitoring-net</span> (bridge, internal only)
@@ -696,12 +689,12 @@ services:
       dockerfile: deploy/docker/Dockerfile.rtpengine
     ports:
       - "2223:2223/udp"
-      - "10000-10100:10000-10100/udp"    # Reduced range for dev
+      - "20000-20100:20000-20100/udp"    # Reduced range for dev
     environment:
       TABLE: "0"
       INTERFACES: "internal/0.0.0.0;external/0.0.0.0"
-      PORT_MIN: "10000"
-      PORT_MAX: "10100"
+      PORT_MIN: "20000"
+      PORT_MAX: "20100"
       LOG_LEVEL: "6"
     cap_add:
       - NET_ADMIN
@@ -838,29 +831,14 @@ services:
       timeout: 3s
       retries: 5
 
-  <span class="w"># ─── AUTH LAYER ──────────────────────────────────────────────</span>
-
-  zitadel-db:
-    image: postgres:17-bookworm
-    volumes:
-      - zitadel-pg-data:/var/lib/postgresql/data
-    environment:
-      POSTGRES_DB: zitadel
-      POSTGRES_USER: zitadel
-      POSTGRES_PASSWORD: zitadel_dev
-    networks: [data-net]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zitadel"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+  <span class="w"># ─── AUTH LAYER (Zitadel uses shared PostgreSQL — separate "zitadel" schema) ──</span>
 
   zitadel:
     image: ghcr.io/zitadel/zitadel:v2.65-amd64
     ports:
       - "8080:8080"
     environment:
-      ZITADEL_DATABASE_POSTGRES_HOST: zitadel-db
+      ZITADEL_DATABASE_POSTGRES_HOST: postgresql
       ZITADEL_DATABASE_POSTGRES_PORT: "5432"
       ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
       ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
@@ -877,7 +855,7 @@ services:
       ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Admin123!"
     command: start-from-init --masterkeyFromEnv --tlsMode disabled
     depends_on:
-      zitadel-db:
+      postgresql:
         condition: service_healthy
     networks: [web-net, data-net]
     healthcheck:
@@ -917,7 +895,6 @@ services:
 volumes:
   pg-data:
   redis-data:
-  zitadel-pg-data:
   prometheus-data:
   grafana-data:
   engine-config:
@@ -955,26 +932,16 @@ services:
 
   opensips:
     image: ghcr.io/hipertel/sbc/opensips:${VERSION}
-    ports:
-      - "${SIP_IP}:5060:5060/udp"
-      - "${SIP_IP}:5060:5060/tcp"
-      - "${SIP_IP}:5061:5061/tcp"
+    <span class="g">network_mode: host</span>              <span class="a">← MUST use host networking: NAT breaks SIP Via/Contact headers</span>
     volumes:
       - /etc/hipertel/opensips/:/etc/opensips/:ro
       - /etc/hipertel/tls/sip/:/etc/opensips/tls/:ro
     environment:
-      OPENSIPS_MI_IP: "0.0.0.0"
+      OPENSIPS_MI_IP: "127.0.0.1"
       OPENSIPS_MI_PORT: "8888"
-      ENGINE_API_URL: "http://hipertel-engine:9000"
-      DB_URL: "postgres://opensips:${DB_OPENSIPS_PASS}@pgbouncer:6432/hipertel"
+      ENGINE_API_URL: "http://127.0.0.1:9000"
+      DB_URL: "postgres://opensips:${DB_OPENSIPS_PASS}@127.0.0.1:6432/hipertel"
       LISTEN_ADVERTISE: "${SIP_PUBLIC_IP}"
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
-    networks:
-      sip-net:
-        ipv4_address: ${OPENSIPS_IP}
-      data-net:
     deploy:
       resources:
         limits:
@@ -992,21 +959,19 @@ services:
 
   rtpengine:
     image: ghcr.io/hipertel/sbc/rtpengine:${VERSION}
-    ports:
-      - "${MEDIA_IP}:2223:2223/udp"
-      - "${MEDIA_IP}:10000-60000:10000-60000/udp"
+    <span class="g">network_mode: host</span>              <span class="a">← MUST use host networking: kernel-forwarding (--table=0) needs raw sockets</span>
     volumes:
       - /var/spool/hipertel/recordings/:/var/spool/rtpengine/
+      - /lib/modules:/lib/modules:ro             <span class="a">← for xt_RTPENGINE kernel module (DKMS)</span>
     environment:
-      TABLE: "0"
+      TABLE: "0"                                  <span class="a">← kernel-space forwarding (requires xt_RTPENGINE module)</span>
       INTERFACES: "internal/${MEDIA_INTERNAL_IP};external/${MEDIA_IP}"
-      PORT_MIN: "10000"
+      PORT_MIN: "20000"
       PORT_MAX: "60000"
       RECORDING_DIR: "/var/spool/rtpengine/"
       LOG_LEVEL: "5"
     cap_add:
       - NET_ADMIN
-    networks: [sip-net]
     deploy:
       resources:
         limits:
@@ -1041,20 +1006,20 @@ services:
       - /etc/hipertel/engine/:/etc/hipertel/:ro
       - /etc/hipertel/tls/internal/:/etc/hipertel/tls/:ro
     environment:
-      HYPERTEL_ENV: "production"
-      HYPERTEL_LOG_LEVEL: "info"
-      HYPERTEL_LOG_FORMAT: "json"
-      HYPERTEL_DB_URL: "postgres://hipertel:${DB_PASS}@pgbouncer:6432/hipertel?sslmode=verify-full"
-      HYPERTEL_REDIS_URL: "redis://:${REDIS_PASS}@redis-primary:6379/0"
-      HYPERTEL_REDIS_SENTINEL_ADDRS: "redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379"
-      HYPERTEL_REDIS_SENTINEL_MASTER: "hipertel-master"
-      HYPERTEL_ZITADEL_URL: "http://zitadel:8080"
-      HYPERTEL_ZITADEL_JWT_ISSUER: "https://${AUTH_DOMAIN}"
-      HYPERTEL_OPENSIPS_MI_URL: "http://opensips:8888/mi"
-      HYPERTEL_LICENSE_FILE: "/etc/hipertel/license.key"
-      HYPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
-      HYPERTEL_SITE_ID: "${SITE_ID}"
-      HYPERTEL_CLUSTER_MODE: "ha"
+      HIPERTEL_ENV: "production"
+      HIPERTEL_LOG_LEVEL: "info"
+      HIPERTEL_LOG_FORMAT: "json"
+      HIPERTEL_DB_URL: "postgres://hipertel:${DB_PASS}@pgbouncer:6432/hipertel?sslmode=verify-full"
+      HIPERTEL_REDIS_URL: "redis://:${REDIS_PASS}@redis-primary:6379/0"
+      HIPERTEL_REDIS_SENTINEL_ADDRS: "redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379"
+      HIPERTEL_REDIS_SENTINEL_MASTER: "hipertel-master"
+      HIPERTEL_ZITADEL_URL: "http://zitadel:8080"
+      HIPERTEL_ZITADEL_JWT_ISSUER: "https://${AUTH_DOMAIN}"
+      HIPERTEL_OPENSIPS_MI_URL: "http://127.0.0.1:8888/mi"
+      HIPERTEL_LICENSE_FILE: "/etc/hipertel/license.key"
+      HIPERTEL_CASBIN_MODEL: "/etc/hipertel/model.conf"
+      HIPERTEL_SITE_ID: "${SITE_ID}"
+      HIPERTEL_CLUSTER_MODE: "ha"
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -1204,32 +1169,18 @@ services:
           memory: 64M
     restart: unless-stopped
 
-  <span class="w"># ─── AUTH LAYER ──────────────────────────────────────────────</span>
-
-  zitadel-db:
-    image: postgres:17-bookworm
-    volumes:
-      - /var/lib/hipertel/zitadel-pg/:/var/lib/postgresql/data/
-    environment:
-      POSTGRES_DB: zitadel
-      POSTGRES_USER: zitadel
-      POSTGRES_PASSWORD: "${ZITADEL_DB_PASS}"
-    networks: [data-net]
-    deploy:
-      resources:
-        limits:
-          cpus: '1'
-          memory: 512M
-    restart: unless-stopped
+  <span class="w"># ─── AUTH LAYER (Zitadel uses Patroni cluster — "zitadel" database) ──</span>
+  <span class="a"># No separate zitadel-db container. Zitadel's schema lives in the Patroni</span>
+  <span class="a"># cluster as a separate database, getting HA/backup/replication for free.</span>
 
   zitadel:
     image: ghcr.io/zitadel/zitadel:v2.65-amd64
     volumes:
       - /etc/hipertel/zitadel/:/etc/zitadel/:ro
     environment:
-      ZITADEL_DATABASE_POSTGRES_HOST: zitadel-db
+      ZITADEL_DATABASE_POSTGRES_HOST: patroni         <span class="a">← shared Patroni cluster</span>
       ZITADEL_DATABASE_POSTGRES_PORT: "5432"
-      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel     <span class="a">← separate database, same cluster</span>
       ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
       ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: "${ZITADEL_DB_PASS}"
       ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: verify-full
@@ -1237,9 +1188,7 @@ services:
       ZITADEL_EXTERNALPORT: "443"
       ZITADEL_EXTERNALSECURE: "true"
     command: start --masterkeyFromEnv --tlsMode external
-    depends_on:
-      zitadel-db:
-        condition: service_healthy
+    depends_on: [patroni]
     networks: [web-net, data-net]
     deploy:
       resources:
@@ -1282,6 +1231,22 @@ services:
         limits:
           cpus: '0.5'
           memory: 256M
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - /etc/hipertel/alertmanager/:/etc/alertmanager/:ro
+    command: >
+      --config.file=/etc/alertmanager/alertmanager.yml
+      --web.listen-address=:9093
+      --cluster.listen-address=
+    networks: [monitoring-net]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
     restart: unless-stopped
 
   loki:
@@ -1329,6 +1294,93 @@ networks:
 </pre>
 
 
+<h3>5.1 Production Orchestration — systemd (ADR-013)</h3>
+
+<p>On-premises production uses <strong>systemd</strong> to manage Docker containers, not Compose. Compose is for dev/lab only. Each container is a systemd unit with proper dependencies, restart policies, and journal logging. The Ansible provisioning playbook installs these units.</p>
+
+<pre class="d">
+<span class="h">SYSTEMD UNIT — OpenSIPS (host-network mode)</span>
+═════════════════════════════════════════════
+
+<span class="p"># /etc/systemd/system/hipertel-opensips.service</span>
+[Unit]
+Description=HiperTel SBC — OpenSIPS B2BUA
+After=docker.service hipertel-pgbouncer.service
+Requires=docker.service
+PartOf=hipertel.target
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/docker rm -f hipertel-opensips
+ExecStart=/usr/bin/docker run --rm \
+  --name hipertel-opensips \
+  <span class="g">--network host</span> \
+  --cap-add NET_BIND_SERVICE \
+  -v /etc/hipertel/opensips:/etc/opensips:ro \
+  -v /etc/hipertel/tls/sip:/etc/opensips/tls:ro \
+  --env-file /etc/hipertel/env/opensips.env \
+  ghcr.io/hipertel/sbc/opensips:${VERSION}
+ExecStop=/usr/bin/docker stop -t 30 hipertel-opensips
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=hipertel.target
+</pre>
+
+<pre class="d">
+<span class="h">DKMS — RTPENGINE KERNEL MODULE (xt_RTPENGINE)</span>
+═══════════════════════════════════════════════
+
+<span class="a">The kernel module enables in-kernel RTP forwarding (--table=0), bypassing</span>
+<span class="a">userspace for ~20× throughput. DKMS rebuilds it on every kernel upgrade.</span>
+
+<span class="g">Installation (via Ansible role: rtpengine-dkms):</span>
+  apt install dkms linux-headers-$(uname -r)
+  dkms add -m rtpengine -v ${VERSION}
+  dkms build -m rtpengine -v ${VERSION}
+  dkms install -m rtpengine -v ${VERSION}
+
+<span class="g">Verification:</span>
+  modprobe xt_RTPENGINE
+  lsmod | grep xt_RTPENGINE
+
+<span class="g">Health metric (Prometheus alert):</span>
+  <span class="r">rtpengine_kernel_forwarding_active == 0</span>  → CRITICAL
+  <span class="a">If sessions fall to userspace, capacity drops ~20×. Page immediately.</span>
+
+<span class="g">Kernel upgrade survival:</span>
+  DKMS automatically rebuilds on apt upgrade linux-image-*.
+  Verify after every kernel update: systemctl restart hipertel-rtpengine
+</pre>
+
+<pre class="d">
+<span class="h">SYSTEMD TARGET — hipertel.target</span>
+═════════════════════════════════
+
+<span class="p"># /etc/systemd/system/hipertel.target</span>
+[Unit]
+Description=HiperTel SBC — All Services
+Wants=hipertel-opensips.service hipertel-rtpengine.service \
+      hipertel-engine.service hipertel-portal.service \
+      hipertel-nginx.service hipertel-patroni.service \
+      hipertel-etcd.service hipertel-pgbouncer.service \
+      hipertel-redis.service hipertel-redis-sentinel.service \
+      hipertel-zitadel.service hipertel-prometheus.service \
+      hipertel-alertmanager.service hipertel-grafana.service \
+      hipertel-loki.service hipertel-vector.service
+
+[Install]
+WantedBy=multi-user.target
+
+<span class="g">Operations:</span>
+  systemctl start hipertel.target      # Start all services
+  systemctl stop hipertel.target       # Stop all services
+  systemctl status 'hipertel-*'        # Status of all services
+  journalctl -u hipertel-opensips -f   # Follow OpenSIPS logs
+</pre>
+
+
 <!-- ═══════════════════════════════════════════════════════════════════ -->
 <h2 id="s6">6. Docker Compose — SaaS Multi-Tenant</h2>
 
@@ -1346,8 +1398,8 @@ networks:
   ├── DaemonSet: rtpengine (1 per node with RTP traffic)
   ├── StatefulSet: postgresql (Patroni operator, 3 nodes)
   ├── StatefulSet: redis (3 nodes, Sentinel)
-  ├── Deployment: zitadel (2 replicas)
-  ├── StatefulSet: zitadel-db (2 nodes)
+  ├── Deployment: zitadel (2 replicas, uses Patroni cluster)
+  ├── Deployment: alertmanager (1 replica, headless behind portal per ADR-014)
   ├── Deployment: prometheus (1 replica)
   ├── Deployment: grafana (1 replica)
   ├── StatefulSet: loki (3 nodes)
@@ -1601,7 +1653,7 @@ deploy/ansible/
 </tr>
 <tr>
   <td><strong>Zitadel</strong></td>
-  <td>Active-passive. Single Zitadel instance backed by its own PostgreSQL. For central HA, run Zitadel on the standby server as well (against replicated zitadel-db).</td>
+  <td>Active-passive. Zitadel uses the Patroni cluster (separate "zitadel" database). For HA, run Zitadel on both servers — the standby instance reads from the Patroni replica; on failover, Patroni promotes the replica and Zitadel follows automatically.</td>
   <td class="am">30-60 seconds (manual or scripted promotion)</td>
   <td class="g">Zero (PostgreSQL sync replication)</td>
   <td>Only one Zitadel writes to DB. Standby is read-only or stopped until promotion.</td>
@@ -1655,8 +1707,8 @@ deploy/ansible/
 │                        │              │                        │
 │ etcd (node 1)        ──┼────Raft─────┼── etcd (node 2)        │
 │                        │              │                        │
-│ Zitadel (ACTIVE)       │              │ Zitadel-DB (replica)   │
-│ Zitadel-DB (primary)   │              │ Zitadel (STANDBY)      │
+│ Zitadel (ACTIVE)       │              │ Zitadel (STANDBY)      │
+│ Alertmanager           │              │ Alertmanager (standby) │
 │                        │              │                        │
 │ Nginx (via VIP :443)   │              │ Nginx (standby)        │
 │ Portal (static files)  │              │ Portal (static files)  │
@@ -1814,7 +1866,9 @@ deploy/ansible/
 </tbody>
 </table>
 
-<h3>10.3 Alerting Rules</h3>
+<h3>10.3 Alerting — Prometheus → Alertmanager → Portal (ADR-014)</h3>
+
+<p>Alertmanager runs <strong>headless</strong> — no direct user access. The portal's alert screens (S-69..S-76) are the user-facing UI; they call the Alertmanager API to list, silence, and acknowledge alerts. Prometheus evaluates alerting rules and fires to Alertmanager, which deduplicates, groups, and routes notifications.</p>
 
 <table class="m">
 <thead><tr><th>Alert</th><th>Condition</th><th>Severity</th><th>Notify</th></tr></thead>
@@ -1953,16 +2007,16 @@ deploy/ansible/
 <h3>11.3 Partition Management</h3>
 
 <pre class="d">
-<span class="h">CDR TABLE PARTITIONING — pg_partman</span>
-════════════════════════════════════
+<span class="h">CDR TABLE PARTITIONING — pg_partman (DAILY)</span>
+═════════════════════════════════════════════
 
 <span class="g">Configuration:</span>
   SELECT partman.create_parent(
     p_parent_table := 'public.cdrs',
     p_control := 'created_at',
     p_type := 'range',
-    p_interval := '1 month',
-    p_premake := 3,            -- Create 3 future partitions
+    p_interval := '1 day',
+    p_premake := 7,            -- Create 7 future partitions (one week ahead)
     p_start_partition := '2026-01-01'
   );
 
@@ -1972,16 +2026,17 @@ deploy/ansible/
     $$SELECT partman.run_maintenance()$$
   );
 
-  -- Drop old partitions (retention: 12 months for on-prem, 6 months for SaaS)
+  -- Drop old partitions (retention: 365 days for on-prem, 180 days for SaaS)
   UPDATE partman.part_config
-  SET retention = '12 months',
+  SET retention = '365 days',
       retention_keep_table = false
   WHERE parent_table = 'public.cdrs';
 
-<span class="g">Expected partition sizes:</span>
-  100 CPS deployment: ~260M CDRs/month → ~50GB/partition
-  500 CPS deployment: ~1.3B CDRs/month → ~250GB/partition
+<span class="g">Expected partition sizes (daily):</span>
+  100 CPS deployment: ~8.6M CDRs/day → ~1.7GB/partition
+  500 CPS deployment: ~43M CDRs/day  → ~8.3GB/partition
   CDR archival: old partitions exported to Parquet before drop
+  <span class="a">Daily partitions enable faster pruning and smaller maintenance windows than monthly.</span>
 </pre>
 
 <h3>11.4 PostgreSQL Performance Tuning</h3>
@@ -2048,10 +2103,10 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
 <span class="w">Zone 1: SIP/Media (Public-facing)</span>
   Allowed inbound:
     SIP:   5060/udp, 5060/tcp, 5061/tcp  (from carrier IPs only, ACL)
-    RTP:   10000-60000/udp               (from anywhere, media addresses)
+    RTP:   20000-60000/udp               (from anywhere, media addresses)
   Allowed outbound:
     SIP:   5060/udp, 5060/tcp, 5061/tcp  (to carrier IPs)
-    RTP:   10000-60000/udp               (to anywhere)
+    RTP:   20000-60000/udp               (to anywhere)
 
 <span class="w">Zone 2: Management (Restricted)</span>
   Allowed inbound:
@@ -2160,7 +2215,8 @@ shared_preload_libraries = 'pg_stat_statements,pg_partman_bgw,pg_cron'
 
 <span class="g">✓ Network isolation:</span>
   Internal networks (data-net, monitoring-net) have internal: true
-  Only nginx exposes ports to the host
+  OpenSIPS and RTPEngine use host networking (required for SIP/RTP)
+  All other containers use Docker bridge networks; only nginx exposes management ports
 </pre>
 
 

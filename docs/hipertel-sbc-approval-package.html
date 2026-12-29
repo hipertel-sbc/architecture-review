@@ -810,6 +810,13 @@
           <td><span class="reviewer-badge devops">DevOps</span></td>
           <td><span class="doc-file">architecture/10-devops-infrastructure.html</span></td>
         </tr>
+        <tr>
+          <td>11</td>
+          <td><span class="doc-name">RTPEngine Pool Management</span></td>
+          <td>Media node state machine (JOINING→ACTIVE→DRAINING→REMOVED), call-aware draining, k3s scaling flows, Prometheus metrics, OpenSIPS integration</td>
+          <td><span class="reviewer-badge sip">SIP/Telecom</span><span class="reviewer-badge devops">DevOps</span></td>
+          <td><span class="doc-file">architecture/hipertel-sbc-rtpengine-pool.md</span></td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -1158,9 +1165,9 @@
       <span class="adr-id">ADR-013</span>
       <div class="adr-content">
         <h4>Deployment &mdash; systemd + CLI Orchestration</h4>
-        <p>On-prem: systemd service units + hipertel CLI orchestrator. Docker Compose demoted to dev/lab only. Dual-path: systemd on-prem, K8s SaaS (v1.5+).</p>
+        <p>Appliance-mode fallback for air-gapped environments. Primary orchestration is now k3s (ADR-016). systemd path tested quarterly.</p>
       </div>
-      <span class="adr-status">Accepted</span>
+      <span class="adr-status">Superseded by ADR-016 (retained as fallback)</span>
     </div>
 
     <div class="adr-item">
@@ -1182,6 +1189,15 @@
     </div>
 
     <div class="adr-item">
+      <span class="adr-id">ADR-016</span>
+      <div class="adr-content">
+        <h4>k3s Unified Container Runtime</h4>
+        <p>k3s (lightweight Kubernetes) as unified orchestration for on-prem, cloud, and dev. Docker images are single packaging format. <code>hipertel</code> CLI wraps all k3s operations. OpenSIPS/RTPEngine run as host-network pods. Appliance-mode fallback: systemd (ADR-013) tested quarterly.</p>
+      </div>
+      <span class="adr-status">Accepted</span>
+    </div>
+
+    <div class="adr-item">
       <span class="adr-id">ADR-007</span>
       <div class="adr-content">
         <h4>UI Kit &mdash; Custom HiperTel Design System</h4>
@@ -1194,9 +1210,9 @@
       <span class="adr-id">ADR-008</span>
       <div class="adr-content">
         <h4>CI/CD &mdash; GitHub Actions + Docker</h4>
-        <p>GitHub Actions pipeline, Docker containers for all components, Docker Compose for deployment. No Kubernetes.</p>
+        <p>GitHub Actions pipeline, Docker containers for all components. k3s for orchestration (ADR-016), Compose for dev/lab only.</p>
       </div>
-      <span class="adr-status">Accepted</span>
+      <span class="adr-status">Accepted (deployment section superseded by ADR-016)</span>
     </div>
 
     <div class="adr-item">

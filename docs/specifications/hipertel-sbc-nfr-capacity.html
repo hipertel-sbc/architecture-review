@@ -392,7 +392,7 @@ tr:hover td { background: rgba(88,166,255,.03); }
   <tr><th>Tier</th><th>Storage</th><th>Retention</th><th>Query Latency</th><th>Purpose</th></tr>
   <tr>
     <td><span class="badge badge-green">HOT</span></td>
-    <td>PostgreSQL (NVMe SSD, partitioned by month)</td>
+    <td>PostgreSQL (NVMe SSD, partitioned by day)</td>
     <td class="target">90 days</td>
     <td class="target">&lt; 500 ms (indexed)</td>
     <td>Portal CDR search, real-time dashboards, billing reconciliation</td>
@@ -434,7 +434,7 @@ tr:hover td { background: rgba(88,166,255,.03); }
   <tr><td>CDR list with filters (date range, trunk, status)</td><td class="target">&lt; 500 ms</td><td>PostgreSQL (partition pruning + composite index)</td><td>Up to 10,000 rows returned, paginated</td></tr>
   <tr><td>ASR/ACD aggregation (last 24h)</td><td class="target">&lt; 2 seconds</td><td>PostgreSQL (pre-aggregated hourly table)</td><td>v1: hourly materialized view; v1.5+: ClickHouse if P95 &gt; 2s</td></tr>
   <tr><td>Trend report (30 days, per carrier)</td><td class="target">&lt; 3 seconds</td><td>PostgreSQL (daily aggregates, partition pruning)</td><td>v1: pre-aggregated daily table; v1.5+: ClickHouse columnar scan</td></tr>
-  <tr><td>Financial reconciliation (full month)</td><td class="target">&lt; 10 seconds</td><td>PostgreSQL (monthly partition scan)</td><td>v1: scan single partition; v1.5+: ClickHouse if volume exceeds threshold</td></tr>
+  <tr><td>Financial reconciliation (full month)</td><td class="target">&lt; 10 seconds</td><td>PostgreSQL (daily partition scan)</td><td>v1: scan single partition; v1.5+: ClickHouse if volume exceeds threshold</td></tr>
 </table>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->

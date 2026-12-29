@@ -1870,11 +1870,8 @@ services:
     networks:
       - internal                  # Isolated network
 
-  <span class="p">zitadel-db:</span>                   # Zitadel's PostgreSQL schema
-    expose:
-      - "5432"                    # Internal only
-    networks:
-      - internal
+  # zitadel-db removed: Zitadel uses a separate "zitadel" database
+  # within the Patroni-managed PostgreSQL cluster (no separate container).
 
 networks:
   internal:

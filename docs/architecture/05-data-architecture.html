@@ -847,7 +847,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
   INDEX: (dst_carrier_id, start_time DESC)
   INDEX: (disconnect_code) WHERE disconnect_code >= 400
 
-<span class="a">  -- Auto-create monthly partitions:</span>
+<span class="a">  -- Auto-create daily partitions:</span>
 <span class="a">  -- cdrs_2026_12, cdrs_2027_01, cdrs_2027_02, ...</span>
 <span class="a">  -- Managed by pg_partman extension or Go background worker</span>
 <span class="a">  -- Retention: DROP partition after configurable months (default 24)</span>
@@ -1329,7 +1329,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tbody>
 <tr><td><strong>M1 Core SBC</strong></td><td>20</td><td>audit_log</td><td>audit_log — config change history</td></tr>
 <tr><td><strong>M2 Routing Engine</strong></td><td>19</td><td>notification_log</td><td>rate_deck_entries — millions of prefix/rate rows</td></tr>
-<tr><td><strong>CDRs (shared)</strong></td><td>1</td><td>cdrs (monthly)</td><td>cdrs — the highest-volume table in the system</td></tr>
+<tr><td><strong>CDRs (shared)</strong></td><td>1</td><td>cdrs (daily)</td><td>cdrs — the highest-volume table in the system</td></tr>
 <tr><td><strong>M3 Interconnect</strong></td><td>9</td><td>—</td><td>cdr_reconciliation_results</td></tr>
 <tr><td><strong>M4 Financial</strong></td><td>6</td><td>—</td><td>invoice_line_items</td></tr>
 <tr><td><strong>M5 Recording</strong></td><td>5</td><td>—</td><td>recordings — metadata for stored audio</td></tr>
@@ -1851,11 +1851,11 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 
 <span class="g">1. CDR TABLE PARTITIONING</span>
 ─────────────────────────
-  Strategy: RANGE on start_time, monthly partitions
-  Managed by: pg_partman extension (auto-create 3 months ahead)
+  Strategy: RANGE on start_time, daily partitions
+  Managed by: pg_partman extension (auto-create 90 days ahead)
 
   CREATE TABLE cdrs (...) PARTITION BY RANGE (start_time);
-  SELECT partman.create_parent('public.cdrs', 'start_time', 'native', 'monthly');
+  SELECT partman.create_parent('public.cdrs', 'start_time', 'native', 'daily');
 
   Retention: configurable per tenant (default 24 months)
   → DROP PARTITION cdrs_2025_01;  (instant, no vacuum needed)

@@ -696,7 +696,7 @@ nav.toc .toc-num {
   <div class="adr-header">
     <span class="adr-number">ADR-013</span>
     <span class="adr-title">Deployment — systemd + CLI Orchestration</span>
-    <span class="adr-badge badge-accepted">Accepted</span>
+    <span class="adr-badge badge-accepted">Accepted (Superseded by ADR-016; retained as appliance-mode fallback)</span>
   </div>
   <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">ADR-008 (deployment section)</div></div>
   <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
@@ -729,6 +729,20 @@ nav.toc .toc-num {
   <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">v1.0 ships 7 core features (trunks, routing, security/firewall, CDR, monitoring, single-site HA, management), one edition (Core), 34 screens, ~36 tables. Target: 8 months. Multi-site federation, AI copilot, Enterprise/Carrier editions, recording, and SaaS multi-tenancy deferred to v1.5/v2.</div></div>
   <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">210 features across 93 screens is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA. Ship-everything v1 plans in telecom end one way: GA slips and the SIP core gets squeezed by portal work.</div></div>
   <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">plans/hipertel-sbc-v1-scope.html</div></div>
+</div>
+
+<div class="adr-card" id="adr-016">
+  <div class="adr-header">
+    <span class="adr-number">ADR-016</span>
+    <span class="adr-title">k3s Unified Container Runtime</span>
+    <span class="adr-badge badge-accepted">Accepted</span>
+  </div>
+  <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">ADR-013 (deployment section — systemd retained as appliance-mode fallback)</div></div>
+  <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-29</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">Use k3s (lightweight Kubernetes) as the unified container orchestration runtime for all deployment targets — on-premises, cloud/SaaS, and development. Docker images are the single packaging format; k3s is the single orchestration mechanism. The <code>hipertel</code> CLI wraps all k3s operations.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">Two deployment paths (systemd for on-prem, Kubernetes for SaaS) doubles testing, upgrade procedures, and creates drift. k3s installs in 30 seconds, runs on 3 nodes with ~2 GB overhead, and supports the same Helm charts as full Kubernetes. OpenSIPS/RTPEngine run as host-network pods; RTPEngine kernel module loaded via init-container (DKMS + modprobe).</div></div>
+  <div class="adr-field"><div class="adr-field-label">Key Constraints</div><div class="adr-field-value">OpenSIPS/RTPEngine: host-network pods only. Media nodes: dedicated pool with <code>hipertel.io/role: media</code> selector. PostgreSQL: Patroni operator (not cloud-managed). Appliance-mode fallback: systemd (ADR-013) tested quarterly for air-gapped environments.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">docs/architecture/10-devops-infrastructure.html, docs/architecture/hipertel-sbc-rtpengine-pool.md</div></div>
 </div>
 
 <div class="legend">
