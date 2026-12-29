@@ -125,5 +125,5 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 - RTPEngine kernel module loaded via init-container (DKMS + modprobe pattern, same as NVIDIA/Cilium)
 - Media nodes are a dedicated node pool with node selector `hipertel.io/role: media`
 - PostgreSQL managed by Patroni operator (CloudNativePG/Zalando), not cloud-managed DB
-- Appliance-mode fallback: for environments that cannot run k3s (air-gapped, policy-restricted), systemd deployment (ADR-013) remains supported as a secondary path, tested quarterly  
+- Appliance-mode fallback: for environments that cannot run k3s (air-gapped, policy-restricted), systemd deployment (ADR-013) remains supported as a **single-node, non-HA appliance mode only** — no Patroni, no multi-node pool management, no rolling upgrades. This narrows the test matrix to one topology. Maintaining this fallback costs roughly one sprint per year (~2 weeks) for quarterly testing and compatibility fixes — a real recurring cost, explicitly budgeted.  
 **Document:** [10-devops-infrastructure.html](docs/architecture/10-devops-infrastructure.html), [hipertel-sbc-rtpengine-pool.md](docs/architecture/hipertel-sbc-rtpengine-pool.md)

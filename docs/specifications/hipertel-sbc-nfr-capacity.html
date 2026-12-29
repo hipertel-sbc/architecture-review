@@ -234,7 +234,7 @@ tr:hover td { background: rgba(88,166,255,.03); }
 
 <table>
   <tr><th>Metric</th><th>Target</th><th>Notes</th></tr>
-  <tr><td><strong>CDR Write Rate</strong></td><td class="target">2,000 inserts/s sustained</td><td>Synchronous Postgres INSERT via prepared statement. Partitioned by month. At 800 CPS with 180s average call, steady-state CDR rate = 800 CDR/s</td></tr>
+  <tr><td><strong>CDR Write Rate</strong></td><td class="target">2,000 inserts/s sustained</td><td>Synchronous Postgres INSERT via prepared statement. Partitioned by day (daily partitions, 7-day premake, 365-day retention). At 800 CPS with 180s average call, steady-state CDR rate = 800 CDR/s</td></tr>
   <tr><td><strong>CDR Burst Write</strong></td><td class="num">5,000 inserts/s</td><td>Handles mass hangup events (carrier trunk failure, maintenance window)</td></tr>
   <tr><td><strong>REST API Throughput</strong></td><td class="target">1,000 req/s</td><td>Management API (trunk CRUD, route queries, dashboard metrics). Most reads served from Redis cache</td></tr>
   <tr><td><strong>API Latency (P95)</strong></td><td class="target">&lt; 50 ms</td><td>Excludes CDR search queries (see CDR query targets below)</td></tr>

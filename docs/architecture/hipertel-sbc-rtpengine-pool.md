@@ -39,7 +39,11 @@ When a media node joins or leaves the cluster, OpenSIPS's `rtpengine` module soc
                      │                                  │
                      ▼                                  │
 [new] ──► JOINING ──► ACTIVE ──► DRAINING ──► REMOVED ─┘
-                                                (re-join)
+                        │                      (re-join)
+                        │    health failure
+                        └──────────────────► REMOVED
+                             (dead-node
+                              short-circuit)
 ```
 
 | State | Description | Receives new calls? |
@@ -77,7 +81,8 @@ Triggered by: new node registration (manual or k8s auto-discovery).
 ### ACTIVE (steady state)
 
 - Engine health-checks every node every **10 seconds** via `ng-ping`.
-- If **3 consecutive pings fail** (30 seconds): auto-transition to DRAINING (assume node failure).
+- If **3 consecutive pings fail** (30 seconds): auto-transition to **REMOVED** (not DRAINING — a crashed node has nothing to drain; its CLI socket is unreachable, so the drain loop would poll a corpse for 2 hours). The engine removes the node from the socket set immediately, counts its sessions as lost (they are already dead or being recovered by the standby per NFR §2.3), and fires `RTPEngineNodeDown` as **Critical**. DRAINING is for **planned departures only** (operator command, upgrade, scale-down).
+- **Note:** The pool's 30-second health detection is a *capacity-management* mechanism, distinct from the <5-second media RTO in NFR §2.1 (which relies on OpenSIPS-side `ng-timeout` rerouting + standby takeover). The 30s number tells the engine the node is gone; the <5s number is how fast a *call in progress* recovers.
 - Per-node metrics collected every 10 seconds:
   - `sessions_total` — current active sessions
   - `sessions_kernel` — sessions in kernel forwarding mode
@@ -87,11 +92,12 @@ Triggered by: new node registration (manual or k8s auto-discovery).
 
 ### ACTIVE → DRAINING
 
-Triggered by one of:
+Triggered by one of (**planned departures only**):
 - **Operator command:** `hipertel media drain <node>` (planned maintenance).
-- **Health failure:** 3 consecutive ng-ping failures (node crash/network).
 - **Upgrade flow:** `hipertel upgrade` triggers rolling drain of media nodes.
 - **k3s scale-down:** engine receives pre-stop hook from pod lifecycle.
+
+> **Health failure does NOT trigger DRAINING.** A crashed node goes straight to REMOVED (see ACTIVE → REMOVED below).
 
 Steps:
 1. Engine marks node as `draining` in PostgreSQL:
@@ -109,6 +115,22 @@ Steps:
 - Engine logs warning: `drain timeout reached, 3 sessions forcibly terminated`.
 - Remaining sessions are force-closed (RTPEngine `delete` command per session).
 - Node transitions to REMOVED.
+
+### ACTIVE → REMOVED (health failure — dead-node short-circuit)
+
+Triggered by: 3 consecutive ng-ping failures (30 seconds — node crash or network partition).
+
+A crashed node's CLI socket is unreachable, so the drain loop cannot query session counts or force-close sessions. Polling a corpse for 2 hours wastes time and delays pool rebalancing.
+
+1. Engine detects 3 missed pings.
+2. Engine deletes row from `rtpengine_nodes` immediately:
+   ```sql
+   DELETE FROM rtpengine_nodes WHERE host = '10.0.1.5' AND port = 2223;
+   ```
+3. Engine sends MI `rtpengine_reload` to all OpenSIPS instances — node removed from socket set.
+4. Engine fires `RTPEngineNodeDown` alert (Critical severity).
+5. Engine logs: `media node 10.0.1.5:2223 removed from pool (health failure, sessions lost)`.
+6. Sessions that were on the dead node are already being recovered by OpenSIPS-side `ng-timeout` rerouting to surviving nodes (NFR §2.1, <5s media RTO) and standby takeover (NFR §2.3).
 
 ### DRAINING → REMOVED
 
@@ -228,7 +250,7 @@ hipertel upgrade media --rolling
 | Alert | Condition | Severity |
 |-------|-----------|----------|
 | `RTPEnginePoolDegraded` | `pool_size < 2` for 1 minute | Critical |
-| `RTPEngineNodeDown` | Node transitions to draining via health failure | Warning |
+| `RTPEngineNodeDown` | Node removed via health failure (dead-node short-circuit) | Critical |
 | `RTPEngineKernelFallback` | `kernel_ratio < 0.99` for 5 minutes | Critical |
 | `RTPEngineDrainTimeout` | Node draining > 2 hours | Warning |
 | `RTPEngineCapacityHigh` | `total_sessions / pool_capacity > 0.8` | Warning |
