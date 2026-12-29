@@ -187,7 +187,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
   </div>
   <table>
     <tr><th>Component</th><th>Language</th><th>Communication with GPL</th><th>GPL Risk</th></tr>
-    <tr><td>HiperTel Engine (21 services)</td><td>Go</td><td>REST/MI (HTTP/Unix socket) to OpenSIPS</td><td>None — socket IPC</td></tr>
+    <tr><td>HiperTel Engine (17 services)</td><td>Go</td><td>REST/MI (HTTP/Unix socket) to OpenSIPS</td><td>None — socket IPC</td></tr>
     <tr><td>HiperTel Portal</td><td>React/TypeScript</td><td>None — talks to Go engine only</td><td>None — no GPL contact</td></tr>
     <tr><td>HiperTel UI Kit</td><td>React/TypeScript</td><td>None — consumed by Portal</td><td>None — no GPL contact</td></tr>
     <tr><td>HiperTel CLI (<code>hipertel</code>)</td><td>Go</td><td>REST/MI to OpenSIPS</td><td>None — socket IPC</td></tr>
@@ -224,7 +224,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 │  │                                                                         │  │
 │  │  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  ┌─────────────┐  │  │
 │  │  │  Go Engine    │  │  React Portal│  │  UI Kit    │  │  CLI Tool   │  │  │
-│  │  │  (21 services)│  │  (SPA)       │  │  (npm pkg) │  │  (hipertel) │  │  │
+│  │  │  (17 services)│  │  (SPA)       │  │  (npm pkg) │  │  (hipertel) │  │  │
 │  │  │  BSD-3 (Go)   │  │  MIT (React) │  │  MIT       │  │  BSD-3 (Go) │  │  │
 │  │  └──────┬───────┘  └──────────────┘  └────────────┘  └──────┬──────┘  │  │
 │  │         │ REST/HTTP                                          │ REST    │  │

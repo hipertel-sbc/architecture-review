@@ -403,7 +403,7 @@ nav.toc .toc-num {
     <tr><td class="adr-id"><a href="#adr-012">012</a></td><td class="decision-title">Frontend — Code-Splitting (supersedes ADR-006)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-013">013</a></td><td class="decision-title">Deployment — systemd + CLI Orchestration (supersedes ADR-008 deployment)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
     <tr><td class="adr-id"><a href="#adr-014">014</a></td><td class="decision-title">Alerting — Alertmanager Headless (amends ADR-009)</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
-    <tr><td class="adr-id"><a href="#adr-015">015</a></td><td class="decision-title">Scope — v1 Core: 7 Features, 34 Screens, 8 Months</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
+    <tr><td class="adr-id"><a href="#adr-015">015</a></td><td class="decision-title">Scope — v1 Core: 7 Features, 42 Screens, 8 Months</td><td>2026-12-28</td><td><span class="adr-badge badge-accepted">Accepted</span></td></tr>
   </tbody>
 </table>
 
@@ -447,7 +447,7 @@ nav.toc .toc-num {
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Decision</div>
-    <div class="adr-field-value">Build the routing engine and API server as a single Go binary with 21 internal services communicating via gRPC.</div>
+    <div class="adr-field-value">Build the routing engine and API server as a single Go binary with 17 internal services communicating via gRPC.</div>
   </div>
   <div class="adr-field">
     <div class="adr-field-label">Rationale</div>
@@ -721,12 +721,12 @@ nav.toc .toc-num {
 <div class="adr-card" id="adr-015">
   <div class="adr-header">
     <span class="adr-number">ADR-015</span>
-    <span class="adr-title">Scope — v1 Core: 7 Features, 34 Screens, 8 Months</span>
+    <span class="adr-title">Scope — v1 Core: 7 Features, 42 Screens, 8 Months</span>
     <span class="adr-badge badge-accepted">Accepted</span>
   </div>
   <div class="adr-field"><div class="adr-field-label">Supersedes</div><div class="adr-field-value">Plans/01 (18-month timeline), Plans/03 (35-week plan)</div></div>
   <div class="adr-field"><div class="adr-field-label">Date</div><div class="adr-field-value">2026-12-28</div></div>
-  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">v1.0 ships 7 core features (trunks, routing, security/firewall, CDR, monitoring, single-site HA, management), one edition (Core), 34 screens, ~36 tables. Target: 8 months. Multi-site federation, AI copilot, Enterprise/Carrier editions, recording, and SaaS multi-tenancy deferred to v1.5/v2.</div></div>
+  <div class="adr-field"><div class="adr-field-label">Decision</div><div class="adr-field-value">v1.0 ships 7 core features (trunks, routing, security/firewall, CDR, monitoring, single-site HA, management), one edition (Core), 42 screens, ~36 tables. Target: 8 months. Multi-site federation, AI copilot, Enterprise/Carrier editions, recording, and SaaS multi-tenancy deferred to v1.5/v2.</div></div>
   <div class="adr-field"><div class="adr-field-label">Rationale</div><div class="adr-field-value">210 features across 93 screens is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA. Ship-everything v1 plans in telecom end one way: GA slips and the SIP core gets squeezed by portal work.</div></div>
   <div class="adr-field"><div class="adr-field-label">Document</div><div class="adr-field-value">plans/hipertel-sbc-v1-scope.html</div></div>
 </div>

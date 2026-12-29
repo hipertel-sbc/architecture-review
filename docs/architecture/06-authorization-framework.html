@@ -933,6 +933,37 @@ p, noc-operator, tenant:vateen, trunk:*, read
 p, noc-operator, tenant:vateen, route:*, read
 p, viewer, tenant:vateen, trunk:*, read
 
+# Firewall & Security (S-69–S-75) — requires operator+ role
+p, tenant-admin, tenant:vateen, firewall:*, create
+p, tenant-admin, tenant:vateen, firewall:*, update
+p, tenant-admin, tenant:vateen, firewall:*, delete
+p, tenant-admin, tenant:vateen, firewall:*, read
+p, operator, tenant:vateen, firewall:*, create
+p, operator, tenant:vateen, firewall:*, update
+p, operator, tenant:vateen, firewall:*, delete
+p, operator, tenant:vateen, firewall:*, read
+p, noc-operator, tenant:vateen, firewall:*, read
+p, viewer, tenant:vateen, firewall:*, read
+
+# Fraud controls (S-73–S-75) — requires operator+ role
+p, tenant-admin, tenant:vateen, fraud:*, create
+p, tenant-admin, tenant:vateen, fraud:*, update
+p, tenant-admin, tenant:vateen, fraud:*, delete
+p, tenant-admin, tenant:vateen, fraud:*, read
+p, operator, tenant:vateen, fraud:*, create
+p, operator, tenant:vateen, fraud:*, update
+p, operator, tenant:vateen, fraud:*, delete
+p, operator, tenant:vateen, fraud:*, read
+p, noc-operator, tenant:vateen, fraud:*, read
+p, viewer, tenant:vateen, fraud:*, read
+
+# SIP Tracing (S-76) — requires operator+ role
+p, tenant-admin, tenant:vateen, trace:*, create
+p, tenant-admin, tenant:vateen, trace:*, read
+p, operator, tenant:vateen, trace:*, create
+p, operator, tenant:vateen, trace:*, read
+p, noc-operator, tenant:vateen, trace:*, read
+
 # Machine user (API key) — scoped to specific trunks
 p, user:machine-tr-001, tenant:vateen, trunk:tr-789, read
 p, user:machine-tr-001, tenant:vateen, trunk:tr-789, update</code></pre>

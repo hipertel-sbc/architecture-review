@@ -154,7 +154,7 @@ code{font-family:var(--fm);font-size:.8rem;background:var(--s2);padding:1px 5px;
 <tr><td><strong>Server State</strong></td><td>TanStack Query</td><td>v5</td><td>Server state, caching, background refetch</td></tr>
 <tr><td><strong>UI Primitives</strong></td><td>Radix UI</td><td>Latest</td><td>Accessible, unstyled headless components</td></tr>
 <tr><td><strong>Styling</strong></td><td>Tailwind CSS</td><td>v3</td><td>Utility-first CSS, dark mode only</td></tr>
-<tr><td><strong>Charts</strong></td><td>Recharts</td><td>Latest</td><td>Declarative React charting</td></tr>
+<tr><td><strong>Charts</strong></td><td>Tremor</td><td>Latest</td><td>React charting with built-in dark mode and accessibility</td></tr>
 <tr><td><strong>Tables</strong></td><td>TanStack Table</td><td>v8</td><td>Headless table with server-side pagination</td></tr>
 <tr><td><strong>Forms</strong></td><td>React Hook Form + Zod</td><td>Latest</td><td>Performant forms with schema validation</td></tr>
 <tr><td><strong>Icons</strong></td><td>Lucide React</td><td>Latest</td><td>Consistent icon set (500+ icons)</td></tr>
@@ -873,7 +873,7 @@ queryClient.invalidateQueries({ queryKey: ['menu'] });
 <h2 id="s6">6. State Management</h2>
 
 <div class="co co-g">
-<strong>No Redux.</strong> Server state is managed entirely by TanStack Query v5. Client-only state uses React Context (auth, license, theme, notifications). This eliminates boilerplate and provides built-in background refetch, cache invalidation, optimistic updates, and stale-while-revalidate patterns.
+<strong>No Redux.</strong> Server state is managed entirely by TanStack Query v5. Client-only state uses Zustand stores (auth, license, theme, notifications). This eliminates boilerplate and provides built-in background refetch, cache invalidation, optimistic updates, and stale-while-revalidate patterns.
 </div>
 
 <h3>6.1 TanStack Query Configuration</h3>
@@ -1002,7 +1002,7 @@ const toggleTrunkStatus = useMutation({
 });
 </pre>
 
-<h3>6.5 React Context — Client-Only State</h3>
+<h3>6.5 Zustand Stores — Client-Only State</h3>
 
 <table class="m">
 <thead><tr><th>Context</th><th>State Shape</th><th>Purpose</th><th>Update Trigger</th></tr></thead>
@@ -1047,7 +1047,7 @@ const toggleTrunkStatus = useMutation({
 │   ├── Export button (CSV/Excel/PDF)
 │   └── Row click → detail drawer or navigate
 ├── <span class="a">StatCard</span>          — KPI card (value, label, trend arrow, sparkline)
-├── <span class="a">Chart</span>             — Recharts wrapper (line, bar, area, pie) with consistent theme
+├── <span class="a">Chart</span>             — Tremor wrapper (line, bar, area, pie) with consistent theme
 ├── <span class="a">StatusBadge</span>       — Colored badge (up/down/degraded/warning)
 ├── <span class="a">ProgressBar</span>       — Linear progress (capacity, usage meters)
 ├── <span class="a">Timeline</span>          — Vertical timeline for event history

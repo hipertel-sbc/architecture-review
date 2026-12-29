@@ -128,7 +128,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
     <li><a href="#sip-tracing">On-Demand SIP Tracing</a></li>
     <li><a href="#transcoding">Transcoding Position</a></li>
     <li><a href="#deferred">Explicitly Deferred Features</a></li>
-    <li><a href="#screens">v1 Screen Count (34)</a></li>
+    <li><a href="#screens">v1 Screen Count (42)</a></li>
     <li><a href="#tables">v1 Database Tables (~35)</a></li>
     <li><a href="#timeline">Revised Timeline</a></li>
     <li><a href="#sprints">v1 Sprint Plan (16 sprints, 32 weeks)</a></li>
@@ -527,9 +527,9 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
 </table>
 
 <!-- ───────────────── 9. Screens ───────────────── -->
-<h2 id="screens"><span class="section-num">9</span> v1 Screen Count: 34</h2>
+<h2 id="screens"><span class="section-num">9</span> v1 Screen Count: 42</h2>
 
-<p>Cut from 93 screens to 34 — only screens required by the 7 core features:</p>
+<p>Cut from 101 screens to 42 — only screens required by the 7 core features plus firewall, fraud, and SIP tracing (added after consultant review):</p>
 
 <table>
   <tr><th>Module</th><th>Screen</th><th>Frame Type</th><th>Count</th></tr>
@@ -566,9 +566,17 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
   <tr><td>Backup &amp; Restore</td><td>SettingsFrame</td></tr>
   <tr><td rowspan="2"><strong>Auth</strong></td><td>Login</td><td>FormFrame</td><td rowspan="2">2</td></tr>
   <tr><td>Profile / License</td><td>SettingsFrame</td></tr>
+  <tr><td rowspan="4"><strong>Firewall (new)</strong></td><td>S-69 Firewall Zone List</td><td>DataTableFrame</td><td rowspan="4">4</td></tr>
+  <tr><td>S-70 Firewall Zone Config</td><td>SettingsFrame</td></tr>
+  <tr><td>S-71 Firewall Rules</td><td>DataTableFrame</td></tr>
+  <tr><td>S-72 Port-to-Trunk Binding</td><td>DataTableFrame</td></tr>
+  <tr><td rowspan="3"><strong>Fraud Controls (new)</strong></td><td>S-73 Fraud Dashboard (IRSF)</td><td>DashboardFrame</td><td rowspan="3">3</td></tr>
+  <tr><td>S-74 Velocity Rules Config</td><td>DataTableFrame</td></tr>
+  <tr><td>S-75 Destination Blocklist</td><td>DataTableFrame</td></tr>
+  <tr><td rowspan="1"><strong>SIP Tracing (new)</strong></td><td>S-76 On-Demand SIP Trace</td><td>FormFrame/Modal</td><td>1</td></tr>
 </table>
 
-<p style="margin-top: 1rem;"><strong>Total: 34 screens</strong> (vs 93 in original spec). All 8 frame types are exercised, proving the UI Kit architecture.</p>
+<p style="margin-top: 1rem;"><strong>Total: 42 screens</strong> (34 original + 8 new from consultant review: firewall zones, IRSF fraud, SIP tracing). All 8 frame types are exercised, proving the UI Kit architecture.</p>
 
 <!-- ───────────────── 10. Tables ───────────────── -->
 <h2 id="tables"><span class="section-num">10</span> v1 Database Tables: ~35</h2>
@@ -608,7 +616,7 @@ tr:nth-child(even) { background: rgba(13,17,23,.5); }
     <td><span class="badge badge-green">v1.0 Core</span></td>
     <td>8 months (32 weeks, 16 sprints)</td>
     <td>Month 8</td>
-    <td>7 core features, 34 screens, single-site HA (from Sprint 5), CLI, 72h soak + interop. Includes hardening buffer.</td>
+    <td>7 core features, 42 screens, single-site HA (from Sprint 5), CLI, 72h soak + interop. Includes hardening buffer.</td>
     <td>Core only</td>
   </tr>
   <tr>

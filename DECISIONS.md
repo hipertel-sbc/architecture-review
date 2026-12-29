@@ -12,7 +12,7 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 ## ADR-002: Backend Language — Go Single Binary
 **Status:** Accepted  
 **Date:** 2026-12-26  
-**Decision:** Build the routing engine and API server as a single Go binary with 21 internal services communicating via gRPC.  
+**Decision:** Build the routing engine and API server as a single Go binary with 17 internal services communicating via gRPC.  
 **Rationale:** CGRateS-inspired multi-service-in-one-binary pattern. Go provides: compiled performance, built-in concurrency, single deployment artifact, small memory footprint. gRPC for internal service boundaries allows future split into microservices if needed.  
 **Document:** [01-backend-services-architecture.html](docs/architecture/01-backend-services-architecture.html)
 
@@ -110,7 +110,7 @@ All major architecture decisions for HiperTel SBC are recorded here. Each decisi
 **Status:** Accepted  
 **Date:** 2026-12-28  
 **Supersedes:** Plans/01 (18-month timeline), Plans/03 (35-week plan)  
-**Decision:** v1.0 ships 7 core features: (1) trunk management, (2) routing engine, (3) security/firewall, (4) CDR pipeline, (5) monitoring with Alertmanager, (6) single-site HA (3-node minimum), (7) management portal + CLI. One edition (Core), 34 screens, ~36 database tables. Target: 7–8 months (accounting for HA hardening buffer and soak-fix-resoak cycle). Multi-site federation, AI copilot, Enterprise/Carrier editions, recording with SIPREC, WebRTC gateway, advanced analytics (ClickHouse), white-labeling, and SaaS multi-tenancy are deferred to v1.5/v2.  
+**Decision:** v1.0 ships 7 core features: (1) trunk management, (2) routing engine, (3) security/firewall, (4) CDR pipeline, (5) monitoring with Alertmanager, (6) single-site HA (3-node minimum), (7) management portal + CLI. One edition (Core), 42 screens, ~36 database tables. Target: 7–8 months (accounting for HA hardening buffer and soak-fix-resoak cycle). Multi-site federation, AI copilot, Enterprise/Carrier editions, recording with SIPREC, WebRTC gateway, advanced analytics (ClickHouse), white-labeling, and SaaS multi-tenancy are deferred to v1.5/v2.  
 **Rationale:** 210 features across 93 screens and 8 modules is not a credible v1 for any team size in the telecom domain. A shippable SBC requires trunks, routing, security, CDR, and HA — that is what carriers buy. Everything else is differentiator, not table stakes. Ship-everything v1 plans in telecom end one way: GA slips, and the SIP core — the only part customers actually purchase — gets squeezed by portal work. The 72-hour soak test, interop validation, and failover drills in the GA gate checklist require a hardening buffer that a 6-month timeline does not provide; 7–8 months is the honest estimate.  
 **Document:** [hipertel-sbc-v1-scope.html](plans/hipertel-sbc-v1-scope.html)
 

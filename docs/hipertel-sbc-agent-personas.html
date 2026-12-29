@@ -218,7 +218,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
         <div class="persona-section">
           <h4>Ownership</h4>
           <ul>
-            <li>21 Go microservices (gateway, routing, billing, etc.)</li>
+            <li>17 Go internal services (gateway, routing, billing, etc.) in a single binary</li>
             <li>Database migrations (<code>migrations/</code>)</li>
             <li>Protobuf definitions (<code>api/proto/</code>)</li>
             <li>CLI management tool (<code>cmd/hipertel/</code>)</li>
@@ -281,7 +281,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
             <li>React.lazy() + route-based code-splitting (ADR-012)</li>
             <li>Zustand (state management)</li>
             <li>TanStack Query v5 (server state)</li>
-            <li>TanStack Router (type-safe routing)</li>
+            <li>React Router v6 (nested, file-system-like routing)</li>
             <li>Zitadel OIDC client integration</li>
             <li>WebSocket for real-time monitoring</li>
           </ul>
@@ -289,8 +289,8 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
         <div class="persona-section">
           <h4>Ownership</h4>
           <ul>
-            <li>Shell application (host MFE)</li>
-            <li>8 MFE modules (M1–M8)</li>
+            <li>Shell application (single React SPA)</li>
+            <li>8 code-split modules (M1–M8) via React.lazy() per ADR-012</li>
             <li>93 screen schema definitions (<code>schemas/</code>)</li>
             <li>Authentication flow and session management</li>
             <li>Navigation menu and breadcrumbs</li>
@@ -316,7 +316,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
             <li>No direct DOM manipulation</li>
             <li>Every screen must specify its RBAC permission</li>
             <li>No hardcoded strings — use i18n keys</li>
-            <li>Lazy-load every MFE module</li>
+            <li>Lazy-load every code-split module via React.lazy()</li>
           </ul>
         </div>
       </div>
@@ -1006,7 +1006,7 @@ section > h2 .icon{width:36px;height:36px;border-radius:10px;display:flex;align-
         <td>I</td>
       </tr>
       <tr>
-        <td>MFE module development</td>
+        <td>Code-split module development</td>
         <td class="x">—</td>
         <td><strong class="check">R</strong></td>
         <td>C</td>

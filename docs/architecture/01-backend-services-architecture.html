@@ -2290,6 +2290,15 @@ Base URL: https://portal.hipertel.com/api/v1
   /api/v1/dids                   → RouteService (DID management)
   /api/v1/reports                → SchedulerService
   /api/v1/notifications          → NotificationService
+  /api/v1/firewall/zones         → GatewayService (nftables zone CRUD)
+  /api/v1/firewall/rules         → GatewayService (nftables rule CRUD, reorder)
+  /api/v1/firewall/port-bindings → GatewayService (per-port trunk binding)
+  /api/v1/fraud/dashboard        → ThresholdService (IRSF fraud KPIs)
+  /api/v1/fraud/velocity-rules   → ThresholdService (velocity limit CRUD)
+  /api/v1/fraud/blocklist        → ThresholdService (destination blocklist CRUD, CSV import)
+  /api/v1/traces                 → GatewayService (on-demand SIP trace start/stop/view)
+  /api/v1/certificates           → ConfigService (TLS certificate CRUD)
+  /api/v1/backups                → ConfigService (backup/restore)
 
 <span class="w">Internal API (localhost only, no auth):</span>
   /api/internal/route            → RouteService (called by OpenSIPS)
